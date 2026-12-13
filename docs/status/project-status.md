@@ -1,7 +1,7 @@
 # Project status
 
-**Last updated:** 2026-12-11 by the lead architect (integration baseline, ADR-0011).
-**Current phase:** T1, Foundation. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1.
+**Last updated:** 2026-12-13 by Claude Code (P2-01: phase, task rows and owner decisions D-07 to D-14).
+**Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process).
 
 ## Completed work
 | Item | Status | Evidence |
@@ -19,6 +19,8 @@
 ## Next work
 | Item | Status | Note |
 | --- | --- | --- |
+| P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | In progress | `tasks/P2-01-museum-architecture.md`; branch `task/P2-01-museum`. Reviewed by the lead architect (ADR-0012). |
+| P2-02: flagship exhibits. AXIIS interface study, FXIL research pipeline, PrinceHQ build ledger (Codex) | In progress | `tasks/P2-02-flagship-exhibits.md`; branch `task/P2-02-exhibits`. Writes only `apps/web/src/exhibits/**`. |
 | Owner: create the admin account | Planned | `engineering/local-development.md` §4 |
 | Owner: first inventory run on the real resources | Planned | `content/resource-pipeline.md` §2 |
 | P1-03: content import of the approved content packet (drafts only) | Planned | Architect writes the task |
@@ -38,14 +40,14 @@ The owner approved Addendum A1 (A1.1 to A1.4) in the architect conversation on 2
 | D-04 | Native Windows or WSL2. **Resolved:** native Windows with Node 24 (ADR-0008 R10, R14). | After P0-01 |
 | D-05 | Application stack. **Resolved:** ADR-0003 Accepted (ADR-0011 F4). | G1 |
 | D-06 | Hosting and accounts: Cloudflare, Neon, compute host (ADR-0004) | Before P1-04 |
-| D-07 | Code hosting: a private GitHub repository under the owner's account | Before T2 |
-| D-08 | Domain name | Before T3 |
-| D-09 | Monthly cost ceiling | Before P1-04 |
-| D-10 | Visual direction (Strata or an alternative) | End of D2 |
-| D-11 | Primary positioning line | Before T3 |
-| D-12 | Public status of Alignvate | Before T3 |
-| D-13 | Licence for written content | Before T4 |
-| D-14 | Target date for the first launch | G1 |
+| D-07 | Code hosting. **Resolved (owner form, 2026-12-13):** a private GitHub repository on the owner's account `princee-pro`, created at G3. No remote before then. | Before T2 |
+| D-08 | Domain name. **Resolved (owner form, 2026-12-13):** the owner is buying the domain at Cloudflare Registrar. The name is recorded once it is bought. | Before T3 |
+| D-09 | Cost ceiling. **Resolved (owner form, 2026-12-13):** hosting on free tiers only, $0 a month. Domain: up to $15 a year. | Before P1-04 |
+| D-10 | Visual direction. **Resolved (owner form, 2026-12-13):** Strata. | End of D2 |
+| D-11 | Primary positioning line. **Resolved (owner form, 2026-12-13):** the owner's own positioning line (content; arrives through the import command). | Before T3 |
+| D-12 | Public status of Alignvate. **Resolved (owner form, 2026-12-13):** Alignvate is shown as the owner's initiative. | Before T3 |
+| D-13 | Licence for written content. **Resolved (owner form, 2026-12-13):** all rights reserved. | Before T4 |
+| D-14 | Target date for the first launch. **Resolved (owner form, 2026-12-13):** no fixed launch date. | G1 |
 
 ## Known issues and limitations
 - **L-01:** under concurrent requests, the origin can serve a stale page past 300 seconds for the duration of one regeneration (ADR-0011 F3). Local only; it is closed by P1-01-C2 before G3.
