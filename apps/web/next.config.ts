@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -8,6 +9,15 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const workspaceRoot = path.resolve(dirname, '../..')
 const isProduction = process.env.NODE_ENV === 'production'
 const isDevelopment = process.env.NODE_ENV === 'development'
+
+// The exhibits switch (P2-01 section 3): the P2-02 module when it exists at
+// build time, the fallback otherwise. TypeScript cannot express a fallback
+// (Next.js's resolver accepts one target per alias), so the alias lives here
+// and in vitest.config.mts, and src/server/exhibits-entry.d.ts declares the
+// contract for the type checker.
+const exhibitsEntry = existsSync(path.join(dirname, 'src/exhibits/index.ts'))
+  ? './src/exhibits/index.ts'
+  : './src/server/exhibits-fallback.ts'
 
 // Security headers (ADR-0008 R7, security baseline §4). The admin's own
 // policy (per-request nonce, enforced) is set in src/proxy.ts.
@@ -58,6 +68,7 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     root: workspaceRoot,
+    resolveAlias: { '@exhibits-entry': exhibitsEntry },
   },
   outputFileTracingRoot: workspaceRoot,
   async headers() {

@@ -6,9 +6,11 @@ import { EXHIBIT_KEYS, getExhibit } from '@exhibits-entry'
 
 // The registry of exhibit components (P2-01 section 3, "interfaceStudy").
 //
-// "@exhibits-entry" is a build-time switch (tsconfig.json paths): it is the
-// P2-02 module src/exhibits/index.ts when that file exists, and
-// src/server/exhibits-fallback.ts otherwise. So an interfaceStudy block
+// "@exhibits-entry" is a build-time switch: it is the P2-02 module
+// src/exhibits/index.ts when that file exists, and
+// src/server/exhibits-fallback.ts otherwise (turbopack.resolveAlias in
+// next.config.ts, and the same alias in vitest.config.mts). TypeScript sees
+// the shared contract in exhibits-entry.d.ts. So an interfaceStudy block
 // renders the real exhibit once P2-02 is merged, and a labelled placeholder
 // plate before that, with no code change here.
 

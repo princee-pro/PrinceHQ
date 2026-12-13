@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-13 by Claude Code (P2-01: phase, task rows and owner decisions D-07 to D-14).
+**Last updated:** 2026-12-13 by Claude Code (P2-01: phase, task rows, owner decisions D-07 to D-14, and the P2-01 status).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process).
 
 ## Completed work
@@ -19,7 +19,7 @@
 ## Next work
 | Item | Status | Note |
 | --- | --- | --- |
-| P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | In progress | `tasks/P2-01-museum-architecture.md`; branch `task/P2-01-museum`. Reviewed by the lead architect (ADR-0012). |
+| P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | Blocked | `tasks/P2-01-museum-architecture.md`; branch `task/P2-01-museum`; `reports/P2-01-report.md`. Code, unit tests, typecheck and lint done. **Blocker:** `apps/web/.env.local` is missing in the worktree. **Unblocks it:** the owner copies it (`engineering/local-development.md` §2). Then the migration, seed, integration tests, build, smoke test and screenshots run. Reviewed by the lead architect (ADR-0012). |
 | P2-02: flagship exhibits. AXIIS interface study, FXIL research pipeline, PrinceHQ build ledger (Codex) | In progress | `tasks/P2-02-flagship-exhibits.md`; branch `task/P2-02-exhibits`. Writes only `apps/web/src/exhibits/**`. |
 | Owner: create the admin account | Planned | `engineering/local-development.md` §4 |
 | Owner: first inventory run on the real resources | Planned | `content/resource-pipeline.md` §2 |

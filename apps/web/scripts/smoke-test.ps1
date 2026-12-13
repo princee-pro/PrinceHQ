@@ -12,8 +12,10 @@
   -BaseUrl http://localhost:3100.
 
   Checks status codes for every public route, the host boundary (ADR-0008
-  R4), the security headers (task K), that pages carry no script tags (no
-  client JavaScript until P1-04), the two POST-only contact channels (P2-01
+  R4), the security headers (task K), that pages need no JavaScript (no
+  inline event handlers, no javascript: links: nothing hydrates until P1-04,
+  so every interaction is a link, a GET form or a POST form), the two
+  POST-only contact channels (P2-01
   section 10) and, unless -NoSeedChecks, that the synthetic private and draft
   records and the contact values from `pnpm seed` never appear in a GET
   response. Each POST channel check uses its own client address, so the rate
@@ -54,8 +56,11 @@ function Assert-Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
   else { Write-Output "FAIL  $Name $Detail"; $script:failures++ }
 }
 
-# Public pages (P2-01 section 1). Every one must render without client
-# JavaScript: no <script> element at all, since nothing hydrates until P1-04.
+# Public pages (P2-01 section 1). Every one must work without client
+# JavaScript. Next.js still emits its script tags, which the strict CSP blocks
+# (docs/engineering/local-development.md, "Known behaviour"), so the check is
+# that no interaction depends on a script: no inline event handlers and no
+# javascript: links.
 $publicPaths = @('/', '/work', "/work/$Slug", '/collections', '/collections?discipline=research&status=completed',
   '/laboratory', '/laboratory?stage=idea', '/archive', '/record', '/record?lane=work&lane=education&from=2020&to=2026',
   '/writing', '/colophon', '/correspondence', '/correspondence?sent=1', '/ask', '/ask?q=demo', '/about', '/cv')
@@ -68,7 +73,7 @@ foreach ($path in $publicPaths) {
   $r = Get-Response $path
   $script:pages[$path] = $r.Body
   Assert-Check ($r.Status -eq 200) "GET $path -> 200" "(got $($r.Status))"
-  Assert-Check (-not ($r.Body -match '<script')) "GET $path has no <script> element"
+  Assert-Check (-not ($r.Body -match '\son[a-z]+="|href="javascript:')) "GET $path needs no JavaScript (no inline handlers, no javascript: links)"
   Assert-Check (([regex]::Matches($r.Body, '<h1[\s>]')).Count -eq 1) "GET $path has exactly one h1"
 }
 foreach ($path in @('/work/no-such-exhibit', '/archive/no-such-credential', '/record/no-such-entry', '/writing/no-such-note')) {

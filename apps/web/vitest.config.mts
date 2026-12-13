@@ -5,8 +5,8 @@ import { defineConfig } from 'vitest/config'
 
 const fromHere = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url))
 
-// Same switch as the "@exhibits-entry" path in tsconfig.json: the P2-02
-// exhibits module when it exists, the fallback otherwise.
+// Same switch as "@exhibits-entry" in next.config.ts: the P2-02 exhibits
+// module when it exists, the fallback otherwise.
 const exhibitsEntry = existsSync(fromHere('./src/exhibits/index.ts'))
   ? fromHere('./src/exhibits/index.ts')
   : fromHere('./src/server/exhibits-fallback.ts')
