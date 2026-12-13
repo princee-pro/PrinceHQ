@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  P1-01 smoke test of a running production server.
+  Smoke test of a running production server (P1-01, extended in P2-01).
 
 .DESCRIPTION
   First, in one PowerShell window at the repository root:
@@ -8,10 +8,16 @@
     pnpm start
   Then, in a second PowerShell window at the repository root:
     pwsh -NoProfile -File apps/web/scripts/smoke-test.ps1
+  For a server on another port, add -BaseUrl, for example
+  -BaseUrl http://localhost:3100.
 
-  Checks status codes, the host boundary (ADR-0008 R4), the security headers
-  (task K) and, with the default -Seed switch, that the synthetic private and
-  draft records from `pnpm seed` do not appear on public pages.
+  Checks status codes for every public route, the host boundary (ADR-0008
+  R4), the security headers (task K), that pages carry no script tags (no
+  client JavaScript until P1-04), the two POST-only contact channels (P2-01
+  section 10) and, unless -NoSeedChecks, that the synthetic private and draft
+  records and the contact values from `pnpm seed` never appear in a GET
+  response. Each POST channel check uses its own client address, so the rate
+  limits of a running server are not exhausted for other checks.
   Exit code 0 when every check passes, 1 otherwise.
 #>
 param(
@@ -22,12 +28,14 @@ param(
 $ErrorActionPreference = 'Stop'
 $script:failures = 0
 
-function Get-Response([string]$Path, [string]$HostHeader = 'localhost:3000', [switch]$Follow) {
+function Get-Response([string]$Path, [string]$HostHeader = 'localhost:3000', [switch]$Follow, [string]$Method = 'GET', [string]$ClientIp = '') {
   $headerFile = New-TemporaryFile
   $bodyFile = New-TemporaryFile
   $curlArgs = @('-s', '--path-as-is', '--max-time', '60', '-H', "Host: $HostHeader",
     '-D', $headerFile.FullName, '-o', $bodyFile.FullName, '-w', '%{http_code}')
   if ($Follow) { $curlArgs += @('-L', '--max-redirs', '5') }
+  if ($Method -ne 'GET') { $curlArgs += @('-X', $Method, '--data', '') }
+  if ($ClientIp) { $curlArgs += @('-H', "X-Forwarded-For: $ClientIp") }
   try {
     $code = & curl.exe @curlArgs "$BaseUrl$Path"
     $headers = @{}
@@ -46,10 +54,36 @@ function Assert-Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
   else { Write-Output "FAIL  $Name $Detail"; $script:failures++ }
 }
 
-# Public pages.
-foreach ($path in @('/', '/record', "/work/$Slug")) {
+# Public pages (P2-01 section 1). Every one must render without client
+# JavaScript: no <script> element at all, since nothing hydrates until P1-04.
+$publicPaths = @('/', '/work', "/work/$Slug", '/collections', '/collections?discipline=research&status=completed',
+  '/laboratory', '/laboratory?stage=idea', '/archive', '/record', '/record?lane=work&lane=education&from=2020&to=2026',
+  '/writing', '/colophon', '/correspondence', '/correspondence?sent=1', '/ask', '/ask?q=demo', '/about', '/cv')
+if (-not $NoSeedChecks) {
+  $publicPaths += @('/archive/demo-program', '/archive/demo-course-one', '/record/demo-engineer', '/record/demo-degree',
+    '/writing/demo-note-one', '/work/demo-flagship-two', '/work/demo-lab-idea')
+}
+$script:pages = @{}
+foreach ($path in $publicPaths) {
   $r = Get-Response $path
+  $script:pages[$path] = $r.Body
   Assert-Check ($r.Status -eq 200) "GET $path -> 200" "(got $($r.Status))"
+  Assert-Check (-not ($r.Body -match '<script')) "GET $path has no <script> element"
+  Assert-Check (([regex]::Matches($r.Body, '<h1[\s>]')).Count -eq 1) "GET $path has exactly one h1"
+}
+foreach ($path in @('/work/no-such-exhibit', '/archive/no-such-credential', '/record/no-such-entry', '/writing/no-such-note')) {
+  $r = Get-Response $path
+  Assert-Check ($r.Status -eq 404) "GET $path -> 404" "(got $($r.Status))"
+}
+
+# The CSP allows the WhatsApp redirect as a form target, and nothing else changed (P2-01 section 10).
+$formAction = (Get-Response '/correspondence').Headers['content-security-policy']
+Assert-Check ($formAction -match "form-action 'self' https://wa\.me(;|$)") "public CSP: form-action 'self' https://wa.me"
+
+# The contact channels answer POST only (P2-01 section 10).
+foreach ($path in @('/correspondence/email', '/correspondence/whatsapp')) {
+  $r = Get-Response $path
+  Assert-Check ($r.Status -eq 405) "GET $path -> 405" "(got $($r.Status))"
 }
 
 # Admin on an admin host: the page or a redirect to login or first-user creation.
@@ -83,17 +117,52 @@ if (-not $NoSeedChecks) {
     $r = Get-Response $path
     Assert-Check ($r.Status -eq 404) "GET $path (private or draft) -> 404" "(got $($r.Status))"
   }
-  $pages = @{
-    '/'                                = @('Demo Private Flagship', 'Demo Draft')
-    '/record'                          = @('Demo Course Two', 'DEMO-HIDDEN-ID')
-    '/work/demo-linked-private-skill'  = @('Demo Private Skill', 'Confidential Client')
-    "/work/$Slug"                      = @('Synthetic internal note', 'Synthetic: no source')
+  foreach ($path in @('/work/demo-private-flagship', '/work/demo-draft', '/writing/demo-private-note')) {
+    $r = Get-Response $path
+    Assert-Check ($r.Status -eq 404) "GET $path (private or draft) -> 404" "(got $($r.Status))"
   }
-  foreach ($path in $pages.Keys) {
-    $body = (Get-Response $path).Body
-    foreach ($secret in $pages[$path]) {
-      Assert-Check (-not $body.Contains($secret)) "GET $path does not contain '$secret'"
-    }
+  $script:pages['/work/demo-linked-private-skill'] = (Get-Response '/work/demo-linked-private-skill').Body
+
+  # Never in any GET response: the private and draft seed records, the internal
+  # fields, the empty-URL profile, and the contact email and WhatsApp number.
+  $neverPublic = @('Demo Private Flagship', 'Demo Draft (synthetic)', 'Demo Course Two', 'DEMO-HIDDEN-ID',
+    'Demo Private Skill', 'Confidential Client', 'Demo Role (synthetic)', 'Demo Private Note',
+    'Synthetic internal note', 'Synthetic private organization', 'Synthetic: no source', 'Empty (synthetic)',
+    'curator@example.invalid', '250700000000')
+  foreach ($path in $script:pages.Keys) {
+    $leaks = @($neverPublic | Where-Object { $script:pages[$path].Contains($_) })
+    Assert-Check ($leaks.Count -eq 0) "GET $path contains no private seed value" "(found: $($leaks -join ', '))"
+  }
+
+  # Owner decisions (P2-01 section 10) on the seeded pages.
+  $footer = $script:pages['/']
+  Assert-Check ($footer -match '© \d{4} Demo Owner \(synthetic\)\. All rights reserved\.') 'footer: © <year> <ownerName>. All rights reserved.'
+  Assert-Check ($footer.Contains('Example City · UTC+2 (synthetic)')) 'footer: timezone label'
+  Assert-Check ($footer.Contains('Demo collaborations (synthetic)')) 'Atrium shows the openTo lines'
+  Assert-Check ($script:pages['/correspondence'].Contains('Demo collaborations (synthetic)')) 'Correspondence shows the openTo lines'
+  Assert-Check ($script:pages['/correspondence'] -match '<a [^>]*href="https://example\.com/book"[^>]*rel="noopener"') 'booking link has rel="noopener"'
+  Assert-Check ($script:pages['/record'].Contains('href="/cv"')) '/record links to /cv'
+  Assert-Check ($script:pages['/correspondence'].Contains('href="/cv"')) '/correspondence links to /cv'
+  Assert-Check ($script:pages['/cv'].Contains('Print or save as PDF')) '/cv carries the print note'
+
+  # POST /correspondence/email: a small noindex, no-store page with the address.
+  $r = Get-Response '/correspondence/email' -Method 'POST' -ClientIp '198.51.100.10'
+  Assert-Check ($r.Status -eq 200) 'POST /correspondence/email -> 200' "(got $($r.Status))"
+  Assert-Check ($r.Headers['cache-control'] -match 'no-store') 'POST /correspondence/email is no-store'
+  Assert-Check ($r.Headers['x-robots-tag'] -match 'noindex' -and $r.Body.Contains('<meta name="robots" content="noindex, nofollow">')) 'POST /correspondence/email is noindex'
+  Assert-Check ($r.Body.Contains('href="mailto:curator@example.invalid"')) 'POST /correspondence/email shows a mailto: link'
+  Assert-Check (-not ($r.Body -match '<script')) 'POST /correspondence/email has no <script> element'
+
+  # POST /correspondence/whatsapp: a 303 to wa.me.
+  $r = Get-Response '/correspondence/whatsapp' -Method 'POST' -ClientIp '198.51.100.11'
+  Assert-Check ($r.Status -eq 303) 'POST /correspondence/whatsapp -> 303' "(got $($r.Status))"
+  Assert-Check ($r.Headers['location'] -eq 'https://wa.me/250700000000') 'POST /correspondence/whatsapp redirects to wa.me/<digits>'
+  Assert-Check ($r.Headers['x-robots-tag'] -match 'noindex' -and $r.Headers['cache-control'] -match 'no-store') 'POST /correspondence/whatsapp is noindex and no-store'
+
+  # Both are rate-limited: 5 attempts per client per 10 minutes.
+  foreach ($path in @('/correspondence/email', '/correspondence/whatsapp')) {
+    $codes = foreach ($attempt in 1..6) { (Get-Response $path -Method 'POST' -ClientIp '198.51.100.12').Status }
+    Assert-Check ($codes[5] -eq 429) "POST ${path}: the sixth attempt from one client -> 429" "(got $($codes -join ','))"
   }
 }
 
