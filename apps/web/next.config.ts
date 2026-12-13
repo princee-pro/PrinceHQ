@@ -1,0 +1,73 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { withPayload } from '@payloadcms/next/withPayload'
+import type { NextConfig } from 'next'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+const workspaceRoot = path.resolve(dirname, '../..')
+const isProduction = process.env.NODE_ENV === 'production'
+const isDevelopment = process.env.NODE_ENV === 'development'
+
+// Security headers (ADR-0008 R7, security baseline §4). The admin's own
+// policy (per-request nonce, enforced) is set in src/proxy.ts.
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  ...(isProduction ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
+]
+
+// Public pages: statically generated, so no nonces (ADR-0008 R7). Strict:
+// no 'unsafe-inline'. Next.js inlines its React Server Components payload, so
+// this policy blocks those inline scripts: pages render as server HTML and
+// work, but do not hydrate. Per-response script hashes (proposed for P1-04)
+// lift that; see the P1-01 report, CSP section.
+const publicCsp = [
+  "default-src 'self'",
+  `script-src 'self'${isDevelopment ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ')
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  // Public HTML staleness ceiling (ADR-0008 R3, ADR-0010 D2). Pages revalidate
+  // after 60 seconds (their `revalidate`) and expire after 300: an expired page
+  // is regenerated before it is served, and the Cache-Control header offers
+  // downstream caches at most 300 seconds in total. The cache handler stops
+  // Next.js from re-serving the old HTML when a regeneration fails.
+  expireTime: 300,
+  cacheHandler: path.join(dirname, 'cache-handler.mjs'),
+  // Agent instructions live in the repository's governed AGENTS.md; next dev
+  // must not write its own into apps/web. Upgrades go through tasks and ADRs,
+  // not interactive upgrade prompts.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+    sri: { algorithm: 'sha256' },
+  },
+  turbopack: {
+    root: workspaceRoot,
+  },
+  outputFileTracingRoot: workspaceRoot,
+  async headers() {
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        // Everything except the admin and the API.
+        source: '/((?!admin|api).*)',
+        headers: [{ key: 'Content-Security-Policy', value: publicCsp }],
+      },
+    ]
+  },
+}
+
+export default withPayload(nextConfig, { devBundleServerPackages: false })

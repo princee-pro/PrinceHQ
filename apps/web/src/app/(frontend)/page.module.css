@@ -1,0 +1,79 @@
+.hero {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--space-9);
+}
+
+.name {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.positioning {
+  max-width: var(--measure);
+  color: var(--color-muted);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-heading);
+}
+
+.now {
+  max-width: var(--measure);
+}
+
+.now em {
+  font-family: var(--font-serif-italic);
+  font-style: italic;
+}
+
+.label {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-8);
+  border-top: var(--rule-width) solid var(--color-line);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-section);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.catalogue {
+  display: grid;
+}
+
+.entry {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-5);
+  border-top: var(--rule-width) solid var(--color-line);
+}
+
+.entryTitle {
+  font-size: var(--font-size-title);
+}
+
+.entryTitle a {
+  text-decoration: none;
+}
+
+.entryTitle a:hover {
+  color: var(--color-accent);
+}
+
+.summary {
+  max-width: var(--measure);
+  color: var(--color-muted);
+}
+
+.more {
+  color: var(--color-accent);
+}

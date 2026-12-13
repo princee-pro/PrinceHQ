@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+
+# pnpm settings live here, not in .npmrc (.npmrc is git-ignored and blocked
+# by the pre-commit guard).
+
+# Only these dependencies may run install scripts. pnpm blocks all others.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+
+# pnpm's default minimumReleaseAge (cooling period for new releases) stays in
+# force: no minimumReleaseAgeExclude entries. Versions are chosen to pass it.
+
+# Run package.json scripts through pnpm's cross-platform shell, so that
+# "NAME=value command" works the same in PowerShell and in Git Bash.
+shellEmulator: true

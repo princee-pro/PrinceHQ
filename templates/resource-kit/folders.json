@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "note": "Source of truth for the private owner-resources folder layout. tools/workspace/init-workspace.mjs creates these folders and their README files without overwriting anything that already exists.",
+  "folders": [
+    {
+      "path": "00-inbox",
+      "title": "Inbox",
+      "purpose": "Anything you are not sure where to put. Drop it here; it will be sorted during content preparation.",
+      "examples": ["a file you found but have not classified", "a screenshot with no context yet", "a zip of mixed documents"],
+      "template": "resource-note.md"
+    },
+    {
+      "path": "01-personal-profile",
+      "title": "Personal profile",
+      "purpose": "Who you are professionally: biography drafts, positioning, interests, career objectives, philosophy.",
+      "examples": ["a filled-in profile.md", "an old bio you like or dislike (say which in a note)"],
+      "template": "profile.md"
+    },
+    {
+      "path": "02-photographs",
+      "title": "Photographs",
+      "purpose": "Photos of you that could be used on the site, including candidates for the homepage portrait. Nothing here is published automatically.",
+      "examples": ["portrait candidates (full resolution originals)", "event or speaking photos", "work-in-progress photos"],
+      "template": "photo-guidance.md"
+    },
+    {
+      "path": "03-resumes-and-cvs",
+      "title": "Resumes and CVs",
+      "purpose": "Every version of your CV/resume, old and current. Name files with the date, e.g. 2026-11-cv-ai-engineering.pdf.",
+      "examples": ["current CV (PDF and the editable original)", "older CVs (useful for dates and history)"],
+      "template": null
+    },
+    {
+      "path": "04-certificates",
+      "title": "Certificates",
+      "purpose": "Certificate PDFs/images plus one filled-in certificate.md per certificate (or per program with its courses).",
+      "examples": ["IBM professional certificate PDF and its course certificates", "verification links in the .md file"],
+      "template": "certificate.md"
+    },
+    {
+      "path": "05-education",
+      "title": "Education",
+      "purpose": "Degrees, diplomas, programs, coursework lists and academic projects, with one education.md per program. Put transcripts containing ID or student numbers in 90-restricted instead.",
+      "examples": ["degree certificates", "programme descriptions", "list of relevant courses"],
+      "template": "education.md"
+    },
+    {
+      "path": "06-professional-experience",
+      "title": "Professional experience",
+      "purpose": "One experience.md per role: organization, dates, responsibilities, accomplishments, technical contributions.",
+      "examples": ["role descriptions", "reference letters you are happy to quote from (put signed contracts in 90-restricted)"],
+      "template": "experience.md"
+    },
+    {
+      "path": "07-projects",
+      "title": "Projects",
+      "purpose": "One subfolder per project. Flagships (AXIIS, FXIL) have their own folders. Only material that is safe to describe publicly, or clearly marked confidential in a note.",
+      "examples": ["project.md filled in", "screenshots", "public architecture notes", "demo videos"],
+      "template": "project.md",
+      "children": [
+        { "path": "07-projects/AXIIS", "title": "AXIIS", "purpose": "AXIIS material approved for public description. Keep internal specifications, keys, configs and private logs OUT of this folder.", "examples": ["project.md", "public screenshots"], "template": "project.md" },
+        { "path": "07-projects/FXIL", "title": "FXIL (FX Intelligence Lab)", "purpose": "FXIL material approved for public description. No credentials, broker details, raw licensed market data or unpublished results.", "examples": ["project.md", "methodology notes", "public charts"], "template": "project.md" },
+        { "path": "07-projects/other-projects", "title": "Other projects", "purpose": "One subfolder per other project (e.g. other-projects/aegistrace/).", "examples": ["project.md per project", "repository links", "screenshots"], "template": "project.md" }
+      ]
+    },
+    {
+      "path": "08-research",
+      "title": "Research",
+      "purpose": "Research projects, investigations, experiments, data analyses and findings. One research.md per research item.",
+      "examples": ["working papers", "experiment notes", "charts and figures"],
+      "template": "research.md"
+    },
+    {
+      "path": "09-publications",
+      "title": "Publications",
+      "purpose": "Articles, essays, tutorials, technical reports and papers, published or draft. One publication.md per item.",
+      "examples": ["drafts (Markdown, Word)", "links to already-published articles"],
+      "template": "publication.md"
+    },
+    {
+      "path": "10-achievements",
+      "title": "Achievements",
+      "purpose": "Awards, recognitions, milestones and significant contributions, with evidence where possible.",
+      "examples": ["award letters", "announcement links"],
+      "template": "achievement.md"
+    },
+    {
+      "path": "11-skills-and-training",
+      "title": "Skills and training",
+      "purpose": "Training not covered elsewhere, and any skill list you want considered. Skills on the site will be backed by evidence, not percentages.",
+      "examples": ["short courses", "workshops", "a list of tools you actually use"],
+      "template": null
+    },
+    {
+      "path": "12-social-and-professional-links",
+      "title": "Social and professional links",
+      "purpose": "Links to your profiles (LinkedIn, GitHub, others) and your LinkedIn data export.",
+      "examples": ["a filled-in links.md", "the ZIP from LinkedIn's 'get a copy of your data'"],
+      "template": "links.md"
+    },
+    {
+      "path": "13-contact-information",
+      "title": "Contact information",
+      "purpose": "How people may contact you. Every item is private unless you mark it public.",
+      "examples": ["a filled-in contact.md"],
+      "template": "contact.md"
+    },
+    {
+      "path": "14-design-references",
+      "title": "Design references",
+      "purpose": "Websites, screenshots, typography or colours you like or dislike, with a one-line note on why.",
+      "examples": ["screenshots of sites you admire", "a note on what to avoid"],
+      "template": null
+    },
+    {
+      "path": "15-media-and-demonstrations",
+      "title": "Media and demonstrations",
+      "purpose": "Videos, recordings, talks, interviews and demo captures not tied to a single project.",
+      "examples": ["conference talk recording", "screen recordings"],
+      "template": null
+    },
+    {
+      "path": "16-future-initiatives",
+      "title": "Future initiatives",
+      "purpose": "Ideas, ambitions and planned projects you may want on the 'Now' and 'Future direction' pages.",
+      "examples": ["a short note per idea, marked public or private"],
+      "template": "resource-note.md"
+    },
+    {
+      "path": "17-additional-materials",
+      "title": "Additional materials",
+      "purpose": "Anything relevant that fits nowhere else.",
+      "examples": ["recommendation letters", "press mentions"],
+      "template": "resource-note.md"
+    },
+    {
+      "path": "90-restricted",
+      "title": "Restricted (never read by AI agents)",
+      "purpose": "Sensitive documents kept only for your own reference: ID documents, passports, contracts, documents showing ID or student numbers, bank or tax documents. AI agents are instructed never to open this folder and all tooling skips it.",
+      "examples": ["national ID scan", "signed employment contract", "transcript showing a student number"],
+      "template": null
+    }
+  ]
+}

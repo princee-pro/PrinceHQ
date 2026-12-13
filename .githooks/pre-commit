@@ -1,0 +1,116 @@
+#!/bin/sh
+# PrinceHQ privacy guard (pre-commit hook).
+#
+# Blocks commits that would put private material, secrets, or personal
+# documents/media into Git. Enable it once per clone, from the repo root:
+#     git config core.hooksPath .githooks
+#
+# Never bypass it with --no-verify. If it blocks something that should be
+# committed, change the allowlist below through a reviewed task.
+# Note: write example connection strings without credentials
+# (e.g. DATABASE_URL= left empty in .env.example); credential-shaped URLs
+# are blocked on purpose.
+
+guard_tmp=$(mktemp -d) || exit 1
+trap 'rm -f "$guard_tmp/violations" "$guard_tmp/staged-paths" "$guard_tmp/paths"; rmdir "$guard_tmp"' 0
+violations=$guard_tmp/violations
+staged_paths=$guard_tmp/staged-paths
+: > "$violations" || exit 1
+
+# Approved locations for publishable binary assets. Keep this list short.
+is_allowlisted_asset() {
+  case "$1" in
+    apps/*/public/*|docs/assets/*|packages/*/assets/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+check_staged_paths() {
+  if ! git -c core.quotePath=false diff --cached --name-only -z --diff-filter=ACMRT > "$staged_paths" ||
+     ! newline_count=$(LC_ALL=C wc -l < "$staged_paths"); then
+    printf '%s\n' 'cannot read staged paths' >> "$violations"
+    return
+  fi
+  # In the raw list, newline bytes can only come from a path, not a separator.
+  if [ "$newline_count" -ne 0 ]; then
+    printf '%s\n' 'path contains a control character' >> "$violations"
+    return
+  fi
+  if ! LC_ALL=C tr '\000' '\n' < "$staged_paths" > "$guard_tmp/paths"; then
+    printf '%s\n' 'cannot read staged paths' >> "$violations"
+    return
+  fi
+
+  max_bytes=5242880   # 5 MB
+  # Match ASCII controls and the UTF-8 encodings of U+0080 through U+009F.
+  utf8_controls=$(printf '\302[\200-\237]')
+  while IFS= read -r path; do
+    if printf '%s\n' "$path" | LC_ALL=C grep -Eq -e '[[:cntrl:]]' -e "$utf8_controls"; then
+      printf '%s\n' 'path contains a control character' >> "$violations"
+      continue
+    fi
+    lower=$(printf '%s' "$path" | LC_ALL=C tr '[:upper:]' '[:lower:]')
+    base=${lower##*/}
+
+    case "$lower" in
+      *owner-resources*|*content-workbench*|*90-restricted*|private/*|*/private/*|*.private.*)
+        printf 'private path: %s\n' "$path" >> "$violations" ;;
+    esac
+
+    case "$base" in
+      .env.example) : ;;
+      .env|.env.*|*.pem|*.key|*.p12|*.pfx|*.keystore|id_rsa*|id_ed25519*|credentials*.json|service-account*.json|.npmrc|.dev.vars*)
+        printf 'secret-like file: %s\n' "$path" >> "$violations" ;;
+    esac
+
+    case "$lower" in
+      *.jpg|*.jpeg|*.png|*.heic|*.heif|*.webp|*.avif|*.gif|*.tif|*.tiff|*.bmp|*.pdf|*.doc|*.docx|*.xls|*.xlsx|*.ppt|*.pptx|*.odt|*.mp4|*.mov|*.avi|*.mkv|*.mp3|*.wav|*.zip|*.7z|*.rar)
+        if ! is_allowlisted_asset "$path"; then
+          printf 'document/media file outside approved asset folders: %s\n' "$path" >> "$violations"
+        fi ;;
+    esac
+
+    # Measure the staged blob, not the working-tree file (ADR-0008 R1).
+    if ! size=$(git cat-file -s ":$path" 2>/dev/null); then
+      size=
+    fi
+    case "$size" in
+      ''|*[!0123456789]*)
+        printf 'cannot determine staged size: %s\n' "$path" >> "$violations" ;;
+      *)
+        if [ "$size" -gt "$max_bytes" ]; then
+          printf 'file larger than 5 MB: %s (%s bytes)\n' "$path" "$size" >> "$violations"
+        fi ;;
+    esac
+  done < "$guard_tmp/paths"
+}
+
+check_staged_paths || exit 1
+
+# Scan the added lines of the staged diff for secret-shaped strings.
+if git diff --cached -U0 --diff-filter=ACMRT | grep '^+' | grep -E -q \
+  -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' \
+  -e 'AKIA[0-9A-Z]{16}' \
+  -e 'sk-ant-[A-Za-z0-9_-]{20,}' \
+  -e 'sk-(proj-)?[A-Za-z0-9_-]{32,}' \
+  -e 'ghp_[A-Za-z0-9]{36}' \
+  -e 'github_pat_[A-Za-z0-9_]{40,}' \
+  -e 'xox[abpr]-[A-Za-z0-9-]{10,}' \
+  -e 'postgres(ql)?://[^:@/ ]+:[^@/ ]+@'; then
+  echo "staged lines contain a secret-shaped string or a credential URL" >> "$violations"
+fi
+
+# Deeper scan when gitleaks is installed (optional).
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks protect --staged --no-banner >/dev/null 2>&1; then
+    echo "gitleaks reported a potential secret (run: gitleaks protect --staged -v)" >> "$violations"
+  fi
+fi
+
+if [ -s "$violations" ]; then
+  echo "PRINCEHQ PRIVACY GUARD: commit blocked." >&2
+  sed 's/^/  - /' "$violations" >&2
+  echo "Unstage the file(s) above (git restore --staged <file>)." >&2
+  exit 1
+fi
+exit 0

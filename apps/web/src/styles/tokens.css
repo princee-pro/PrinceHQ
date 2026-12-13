@@ -1,0 +1,78 @@
+/*
+ * Strata design tokens (ADR-0007, design/design-system-approach.md).
+ * The only source of visual values. Components consume these custom
+ * properties and never use raw colours, sizes or durations.
+ */
+@layer tokens {
+  :root {
+    /* Base colours */
+    --color-ink: #0e0f0f;
+    --color-paper: #f3efe7;
+    --color-text-on-ink: #ece8e1;
+    --color-muted: #a29c92;
+    --color-line: #2a2d30;
+
+    /* Signal colour */
+    --color-accent: #7b93ff;
+
+    /* AXIIS sub-brand ("Signal Console"), used only inside its flagship environment */
+    --color-axiis-surface: #0a0a0f;
+    --color-axiis-accent: #9f99ff;
+
+    /* Radii */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+
+    /* Spacing scale (4 px base) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+    --space-9: 96px;
+    --space-10: 128px;
+
+    /* Font families (variables are set by next/font in the frontend layout) */
+    --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+    --font-serif-italic: var(--font-newsreader), Georgia, serif;
+
+    /* Type scale: 88 px display, 48 px section titles, 17 to 19 px body */
+    --font-size-display: clamp(48px, 8vw, 88px);
+    --font-size-section: clamp(32px, 5vw, 48px);
+    --font-size-title: 24px;
+    --font-size-body: clamp(17px, 0.25vw + 16px, 19px);
+    --font-size-small: 15px;
+    --font-size-label: 12px;
+
+    --line-height-display: 1.02;
+    --line-height-heading: 1.15;
+    --line-height-body: 1.6;
+
+    --letter-spacing-display: -0.03em;
+    --letter-spacing-label: 0.08em;
+
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+
+    /* Layout */
+    --measure: 68ch;
+    --container-max: 1200px;
+    --rule-width: 1px;
+
+    /* Motion: opacity and transform only (ADR-0008 R11) */
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-fast: 0ms;
+      --duration-base: 0ms;
+    }
+  }
+}

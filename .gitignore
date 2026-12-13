@@ -1,0 +1,82 @@
+# PrinceHQ: Git ignore rules
+# The private folders (owner-resources, content-workbench) live OUTSIDE this
+# repository, one level up. The rules below are a second line of defense in
+# case anything private is ever copied or moved inside the repository.
+
+# --- Private material: never versioned ---------------------------------------
+owner-resources/
+content-workbench/
+**/90-restricted/
+private/
+*.private.*
+
+# --- Secrets and credentials -------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+.npmrc
+.dev.vars
+.dev.vars.*
+
+# --- Database dumps, backups, local data -------------------------------------
+# (Plain *.sql is NOT ignored: migrations may be SQL. Dumps use the names below.)
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+backups/
+dumps/
+/media/
+/uploads/
+# Payload uploads on local disk (P1-01). Media never enters Git.
+apps/web/media/
+
+# --- Dependencies and build output -------------------------------------------
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+.open-next/
+.wrangler/
+.vercel/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Test and quality artifacts ----------------------------------------------
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+
+# --- Agent and editor local state --------------------------------------------
+.scratch/
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
+.codex/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# --- Operating system and logs -----------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+npm-debug.log*
+pnpm-debug.log*

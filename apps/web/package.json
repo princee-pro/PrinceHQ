@@ -1,0 +1,49 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--no-deprecation next dev",
+    "build": "NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--no-deprecation next build",
+    "start": "NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--no-deprecation next start",
+    "lint": "eslint .",
+    "typecheck": "NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:int": "vitest run --project integration",
+    "check-env": "node scripts/check-env.mjs",
+    "seed": "NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "payload": "NODE_OPTIONS=--no-deprecation payload",
+    "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",
+    "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap"
+  },
+  "dependencies": {
+    "@fontsource/newsreader": "5.3.1",
+    "@payloadcms/db-postgres": "3.95.0",
+    "@payloadcms/next": "3.95.0",
+    "@payloadcms/richtext-lexical": "3.95.0",
+    "@payloadcms/ui": "3.95.0",
+    "geist": "1.9.2",
+    "graphql": "16.15.0",
+    "next": "16.5.1",
+    "payload": "3.95.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/pg": "8.20.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.1",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "pg": "8.20.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

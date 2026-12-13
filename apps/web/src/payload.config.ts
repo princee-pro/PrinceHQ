@@ -1,0 +1,63 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { LinkFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+
+import { Credentials } from './collections/Credentials'
+import { Education } from './collections/Education'
+import { Experience } from './collections/Experience'
+import { Media } from './collections/Media'
+import { Organizations } from './collections/Organizations'
+import { Projects } from './collections/Projects'
+import { Skills } from './collections/Skills'
+import { Users } from './collections/Users'
+import { Profile } from './globals/Profile'
+import { SiteSettings } from './globals/SiteSettings'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+const isProduction = process.env.NODE_ENV === 'production'
+
+// Connection rule (P1-01 task B4, docs/engineering/local-development.md):
+// local development, schema push and migrations use the direct connection
+// (DATABASE_URL_UNPOOLED). Only the deployed runtime (NODE_ENV=production,
+// which includes `next build` and `next start`) uses the pooled DATABASE_URL.
+const connectionString = isProduction ? process.env.DATABASE_URL : process.env.DATABASE_URL_UNPOOLED
+
+// Rich text offers no upload, relationship or block nodes and no internal
+// links, so the body of a public record cannot embed a private one.
+// (The public-data module re-checks stored JSON anyway.)
+const EXCLUDED_FEATURES = new Set(['upload', 'relationship', 'blocks', 'inlineBlocks', 'link'])
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: { baseDir: path.resolve(dirname) },
+  },
+  collections: [Users, Media, Organizations, Skills, Projects, Credentials, Education, Experience],
+  globals: [Profile, SiteSettings],
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [
+      ...defaultFeatures.filter((feature) => !EXCLUDED_FEATURES.has(feature.key)),
+      LinkFeature({ enabledCollections: [] }),
+    ],
+  }),
+  secret: process.env.PAYLOAD_SECRET ?? '',
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  // ADR-0008 R4: GraphQL stays disabled until there is a need for it.
+  graphQL: { disable: true },
+  db: postgresAdapter({
+    pool: { connectionString },
+    // Integration tests set PAYLOAD_DB_SCHEMA to a throwaway schema; everything
+    // else uses "public".
+    schemaName: process.env.PAYLOAD_DB_SCHEMA || undefined,
+    // Schema push only outside production. Production uses migrations.
+    push: !isProduction,
+    migrationDir: path.resolve(dirname, 'migrations'),
+  }),
+  sharp,
+  // No usage data leaves the machine (AGENTS.md rule 5).
+  telemetry: false,
+})

@@ -1,0 +1,20 @@
+import type { CollectionConfig } from 'payload'
+
+import { contentAccess } from '@/access'
+import { type RevalidationTarget, revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
+
+// What every content collection gets (P1-01 task, section E): drafts and
+// versions (20 per document), the published-and-public read rule, and
+// revalidation of the public routes that may show it (section H).
+export function contentCollectionDefaults(
+  targetsFor: (doc: Record<string, unknown>) => RevalidationTarget[],
+): Pick<CollectionConfig, 'access' | 'versions' | 'hooks'> {
+  return {
+    access: contentAccess,
+    versions: { drafts: true, maxPerDoc: 20 },
+    hooks: {
+      afterChange: [revalidateAfterChange(targetsFor)],
+      afterDelete: [revalidateAfterDelete(targetsFor)],
+    },
+  }
+}
