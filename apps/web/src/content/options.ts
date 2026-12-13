@@ -49,6 +49,97 @@ export const DISCIPLINES: Option[] = [
   { label: 'Research and emerging technology', value: 'research' },
 ]
 
+// P2-01: the museum. Where a project hangs.
+export const GALLERIES: Option[] = [
+  { label: 'Flagship gallery', value: 'flagship' },
+  { label: 'Collections', value: 'collection' },
+  { label: 'Laboratory', value: 'laboratory' },
+]
+
+export const LAB_STATUSES: Option[] = [
+  { label: 'Idea', value: 'idea' },
+  { label: 'Experiment', value: 'experiment' },
+  { label: 'Paused', value: 'paused' },
+]
+
+export const LINK_KINDS: Option[] = [
+  { label: 'Repository', value: 'repository' },
+  { label: 'Live', value: 'live' },
+  { label: 'Documentation', value: 'documentation' },
+]
+
+export const ENGAGEMENT_TYPES: Option[] = [
+  { label: 'Employment, full-time', value: 'employment-full-time' },
+  { label: 'Employment, part-time', value: 'employment-part-time' },
+  { label: 'Contract or freelance', value: 'contract-freelance' },
+  { label: 'Internship', value: 'internship' },
+  { label: 'Programme or simulation', value: 'programme-simulation' },
+  { label: 'Self-directed project', value: 'self-directed' },
+]
+
+export const WORK_MODES: Option[] = [
+  { label: 'Remote', value: 'remote' },
+  { label: 'On-site', value: 'on-site' },
+  { label: 'Hybrid', value: 'hybrid' },
+]
+
+export const PERIOD_PRECISIONS: Option[] = [
+  { label: 'Month', value: 'month' },
+  { label: 'Year', value: 'year' },
+]
+
+export const EDUCATION_LEVELS: Option[] = [
+  { label: 'Secondary', value: 'secondary' },
+  { label: 'Bachelor', value: 'bachelor' },
+  { label: 'Other', value: 'other' },
+]
+
+export const STAGE_STATUSES: Option[] = [
+  { label: 'Done', value: 'done' },
+  { label: 'In progress', value: 'in-progress' },
+  { label: 'Planned', value: 'planned' },
+  { label: 'Not authorised', value: 'not-authorised' },
+]
+
+export const EVIDENCE_KINDS: Option[] = [
+  { label: 'Repository', value: 'repository' },
+  { label: 'Document', value: 'document' },
+  { label: 'Verification page', value: 'verification' },
+  { label: 'Decision record', value: 'decision-record' },
+]
+
+export const INQUIRY_TYPES: Option[] = [
+  { label: 'A collaboration', value: 'collaboration' },
+  { label: 'A role or engagement', value: 'role' },
+  { label: 'A question about the work', value: 'question' },
+  { label: 'Something else', value: 'other' },
+]
+
+export const DECISION_STATUSES: Option[] = [
+  { label: 'Proposed', value: 'proposed' },
+  { label: 'Accepted', value: 'accepted' },
+  { label: 'Superseded', value: 'superseded' },
+]
+
+export const PROFILE_PLACEMENTS: Option[] = [
+  { label: 'Header', value: 'header' },
+  { label: 'Footer', value: 'footer' },
+  { label: 'Correspondence', value: 'contact' },
+]
+
+export const LANGUAGE_LEVELS: Option[] = [
+  { label: 'Native', value: 'native' },
+  { label: 'Fluent', value: 'fluent' },
+  { label: 'Professional working', value: 'professional' },
+  { label: 'Conversational', value: 'conversational' },
+  { label: 'Elementary', value: 'elementary' },
+]
+
+export const NOTE_KINDS: Option[] = [
+  { label: 'Essay', value: 'essay' },
+  { label: 'Note', value: 'note' },
+]
+
 export function labelFor(options: Option[], value: string | null | undefined): string {
   return options.find((option) => option.value === value)?.label ?? ''
 }

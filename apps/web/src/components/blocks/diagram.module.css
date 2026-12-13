@@ -1,0 +1,129 @@
+.diagram {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.canvas {
+  padding: var(--space-4);
+  border: var(--rule-width) solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.edges path {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 1.25;
+}
+
+.arrow {
+  fill: var(--color-muted);
+}
+
+.node rect {
+  fill: var(--color-ink);
+  stroke: var(--color-muted);
+  stroke-width: 1;
+}
+
+.node text {
+  fill: var(--color-text-on-ink);
+}
+
+.edgeLabels text {
+  fill: var(--color-muted);
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: var(--color-ink);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Group colours: tokens, plus mixes of tokens. */
+.group0 {
+  --group-colour: var(--color-accent);
+}
+
+.group1 {
+  --group-colour: var(--color-paper);
+}
+
+.group2 {
+  --group-colour: color-mix(in srgb, var(--color-accent) 55%, var(--color-paper));
+}
+
+.group3 {
+  --group-colour: var(--color-muted);
+}
+
+.node.group0 rect,
+.node.group1 rect,
+.node.group2 rect,
+.node.group3 rect {
+  fill: color-mix(in srgb, var(--group-colour) 12%, var(--color-ink));
+  stroke: var(--group-colour);
+}
+
+.caption {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend li::before {
+  content: '';
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--rule-width) solid var(--group-colour);
+  background: color-mix(in srgb, var(--group-colour) 25%, transparent);
+}
+
+.alternative {
+  font-size: var(--font-size-small);
+}
+
+.alternative summary {
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.alternative h3 {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-small);
+}
+
+.alternative ul {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding-left: var(--space-5);
+  list-style: square;
+}
+
+.muted {
+  color: var(--color-muted);
+}

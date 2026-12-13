@@ -1,13 +1,21 @@
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vitest/config'
 
 const fromHere = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url))
 
+// Same switch as the "@exhibits-entry" path in tsconfig.json: the P2-02
+// exhibits module when it exists, the fallback otherwise.
+const exhibitsEntry = existsSync(fromHere('./src/exhibits/index.ts'))
+  ? fromHere('./src/exhibits/index.ts')
+  : fromHere('./src/server/exhibits-fallback.ts')
+
 export default defineConfig({
   resolve: {
     alias: [
       { find: '@payload-config', replacement: fromHere('./src/payload.config.ts') },
+      { find: '@exhibits-entry', replacement: exhibitsEntry },
       { find: /^@\/(.*)$/, replacement: `${fromHere('./src')}/$1` },
       // 'server-only' throws outside Next.js's react-server environment; the
       // tests import server-only modules on purpose.

@@ -50,6 +50,7 @@ beforeAll(async () => {
     title: `Test ${slug}`,
     slug,
     tier: 'flagship' as const,
+    gallery: 'flagship' as const,
     status: 'prototype' as const,
     verification: 'unverified' as const,
     ...extra,

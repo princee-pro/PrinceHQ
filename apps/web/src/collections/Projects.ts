@@ -1,20 +1,40 @@
 import type { CollectionConfig } from 'payload'
 
-import { PROJECT_STATUSES, PROJECT_TIERS } from '@/content/options'
-import { contentFields, slugField } from '@/fields/content'
+import { blocksField } from '@/blocks/exhibit-blocks'
+import { DISCIPLINES, GALLERIES, LAB_STATUSES, LINK_KINDS, PROJECT_STATUSES, PROJECT_TIERS } from '@/content/options'
+import { contentFields, periodField, slugField } from '@/fields/content'
+import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'tier', 'status', 'visibility', '_status'] },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', 'gallery', 'status', 'visibility', '_status'] },
+  // A project appears in several wings (galleries, record, archive, search),
+  // so the whole public layout is revalidated, plus its own exhibit page.
   ...contentCollectionDefaults((doc) => [
+    ...EVERY_PUBLIC_ROUTE,
     { path: '/' },
     ...(typeof doc.slug === 'string' && doc.slug !== '' ? [{ path: `/work/${doc.slug}` }] : []),
   ]),
   fields: [
     { name: 'title', type: 'text', required: true },
     slugField(),
+    {
+      name: 'gallery',
+      type: 'select',
+      required: true,
+      defaultValue: 'collection',
+      index: true,
+      options: GALLERIES,
+      admin: { position: 'sidebar', description: 'Where the project hangs in the museum.' },
+    },
+    {
+      name: 'labStatus',
+      type: 'select',
+      options: LAB_STATUSES,
+      admin: { position: 'sidebar', condition: (data) => data?.gallery === 'laboratory' },
+    },
     { name: 'tier', type: 'select', required: true, defaultValue: 'standard', options: PROJECT_TIERS },
     // enumName: Payload would name this enum like the drafts field "_status" and collide.
     {
@@ -25,11 +45,31 @@ export const Projects: CollectionConfig = {
       defaultValue: 'concept',
       options: PROJECT_STATUSES,
     },
+    { name: 'discipline', type: 'select', hasMany: true, options: DISCIPLINES },
+    { name: 'role', type: 'text', admin: { description: "The owner's role in the project." } },
+    periodField(),
     { name: 'summary', type: 'textarea' },
     { name: 'body', type: 'richText' },
     { name: 'cover', type: 'upload', relationTo: 'media' },
     { name: 'skills', type: 'relationship', relationTo: 'skills', hasMany: true },
+    {
+      name: 'stack',
+      type: 'relationship',
+      relationTo: 'skills',
+      hasMany: true,
+      admin: { description: 'Technologies used. "Skills" holds the capabilities the project evidences.' },
+    },
     { name: 'organizations', type: 'relationship', relationTo: 'organizations', hasMany: true },
+    {
+      name: 'links',
+      type: 'array',
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'url', type: 'text', required: true },
+        { name: 'kind', type: 'select', required: true, defaultValue: 'documentation', options: LINK_KINDS },
+      ],
+    },
+    blocksField(),
     ...contentFields,
   ],
 }

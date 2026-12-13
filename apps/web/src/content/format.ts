@@ -1,0 +1,72 @@
+// Formatting for the public pages. Plain functions: no Payload or Next.js
+// imports. Dates are formatted in UTC, so a stored date never shifts a month
+// with the server's time zone.
+
+export type Precision = 'month' | 'year'
+export type Period = { start: string; end: string | null; precision: Precision }
+
+const MONTH_YEAR = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const DAY_MONTH_YEAR = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+function parse(iso: string): Date | null {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+export function yearOf(iso: string): number | null {
+  return parse(iso)?.getUTCFullYear() ?? null
+}
+
+/** "March 2024", or "2024" with year precision. */
+export function formatDate(iso: string, precision: Precision = 'month'): string {
+  const date = parse(iso)
+  if (!date) return ''
+  return precision === 'year' ? String(date.getUTCFullYear()) : MONTH_YEAR.format(date)
+}
+
+/** "4 March 2024": for completion dates. */
+export function formatDay(iso: string): string {
+  const date = parse(iso)
+  return date ? DAY_MONTH_YEAR.format(date) : ''
+}
+
+/** "March 2023 – present", "2021 – 2023", or a single date when start and end match. */
+export function formatPeriod(period: Period): string {
+  const start = formatDate(period.start, period.precision)
+  if (period.end === null) return `${start} – present`
+  const end = formatDate(period.end, period.precision)
+  return start === end ? start : `${start} – ${end}`
+}
+
+/** ISO date (YYYY-MM-DD or YYYY-MM) for a <time dateTime> attribute. */
+export function machineDate(iso: string, precision: Precision = 'month'): string {
+  const date = parse(iso)
+  if (!date) return ''
+  const year = String(date.getUTCFullYear())
+  return precision === 'year' ? year : `${year}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
+}
+
+const MINOR_WORDS = new Set(['of', 'the', 'and', 'for', 'in', 'at', 'a', 'an', '&'])
+
+/** Up to two initials for a monogram: "Example Lab" -> "EL". */
+export function initials(name: string): string {
+  const words = name
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/[\s\-–—/]+/)
+    .filter((word) => word !== '' && !MINOR_WORDS.has(word.toLowerCase()))
+  const letters = words.map((word) => word.match(/\p{L}|\p{N}/u)?.[0] ?? '').filter(Boolean)
+  return (letters.slice(0, 2).join('') || '·').toUpperCase()
+}
+
+/** "1 exhibit", "3 exhibits". */
+export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`
+}
+
+/** Paragraphs of a plain-text field, split on blank lines. */
+export function paragraphs(value: string | null | undefined): string[] {
+  return (value ?? '')
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+}

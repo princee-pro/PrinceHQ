@@ -1,0 +1,11 @@
+.main {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.organisation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}

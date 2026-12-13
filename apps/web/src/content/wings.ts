@@ -1,0 +1,59 @@
+// The museum's wings (P2-01 section 1). Plain data shared by the Wings global
+// (admin) and the public pages: no Payload or Next.js imports.
+
+export type WingKey =
+  | 'work'
+  | 'collections'
+  | 'laboratory'
+  | 'archive'
+  | 'record'
+  | 'writing'
+  | 'about'
+  | 'colophon'
+  | 'correspondence'
+  | 'ask'
+
+export type Wing = {
+  key: WingKey
+  path: string
+  /** The wing's name, as the floor plan and the depth ruler show it. */
+  name: string
+  /** The short label used in the header navigation. */
+  nav: string
+  /** The label shown when the owner has not written one in the Wings global. */
+  defaultLabel: string
+  /** What the wing holds, shown on the floor plan when the owner has not written an intro. */
+  holds: string
+}
+
+export const WINGS: readonly Wing[] = [
+  { key: 'work', path: '/work', name: 'Flagship galleries', nav: 'Work', defaultLabel: 'Wing A · Flagships', holds: 'The flagship projects, each a full exhibit.' },
+  { key: 'collections', path: '/collections', name: 'Collections', nav: 'Collections', defaultLabel: 'Wing B · Cabinets', holds: 'Further projects, filed by discipline and status.' },
+  { key: 'laboratory', path: '/laboratory', name: 'Laboratory', nav: 'Laboratory', defaultLabel: 'Wing C · Experiments', holds: 'Concepts and experiments: ideas, trials and paused work.' },
+  { key: 'archive', path: '/archive', name: 'Archive of credentials', nav: 'Archive', defaultLabel: 'Wing D · Credentials', holds: 'Credentials with their issuers, dates and verification links.' },
+  { key: 'record', path: '/record', name: 'The Record', nav: 'Record', defaultLabel: 'Wing E · Timeline', holds: 'Education, work, credentials and projects on one timeline.' },
+  { key: 'writing', path: '/writing', name: 'Writing', nav: 'Writing', defaultLabel: 'Wing F · Essays and notes', holds: 'Essays and notes.' },
+  { key: 'about', path: '/about', name: 'The Maker', nav: 'About', defaultLabel: 'Room G · The maker', holds: 'Who keeps this museum.' },
+  { key: 'colophon', path: '/colophon', name: 'Colophon', nav: 'Colophon', defaultLabel: 'Room H · How it is built', holds: 'How the site is built: the team, the rules and the decision records.' },
+  {
+    key: 'correspondence',
+    path: '/correspondence',
+    name: 'Correspondence',
+    nav: 'Correspondence',
+    defaultLabel: 'Desk I · Correspondence',
+    holds: 'How to get in touch.',
+  },
+  { key: 'ask', path: '/ask', name: 'Ask the record', nav: 'Ask', defaultLabel: 'Desk J · Search', holds: 'Search across everything published here.' },
+]
+
+/** Wings in the header navigation. The rest are linked from the footer and the floor plan. */
+export const HEADER_WINGS: readonly WingKey[] = ['work', 'collections', 'laboratory', 'archive', 'record', 'writing', 'ask']
+
+/** Wings linked from the footer. */
+export const FOOTER_WINGS: readonly WingKey[] = ['about', 'colophon', 'correspondence']
+
+export function wing(key: WingKey): Wing {
+  const found = WINGS.find((candidate) => candidate.key === key)
+  if (!found) throw new Error(`unknown wing: ${key}`)
+  return found
+}

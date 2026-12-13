@@ -33,7 +33,9 @@ const publicCsp = [
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  // https://wa.me: POST /correspondence/whatsapp answers 303 to wa.me, and
+  // Chrome applies form-action to the redirect too (P2-01 section 10).
+  "form-action 'self' https://wa.me",
   "frame-ancestors 'none'",
 ].join('; ')
 

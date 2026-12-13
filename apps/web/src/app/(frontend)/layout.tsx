@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { getSiteSettings } from '@/server/public-data'
+import { ProfileLinks } from '@/components/museum'
+import { FOOTER_WINGS, HEADER_WINGS, wing } from '@/content/wings'
+import { getContactPublic, getProfiles, getSiteSettings } from '@/server/public-data'
 
 import { GeistMono, GeistSans, NewsreaderItalic } from './fonts'
 import '@/styles/tokens.css'
@@ -20,8 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const settings = await getSiteSettings()
+  const [settings, profiles, contact] = await Promise.all([getSiteSettings(), getProfiles(), getContactPublic()])
   const siteName = settings?.siteName ?? FALLBACK_SITE_NAME
+  const ownerName = settings?.ownerName ?? siteName
+  const year = new Date().getUTCFullYear()
 
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${NewsreaderItalic.variable}`}>
@@ -33,20 +37,46 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           <Link className={styles.siteName} href="/">
             {siteName}
           </Link>
-          <nav aria-label="Main">
+          <nav aria-label="Wings" className={styles.navWrap}>
             <ul className={styles.nav}>
-              <li>
-                <Link href="/record">Record</Link>
-              </li>
+              {HEADER_WINGS.map((key) => (
+                <li key={key}>
+                  <Link href={wing(key).path}>{wing(key).nav}</Link>
+                </li>
+              ))}
             </ul>
           </nav>
+          <ProfileLinks
+            label="Profiles"
+            links={profiles.filter((profile) => profile.placements.includes('header'))}
+          />
         </header>
         <main id="main" className={styles.main}>
           {children}
         </main>
         <footer className={styles.footer}>
-          <span>{siteName}</span>
-          {settings?.footerNote ? <span>{settings.footerNote}</span> : null}
+          <div className={styles.footerRow}>
+            <p>
+              © {year} {ownerName}. All rights reserved.
+              {contact.timezoneLabel ? <span className={styles.timezone}> {contact.timezoneLabel}</span> : null}
+            </p>
+            <nav aria-label="More rooms">
+              <ul className={styles.nav}>
+                {FOOTER_WINGS.map((key) => (
+                  <li key={key}>
+                    <Link href={wing(key).path}>{wing(key).nav}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+          <div className={styles.footerRow}>
+            <ProfileLinks
+              label="Profiles"
+              links={profiles.filter((profile) => profile.placements.includes('footer'))}
+            />
+            {settings?.footerNote ? <p>{settings.footerNote}</p> : null}
+          </div>
         </footer>
       </body>
     </html>

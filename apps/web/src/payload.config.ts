@@ -7,15 +7,22 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
 import { Credentials } from './collections/Credentials'
+import { DecisionRecords } from './collections/DecisionRecords'
 import { Education } from './collections/Education'
 import { Experience } from './collections/Experience'
+import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
+import { Notes } from './collections/Notes'
 import { Organizations } from './collections/Organizations'
 import { Projects } from './collections/Projects'
 import { Skills } from './collections/Skills'
 import { Users } from './collections/Users'
+import { About } from './globals/About'
+import { Contact } from './globals/Contact'
 import { Profile } from './globals/Profile'
+import { Profiles } from './globals/Profiles'
 import { SiteSettings } from './globals/SiteSettings'
+import { Wings } from './globals/Wings'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const isProduction = process.env.NODE_ENV === 'production'
@@ -36,8 +43,20 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Users, Media, Organizations, Skills, Projects, Credentials, Education, Experience],
-  globals: [Profile, SiteSettings],
+  collections: [
+    Users,
+    Media,
+    Organizations,
+    Skills,
+    Projects,
+    Credentials,
+    Education,
+    Experience,
+    Notes,
+    DecisionRecords,
+    Inquiries,
+  ],
+  globals: [Profile, SiteSettings, Wings, Contact, Profiles, About],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures.filter((feature) => !EXCLUDED_FEATURES.has(feature.key)),

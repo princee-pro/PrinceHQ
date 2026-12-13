@@ -15,6 +15,10 @@
     /* Signal colour */
     --color-accent: #7b93ff;
 
+    /* Print (the CV and any printed page): black on white, to save ink */
+    --color-print-paper: #ffffff;
+    --color-print-ink: #000000;
+
     /* AXIIS sub-brand ("Signal Console"), used only inside its flagship environment */
     --color-axiis-surface: #0a0a0f;
     --color-axiis-accent: #9f99ff;

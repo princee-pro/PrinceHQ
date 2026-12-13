@@ -1,0 +1,32 @@
+.study {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.stage {
+  overflow-x: auto;
+}
+
+.caption {
+  max-width: var(--measure);
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.placeholder {
+  display: grid;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.key {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-title);
+}
+
+.note {
+  max-width: 44ch;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}

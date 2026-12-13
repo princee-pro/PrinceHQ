@@ -1,0 +1,73 @@
+import type { ReactNode } from 'react'
+
+import type { PublicBlock } from '@/server/public-data'
+
+import { Diagram } from './Diagram'
+import { Evidence } from './Evidence'
+import styles from './exhibit-blocks.module.css'
+import { Figure } from './Figure'
+import { InterfaceStudy } from './InterfaceStudy'
+import { Metrics } from './Metrics'
+import { Narrative } from './Narrative'
+import { Pipeline } from './Pipeline'
+import { Principles } from './Principles'
+import { Specimen, type SpecimenFact } from './Specimen'
+import { Timeline } from './Timeline'
+
+export type { SpecimenFact }
+
+function renderBlock(block: PublicBlock, facts: SpecimenFact[]): ReactNode {
+  switch (block.type) {
+    case 'narrative':
+      return <Narrative block={block} />
+    case 'specimen':
+      return <Specimen block={block} facts={facts} />
+    case 'diagram':
+      return <Diagram block={block} />
+    case 'pipeline':
+      return <Pipeline block={block} />
+    case 'principles':
+      return <Principles block={block} />
+    case 'figure':
+      return <Figure block={block} />
+    case 'interfaceStudy':
+      return <InterfaceStudy block={block} />
+    case 'metrics':
+      return <Metrics block={block} />
+    case 'evidence':
+      return <Evidence block={block} />
+    case 'timeline':
+      return <Timeline block={block} />
+  }
+}
+
+/** Table-of-contents entries: every block with a heading. */
+export function tocEntries(blocks: PublicBlock[]): { id: string; label: string }[] {
+  return blocks.flatMap((block) => (block.heading ? [{ id: block.id, label: block.heading }] : []))
+}
+
+/**
+ * An exhibit, block by block. `facts` are the record's own metadata, shown by
+ * a specimen block (period, status, discipline, stack).
+ */
+export function ExhibitBlocks({ blocks, facts = [] }: { blocks: PublicBlock[]; facts?: SpecimenFact[] }) {
+  if (blocks.length === 0) return null
+  return (
+    <div className={styles.blocks}>
+      {blocks.map((block) =>
+        block.heading ? (
+          <section key={block.id} id={block.id} className={styles.block} aria-labelledby={`${block.id}-title`} data-reveal="">
+            <h2 id={`${block.id}-title`} className={styles.heading}>
+              {block.heading}
+            </h2>
+            {renderBlock(block, facts)}
+          </section>
+        ) : (
+          <div key={block.id} id={block.id} className={styles.block} data-reveal="">
+            {renderBlock(block, facts)}
+          </div>
+        ),
+      )}
+    </div>
+  )
+}
