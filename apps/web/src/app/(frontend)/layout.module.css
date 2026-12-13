@@ -85,7 +85,7 @@
 }
 
 .timezone::before {
-  content: '· ';
+  content: ' · ';
 }
 
 @media (min-width: 900px) {

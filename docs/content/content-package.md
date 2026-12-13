@@ -2,7 +2,7 @@
 
 **Status:** Implemented in P2-01. The validation is covered by unit tests; the writes are covered by integration tests (see the P2-01 report for which of them were run).
 
-A content package is how approved content (state 5 in `resource-pipeline.md`) reaches the CMS. The import turns a folder of JSON files into **private drafts**. It never publishes. The owner reviews each draft in the admin, sets its visibility and publishes it (state 6).
+A content package is how approved content (state 5 in `resource-pipeline.md`) reaches the CMS. The import turns a folder of JSON files into **drafts**: new records are private, existing records keep their visibility. It never publishes. The owner reviews each draft in the admin, sets its visibility and publishes it (state 6).
 
 ## 1. Running it
 
@@ -84,7 +84,7 @@ The whole package is checked first. If anything is wrong, nothing is written, an
 ## 4. What the import writes
 
 - **Upsert by collection and slug.** A slug that does not exist is created; one that exists is updated.
-- **Always a draft with visibility private.** A record that is already published keeps its published version untouched: the import only adds a new draft version, which the owner can review, compare and publish or discard. Publishing that draft makes the record private until the owner sets its visibility.
+- **Always a draft, never published.** A new record is created as a private draft. An existing record keeps its current visibility: the import never writes that field on an update. A record that is already published keeps its published version untouched; the import only adds a new draft version, which the owner can review, compare and publish or discard.
 - **Idempotent.** A record whose latest version already holds every value in the package is left alone and counted as unchanged. Running the same package twice writes nothing the second time.
 - **Globals** are written as drafts too (every global has drafts).
 - **Media** are uploaded as private Media documents. The Media collection re-encodes every upload, which strips EXIF, GPS and other metadata. A file whose name is already in Media is reused, not uploaded again.
@@ -101,4 +101,4 @@ The whole package is checked first. If anything is wrong, nothing is written, an
 | `apps/web/scripts/import-content.ts` | The command: arguments, output, exit codes |
 | `apps/web/src/import/content-package.ts` | The check (`checkContentPackage`) and the writes (`importContentPackage`) |
 | `apps/web/tests/unit/content-package.test.ts` | The check, against the real Payload config, without a database |
-| `apps/web/tests/integration/import.int.test.ts` | Dry run, private drafts, idempotence, refused metric, published records, media metadata |
+| `apps/web/tests/integration/import.int.test.ts` | Dry run, private drafts, idempotence, refused metric, published records keeping their visibility, media metadata |

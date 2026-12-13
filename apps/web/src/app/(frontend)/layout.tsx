@@ -58,7 +58,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           <div className={styles.footerRow}>
             <p>
               © {year} {ownerName}. All rights reserved.
-              {contact.timezoneLabel ? <span className={styles.timezone}> {contact.timezoneLabel}</span> : null}
+              {contact.timezoneLabel ? <span className={styles.timezone}>{contact.timezoneLabel}</span> : null}
             </p>
             <nav aria-label="More rooms">
               <ul className={styles.nav}>

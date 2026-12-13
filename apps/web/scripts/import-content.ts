@@ -6,7 +6,7 @@ import { getPayload } from 'payload'
 import { ContentPackageError, formatReport, importContentPackage } from '../src/import/content-package'
 
 // `pnpm import:content <folder> [--dry-run] [--verbose]` (repository root).
-// Imports a content package as private drafts; see
+// Imports a content package as drafts (new records private); see
 // docs/content/content-package.md. The folder is resolved against the
 // directory the command was typed in.
 

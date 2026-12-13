@@ -14,7 +14,7 @@ import { anonymousRest, quiet, startTestPayload, stopTestPayload } from './helpe
 // P2-01 sections 5 and 8: the content import. A dry run writes nothing; an
 // import creates private drafts only; a second import changes nothing; a
 // metric without a source stops the import; a published record only gains a
-// new draft version; media lose their metadata.
+// new draft version and keeps its visibility; media lose their metadata.
 const EXAMPLE = resolve(import.meta.dirname, '../../content-examples/demo-package')
 const EXIF_MARKER = 'IMPORT-EXIF-MARKER'
 
@@ -145,7 +145,7 @@ describe('the import command', () => {
     expect(await latest('projects', 'example-unsourced-metric')).toBeUndefined()
   })
 
-  it('a published record only gains a new private draft version', async () => {
+  it('a published record only gains a new draft version, which keeps its visibility', async () => {
     const current = await latest('projects', 'example-imported-cabinet')
     await payload.update({
       collection: 'projects',
@@ -169,10 +169,11 @@ describe('the import command', () => {
     // The published version is untouched and still public.
     const live = await getProjectBySlug('example-imported-cabinet')
     expect(live?.summary).toBe('A synthetic project imported from the example package.')
-    // The latest version is a private draft with the change.
+    // The latest version is a draft with the change. The import did not write
+    // visibility on this update, so the owner's "public" is kept.
     expect(await latest('projects', 'example-imported-cabinet')).toMatchObject({
       _status: 'draft',
-      visibility: 'private',
+      visibility: 'public',
       summary: 'A changed synthetic summary.',
     })
   })

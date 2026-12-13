@@ -136,11 +136,20 @@ function everyBlock() {
       credit: 'Seed data',
       reconstruction: true,
     },
+    // The P2-02 exhibits, shown through interfaceStudy blocks. The headings and
+    // captions are seed text; the exhibits themselves come from src/exhibits.
+    // Before P2-02 is merged, each shows its "in preparation" plate.
     {
       blockType: 'interfaceStudy' as const,
-      heading: 'Interface study (synthetic)',
-      exhibitKey: 'demo-console',
-      caption: 'A synthetic exhibit key. The placeholder shows until an exhibit with this key is installed.',
+      heading: 'Interface study: console (seed)',
+      exhibitKey: 'axiis-console',
+      caption: 'Seed data: an interfaceStudy block showing the axiis-console exhibit.',
+    },
+    {
+      blockType: 'interfaceStudy' as const,
+      heading: 'Interface study: pipeline (seed)',
+      exhibitKey: 'fxil-pipeline',
+      caption: 'Seed data: an interfaceStudy block showing the fxil-pipeline exhibit.',
     },
     {
       blockType: 'metrics' as const,

@@ -13,8 +13,10 @@ import { diagramGraphErrors, metricsWithoutSource } from '@/content/exhibit-rule
 // package first and writes nothing if anything is wrong. It then upserts
 // every record by collection and slug through the Local API.
 //
-// It never publishes: every write is a draft with visibility private, and a
-// published record only ever gains a new draft version. It prints counts,
+// It never publishes: every write is a draft, and a published record only
+// ever gains a new draft version. A new record is private; an existing record
+// keeps its current visibility (the import never writes that field on an
+// update, so an owner's choice survives a re-import). It prints counts,
 // and with --verbose the slugs; for globals it prints field names, never
 // values (the Contact global holds the private email and WhatsApp number).
 
@@ -45,7 +47,7 @@ type ImportableGlobal = (typeof IMPORTABLE_GLOBALS)[number]
 const FORBIDDEN_KEYS: Record<string, string> = {
   id: 'Payload assigns ids',
   _status: 'the import never publishes; it always writes drafts',
-  visibility: 'the import always writes visibility private; the owner changes it in the admin',
+  visibility: 'new records are private and existing ones keep theirs; the owner sets visibility in the admin',
   verification: 'verification is set by the owner in the admin',
   createdAt: 'Payload sets timestamps',
   updatedAt: 'Payload sets timestamps',
@@ -554,18 +556,24 @@ export async function importContentPackage(
     counts[outcome] += 1
     report.details.push(`${key}: ${dryRun ? `would be ${outcome}` : outcome}`)
     if (dryRun) continue
-    const write = { ...data, visibility: 'private', _status: 'draft' } as never
     // The Local API's overloads cannot be resolved for a union of slugs; the data was checked above.
+    // An update sends no visibility, so Payload keeps the record's current value; only a new record is private.
     const saved = current
       ? await payload.update({
           collection: record.collection,
           id: Number(current.id),
-          data: write,
+          data: { ...data, _status: 'draft' } as never,
           draft: true,
           overrideAccess: true,
           ...quiet,
         })
-      : await payload.create({ collection: record.collection, data: write, draft: true, overrideAccess: true, ...quiet })
+      : await payload.create({
+          collection: record.collection,
+          data: { ...data, visibility: 'private', _status: 'draft' } as never,
+          draft: true,
+          overrideAccess: true,
+          ...quiet,
+        })
     resolver.ids.set(key, Number((saved as { id: number }).id))
   }
 
@@ -598,7 +606,11 @@ export async function importContentPackage(
 export function formatReport(report: ImportReport, verbose: boolean): string {
   const line = (label: string, counts: ImportCounts) =>
     `  ${label.padEnd(18)} created ${counts.created}, updated ${counts.updated}, unchanged ${counts.unchanged}`
-  const lines = [report.dryRun ? 'Dry run: nothing was written.' : 'Import finished: drafts only, visibility private.']
+  const lines = [
+    report.dryRun
+      ? 'Dry run: nothing was written.'
+      : 'Import finished: drafts only; new records are private, existing records keep their visibility.',
+  ]
   for (const collection of IMPORTABLE_COLLECTIONS) {
     const counts = report.collections[collection]
     if (counts) lines.push(line(collection, counts))

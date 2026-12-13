@@ -44,6 +44,14 @@ export default defineConfig({
           hookTimeout: 600_000,
         },
       },
+      {
+        // The P2-02 flagship exhibits' own tests, so `pnpm test` runs them too.
+        extends: true,
+        test: {
+          name: 'exhibits',
+          include: ['src/exhibits/**/*.test.tsx'],
+        },
+      },
     ],
   },
 })

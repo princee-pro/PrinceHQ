@@ -62,7 +62,7 @@ All from the repository root, in PowerShell unless the row says otherwise.
 | `pnpm build` | Production build (includes TypeScript) | 40 to 75 s cold; peak about 1.4 GB |
 | `pnpm start` | Serves the last build on port 3000 | First response in about 2 s; about 90 MB idle |
 | `pnpm seed` | Synthetic demo content | About 1 min |
-| `pnpm import:content <folder>` (add `--dry-run`, `--verbose`) | Imports a content package as private drafts (`docs/content/content-package.md`) | Seconds for a small package |
+| `pnpm import:content <folder>` (add `--dry-run`, `--verbose`) | Imports a content package as drafts; new records are private, existing ones keep their visibility (`docs/content/content-package.md`) | Seconds for a small package |
 | `pnpm check-env` | Checks `apps\web\.env.local` | Instant |
 | `pnpm typecheck` / `pnpm lint` | `next typegen` with `tsc --noEmit` / ESLint | About 15 s each |
 | `pnpm test` | Unit and integration tests. Each integration file runs in its own `test_…` schema on the dev branch, created and dropped by the run | About 6 min |

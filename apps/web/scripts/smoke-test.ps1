@@ -140,7 +140,8 @@ if (-not $NoSeedChecks) {
   }
 
   # Owner decisions (P2-01 section 10) on the seeded pages.
-  $footer = $script:pages['/']
+  # React separates adjacent text pieces with <!-- --> in server HTML; compare the visible text.
+  $footer = $script:pages['/'] -replace '<!-- -->', ''
   Assert-Check ($footer -match '© \d{4} Demo Owner \(synthetic\)\. All rights reserved\.') 'footer: © <year> <ownerName>. All rights reserved.'
   Assert-Check ($footer.Contains('Example City · UTC+2 (synthetic)')) 'footer: timezone label'
   Assert-Check ($footer.Contains('Demo collaborations (synthetic)')) 'Atrium shows the openTo lines'

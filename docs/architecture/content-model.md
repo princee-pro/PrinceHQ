@@ -85,5 +85,5 @@ A **period** is `startDate`, `endDate` (empty while ongoing) and `periodPrecisio
 - Every migration is tested on a copy of the database before production. Rollback steps are written in the task report.
 
 ## Import and export
-- **Import:** approved content from `content-workbench/approved/` goes through a CLI that writes drafts, never published records. Implemented in P2-01 as `pnpm import:content <folder>`: private drafts only, upsert by slug, idempotent, see `docs/content/content-package.md`.
+- **Import:** approved content from `content-workbench/approved/` goes through a CLI that writes drafts, never published records. Implemented in P2-01 as `pnpm import:content <folder>`: drafts only (new records private, existing records keep their visibility), upsert by slug, idempotent, see `docs/content/content-package.md`.
 - **Export:** a full JSON, Markdown and media-manifest export is available from the control center (owner only) and runs nightly into backups.

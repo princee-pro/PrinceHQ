@@ -19,7 +19,7 @@
 ## Next work
 | Item | Status | Note |
 | --- | --- | --- |
-| P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | Blocked | `tasks/P2-01-museum-architecture.md`; branch `task/P2-01-museum`; `reports/P2-01-report.md`. Code, unit tests, typecheck and lint done. **Blocker:** `apps/web/.env.local` is missing in the worktree. **Unblocks it:** the owner copies it (`engineering/local-development.md` §2). Then the migration, seed, integration tests, build, smoke test and screenshots run. Reviewed by the lead architect (ADR-0012). |
+| P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | Implemented | `tasks/P2-01-museum-architecture.md`; branch `task/P2-01-museum`; `reports/P2-01-report.md`. P2-02's exhibits are merged into this branch on the owner's instruction, so one build checks both. Gates on the final tree: typecheck exit 0; lint 0 errors; `pnpm test` 199 of 199; build exit 0; smoke test 151 of 151 on port 3100; screenshots taken. Migration `p2_01_museum` created (additive), not yet applied with `payload migrate`. Awaiting independent verification. Reviewed by the lead architect (ADR-0012). |
 | P2-02: flagship exhibits. AXIIS interface study, FXIL research pipeline, PrinceHQ build ledger (Codex) | In progress | `tasks/P2-02-flagship-exhibits.md`; branch `task/P2-02-exhibits`. Writes only `apps/web/src/exhibits/**`. |
 | Owner: create the admin account | Planned | `engineering/local-development.md` §4 |
 | Owner: first inventory run on the real resources | Planned | `content/resource-pipeline.md` §2 |

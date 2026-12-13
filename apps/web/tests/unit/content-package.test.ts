@@ -18,10 +18,13 @@ let config: SanitizedConfig
 let root: string
 let counter = 0
 
+// Loading the real Payload config imports Payload, Lexical and the Postgres
+// adapter. On this laptop that can take longer than Vitest's 10-second
+// default hook timeout when the machine is busy, which skipped every test here once.
 beforeAll(async () => {
   config = await (await import('@payload-config')).default
   root = await mkdtemp(join(tmpdir(), 'content-package-'))
-})
+}, 60_000)
 
 afterAll(async () => {
   // Only the temporary folder this file created.
