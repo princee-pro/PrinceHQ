@@ -13,7 +13,7 @@
   margin-block-end: var(--space-4);
 }
 
-.caption h2 {
+.caption :is(h2, h3) {
   font-size: var(--font-size-title);
 }
 
@@ -106,7 +106,7 @@
 }
 
 .transcript dt,
-.transcript h3 {
+.transcript :is(h3, h4) {
   font-size: inherit;
   font-weight: var(--font-weight-medium);
 }

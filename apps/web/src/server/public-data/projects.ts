@@ -14,15 +14,14 @@ import {
   payloadClient,
   type PublicMedia,
   type PublicOrganization,
-  type PublicPeriod,
   type PublicSkill,
+  RECORD_ORDER,
   safeHref,
   SKILL_SELECT,
   SLUG_PATTERN,
   text,
   toMedia,
   toOrganization,
-  toPeriod,
   toSkills,
 } from './values'
 
@@ -36,7 +35,6 @@ export type PublicProjectCard = {
   tier: Project['tier']
   status: Project['status']
   discipline: string[]
-  period: PublicPeriod | null
   summary: string | null
   skills: PublicSkill[]
 }
@@ -61,9 +59,6 @@ const CARD_SELECT = {
   tier: true,
   status: true,
   discipline: true,
-  startDate: true,
-  endDate: true,
-  periodPrecision: true,
   summary: true,
   skills: true,
   ...ELIGIBILITY_FIELDS,
@@ -78,7 +73,6 @@ function toProjectCard(record: PublicRecord): PublicProjectCard {
     tier: record.tier as Project['tier'],
     status: record.status as Project['status'],
     discipline: Array.isArray(record.discipline) ? record.discipline.map(String) : [],
-    period: toPeriod(record),
     summary: text(record.summary),
     skills: toSkills(record.skills),
   }
@@ -93,7 +87,7 @@ function toLinks(value: unknown): PublicLink[] {
   })
 }
 
-/** Published, public projects of one gallery (or of every gallery), by title. */
+/** Published, public projects of one gallery (or of every gallery), by the owner's order, then title. */
 export async function listProjects(gallery?: Gallery): Promise<PublicProjectCard[]> {
   const payload = await payloadClient()
   const result = await payload.find({
@@ -102,7 +96,7 @@ export async function listProjects(gallery?: Gallery): Promise<PublicProjectCard
     depth: DEPTH,
     limit: LIST_LIMIT,
     pagination: false,
-    sort: 'title',
+    sort: [RECORD_ORDER, 'title'],
     ...(gallery ? { where: { gallery: { equals: gallery } } } : {}),
     select: CARD_SELECT,
     populate: { skills: SKILL_SELECT },
@@ -165,7 +159,7 @@ export async function listProjectsInFull(): Promise<PublicProject[]> {
     depth: DEPTH,
     limit: LIST_LIMIT,
     pagination: false,
-    sort: 'title',
+    sort: [RECORD_ORDER, 'title'],
     select: PROJECT_SELECT,
     populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT },
   })

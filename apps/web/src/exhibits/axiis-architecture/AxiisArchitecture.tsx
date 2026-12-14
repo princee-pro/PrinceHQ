@@ -1,12 +1,15 @@
 import { useId } from 'react'
 
+import { type ExhibitProps, headings } from '../heading'
+
 import { architecture, edges, layers, nodes } from './data'
 import styles from './architecture.module.css'
 
 const nodeWidth = 206
 const nodeHeight = 44
 
-export function AxiisArchitecture() {
+export function AxiisArchitecture({ headingLevel }: ExhibitProps = {}) {
+  const { Title, Sub } = headings(headingLevel)
   const id = useId()
   const heading = `${id}-heading`
   const caption = `${id}-caption`
@@ -16,7 +19,7 @@ export function AxiisArchitecture() {
   return (
     <figure className={styles.figure}>
       <figcaption className={styles.caption}>
-        <h2 id={heading}>{architecture.title}</h2>
+        <Title id={heading}>{architecture.title}</Title>
         <p id={caption}>{architecture.caption}</p>
       </figcaption>
       <div className={styles.scroll} role="region" aria-labelledby={heading}>
@@ -79,7 +82,7 @@ export function AxiisArchitecture() {
             </div>
           </dl>
           <div>
-            <h3>{architecture.connectionsTitle}</h3>
+            <Sub>{architecture.connectionsTitle}</Sub>
             <ul>
               {edges.map(({ from, to }) => (
                 <li key={`${from}-${to}`}>{`${nodes[from].label}${architecture.edgePreposition}${nodes[to].label}`}</li>

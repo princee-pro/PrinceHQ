@@ -1,19 +1,27 @@
 import type { CollectionConfig } from 'payload'
 
+import { ADMIN_GROUP } from '@/admin/groups'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { ENGAGEMENT_TYPES, WORK_MODES } from '@/content/options'
-import { contentFields, periodField, slugField } from '@/fields/content'
+import { contentFields, orderField, periodField, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
 
 export const Experience: CollectionConfig = {
   slug: 'experience',
-  admin: { useAsTitle: 'role', defaultColumns: ['role', 'organization', 'engagementType', 'visibility', '_status'] },
+  labels: { singular: 'Experience', plural: 'Experience' },
+  admin: {
+    group: ADMIN_GROUP.record,
+    description: 'Practice: roles and engagements. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.',
+    useAsTitle: 'role',
+    defaultColumns: ['role', 'organization', 'engagementType', 'order', 'visibility', '_status'],
+  },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'role', type: 'text', required: true },
     slugField({ required: false }),
+    orderField,
     { name: 'engagementType', type: 'select', options: ENGAGEMENT_TYPES },
     { name: 'organization', type: 'relationship', relationTo: 'organizations' },
     {

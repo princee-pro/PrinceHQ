@@ -37,6 +37,14 @@ export const EDUCATION_STATUSES: Option[] = [
   { label: 'Coursework completed', value: 'coursework-completed' },
   { label: 'Graduated', value: 'graduated' },
   { label: 'Discontinued', value: 'discontinued' },
+  // P2-03 (owner form 2): a school attended without completing there.
+  { label: 'Attended', value: 'attended' },
+]
+
+// P2-03: a skill is a capability; a tool is a technology or product. /about lists them apart.
+export const SKILL_KINDS: Option[] = [
+  { label: 'Skill', value: 'skill' },
+  { label: 'Tool', value: 'tool' },
 ]
 
 // The six umbrella disciplines (vision/03-stage-1-strategic-assessment.md §5).

@@ -1,6 +1,7 @@
 import type { Field, GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
+import { ADMIN_GROUP } from '@/admin/groups'
 import { WINGS } from '@/content/wings'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
@@ -40,6 +41,10 @@ const colophonExtras: Field[] = [
 
 export const Wings: GlobalConfig = {
   slug: 'wings',
+  admin: {
+    group: ADMIN_GROUP.museum,
+    description: "Each wing's specimen label and intro. Feeds the Atrium's floor plan and every wing's header.",
+  },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },

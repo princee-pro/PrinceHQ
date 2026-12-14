@@ -8,7 +8,7 @@ import type { ComponentType } from 'react'
 
 export const EXHIBIT_KEYS: readonly string[] = []
 
-export function getExhibit(key: string): ComponentType | null {
+export function getExhibit(key: string): ComponentType<{ headingLevel?: 2 | 3 }> | null {
   void key
   return null
 }

@@ -1,15 +1,21 @@
 import type { CollectionConfig } from 'payload'
 
+import { ADMIN_GROUP } from '@/admin/groups'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { DISCIPLINES, GALLERIES, LAB_STATUSES, LINK_KINDS, PROJECT_STATUSES, PROJECT_TIERS } from '@/content/options'
-import { contentFields, periodField, slugField } from '@/fields/content'
+import { contentFields, orderField, periodField, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'gallery', 'status', 'visibility', '_status'] },
+  admin: {
+    group: ADMIN_GROUP.exhibits,
+    description: 'Flagships, cabinets and experiments. Feeds /work, /collections, /laboratory, the Record and search.',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'gallery', 'status', 'order', 'visibility', '_status'],
+  },
   // A project appears in several wings (galleries, record, archive, search),
   // so the whole public layout is revalidated, plus its own exhibit page.
   ...contentCollectionDefaults((doc) => [
@@ -20,6 +26,7 @@ export const Projects: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true },
     slugField(),
+    orderField,
     {
       name: 'gallery',
       type: 'select',

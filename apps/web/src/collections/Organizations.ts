@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { ADMIN_GROUP } from '@/admin/groups'
 import { contentFields, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
@@ -7,7 +8,12 @@ import { contentCollectionDefaults } from './shared'
 
 export const Organizations: CollectionConfig = {
   slug: 'organizations',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'visibility', '_status'] },
+  admin: {
+    group: ADMIN_GROUP.record,
+    description: 'Schools, employers and issuers. Named on the public records that link to them, when public.',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'visibility', '_status'],
+  },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'name', type: 'text', required: true },

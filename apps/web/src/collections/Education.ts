@@ -1,18 +1,26 @@
 import type { CollectionConfig } from 'payload'
 
+import { ADMIN_GROUP } from '@/admin/groups'
 import { EDUCATION_LEVELS, EDUCATION_STATUSES } from '@/content/options'
-import { contentFields, periodField, slugField } from '@/fields/content'
+import { contentFields, orderField, periodField, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
 
 export const Education: CollectionConfig = {
   slug: 'education',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'level', 'status', 'visibility', '_status'] },
+  labels: { singular: 'Education', plural: 'Education' },
+  admin: {
+    group: ADMIN_GROUP.record,
+    description: 'Formation: schools and degrees. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'level', 'status', 'order', 'visibility', '_status'],
+  },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'title', type: 'text', required: true },
     slugField({ required: false }),
+    orderField,
     { name: 'level', type: 'select', options: EDUCATION_LEVELS },
     { name: 'programme', type: 'text' },
     { name: 'faculty', type: 'text' },

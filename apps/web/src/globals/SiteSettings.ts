@@ -1,10 +1,16 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
+import { ADMIN_GROUP } from '@/admin/groups'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
+  label: 'Site settings',
+  admin: {
+    group: ADMIN_GROUP.museum,
+    description: 'The site name, owner line, description and footer note. Feeds the header, the footer and page metadata.',
+  },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isLoggedIn, readPublicMedia } from '@/access'
+import { ADMIN_GROUP } from '@/admin/groups'
 import { visibilityField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE, isPublicMedia, revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
 
@@ -8,7 +9,11 @@ const everyRoute = () => EVERY_PUBLIC_ROUTE
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  admin: { useAsTitle: 'alt' },
+  admin: {
+    group: ADMIN_GROUP.system,
+    description: 'Uploaded images. Only files marked public can ever reach the site.',
+    useAsTitle: 'alt',
+  },
   access: {
     read: readPublicMedia,
     create: isLoggedIn,

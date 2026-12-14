@@ -48,7 +48,7 @@ export function tocEntries(blocks: PublicBlock[]): { id: string; label: string }
 
 /**
  * An exhibit, block by block. `facts` are the record's own metadata, shown by
- * a specimen block (period, status, discipline, stack).
+ * a specimen block (status, discipline, stack; never a period, ADR-0013).
  */
 export function ExhibitBlocks({ blocks, facts = [] }: { blocks: PublicBlock[]; facts?: SpecimenFact[] }) {
   if (blocks.length === 0) return null

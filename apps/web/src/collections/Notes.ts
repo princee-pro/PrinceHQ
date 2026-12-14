@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { ADMIN_GROUP } from '@/admin/groups'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { NOTE_KINDS } from '@/content/options'
 import { contentFields, slugField } from '@/fields/content'
@@ -10,7 +11,12 @@ import { contentCollectionDefaults } from './shared'
 // Essays and notes for the Writing wing (P2-01 section 2).
 export const Notes: CollectionConfig = {
   slug: 'notes',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'kind', 'publishedOn', 'visibility', '_status'] },
+  admin: {
+    group: ADMIN_GROUP.exhibits,
+    description: 'Essays and notes. Feeds /writing and search, with their publication dates.',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'kind', 'publishedOn', 'visibility', '_status'],
+  },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'title', type: 'text', required: true },

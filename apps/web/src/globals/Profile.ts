@@ -1,11 +1,16 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
+import { ADMIN_GROUP } from '@/admin/groups'
 import { internalFields, verificationField } from '@/fields/content'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 export const Profile: GlobalConfig = {
   slug: 'profile',
+  admin: {
+    group: ADMIN_GROUP.museum,
+    description: "The owner's name, positioning line, Now line and location. Feeds the Atrium, the CV and the About room.",
+  },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },

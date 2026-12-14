@@ -43,20 +43,22 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
   },
+  // In the order of the Control Room's navigation (P2-03 section 1.2): within
+  // a group, Payload lists collections and globals in this order.
   collections: [
-    Users,
-    Media,
-    Organizations,
-    Skills,
     Projects,
-    Credentials,
+    Notes,
     Education,
     Experience,
-    Notes,
-    DecisionRecords,
+    Credentials,
+    Organizations,
+    Skills,
     Inquiries,
+    DecisionRecords,
+    Media,
+    Users,
   ],
-  globals: [Profile, SiteSettings, Wings, Contact, Profiles, About],
+  globals: [SiteSettings, Profile, About, Wings, Contact, Profiles],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures.filter((feature) => !EXCLUDED_FEATURES.has(feature.key)),

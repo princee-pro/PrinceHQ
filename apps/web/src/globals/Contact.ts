@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { fieldIsLoggedIn, isLoggedIn, readPublishedGlobal } from '@/access'
+import { ADMIN_GROUP } from '@/admin/groups'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 // Contact channels for Correspondence (P2-01 section 10).
@@ -15,6 +16,10 @@ const ownerOnly = { read: fieldIsLoggedIn, create: fieldIsLoggedIn, update: fiel
 
 export const Contact: GlobalConfig = {
   slug: 'contact',
+  admin: {
+    group: ADMIN_GROUP.correspondence,
+    description: 'Booking link, time zone and open-to lines for /correspondence. The email and WhatsApp number are only revealed on request.',
+  },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },

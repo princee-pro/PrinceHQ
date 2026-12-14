@@ -37,7 +37,7 @@ const specimen: Block = {
     {
       name: 'specimenId',
       type: 'text',
-      admin: { description: 'Catalogue ID, for example PHQ-001. Period, status, discipline and stack come from the record.' },
+      admin: { description: 'Catalogue ID, for example PHQ-001. Status, discipline and stack come from the record.' },
     },
     {
       name: 'rows',

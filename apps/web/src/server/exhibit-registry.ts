@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { ComponentType } from 'react'
 
-import { EXHIBIT_KEYS, getExhibit } from '@exhibits-entry'
+import { EXHIBIT_KEYS, type ExhibitProps, getExhibit } from '@exhibits-entry'
 
 // The registry of exhibit components (P2-01 section 3, "interfaceStudy").
 //
@@ -16,7 +16,7 @@ import { EXHIBIT_KEYS, getExhibit } from '@exhibits-entry'
 
 const KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-export function resolveExhibit(key: string): ComponentType | null {
+export function resolveExhibit(key: string): ComponentType<ExhibitProps> | null {
   if (!KEY_PATTERN.test(key)) return null
   try {
     return getExhibit(key) ?? null

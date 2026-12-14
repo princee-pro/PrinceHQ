@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
+import { ADMIN_GROUP } from '@/admin/groups'
 import { PROFILE_PLACEMENTS } from '@/content/options'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
@@ -9,6 +10,10 @@ import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 export const Profiles: GlobalConfig = {
   slug: 'profiles',
   label: 'Public profiles',
+  admin: {
+    group: ADMIN_GROUP.correspondence,
+    description: 'Links to public profiles. Feeds the header, the footer, Correspondence and the CV.',
+  },
   // The Profile global already generates the "Profile" interface.
   typescript: { interface: 'PublicProfiles' },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },

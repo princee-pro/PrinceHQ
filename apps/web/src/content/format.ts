@@ -3,7 +3,6 @@
 // with the server's time zone.
 
 export type Precision = 'month' | 'year'
-export type Period = { start: string; end: string | null; precision: Precision }
 
 const MONTH_YEAR = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const DAY_MONTH_YEAR = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -11,10 +10,6 @@ const DAY_MONTH_YEAR = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month:
 function parse(iso: string): Date | null {
   const date = new Date(iso)
   return Number.isNaN(date.getTime()) ? null : date
-}
-
-export function yearOf(iso: string): number | null {
-  return parse(iso)?.getUTCFullYear() ?? null
 }
 
 /** "March 2024", or "2024" with year precision. */
@@ -28,14 +23,6 @@ export function formatDate(iso: string, precision: Precision = 'month'): string 
 export function formatDay(iso: string): string {
   const date = parse(iso)
   return date ? DAY_MONTH_YEAR.format(date) : ''
-}
-
-/** "March 2023 – present", "2021 – 2023", or a single date when start and end match. */
-export function formatPeriod(period: Period): string {
-  const start = formatDate(period.start, period.precision)
-  if (period.end === null) return `${start} – present`
-  const end = formatDate(period.end, period.precision)
-  return start === end ? start : `${start} – ${end}`
 }
 
 /** ISO date (YYYY-MM-DD or YYYY-MM) for a <time dateTime> attribute. */

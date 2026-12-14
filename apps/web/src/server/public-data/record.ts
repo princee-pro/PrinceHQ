@@ -3,9 +3,7 @@ import 'server-only'
 import type { Education, Experience } from '@/payload-types'
 
 import { type PublicBlock, toPublicBlocks } from './blocks'
-import { listCredentialsGrouped } from './credentials'
 import { assertPublic, type PublicRecord, publicRelation } from './eligibility'
-import { listProjects } from './projects'
 import {
   ANONYMOUS,
   DEPTH,
@@ -17,15 +15,14 @@ import {
   payloadClient,
   type PublicMedia,
   type PublicOrganization,
-  type PublicPeriod,
   type PublicSkill,
+  RECORD_ORDER,
   SKILL_SELECT,
   SLUG_PATTERN,
   text,
   textList,
   toMedia,
   toOrganization,
-  toPeriod,
   toSkill,
   toSkills,
 } from './values'
@@ -40,7 +37,6 @@ export type PublicExperience = {
   orgUrl: string | null
   orgLogo: PublicMedia | null
   engagementType: Experience['engagementType'] | null
-  period: PublicPeriod | null
   location: string | null
   mode: Experience['mode'] | null
   titles: string[]
@@ -61,7 +57,6 @@ export type PublicEducation = {
   faculty: string | null
   institution: PublicOrganization | null
   status: Education['status']
-  period: PublicPeriod | null
   modules: string[]
   roles: string[]
 }
@@ -74,9 +69,6 @@ const EXPERIENCE_SELECT = {
   organizationConfidential: true,
   orgUrl: true,
   orgLogo: true,
-  startDate: true,
-  endDate: true,
-  periodPrecision: true,
   location: true,
   mode: true,
   titles: true,
@@ -97,9 +89,6 @@ const EDUCATION_SELECT = {
   faculty: true,
   institution: true,
   status: true,
-  startDate: true,
-  endDate: true,
-  periodPrecision: true,
   modules: true,
   roles: true,
   ...ELIGIBILITY_FIELDS,
@@ -119,7 +108,6 @@ function toExperience(record: PublicRecord): PublicExperience {
     orgUrl: confidential ? null : httpUrl(record.orgUrl),
     orgLogo: logo ? toMedia(logo) : null,
     engagementType: (record.engagementType as Experience['engagementType']) ?? null,
-    period: toPeriod(record),
     location: text(record.location),
     mode: (record.mode as Experience['mode']) ?? null,
     titles: textList(record.titles, 'title'),
@@ -143,7 +131,6 @@ function toEducation(record: PublicRecord): PublicEducation {
     faculty: text(record.faculty),
     institution: institution ? toOrganization(institution) : null,
     status: record.status as Education['status'],
-    period: toPeriod(record),
     modules: textList(record.modules, 'name'),
     roles: textList(record.roles, 'role'),
   }
@@ -157,7 +144,7 @@ export async function listExperience(): Promise<PublicExperience[]> {
     depth: DEPTH,
     limit: LIST_LIMIT,
     pagination: false,
-    sort: '-startDate',
+    sort: [RECORD_ORDER, 'role'],
     select: EXPERIENCE_SELECT,
     populate: { organizations: ORGANIZATION_SELECT, skills: SKILL_SELECT, media: MEDIA_SELECT },
   })
@@ -172,7 +159,7 @@ export async function listEducation(): Promise<PublicEducation[]> {
     depth: DEPTH,
     limit: LIST_LIMIT,
     pagination: false,
-    sort: '-startDate',
+    sort: [RECORD_ORDER, 'title'],
     select: EDUCATION_SELECT,
     populate: { organizations: ORGANIZATION_SELECT },
   })
@@ -225,79 +212,4 @@ export async function listSkills(): Promise<PublicSkill[]> {
     select: SKILL_SELECT,
   })
   return result.docs.map((doc) => toSkill(assertPublic(doc, 'skill')))
-}
-
-// The Record's timeline (P2-01 section 1): one item per dated entry, in four lanes.
-export type TimelineLane = 'education' | 'work' | 'credentials' | 'projects'
-export type TimelineItem = {
-  lane: TimelineLane
-  title: string
-  detail: string | null
-  start: string
-  end: string | null
-  precision: 'month' | 'year'
-  ongoing: boolean
-  href: string | null
-}
-
-export async function listTimeline(): Promise<TimelineItem[]> {
-  const [experience, education, credentials, projects] = await Promise.all([
-    listExperience(),
-    listEducation(),
-    listCredentialsGrouped(),
-    listProjects(),
-  ])
-  const items: TimelineItem[] = []
-  for (const entry of experience) {
-    if (!entry.period) continue
-    items.push({
-      lane: 'work',
-      title: entry.role,
-      detail: entry.confidentialOrganization ? 'Confidential organisation' : (entry.organization?.name ?? null),
-      ...entry.period,
-      ongoing: entry.period.end === null,
-      href: entry.slug ? `/record/${entry.slug}` : null,
-    })
-  }
-  for (const entry of education) {
-    if (!entry.period) continue
-    items.push({
-      lane: 'education',
-      title: entry.title,
-      detail: entry.institution?.name ?? null,
-      ...entry.period,
-      ongoing: entry.period.end === null,
-      href: entry.slug ? `/record/${entry.slug}` : null,
-    })
-  }
-  const allCredentials = [
-    ...credentials.programs,
-    ...credentials.programs.flatMap((program) => program.courses),
-    ...credentials.standalone,
-  ]
-  for (const credential of allCredentials) {
-    if (!credential.completedOn) continue
-    items.push({
-      lane: 'credentials',
-      title: credential.title,
-      detail: credential.issuer?.name ?? null,
-      start: credential.completedOn,
-      end: credential.completedOn,
-      precision: 'month',
-      ongoing: false,
-      href: credential.exhibit && credential.slug ? `/archive/${credential.slug}` : '/archive',
-    })
-  }
-  for (const project of projects) {
-    if (!project.period) continue
-    items.push({
-      lane: 'projects',
-      title: project.title,
-      detail: project.summary,
-      ...project.period,
-      ongoing: project.period.end === null,
-      href: `/work/${project.slug}`,
-    })
-  }
-  return items.sort((a, b) => a.start.localeCompare(b.start))
 }

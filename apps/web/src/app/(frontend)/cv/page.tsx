@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { DepthRuler } from '@/components/museum'
-import { formatDate, formatPeriod } from '@/content/format'
+import { formatDate } from '@/content/format'
 import {
   CREDENTIAL_STATUSES,
   DISCIPLINES,
@@ -9,6 +9,7 @@ import {
   ENGAGEMENT_TYPES,
   labelFor,
 } from '@/content/options'
+import { byCompletion, programmesByCompletion } from '@/content/record'
 import {
   getAbout,
   getContactPublic,
@@ -40,7 +41,9 @@ function credentialLine(credential: PublicCredential): string {
 
 // A print-ready CV from published, public records only (P2-01 section 10).
 // It never shows a phone number, a street address or the private email
-// address: contact goes through the Correspondence desk.
+// address: contact goes through the Correspondence desk. ADR-0013: no date
+// or period for work or education; entries follow the owner's order, and
+// only credentials show their completion date.
 export default async function CvPage() {
   const [profile, settings, about, contact, profiles, experience, education, credentials, skills] = await Promise.all([
     getProfile(),
@@ -55,11 +58,16 @@ export default async function CvPage() {
   ])
   const name = settings?.ownerName ?? profile?.name ?? 'Curriculum vitae'
   const location = about?.location ?? profile?.location ?? null
-  const skillGroups = DISCIPLINES.map((discipline) => ({
-    label: discipline.label,
-    skills: skills.filter((skill) => skill.discipline === discipline.value).map((skill) => skill.name),
-  })).filter((group) => group.skills.length > 0)
-  const hasCredentials = credentials.programs.length > 0 || credentials.standalone.length > 0
+  const skillGroups = [
+    ...DISCIPLINES.map((discipline) => ({
+      label: discipline.label,
+      skills: skills.filter((skill) => skill.kind === 'skill' && skill.discipline === discipline.value).map((skill) => skill.name),
+    })),
+    { label: 'Tools', skills: skills.filter((skill) => skill.kind === 'tool').map((skill) => skill.name) },
+  ].filter((group) => group.skills.length > 0)
+  const programmes = programmesByCompletion(credentials.programs)
+  const standalone = [...credentials.standalone].sort(byCompletion)
+  const hasCredentials = programmes.length > 0 || standalone.length > 0
 
   return (
     <>
@@ -97,8 +105,8 @@ export default async function CvPage() {
             <h2 id="cv-experience" className={styles.sectionTitle}>
               Experience
             </h2>
-            {experience.map((entry) => (
-              <div key={`${entry.role}-${entry.period?.start ?? ''}`} className={styles.entry}>
+            {experience.map((entry, index) => (
+              <div key={`${entry.role}-${index}`} className={styles.entry}>
                 <div className={styles.entryHead}>
                   <h3 className={styles.entryTitle}>
                     {entry.role}
@@ -108,7 +116,6 @@ export default async function CvPage() {
                         ? `, ${entry.organization.name}`
                         : ''}
                   </h3>
-                  {entry.period ? <p className={styles.when}>{formatPeriod(entry.period)}</p> : null}
                 </div>
                 {entry.engagementType ? (
                   <p className={styles.meta}>{labelFor(ENGAGEMENT_TYPES, entry.engagementType)}</p>
@@ -124,14 +131,13 @@ export default async function CvPage() {
             <h2 id="cv-education" className={styles.sectionTitle}>
               Education
             </h2>
-            {education.map((entry) => (
-              <div key={`${entry.title}-${entry.period?.start ?? ''}`} className={styles.entry}>
+            {education.map((entry, index) => (
+              <div key={`${entry.title}-${index}`} className={styles.entry}>
                 <div className={styles.entryHead}>
                   <h3 className={styles.entryTitle}>
                     {entry.title}
                     {entry.institution ? `, ${entry.institution.name}` : ''}
                   </h3>
-                  {entry.period ? <p className={styles.when}>{formatPeriod(entry.period)}</p> : null}
                 </div>
                 <p className={styles.meta}>
                   {[entry.programme, labelFor(EDUCATION_STATUSES, entry.status)].filter(Boolean).join(' · ')}
@@ -146,7 +152,7 @@ export default async function CvPage() {
             <h2 id="cv-credentials" className={styles.sectionTitle}>
               Credentials
             </h2>
-            {credentials.programs.map((program) => (
+            {programmes.map((program) => (
               <div key={program.id} className={styles.entry}>
                 <h3 className={styles.entryTitle}>{program.title}</h3>
                 <p className={styles.meta}>{credentialLine(program)}</p>
@@ -162,7 +168,7 @@ export default async function CvPage() {
                 ) : null}
               </div>
             ))}
-            {credentials.standalone.map((credential) => (
+            {standalone.map((credential) => (
               <div key={credential.id} className={styles.entry}>
                 <h3 className={styles.entryTitle}>{credential.title}</h3>
                 <p className={styles.meta}>{credentialLine(credential)}</p>
@@ -174,7 +180,7 @@ export default async function CvPage() {
         {skillGroups.length > 0 ? (
           <section className={styles.section} aria-labelledby="cv-skills">
             <h2 id="cv-skills" className={styles.sectionTitle}>
-              Skills
+              Skills and tools
             </h2>
             <dl className={styles.skills}>
               {skillGroups.map((group) => (
