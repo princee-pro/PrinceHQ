@@ -102,10 +102,14 @@ Assert-Check ($r.Headers['content-security-policy'] -match "script-src 'self' 'n
 Assert-Check ($r.Headers['cache-control'] -match 'no-store') 'admin response is no-store'
 
 # P2-03 section 1.4: Payload does not guard custom admin views, so the review
-# queue redirects an anonymous visitor to the login page itself.
+# queue redirects an anonymous visitor to the login page itself. Like
+# Payload's own /admin, the admin page streams, so the redirect arrives either
+# as a 3xx with Location or as Next.js's streamed redirect in a 200 body.
 $r = Get-Response '/admin/review'
-Assert-Check ($r.Status -ge 300 -and $r.Status -lt 400 -and $r.Headers['location'] -match '^(https?://[^/]+)?/admin/login') 'GET /admin/review (anonymous) -> redirect to /admin/login' "(got $($r.Status) $($r.Headers['location']))"
-Assert-Check (-not $r.Body.Contains('Review queue')) 'GET /admin/review (anonymous) shows no queue'
+$toLogin = ($r.Status -ge 300 -and $r.Status -lt 400 -and $r.Headers['location'] -match '^(https?://[^/]+)?/admin/login') -or
+  ($r.Status -eq 200 -and $r.Body -match 'NEXT_REDIRECT;(replace|push);/admin/login[?;]')
+Assert-Check $toLogin 'GET /admin/review (anonymous) -> redirect to /admin/login' "(got $($r.Status) $($r.Headers['location']))"
+Assert-Check (-not ($r.Body -match 'phq-review|phq-table|Publish as public')) 'GET /admin/review (anonymous) renders no queue'
 
 # Host boundary: a public host gets 404 for /admin and /api, whatever the spelling.
 # Redirects are followed: Next.js answers //admin with its own 308 to /admin

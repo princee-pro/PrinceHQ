@@ -409,6 +409,9 @@ export interface Project {
              */
             heading?: string | null;
             entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
               date: string;
               precision?: ('month' | 'year') | null;
               title: string;
@@ -748,6 +751,9 @@ export interface Note {
              */
             heading?: string | null;
             entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
               date: string;
               precision?: ('month' | 'year') | null;
               title: string;
@@ -1082,6 +1088,9 @@ export interface Experience {
              */
             heading?: string | null;
             entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
               date: string;
               precision?: ('month' | 'year') | null;
               title: string;
@@ -2344,6 +2353,9 @@ export interface About {
              */
             heading?: string | null;
             entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
               date: string;
               precision?: ('month' | 'year') | null;
               title: string;

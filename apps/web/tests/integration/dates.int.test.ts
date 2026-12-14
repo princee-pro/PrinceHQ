@@ -65,6 +65,8 @@ beforeAll(async () => {
         tier: 'standard',
         status: 'prototype',
         summary: 'Dated summary',
+        // A milestone dated inside the period: its date orders the entries, never leaves public-data.
+        blocks: [{ blockType: 'timeline', entries: [{ date: START, precision: 'month', title: 'Dated milestone' }] }],
         ...period,
         ...published,
       },
@@ -111,7 +113,9 @@ describe('ADR-0013: no dates for education, work and projects', () => {
       expect(cards.length).toBeGreaterThan(0)
       expectNoPeriod(cards)
     }
-    expectNoPeriod(await getProjectBySlug('dated-flagship'))
+    const exhibit = await getProjectBySlug('dated-flagship')
+    expect(JSON.stringify(exhibit)).toContain('Dated milestone')
+    expectNoPeriod(exhibit)
     expectNoPeriod(await listProjectsInFull())
   })
 

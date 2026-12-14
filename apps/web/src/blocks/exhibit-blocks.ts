@@ -202,7 +202,12 @@ const timeline: Block = {
       required: true,
       minRows: 1,
       fields: [
-        { name: 'date', type: 'date', required: true },
+        {
+          name: 'date',
+          type: 'date',
+          required: true,
+          admin: { description: 'Orders the entries. Never shown on the public site (ADR-0013).' },
+        },
         { name: 'precision', type: 'select', defaultValue: 'month', options: PERIOD_PRECISIONS },
         { name: 'title', type: 'text', required: true },
         { name: 'description', type: 'textarea' },

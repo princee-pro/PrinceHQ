@@ -186,7 +186,7 @@ describe('toPublicBlocks', () => {
     ])
   })
 
-  it('sorts timeline entries by date', () => {
+  it('sorts timeline entries by date, then drops the dates (ADR-0013)', () => {
     const [block] = toPublicBlocks([
       {
         blockType: 'timeline',
@@ -196,10 +196,11 @@ describe('toPublicBlocks', () => {
         ],
       },
     ])
-    expect(block?.type === 'timeline' && block.entries.map((entry) => [entry.title, entry.precision])).toEqual([
-      ['Earlier', 'month'],
-      ['Later', 'year'],
+    expect(block?.type === 'timeline' && block.entries).toEqual([
+      { title: 'Earlier', description: null },
+      { title: 'Later', description: null },
     ])
+    expect(JSON.stringify(block)).not.toMatch(/2024|2025|date|precision/)
   })
 })
 

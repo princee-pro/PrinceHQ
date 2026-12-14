@@ -128,7 +128,8 @@ async function startEdge(profileDir: string): Promise<{ edge: ChildProcess; cdp:
   throw new Error('Edge did not open its DevTools port')
 }
 
-async function shoot(cdp: Cdp, url: string, file: string, viewport: Viewport, clipSelector?: string): Promise<void> {
+/** `before`: a script run after load, such as opening the admin navigation. */
+async function shoot(cdp: Cdp, url: string, file: string, viewport: Viewport, clipSelector?: string, before?: string): Promise<void> {
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: viewport.width,
     height: viewport.height,
@@ -139,6 +140,10 @@ async function shoot(cdp: Cdp, url: string, file: string, viewport: Viewport, cl
   await cdp.send('Page.navigate', { url })
   await loaded
   await pause(1500) // the admin hydrates after load
+  if (before) {
+    await cdp.send('Runtime.evaluate', { expression: before })
+    await pause(800)
+  }
   let clip: { x: number; y: number; width: number; height: number; scale: number }
   if (clipSelector) {
     const { result } = (await cdp.send('Runtime.evaluate', {
@@ -228,7 +233,9 @@ try {
   })
   const projectId = project.docs[0]?.id
   await shoot(cdp, `${base}/admin`, join(folder, 'admin-dashboard.png'), DESKTOP)
-  await shoot(cdp, `${base}/admin`, join(folder, 'admin-navigation.png'), DESKTOP, '.nav')
+  // The navigation starts closed for a new user: open it, then capture only it.
+  const openNav = "document.querySelector('.nav--nav-open') || document.querySelector('.nav-toggler')?.click()"
+  await shoot(cdp, `${base}/admin`, join(folder, 'admin-navigation.png'), DESKTOP, '.nav', openNav)
   await shoot(cdp, `${base}/admin/review`, join(folder, 'admin-review.png'), DESKTOP)
   if (projectId !== undefined) {
     await shoot(cdp, `${base}/admin/collections/projects/${projectId}`, join(folder, 'admin-project-edit.png'), DESKTOP)
