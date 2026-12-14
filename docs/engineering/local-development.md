@@ -79,7 +79,7 @@ All from the repository root, in PowerShell unless the row says otherwise.
 | `pnpm import:content <folder>` (add `--dry-run`, `--verbose`) | Imports a content package as drafts; new records are private, existing ones keep their visibility (`docs/content/content-package.md`) | Seconds for a small package |
 | `pnpm check-env` | Checks `apps\web\.env.local` | Instant |
 | `pnpm typecheck` / `pnpm lint` | `next typegen` with `tsc --noEmit` / ESLint | About 15 s each |
-| `pnpm test` | Unit and integration tests. Each integration file runs in its own `test_…` schema on the dev branch, created and dropped by the run | About 6 min |
+| `pnpm test` | Unit and integration tests. Each integration file runs in its own `test_…` schema on the dev branch, created and dropped by the run | About 6 min in P1-01; 27 min on 2026-12-14 (P2-03), when each integration file's schema push took about 4 min |
 | `pnpm --filter web test:unit` | Unit tests only | Seconds |
 | `pnpm guard:test` | Tests the pre-commit guard | **Git Bash only**: it needs `sh` |
 | `pwsh -NoProfile -File apps/web/scripts/smoke-test.ps1` | Checks every public route, the host boundary, the headers, the seed's private and contact values and the POST contact channels against a running `pnpm start`. Add `-BaseUrl http://localhost:3100` for another port. | About 1 min (P2-01 estimate, not measured) |

@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-14 by Claude Code (P2-03: P2-01 and P2-02 merged, P2-03 and P2-01-V rows, D-08 and D-12, ADR-0013).
+**Last updated:** 2026-12-14 by Claude Code (P2-03: P2-01 and P2-02 merged, P2-03 and P2-01-V rows, D-08 and D-12, ADR-0013; P2-03 implemented).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work
@@ -22,7 +22,7 @@
 | P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | Merged | `tasks/P2-01-museum-architecture.md`; `reports/P2-01-report.md`. Merged into `main` by the owner after the lead architect's review (ADR-0012), together with P2-02. Its privacy boundary is verified separately by P2-01-V. |
 | P2-02: flagship exhibits. AXIIS interface study, FXIL research pipeline, PrinceHQ build ledger (Codex) | Merged | `tasks/P2-02-flagship-exhibits.md`. Merged through P2-01. |
 | P2-01-V: verify the privacy boundary of the merged museum (Codex, read-only) | In progress | `tasks/P2-01-V-verify.md`; branch `task/P2-01-V`. Writes only `reports/reviews/P2-01-V-review.md`. |
-| P2-03: the Control Room, and a Record without dates (Claude Code) | In progress | `tasks/P2-03-control-room.md`; branch `task/P2-03-control-room`; ADR-0013. |
+| P2-03: the Control Room, and a Record without dates (Claude Code) | Implemented | `tasks/P2-03-control-room.md`; `reports/P2-03-report.md`; branch `task/P2-03-control-room`; ADR-0013. All gates passed. Known limitation: the Museum nav group is first on screen but last in keyboard order. Awaiting independent verification. |
 | Owner: create the admin account | Planned | `engineering/local-development.md` §4 |
 | Owner: first inventory run on the real resources | Planned | `content/resource-pipeline.md` §2 |
 | P1-03: content import of the approved content packet (drafts only) | Planned | Architect writes the task |
