@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { ADMIN_GROUP } from '@/admin/groups'
+import { viewOnSiteControl } from '@/admin/site-path'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { DISCIPLINES, GALLERIES, LAB_STATUSES, LINK_KINDS, PROJECT_STATUSES, PROJECT_TIERS } from '@/content/options'
 import { contentFields, orderField, periodField, slugField } from '@/fields/content'
@@ -15,6 +16,7 @@ export const Projects: CollectionConfig = {
     description: 'Flagships, cabinets and experiments. Feeds /work, /collections, /laboratory, the Record and search.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'gallery', 'status', 'order', 'visibility', '_status'],
+    components: { edit: { beforeDocumentControls: [viewOnSiteControl('projects')] } },
   },
   // A project appears in several wings (galleries, record, archive, search),
   // so the whole public layout is revalidated, plus its own exhibit page.

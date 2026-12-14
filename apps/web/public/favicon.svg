@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="PrinceHQ">
+  <!-- The PrinceHQ mark (P2-03): Strata ink, the signal accent and a hairline. Shared by the public site and the Control Room. -->
+  <rect width="32" height="32" rx="6" fill="#0e0f0f"/>
+  <text x="15" y="23" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="22" fill="#ece8e1">P</text>
+  <rect x="7" y="26" width="18" height="1.5" fill="#7b93ff"/>
+</svg>

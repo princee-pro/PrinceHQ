@@ -32,6 +32,20 @@ The app needs `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `PAYLOAD_SECRET`. `app
   From the main checkout (`PrinceHQ\platform`), the source is `..\secrets\web.env.local`.
 - Check the copy with `pnpm check-env`. It prints whether each value is present and each URL's Neon endpoint ID, never a password or a full URL. Exit code 0 means OK and 1 means missing or unreadable. Exit code 2 means **STOP**: a URL points at the production branch `ep-lively-dawn-bgtujb6k`.
 
+### Two database branches: `dev` and `content` (ADR-0013)
+
+| Branch | Holds | Env file in `PrinceHQ\secrets\` | Copied to | Used by |
+| --- | --- | --- | --- | --- |
+| `dev` | Synthetic data only: the seed, the integration tests' `test_…` schemas, the smoke test | `web.env.local` | `apps\web\.env.local` in each worktree under `PrinceHQ\worktrees\` | Agents and their worktrees |
+| `content` | The owner's real content and admin account | `content.env.local` | `apps\web\.env.local` in the main checkout `PrinceHQ\platform` | The owner only |
+
+- The owner makes both copies, as above. For the main checkout, from `PrinceHQ\platform`: `Copy-Item ..\secrets\content.env.local apps\web\.env.local`.
+- **Agents never read either file**, nor any `.env*` file but `.env.example`, and never print their values. Claude Code's deny rules enforce this (ADR-0008 R13).
+- An agent never runs a command against the `content` branch: agents work only in worktrees, whose env file points at `dev`.
+- `pnpm seed` refuses, writes nothing and exits with code 1 when the database holds non-synthetic content: when the Profile name (published or draft) is not "Demo Owner" or the Site settings `siteName` is not "PrinceHQ (local demo)". Its message never repeats the stored values. An empty database passes.
+- Integration tests run in their own `test_…` schema on whatever branch the env file names, and refuse any other schema (`tests/integration/helpers.ts`).
+- Admin screenshots (P2-03): on the `dev` branch only, `apps/web/scripts/screenshots.ts` (`pnpm --filter web screenshots`, section 5) creates a throwaway user `screenshot@example.invalid` through the Local API, with a random password held only in memory, and deletes it afterwards. It refuses a database that fails the seed's check.
+
 **Which connection is used where:** when `NODE_ENV` is not `production` (`pnpm dev`, schema push, `pnpm seed`, `pnpm test`, migrations), the app uses `DATABASE_URL_UNPOOLED` (direct). When `NODE_ENV` is `production` (`pnpm build`, `pnpm start`, the deployed runtime), it uses `DATABASE_URL` (pooled). So locally, build and start use the dev branch's pooled URL. The rule lives in `apps/web/src/payload.config.ts`.
 
 ## 3. First run
@@ -41,7 +55,7 @@ Run these steps one after another, in order:
 1. Run `pnpm install`. It takes about 4 minutes the first time, and about 35 seconds after that.
 2. The owner copies the secrets, then runs `pnpm check-env` (section 2).
 3. Run `pnpm dev`. The first page compiles in about 45 seconds. In dev mode, Payload pushes schema changes into the `dev` branch's `public` schema.
-4. Optional: in a second PowerShell window at the repository root, run `pnpm seed` (about 1 minute). It loads synthetic demo content, every record labelled "(synthetic)". Running it again changes nothing. It refuses `NODE_ENV=production` and the production endpoint.
+4. Optional: in a second PowerShell window at the repository root, run `pnpm seed` (about 1 minute). It loads synthetic demo content, every record labelled "(synthetic)". Running it again changes nothing. It refuses `NODE_ENV=production`, the production endpoint, and a database with non-synthetic content (section 2, "Two database branches").
 
 ## 4. Creating the owner's admin account
 
@@ -50,7 +64,7 @@ Run these steps one after another, in order:
 3. After that, the form is no longer offered. Users allow no other creation (`create: () => false`), so the app has a single owner account by design.
 4. Sessions expire after 2 hours. Five failed logins lock the account for 15 minutes.
 
-The admin and `/api` answer only on admin hosts, by default `localhost:3000` and `127.0.0.1:3000` (set `ADMIN_HOSTS` to change them). On any other host they return 404 (ADR-0008 R4). The account is stored in the `dev` branch only.
+The admin and `/api` answer only on admin hosts, by default `localhost:3000` and `127.0.0.1:3000` (set `ADMIN_HOSTS` to change them). On any other host they return 404 (ADR-0008 R4). The account is stored in the branch that `apps\web\.env.local` names: the owner's real account belongs in the `content` branch (section 2).
 
 ## 5. Commands
 
@@ -70,6 +84,7 @@ All from the repository root, in PowerShell unless the row says otherwise.
 | `pnpm guard:test` | Tests the pre-commit guard | **Git Bash only**: it needs `sh` |
 | `pwsh -NoProfile -File apps/web/scripts/smoke-test.ps1` | Checks every public route, the host boundary, the headers, the seed's private and contact values and the POST contact channels against a running `pnpm start`. Add `-BaseUrl http://localhost:3100` for another port. | About 1 min (P2-01 estimate, not measured) |
 | `pwsh -NoProfile -File apps/web/scripts/measure.ps1 -Mode build` (or `start`, `dev`) | Memory measurement (ADR-0008 R10). The script starts and stops the command itself | As the command, plus 60 s idle |
+| `pnpm --filter web screenshots <base-url> <folder>` | Screenshots of the Control Room and of `/record` and `/about` (desktop and 390 px) through headless Edge (P2-03). Needs `pnpm start` with `ADMIN_HOSTS` naming the base URL's host, for example `$env:PORT = 3100; $env:ADMIN_HOSTS = 'localhost:3100'; pnpm start`, and the seed. Dev branch only (section 2) | About 30 s (P2-03) |
 | `pnpm --filter web payload migrate:create <name>` | New migration in `apps/web/src/migrations` after a schema change | Seconds |
 
 `pnpm dev` and `pnpm start` both use port 3000, so run only one of them at a time. To serve on another port, set `PORT` first, for example `$env:PORT = 3100; pnpm start`, then open <http://localhost:3100>. The admin and `/api` still answer only on the hosts in `ADMIN_HOSTS`. The smoke test needs `pnpm start` running in another window. On this laptop, run build, test and dev one at a time. To stop a server, press Ctrl+C.

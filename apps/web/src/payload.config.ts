@@ -39,9 +39,33 @@ const connectionString = isProduction ? process.env.DATABASE_URL : process.env.D
 const EXCLUDED_FEATURES = new Set(['upload', 'relationship', 'blocks', 'inlineBlocks', 'link'])
 
 export default buildConfig({
+  // The Control Room (P2-03 section 1): dark by default, the PrinceHQ mark,
+  // a local monogram for the avatar, our own dashboard and the review queue.
+  // Component paths are relative to src/ (importMap.baseDir).
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
+    theme: 'dark',
+    avatar: { Component: '/components/admin/Avatar#Avatar' },
+    meta: {
+      titleSuffix: ' · PrinceHQ Control Room',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
+    },
+    components: {
+      graphics: {
+        Logo: '/components/admin/Mark#Logo',
+        Icon: '/components/admin/Mark#Icon',
+      },
+      views: {
+        dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
+        review: {
+          Component: '/components/admin/ReviewView#ReviewView',
+          path: '/review',
+          exact: true,
+          meta: { title: 'Review queue' },
+        },
+      },
+    },
   },
   // In the order of the Control Room's navigation (P2-03 section 1.2): within
   // a group, Payload lists collections and globals in this order.

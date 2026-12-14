@@ -1,0 +1,27 @@
+// Where a record lives on the public site (P2-03 section 1.5). Only a
+// published, public record with a slug has a page; a credential needs its
+// own exhibit too. Anything else has none, so the admin shows no link.
+
+export type SiteCollection = 'projects' | 'notes' | 'education' | 'experience' | 'credentials'
+
+const BASE: Record<SiteCollection, string> = {
+  projects: '/work',
+  credentials: '/archive',
+  education: '/record',
+  experience: '/record',
+  notes: '/writing',
+}
+
+/** The edit view's "View on site" slot, for a collection config (beforeDocumentControls). */
+export const viewOnSiteControl = (collection: SiteCollection) => ({
+  path: '/components/admin/ViewOnSite#ViewOnSite',
+  serverProps: { collection },
+})
+
+export function sitePath(collection: SiteCollection, doc: Record<string, unknown> | null | undefined): string | null {
+  if (!doc || doc._status !== 'published' || doc.visibility !== 'public') return null
+  const slug = typeof doc.slug === 'string' && doc.slug !== '' ? doc.slug : null
+  if (!slug) return null
+  if (collection === 'credentials' && doc.exhibit !== true) return null
+  return `${BASE[collection]}/${encodeURIComponent(slug)}`
+}

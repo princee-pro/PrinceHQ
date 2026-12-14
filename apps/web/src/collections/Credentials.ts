@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { ADMIN_GROUP } from '@/admin/groups'
+import { viewOnSiteControl } from '@/admin/site-path'
 import { CREDENTIAL_KINDS, CREDENTIAL_STATUSES } from '@/content/options'
 import { contentFields, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
@@ -14,6 +15,7 @@ export const Credentials: CollectionConfig = {
     description: 'Programmes, courses and single credentials. Feeds the Archive, the Record and the CV, with completion dates.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'kind', 'status', 'visibility', '_status'],
+    components: { edit: { beforeDocumentControls: [viewOnSiteControl('credentials')] } },
   },
   // Shown in the archive, the record, the CV and search: revalidate the whole layout.
   ...contentCollectionDefaults(() => [...EVERY_PUBLIC_ROUTE, { path: '/' }, { path: '/record' }]),

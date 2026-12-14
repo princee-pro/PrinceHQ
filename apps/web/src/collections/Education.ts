@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { ADMIN_GROUP } from '@/admin/groups'
+import { viewOnSiteControl } from '@/admin/site-path'
 import { EDUCATION_LEVELS, EDUCATION_STATUSES } from '@/content/options'
 import { contentFields, orderField, periodField, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
@@ -15,6 +16,7 @@ export const Education: CollectionConfig = {
     description: 'Formation: schools and degrees. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'level', 'status', 'order', 'visibility', '_status'],
+    components: { edit: { beforeDocumentControls: [viewOnSiteControl('education')] } },
   },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
