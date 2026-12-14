@@ -14,7 +14,7 @@ const BASE: Record<SiteCollection, string> = {
 
 /** The edit view's "View on site" slot, for a collection config (beforeDocumentControls). */
 export const viewOnSiteControl = (collection: SiteCollection) => ({
-  path: '/components/admin/ViewOnSite#ViewOnSite',
+  path: '/admin/components/ViewOnSite#ViewOnSite',
   serverProps: { collection },
 })
 

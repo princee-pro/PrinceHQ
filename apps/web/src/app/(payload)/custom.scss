@@ -90,7 +90,7 @@ a {
 }
 
 // ---------------------------------------------------------------------------
-// The PrinceHQ mark (src/components/admin/Mark.tsx).
+// The PrinceHQ mark (src/admin/components/Mark.tsx).
 
 .phq-mark {
   color: var(--color-text-on-ink);
@@ -151,7 +151,7 @@ a {
   line-height: 1;
 }
 
-// The account monogram (src/components/admin/Avatar.tsx).
+// The account monogram (src/admin/components/Avatar.tsx).
 .phq-avatar {
   display: inline-grid;
   place-items: center;
@@ -166,7 +166,7 @@ a {
 }
 
 // ---------------------------------------------------------------------------
-// The dashboard and the review queue (src/components/admin/).
+// The dashboard and the review queue (src/admin/components/).
 
 .phq-label {
   margin: 0;

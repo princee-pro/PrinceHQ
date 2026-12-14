@@ -19,12 +19,12 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { ViewOnSite as ViewOnSite_b9349b6893097cd6cb92b7e5ba82a1e9 } from '../../../components/admin/ViewOnSite'
-import { Avatar as Avatar_ff2b3aef4ce7bf470d100ee3d53f4ed9 } from '../../../components/admin/Avatar'
-import { Icon as Icon_2af6f27fbb3146bfb85c20710c8fb143 } from '../../../components/admin/Mark'
-import { Logo as Logo_2af6f27fbb3146bfb85c20710c8fb143 } from '../../../components/admin/Mark'
-import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
-import { ReviewView as ReviewView_bd39143e540e8b87b42a43b22c1459a2 } from '../../../components/admin/ReviewView'
+import { ViewOnSite as ViewOnSite_131582247fab301aadf0f6049d3b94b0 } from '../../../admin/components/ViewOnSite'
+import { Avatar as Avatar_7755d814caa876cc147a54fb2cf67784 } from '../../../admin/components/Avatar'
+import { Icon as Icon_76703acff5cd676a03be891a42cae055 } from '../../../admin/components/Mark'
+import { Logo as Logo_76703acff5cd676a03be891a42cae055 } from '../../../admin/components/Mark'
+import { Dashboard as Dashboard_b295b4b15b1580ad6909e17dc5fe938c } from '../../../admin/components/Dashboard'
+import { ReviewView as ReviewView_98982dad55f2b3f6af633ea0ece3e19a } from '../../../admin/components/ReviewView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -50,11 +50,11 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "/components/admin/ViewOnSite#ViewOnSite": ViewOnSite_b9349b6893097cd6cb92b7e5ba82a1e9,
-  "/components/admin/Avatar#Avatar": Avatar_ff2b3aef4ce7bf470d100ee3d53f4ed9,
-  "/components/admin/Mark#Icon": Icon_2af6f27fbb3146bfb85c20710c8fb143,
-  "/components/admin/Mark#Logo": Logo_2af6f27fbb3146bfb85c20710c8fb143,
-  "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
-  "/components/admin/ReviewView#ReviewView": ReviewView_bd39143e540e8b87b42a43b22c1459a2,
+  "/admin/components/ViewOnSite#ViewOnSite": ViewOnSite_131582247fab301aadf0f6049d3b94b0,
+  "/admin/components/Avatar#Avatar": Avatar_7755d814caa876cc147a54fb2cf67784,
+  "/admin/components/Mark#Icon": Icon_76703acff5cd676a03be891a42cae055,
+  "/admin/components/Mark#Logo": Logo_76703acff5cd676a03be891a42cae055,
+  "/admin/components/Dashboard#Dashboard": Dashboard_b295b4b15b1580ad6909e17dc5fe938c,
+  "/admin/components/ReviewView#ReviewView": ReviewView_98982dad55f2b3f6af633ea0ece3e19a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

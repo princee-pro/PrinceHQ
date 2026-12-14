@@ -41,25 +41,27 @@ const EXCLUDED_FEATURES = new Set(['upload', 'relationship', 'blocks', 'inlineBl
 export default buildConfig({
   // The Control Room (P2-03 section 1): dark by default, the PrinceHQ mark,
   // a local monogram for the avatar, our own dashboard and the review queue.
-  // Component paths are relative to src/ (importMap.baseDir).
+  // Component paths are relative to src/ (importMap.baseDir). Admin components
+  // live in src/admin/, never in src/components/, which public pages share and
+  // which may not import Payload (ADR-0008 R2, tests/unit/import-ban.test.ts).
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     theme: 'dark',
-    avatar: { Component: '/components/admin/Avatar#Avatar' },
+    avatar: { Component: '/admin/components/Avatar#Avatar' },
     meta: {
       titleSuffix: ' · PrinceHQ Control Room',
       icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
     },
     components: {
       graphics: {
-        Logo: '/components/admin/Mark#Logo',
-        Icon: '/components/admin/Mark#Icon',
+        Logo: '/admin/components/Mark#Logo',
+        Icon: '/admin/components/Mark#Icon',
       },
       views: {
-        dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
+        dashboard: { Component: '/admin/components/Dashboard#Dashboard' },
         review: {
-          Component: '/components/admin/ReviewView#ReviewView',
+          Component: '/admin/components/ReviewView#ReviewView',
           path: '/review',
           exact: true,
           meta: { title: 'Review queue' },
