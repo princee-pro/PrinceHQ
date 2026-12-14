@@ -1,17 +1,21 @@
 import type { CollectionConfig } from 'payload'
 
-import { EDUCATION_STATUSES } from '@/content/options'
-import { contentFields } from '@/fields/content'
+import { EDUCATION_LEVELS, EDUCATION_STATUSES } from '@/content/options'
+import { contentFields, periodField, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
 
 export const Education: CollectionConfig = {
   slug: 'education',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'status', 'visibility', '_status'] },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', 'level', 'status', 'visibility', '_status'] },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'title', type: 'text', required: true },
+    slugField({ required: false }),
+    { name: 'level', type: 'select', options: EDUCATION_LEVELS },
+    { name: 'programme', type: 'text' },
+    { name: 'faculty', type: 'text' },
     { name: 'institution', type: 'relationship', relationTo: 'organizations' },
     // enumName: Payload would name this enum like the drafts field "_status" and collide.
     {
@@ -22,8 +26,14 @@ export const Education: CollectionConfig = {
       defaultValue: 'in-progress',
       options: EDUCATION_STATUSES,
     },
-    { name: 'startDate', type: 'date' },
-    { name: 'endDate', type: 'date' },
+    periodField(),
+    { name: 'modules', type: 'array', fields: [{ name: 'name', type: 'text', required: true }] },
+    {
+      name: 'roles',
+      type: 'array',
+      admin: { description: 'For example: class representative.' },
+      fields: [{ name: 'role', type: 'text', required: true }],
+    },
     ...contentFields,
   ],
 }

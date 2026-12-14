@@ -3,7 +3,7 @@
 How to use: copy this file into `05-education/`, one file per degree, diploma or program. State the status exactly. "Coursework completed, graduation pending" is different from "graduated", and the site will say only what is true.
 
 ## The program
-- Qualification (for example Master of Science in Big Data Analytics):
+- Qualification (for example Bachelor's degree in Software Engineering):
 - Institution:
 - Location:
 - Start (month and year):

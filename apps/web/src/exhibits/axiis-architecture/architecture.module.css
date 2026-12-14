@@ -1,0 +1,121 @@
+.figure {
+  --gate-accent: #ffb454;
+
+  max-inline-size: var(--container-max);
+  margin: 0 auto;
+  color: var(--color-text-on-ink);
+  font-family: var(--font-sans);
+}
+
+.caption {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+
+.caption h2 {
+  font-size: var(--font-size-title);
+}
+
+.caption p {
+  max-inline-size: var(--measure);
+  color: var(--color-muted);
+}
+
+.scroll {
+  overflow-x: auto;
+  background: var(--color-axiis-surface);
+  border: var(--rule-width) solid var(--color-line);
+}
+
+.diagram {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 40rem;
+  max-inline-size: 55rem;
+  block-size: auto;
+  margin: 0 auto;
+}
+
+.layer {
+  fill: var(--color-ink);
+  stroke: var(--color-line);
+}
+
+.layerName {
+  fill: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--color-axiis-accent);
+  stroke-width: 1.5;
+}
+
+.arrowhead {
+  fill: var(--color-axiis-accent);
+}
+
+.node rect {
+  fill: var(--color-axiis-surface);
+  stroke: var(--color-muted);
+}
+
+.node text {
+  fill: var(--color-text-on-ink);
+  font-size: var(--font-size-small);
+}
+
+.node[data-node="approval"] rect {
+  stroke: var(--gate-accent);
+  stroke-width: 2;
+}
+
+.node[data-node="approval"] text {
+  fill: var(--gate-accent);
+}
+
+.node[data-node="external"] rect {
+  stroke-dasharray: 4 3;
+}
+
+.alternative {
+  padding-block: var(--space-3);
+  border-block-end: var(--rule-width) solid var(--color-line);
+  font-size: var(--font-size-small);
+}
+
+.alternative summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.alternative summary:is(:hover, :focus-visible) {
+  color: var(--color-axiis-accent);
+}
+
+.transcript {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-8);
+  margin-block-start: var(--space-4);
+}
+
+.transcript dt,
+.transcript h3 {
+  font-size: inherit;
+  font-weight: var(--font-weight-medium);
+}
+
+.transcript dl div + div {
+  margin-block-start: var(--space-3);
+}
+
+.transcript dd,
+.transcript li {
+  color: var(--color-muted);
+}

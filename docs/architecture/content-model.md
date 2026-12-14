@@ -51,10 +51,39 @@ Project ──has──► Milestone / Release / Journal entry / Decision record
 | Counts (homepage, landings) | Queries over the published and public projection (ADR-0009 C4) |
 | Search index, assistant index, sitemap, feeds, structured data, social preview images | Published and public projection, rebuilt by publish jobs (ADR-0009 C4) |
 
+## As implemented (P1-01, extended in P2-01)
+
+The table above is the long-term model. This is what exists in `apps/web/src` today. Every collection except Inquiries has drafts, `visibility` (private by default), `verification` and the internal `sources` and `internalNotes` fields, which only the logged-in owner can read.
+
+| Collection | P2-01 fields (beyond title, slug and the common fields) |
+| --- | --- |
+| Projects | `gallery` (flagship, collection, laboratory), `labStatus` (idea, experiment, paused), `tier`, `status`, `discipline` (several), `role`, period, `summary`, `body`, `cover`, `skills`, `stack`, `organizations`, `links`, `blocks` |
+| Credentials | `kind` (program, course, single), `parent`, `issuer`, `status`, `completedOn`, `credentialId` with `publishCredentialId`, `verificationUrl`, `exhibit` (own page in the Archive), `syllabus`, `skills`, `relatedProjects` |
+| Experience | `role`, `engagementType`, `organization` with `organizationConfidential`, `orgUrl`, `orgLogo`, period, `location`, `mode`, `titles`, `summary`, `methods`, `stack`, `blocks`, `confidentiality`, `referencesOnRequest` |
+| Education | `level`, `programme`, `faculty`, `institution`, `status`, period, `modules`, `roles` |
+| Organizations | `name`, optional `slug`, `website` |
+| Skills | `name`, `discipline` |
+| Notes | `kind` (essay, note), `publishedOn`, `summary`, `body`, `blocks`, `tags` |
+| Decision records | `number`, `decisionStatus` (proposed, accepted, superseded), `summary`, `body` |
+| Inquiries | `name`, `email`, `organisation`, `inquiryType`, `message`. No drafts and no visibility; nobody can create one through the API, only the Correspondence form's server action. Never public. |
+
+A **period** is `startDate`, `endDate` (empty while ongoing) and `periodPrecision` (month or year; year precision shows years only). Slugs are optional on Credentials, Experience, Education and Organizations: a record without one has no page of its own.
+
+| Global | Fields |
+| --- | --- |
+| Profile | `name`, `positioningLine`, `nowLine`, `location` |
+| Site settings | `siteName`, `ownerName` (used in the footer), `description`, `footerNote` |
+| Wings | A label and an intro per wing; the Colophon's team and governance lines |
+| Contact | `publicEmail` and `whatsappNumber` (owner-only fields, reached only through the two POST routes, never in a GET response), `bookingUrl`, `bookingLabel`, `timezoneLabel`, `openTo` lines with `showOpenTo` |
+| Profiles | Entries of `network`, `url`, `placements` (header, footer, contact) and `order`. An entry without a valid URL never renders. |
+| About | `portrait`, `blocks`, `location`, `languages`, `interests` |
+
+**Exhibit blocks** (`apps/web/src/blocks/exhibit-blocks.ts`), offered on Projects, Experience, Notes and About: narrative, specimen, diagram, pipeline, principles, figure, interfaceStudy, metrics, evidence and timeline. A metric is rejected on publish without a `source`, and a diagram's graph is checked. The public-data module drops an unsourced metric, an invalid diagram, an unknown interface-study key, an unsafe evidence URL and a private image.
+
 ## Schema evolution
 - Schema changes are code (Payload collections) plus generated migrations, reviewed like any other change, and run by one task at a time (a shared hot file).
 - Every migration is tested on a copy of the database before production. Rollback steps are written in the task report.
 
 ## Import and export
-- **Import:** approved content from `content-workbench/approved/` goes through a CLI that writes drafts, never published records.
+- **Import:** approved content from `content-workbench/approved/` goes through a CLI that writes drafts, never published records. Implemented in P2-01 as `pnpm import:content <folder>`: drafts only (new records private, existing records keep their visibility), upsert by slug, idempotent, see `docs/content/content-package.md`.
 - **Export:** a full JSON, Markdown and media-manifest export is available from the control center (owner only) and runs nightly into backups.

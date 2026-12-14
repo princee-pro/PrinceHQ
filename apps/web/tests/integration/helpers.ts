@@ -50,5 +50,19 @@ export async function anonymousRest(path: string): Promise<{ status: number; bod
   return { status: response.status, body: await response.json() }
 }
 
+/** An anonymous REST POST with a JSON body, through the same handler (P2-01: Inquiries refuse it). */
+export async function anonymousRestPost(path: string, body: unknown): Promise<{ status: number; body: unknown }> {
+  const response = await handleEndpoints({
+    config: await loadConfig(),
+    payloadInstanceCacheKey: testSchema(),
+    request: new Request(`http://localhost:3000/api${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  })
+  return { status: response.status, body: await response.json() }
+}
+
 /** Skips the revalidation hooks for fixture writes. */
 export const quiet = { context: { disableRevalidate: true } } as const

@@ -10,6 +10,11 @@ export const SiteSettings: GlobalConfig = {
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
     { name: 'siteName', type: 'text', required: true },
+    {
+      name: 'ownerName',
+      type: 'text',
+      admin: { description: 'Used in the footer: "© <year> <owner name>. All rights reserved."' },
+    },
     { name: 'description', type: 'textarea', admin: { description: 'Used for page metadata.' } },
     { name: 'footerNote', type: 'text' },
   ],

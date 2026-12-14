@@ -1,8 +1,19 @@
-import Link from 'next/link'
+import { DepthRuler, SpecimenLabel, WingEntrance } from '@/components/museum'
+import { paragraphs, plural } from '@/content/format'
+import { WINGS, type WingKey } from '@/content/wings'
+import {
+  getContactPublic,
+  getProfile,
+  getWings,
+  listCredentialsGrouped,
+  listDecisionRecords,
+  listEducation,
+  listExperience,
+  listNotes,
+  listProjects,
+} from '@/server/public-data'
 
-import { labelFor, PROJECT_STATUSES, PROJECT_TIERS } from '@/content/options'
-import { getProfile, listCredentialsGrouped, listFlagshipProjects } from '@/server/public-data'
-
+import pages from './_components/pages.module.css'
 import styles from './page.module.css'
 
 // Static generation, regenerated on demand by the publish hooks and otherwise
@@ -10,18 +21,40 @@ import styles from './page.module.css'
 // ceiling for withdrawals (ADR-0008 R3, ADR-0010 D2).
 export const revalidate = 60
 
-export default async function HomePage() {
-  const [profile, flagships, credentials] = await Promise.all([
+export default async function AtriumPage() {
+  const [profile, wings, contact, projects, credentials, experience, education, notes, decisions] = await Promise.all([
     getProfile(),
-    listFlagshipProjects(),
+    getWings(),
+    getContactPublic(),
+    listProjects(),
     listCredentialsGrouped(),
+    listExperience(),
+    listEducation(),
+    listNotes(),
+    listDecisionRecords(),
   ])
-  const courseCount = credentials.programs.reduce((total, program) => total + program.courses.length, 0)
-  const recordCount = credentials.programs.length + courseCount + credentials.standalone.length
+  const inGallery = (gallery: string) => projects.filter((project) => project.gallery === gallery).length
+  const credentialCount =
+    credentials.programs.length +
+    credentials.programs.reduce((total, program) => total + program.courses.length, 0) +
+    credentials.standalone.length
+
+  // Live counts: published, public records only.
+  const counts: Partial<Record<WingKey, string>> = {
+    work: plural(inGallery('flagship'), 'exhibit'),
+    collections: plural(inGallery('collection'), 'cabinet'),
+    laboratory: plural(inGallery('laboratory'), 'experiment'),
+    archive: plural(credentialCount, 'credential'),
+    record: plural(experience.length + education.length, 'entry', 'entries'),
+    writing: plural(notes.length, 'note'),
+    colophon: plural(decisions.length, 'decision record'),
+  }
 
   return (
     <>
+      <DepthRuler trail={[]} />
       <section className={styles.hero} aria-labelledby="hero-title">
+        <SpecimenLabel>{wings.atrium.label ?? 'Atrium · Entrance hall'}</SpecimenLabel>
         <h1 id="hero-title" className={styles.name}>
           {profile?.name ?? 'PrinceHQ'}
         </h1>
@@ -31,46 +64,42 @@ export default async function HomePage() {
             <span className={styles.label}>Now</span> <em>{profile.nowLine}</em>
           </p>
         ) : null}
+        {contact.openTo.length > 0 ? (
+          <SpecimenLabel className={styles.openTo}>
+            <span className={styles.openToTitle}>Open to</span>
+            {contact.openTo.map((line) => (
+              <span key={line} className={styles.openToLine}>
+                {line}
+              </span>
+            ))}
+          </SpecimenLabel>
+        ) : null}
       </section>
 
-      {flagships.length > 0 ? (
-        <section className={styles.section} aria-labelledby="work-title">
-          <h2 id="work-title" className={styles.sectionTitle}>
-            Flagship work
+      <section className={styles.floorPlan} aria-labelledby="floor-plan-title">
+        <header className={styles.floorPlanHeader}>
+          <h2 id="floor-plan-title" className={styles.sectionTitle}>
+            Floor plan
           </h2>
-          <ol className={styles.catalogue}>
-            {flagships.map((project) => (
-              <li key={project.slug} className={styles.entry}>
-                <p className={styles.label}>
-                  {labelFor(PROJECT_TIERS, project.tier)} · {labelFor(PROJECT_STATUSES, project.status)}
-                </p>
-                <h3 className={styles.entryTitle}>
-                  <Link href={`/work/${project.slug}`}>{project.title}</Link>
-                </h3>
-                {project.summary ? <p className={styles.summary}>{project.summary}</p> : null}
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
-
-      {recordCount > 0 ? (
-        <section className={styles.section} aria-labelledby="record-title">
-          <h2 id="record-title" className={styles.sectionTitle}>
-            The record
-          </h2>
-          <p className={styles.summary}>
-            {credentials.programs.length} {credentials.programs.length === 1 ? 'program' : 'programs'} with {courseCount}{' '}
-            {courseCount === 1 ? 'course' : 'courses'}, and {credentials.standalone.length} other{' '}
-            {credentials.standalone.length === 1 ? 'credential' : 'credentials'}.
-          </p>
-          <p>
-            <Link className={styles.more} href="/record">
-              Read the record
-            </Link>
-          </p>
-        </section>
-      ) : null}
+          {paragraphs(wings.atrium.intro).map((paragraph) => (
+            <p key={paragraph} className={pages.intro}>
+              {paragraph}
+            </p>
+          ))}
+        </header>
+        <div className={pages.entrances}>
+          {WINGS.map((definition) => (
+            <WingEntrance
+              key={definition.key}
+              href={definition.path}
+              label={wings[definition.key].label ?? definition.defaultLabel}
+              name={definition.name}
+              intro={wings[definition.key].intro ?? definition.holds}
+              count={counts[definition.key] ?? null}
+            />
+          ))}
+        </div>
+      </section>
     </>
   )
 }

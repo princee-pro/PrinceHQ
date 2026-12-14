@@ -62,27 +62,31 @@ All from the repository root, in PowerShell unless the row says otherwise.
 | `pnpm build` | Production build (includes TypeScript) | 40 to 75 s cold; peak about 1.4 GB |
 | `pnpm start` | Serves the last build on port 3000 | First response in about 2 s; about 90 MB idle |
 | `pnpm seed` | Synthetic demo content | About 1 min |
+| `pnpm import:content <folder>` (add `--dry-run`, `--verbose`) | Imports a content package as drafts; new records are private, existing ones keep their visibility (`docs/content/content-package.md`) | Seconds for a small package |
 | `pnpm check-env` | Checks `apps\web\.env.local` | Instant |
 | `pnpm typecheck` / `pnpm lint` | `next typegen` with `tsc --noEmit` / ESLint | About 15 s each |
 | `pnpm test` | Unit and integration tests. Each integration file runs in its own `test_…` schema on the dev branch, created and dropped by the run | About 6 min |
 | `pnpm --filter web test:unit` | Unit tests only | Seconds |
 | `pnpm guard:test` | Tests the pre-commit guard | **Git Bash only**: it needs `sh` |
-| `pwsh -NoProfile -File apps/web/scripts/smoke-test.ps1` | 33 checks against a running `pnpm start` | About 30 s |
+| `pwsh -NoProfile -File apps/web/scripts/smoke-test.ps1` | Checks every public route, the host boundary, the headers, the seed's private and contact values and the POST contact channels against a running `pnpm start`. Add `-BaseUrl http://localhost:3100` for another port. | About 1 min (P2-01 estimate, not measured) |
 | `pwsh -NoProfile -File apps/web/scripts/measure.ps1 -Mode build` (or `start`, `dev`) | Memory measurement (ADR-0008 R10). The script starts and stops the command itself | As the command, plus 60 s idle |
 | `pnpm --filter web payload migrate:create <name>` | New migration in `apps/web/src/migrations` after a schema change | Seconds |
 
-`pnpm dev` and `pnpm start` both use port 3000, so run only one of them at a time. The smoke test needs `pnpm start` running in another window. On this laptop, run build, test and dev one at a time. To stop a server, press Ctrl+C.
+`pnpm dev` and `pnpm start` both use port 3000, so run only one of them at a time. To serve on another port, set `PORT` first, for example `$env:PORT = 3100; pnpm start`, then open <http://localhost:3100>. The admin and `/api` still answer only on the hosts in `ADMIN_HOSTS`. The smoke test needs `pnpm start` running in another window. On this laptop, run build, test and dev one at a time. To stop a server, press Ctrl+C.
 
 ## 6. Layout
 
 | Path | Purpose |
 | --- | --- |
-| `apps/web/src/app/(frontend)` | Public routes `/`, `/record` and `/work/[slug]`. They are static, regenerated on publish or after 60 seconds, never served older than 300 seconds (`expireTime` and `apps/web/cache-handler.mjs`), and styled with CSS Modules on `src/styles/tokens.css`. They read data only through `src/server/public-data`, and a unit test fails on any Payload import. |
+| `apps/web/src/app/(frontend)` | Public routes (P2-01): `/` (the Atrium), `/work`, `/work/[slug]`, `/collections`, `/laboratory`, `/archive`, `/archive/[slug]`, `/record`, `/record/[slug]`, `/writing`, `/writing/[slug]`, `/colophon`, `/correspondence` (with the POST-only `/correspondence/email` and `/correspondence/whatsapp`), `/ask`, `/about` and `/cv`. Pages are static where they can be, regenerated on publish or after 60 seconds, never served older than 300 seconds (`expireTime` and `apps/web/cache-handler.mjs`), and styled with CSS Modules on `src/styles/tokens.css`. They read data only through `src/server/public-data`, and a unit test fails on any Payload import. |
 | `apps/web/src/app/(payload)` | The admin and the REST API. GraphQL is disabled. |
 | `apps/web/src/server/public-data` | The only door to public data: `overrideAccess: false`, explicit `select`, depth 1, and `assertPublic` on every record |
 | `apps/web/src/collections`, `globals`, `access`, `fields`, `hooks` | Content model v1. Records are private by default; anonymous readers see only records that are published and public. |
 | `apps/web/src/proxy.ts` | Host boundary, and the admin's per-request nonce CSP |
 | `apps/web/src/migrations`, `apps/web/src/seed` | Generated migrations; `pnpm seed` |
+| `apps/web/src/components`, `apps/web/src/blocks` | Museum components and exhibit blocks (server components with CSS Modules); the block field definitions |
+| `apps/web/src/server/correspondence` | The Correspondence form's server action, the rate limit, and the two POST contact channels |
+| `apps/web/src/import`, `apps/web/scripts/import-content.ts`, `apps/web/content-examples` | The content import and a synthetic example package |
 | `apps/web/media/` | Uploads on local disk. Ignored by Git; EXIF metadata is removed on upload. |
 
 ## 7. Troubleshooting: low memory
@@ -95,6 +99,7 @@ All from the repository root, in PowerShell unless the row says otherwise.
 ## 8. Known behaviour
 
 - **Public pages do not hydrate.** The public CSP is strict (`script-src 'self'`, no `'unsafe-inline'`), so the browser blocks the inline scripts Next.js adds. Pages render fully as server HTML, and links do normal page loads. The proposed fix, per-response script hashes at P1-04, is in the P1-01 report. This was tested with `pnpm start`; behaviour under `pnpm dev` was not checked.
-- **Public pages show no images yet.** Media files are served under `/api`, which is closed to public hosts.
+- **Public pages show no images yet.** Media files are served under `/api`, which is closed to public hosts. Figures, the About portrait and organisation logos show a placeholder or a monogram until P1-05.
+- **The contact email and WhatsApp number are never in a GET response.** The Correspondence page offers two buttons that POST to `/correspondence/email` (a small noindex, no-store page) and `/correspondence/whatsapp` (a 303 to `wa.me`). Both, and the inquiry form, allow 5 attempts per visitor per 10 minutes, counted in the memory of one server process.
 - **Telemetry is off:** Payload has `telemetry: false`, and the scripts set `NEXT_TELEMETRY_DISABLED=1`. Next.js agent files (`agentRules`) and upgrade prompts (`experimental.agentUpgrade`) are also turned off.
 - `pg` prints an informational "SECURITY WARNING" about `sslmode=require`; it currently treats that mode as `verify-full`. ESLint reports 4 warnings, all in the generated migration, which is kept as generated.

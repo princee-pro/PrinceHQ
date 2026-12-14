@@ -3,9 +3,12 @@ import { join, relative, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-// ADR-0008 R2: code under the public route group may not reach the database
-// directly. It gets data only from src/server/public-data/.
+// ADR-0008 R2: code under the public route group, and the shared components
+// it renders (P2-01), may not reach the database directly. They get data only
+// from src/server/public-data/ (the Correspondence desk also calls its own
+// server-side modules in src/server/correspondence/).
 const FRONTEND_DIR = resolve(import.meta.dirname, '../../src/app/(frontend)')
+const COMPONENTS_DIR = resolve(import.meta.dirname, '../../src/components')
 const CODE_FILE = /\.(?:[cm]?[jt]sx?)$/
 
 // The rich-text renderer is a pure React component with no data access.
@@ -75,14 +78,17 @@ describe('import ban detector', () => {
   })
 })
 
-describe('src/app/(frontend)', () => {
+describe.each([
+  ['src/app/(frontend)', FRONTEND_DIR],
+  ['src/components', COMPONENTS_DIR],
+])('%s', (_name, dir) => {
   it('contains code files to check', () => {
-    expect(listCodeFiles(FRONTEND_DIR).length).toBeGreaterThan(0)
+    expect(listCodeFiles(dir).length).toBeGreaterThan(0)
   })
 
   it('never imports Payload, the Payload config or getPayload directly', () => {
-    const report = listCodeFiles(FRONTEND_DIR).flatMap((file) =>
-      findViolations(readFileSync(file, 'utf8')).map((violation) => `${relative(FRONTEND_DIR, file)}: ${violation}`),
+    const report = listCodeFiles(dir).flatMap((file) =>
+      findViolations(readFileSync(file, 'utf8')).map((violation) => `${relative(dir, file)}: ${violation}`),
     )
     expect(report).toEqual([])
   })

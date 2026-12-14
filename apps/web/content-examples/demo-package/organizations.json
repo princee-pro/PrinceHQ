@@ -1,0 +1,9 @@
+[
+  {
+    "collection": "organizations",
+    "slug": "example-press",
+    "name": "Example Press (synthetic)",
+    "website": "https://example.com/press",
+    "sources": "Synthetic: no source."
+  }
+]

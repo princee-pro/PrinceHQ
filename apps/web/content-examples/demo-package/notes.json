@@ -1,0 +1,11 @@
+[
+  {
+    "collection": "notes",
+    "slug": "example-imported-note",
+    "title": "Example Imported Note (synthetic)",
+    "kind": "note",
+    "publishedOn": "2025-02-01",
+    "summary": "A synthetic note from the example package.",
+    "tags": ["example"]
+  }
+]

@@ -1,0 +1,15 @@
+.blocks {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-5);
+  scroll-margin-top: var(--space-6);
+}
+
+.heading {
+  font-size: var(--font-size-title);
+  letter-spacing: var(--letter-spacing-display);
+}

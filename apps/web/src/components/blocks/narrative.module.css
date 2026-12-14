@@ -1,0 +1,22 @@
+.narrative {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.pullQuote {
+  margin: 0;
+  padding-block: var(--space-4);
+  border-block: var(--rule-width) solid var(--color-line);
+  color: var(--color-paper);
+  font-family: var(--font-serif-italic);
+  font-size: var(--font-size-title);
+  font-style: italic;
+  line-height: var(--line-height-heading);
+}
+
+@media (min-width: 960px) {
+  .withQuote {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+    align-items: start;
+  }
+}

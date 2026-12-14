@@ -41,6 +41,7 @@ Each record states its own status. This list gives only the number and the subje
 | `decisions/0009-wave-2-review-corrections.md` | Wave 2 review corrections |
 | `decisions/0010-wave-3-decisions.md` | Wave 3 decisions |
 | `decisions/0011-integration-baseline.md` | Integration baseline |
+| `decisions/0012-light-process.md` | Light process for building the site |
 
 ## Rules
 

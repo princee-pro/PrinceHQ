@@ -1,0 +1,5 @@
+{
+  "name": "demo-content-package",
+  "contentFormat": 1,
+  "description": "A synthetic content package for trying pnpm import:content. Every value is invented; nothing describes the owner."
+}

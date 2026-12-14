@@ -1,0 +1,59 @@
+.prose {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure);
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote {
+  margin: 0;
+}
+
+.prose ul,
+.prose ol {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+}
+
+.prose ul {
+  list-style: square;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-title);
+}
+
+.prose a {
+  color: var(--color-accent);
+}
+
+.prose blockquote {
+  padding-left: var(--space-4);
+  border-left: var(--rule-width) solid var(--color-accent);
+  font-family: var(--font-serif-italic);
+  font-style: italic;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.dropCap p:first-of-type::first-letter {
+  float: left;
+  margin: var(--space-1) var(--space-2) 0 0;
+  color: var(--color-accent);
+  font-family: var(--font-serif-italic);
+  font-size: calc(var(--font-size-body) * 3.6);
+  line-height: 0.8;
+}

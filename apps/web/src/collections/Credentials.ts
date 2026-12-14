@@ -1,16 +1,19 @@
 import type { CollectionConfig } from 'payload'
 
 import { CREDENTIAL_KINDS, CREDENTIAL_STATUSES } from '@/content/options'
-import { contentFields } from '@/fields/content'
+import { contentFields, slugField } from '@/fields/content'
+import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
 
 export const Credentials: CollectionConfig = {
   slug: 'credentials',
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'kind', 'status', 'visibility', '_status'] },
-  ...contentCollectionDefaults(() => [{ path: '/' }, { path: '/record' }]),
+  // Shown in the archive, the record, the CV and search: revalidate the whole layout.
+  ...contentCollectionDefaults(() => [...EVERY_PUBLIC_ROUTE, { path: '/' }, { path: '/record' }]),
   fields: [
     { name: 'title', type: 'text', required: true },
+    slugField({ required: false }),
     { name: 'kind', type: 'select', required: true, defaultValue: 'single', options: CREDENTIAL_KINDS },
     {
       name: 'parent',
@@ -32,6 +35,7 @@ export const Credentials: CollectionConfig = {
       defaultValue: 'in-progress',
       options: CREDENTIAL_STATUSES,
     },
+    { name: 'completedOn', type: 'date' },
     {
       name: 'credentialId',
       type: 'text',
@@ -46,7 +50,18 @@ export const Credentials: CollectionConfig = {
       defaultValue: false,
       admin: { description: 'Show the credential ID on the public site.' },
     },
-    { name: 'verificationUrl', type: 'text' },
+    // The task's "verifyUrl": this P1-01 field already holds the verification
+    // link, so it is reused rather than duplicated.
+    { name: 'verificationUrl', type: 'text', admin: { description: "The issuer's verification page (https)." } },
+    {
+      name: 'exhibit',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { description: 'Give this credential its own exhibit page in the archive (needs a slug).' },
+    },
+    { name: 'syllabus', type: 'array', fields: [{ name: 'topic', type: 'text', required: true }] },
+    { name: 'skills', type: 'relationship', relationTo: 'skills', hasMany: true },
+    { name: 'relatedProjects', type: 'relationship', relationTo: 'projects', hasMany: true },
     ...contentFields,
   ],
 }

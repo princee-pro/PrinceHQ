@@ -1,0 +1,59 @@
+[
+  {
+    "collection": "projects",
+    "slug": "example-imported-cabinet",
+    "title": "Example Imported Cabinet (synthetic)",
+    "gallery": "collection",
+    "tier": "standard",
+    "status": "completed",
+    "discipline": ["research"],
+    "startDate": "2023-04-01",
+    "endDate": "2023-10-01",
+    "periodPrecision": "month",
+    "summary": "A synthetic project imported from the example package.",
+    "skills": ["example-skill-writing"],
+    "organizations": ["example-press"],
+    "links": [{ "label": "Example link (synthetic)", "url": "https://example.com/imported", "kind": "documentation" }],
+    "blocks": [
+      {
+        "blockType": "narrative",
+        "heading": "What it was (synthetic)",
+        "body": {
+          "root": {
+            "type": "root",
+            "version": 1,
+            "format": "",
+            "indent": 0,
+            "direction": "ltr",
+            "children": [
+              {
+                "type": "paragraph",
+                "version": 1,
+                "format": "",
+                "indent": 0,
+                "direction": "ltr",
+                "textFormat": 0,
+                "textStyle": "",
+                "children": [
+                  { "type": "text", "version": 1, "text": "A synthetic paragraph from a content package.", "format": 0, "style": "", "mode": "normal", "detail": 0 }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "blockType": "metrics",
+        "heading": "Figures (synthetic)",
+        "items": [
+          { "value": 12, "unit": "pages", "label": "Example pages (synthetic)", "source": "Example package, projects.json" }
+        ]
+      },
+      {
+        "blockType": "evidence",
+        "items": [{ "label": "Example evidence (synthetic)", "url": "https://example.com/evidence", "kind": "document" }]
+      }
+    ],
+    "sources": "Synthetic: written for the example package."
+  }
+]

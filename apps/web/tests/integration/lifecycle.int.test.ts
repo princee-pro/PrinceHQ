@@ -29,6 +29,7 @@ const project = (slug: string, extra: Pick<Project, 'visibility'> & Partial<Proj
   title: `Test ${slug}`,
   slug,
   tier: 'standard' as const,
+  gallery: 'collection' as const,
   status: 'concept' as const,
   verification: 'unverified' as const,
   ...extra,

@@ -13,6 +13,7 @@
     "typecheck": "pnpm --filter web typecheck",
     "test": "pnpm --filter web test",
     "seed": "pnpm --filter web seed",
+    "import:content": "pnpm --filter web import:content",
     "check-env": "pnpm --filter web check-env",
     "guard:test": "sh tools/guard/test-guard.sh"
   }

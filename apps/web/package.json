@@ -14,6 +14,7 @@
     "test:int": "vitest run --project integration",
     "check-env": "node scripts/check-env.mjs",
     "seed": "NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "import:content": "NODE_OPTIONS=--no-deprecation payload run scripts/import-content.ts --",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap"

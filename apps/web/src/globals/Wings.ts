@@ -1,0 +1,50 @@
+import type { Field, GlobalConfig } from 'payload'
+
+import { isLoggedIn, readPublishedGlobal } from '@/access'
+import { WINGS } from '@/content/wings'
+import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
+
+// The intro text and specimen label of each wing, edited by the owner
+// (P2-01 section 2). One group per wing. The Colophon also lists its team
+// and its governance rules here.
+function wingGroup(key: string, name: string, extra: Field[] = []): Field {
+  return {
+    name: key,
+    type: 'group',
+    label: name,
+    fields: [
+      { name: 'label', type: 'text', admin: { description: 'Specimen label, for example "Wing A · Flagships".' } },
+      { name: 'intro', type: 'textarea', admin: { description: 'One or two short paragraphs. Separate them with a blank line.' } },
+      ...extra,
+    ],
+  }
+}
+
+const colophonExtras: Field[] = [
+  {
+    name: 'team',
+    type: 'array',
+    labels: { singular: 'Team member', plural: 'Team' },
+    fields: [
+      { name: 'member', type: 'text', required: true },
+      { name: 'responsibility', type: 'text', required: true },
+    ],
+  },
+  {
+    name: 'governance',
+    type: 'array',
+    labels: { singular: 'Rule', plural: 'Governance rules' },
+    fields: [{ name: 'rule', type: 'text', required: true }],
+  },
+]
+
+export const Wings: GlobalConfig = {
+  slug: 'wings',
+  access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
+  versions: { drafts: true, max: 20 },
+  hooks: { afterChange: [revalidateGlobalAfterChange] },
+  fields: [
+    wingGroup('atrium', 'Atrium (floor plan)'),
+    ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : [])),
+  ],
+}

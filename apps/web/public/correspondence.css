@@ -1,0 +1,70 @@
+/*
+ * The small pages answered by POST /correspondence/email and the rate-limit
+ * page (src/server/correspondence/channels.ts). They are plain HTML strings,
+ * outside the Next.js bundle, and the public CSP forbids inline styles, so
+ * they link this static file. The values copy src/styles/tokens.css (Strata):
+ * keep them in step if the tokens change.
+ */
+
+:root {
+  color-scheme: dark;
+  --color-ink: #0e0f0f;
+  --color-text-on-ink: #ece8e1;
+  --color-muted: #a29c92;
+  --color-line: #2a2d30;
+  --color-accent: #7b93ff;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-text-on-ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.label {
+  color: var(--color-muted);
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.value {
+  padding-block: 1rem;
+  border-block: 1px solid var(--color-line);
+  font-family: ui-monospace, monospace;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
