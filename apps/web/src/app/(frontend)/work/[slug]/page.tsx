@@ -6,7 +6,6 @@ import { cache } from 'react'
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
 import { Prose } from '@/components/blocks/Prose'
 import { DepthRuler, ExhibitHeader, Section, TableOfContents } from '@/components/museum'
-import { formatPeriod } from '@/content/format'
 import { DISCIPLINES, GALLERIES, LAB_STATUSES, labelFor, LINK_KINDS, PROJECT_STATUSES } from '@/content/options'
 import { wing, type WingKey } from '@/content/wings'
 import { getProjectBySlug, listProjectSlugs, type PublicProject } from '@/server/public-data'
@@ -41,7 +40,6 @@ function projectFacts(project: PublicProject): SpecimenFact[] {
   if (project.gallery === 'laboratory' && project.labStatus) {
     facts.push({ label: 'Stage', value: labelFor(LAB_STATUSES, project.labStatus) })
   }
-  if (project.period) facts.push({ label: 'Period', value: formatPeriod(project.period) })
   if (project.role) facts.push({ label: 'Role', value: project.role })
   if (project.discipline.length > 0) {
     facts.push({ label: 'Discipline', value: project.discipline.map((value) => labelFor(DISCIPLINES, value)).join(', ') })

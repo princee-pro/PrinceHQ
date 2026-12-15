@@ -81,16 +81,31 @@ export function slugField({ required = true }: { required?: boolean } = {}): Tex
   }
 }
 
+// The position of a record within its section of the public site (P2-03,
+// ADR-0013): Education, Experience and Projects are ordered by this number,
+// never by date. Lower numbers come first; records without one follow.
+export const orderField: Field = {
+  name: 'order',
+  type: 'number',
+  index: true,
+  admin: {
+    position: 'sidebar',
+    description: 'Position within its section on the public site. Lower numbers come first.',
+  },
+}
+
 // A period (P2-01 section 2). An unnamed group: the fields are stored at the
 // top level as startDate, endDate and periodPrecision, so the existing
 // startDate and endDate columns of Experience and Education are kept as they
 // are (no rename, no data loss). An empty end means "ongoing".
+// ADR-0013: the period is kept for the owner's own record and is never
+// public. The public-data module does not select these fields.
 export function periodField(): Field {
   const monthPicker = { date: { pickerAppearance: 'monthOnly' as const, displayFormat: 'MMMM yyyy' } }
   return {
     type: 'group',
     label: 'Period',
-    admin: { description: 'Leave the end empty while it is ongoing. Year precision shows years only.' },
+    admin: { description: 'For your own record only: dates are never shown on the public site (ADR-0013).' },
     fields: [
       {
         type: 'row',

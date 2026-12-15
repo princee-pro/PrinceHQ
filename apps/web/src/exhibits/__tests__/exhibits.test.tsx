@@ -49,6 +49,22 @@ describe('flagship exhibit registry', () => {
   })
 })
 
+// P2-03 section 5: an h2 title on its own, an h3 title inside an interfaceStudy block.
+describe('exhibit heading level', () => {
+  it.each(expectedKeys)('%s titles itself h2 by default and h3 at level 3, sub-headings one below', (key) => {
+    const Exhibit = getExhibit(key)
+    if (!Exhibit) throw new Error(`Missing exhibit: ${key}`)
+    const standalone = renderToStaticMarkup(<Exhibit />)
+    const nested = renderToStaticMarkup(<Exhibit headingLevel={3} />)
+
+    expect(standalone).toMatch(/<h2\b/)
+    expect(standalone).not.toMatch(/<h4\b/)
+    expect(nested).not.toMatch(/<h2\b/)
+    expect(nested).toMatch(/<h3\b/)
+    expect(nested.match(/<h4\b/g)?.length ?? 0).toBe(standalone.match(/<h3\b/g)?.length ?? 0)
+  })
+})
+
 describe('AXIIS Signal Console', () => {
   it('places the reconstruction label alongside the console', () => {
     expect(renderExhibit('axiis-console')).toContain(reconstructionLabel)

@@ -35,6 +35,8 @@ my-package/
 { "name": "my-package", "contentFormat": 1, "description": "Optional." }
 ```
 
+Do not name a record file `credentials*.json` or `service-account*.json`: `.gitignore` and the pre-commit guard refuse those names, so such a file is never committed. The example package uses `credential-records.json` (P2-03).
+
 A collection record carries `collection` and `slug`, then the fields as they are named in the Payload config:
 
 ```json

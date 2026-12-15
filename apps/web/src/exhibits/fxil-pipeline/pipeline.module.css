@@ -12,7 +12,7 @@
   margin-block-end: var(--space-5);
 }
 
-.header h2 {
+.header :is(h2, h3) {
   font-size: var(--font-size-title);
 }
 
@@ -106,7 +106,7 @@
   background: var(--color-ink);
 }
 
-.discipline h3 {
+.discipline :is(h3, h4) {
   font-size: var(--font-size-title);
 }
 

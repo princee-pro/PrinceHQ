@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import { optionValue, queryValue } from '@/app/(frontend)/_components/query'
-import { formatDate, formatDay, formatPeriod, initials, machineDate, paragraphs, plural, yearOf } from '@/content/format'
+import { formatDate, formatDay, initials, machineDate, paragraphs, plural } from '@/content/format'
 import { DISCIPLINES } from '@/content/options'
+import { byCompletion, programmesByCompletion } from '@/content/record'
 import { makeExcerpt, matchScore, queryTerms, richTextToPlain } from '@/content/text-search'
 import { FOOTER_WINGS, HEADER_WINGS, WINGS, wing } from '@/content/wings'
 import {
@@ -11,25 +12,36 @@ import {
   createRateLimiter,
 } from '@/server/correspondence/rate-limit'
 
+// P2-03 section 2: credentials grouped by programme, then by completion date.
+describe('record ordering', () => {
+  const credential = (title: string, completedOn: string | null) => ({ title, completedOn })
+
+  it('puts credentials in progress first, then the most recently completed, ties by title', () => {
+    const sorted = [
+      credential('B older', '2022-05-01T00:00:00.000Z'),
+      credential('In progress', null),
+      credential('Newest', '2024-01-01T00:00:00.000Z'),
+      credential('A older', '2022-05-01T00:00:00.000Z'),
+    ].sort(byCompletion)
+    expect(sorted.map((item) => item.title)).toEqual(['In progress', 'Newest', 'A older', 'B older'])
+  })
+
+  it('orders programmes and the courses inside each one', () => {
+    const programmes = programmesByCompletion([
+      { ...credential('Programme one', '2021-01-01T00:00:00.000Z'), courses: [credential('Course a', '2020-01-01T00:00:00.000Z'), credential('Course b', '2020-06-01T00:00:00.000Z')] },
+      { ...credential('Programme two', '2023-01-01T00:00:00.000Z'), courses: [] },
+    ])
+    expect(programmes.map((programme) => programme.title)).toEqual(['Programme two', 'Programme one'])
+    expect(programmes[1]?.courses.map((course) => course.title)).toEqual(['Course b', 'Course a'])
+  })
+})
+
 describe('format', () => {
   it('formats months and years in UTC', () => {
     expect(formatDate('2024-03-01T00:00:00.000Z')).toBe('March 2024')
     expect(formatDate('2024-03-01T00:00:00.000Z', 'year')).toBe('2024')
     expect(formatDay('2024-03-04T00:00:00.000Z')).toBe('4 March 2024')
-    expect(yearOf('2021-12-31T23:00:00.000Z')).toBe(2021)
     expect(formatDate('not a date')).toBe('')
-  })
-
-  it('renders a year-precision period as years only', () => {
-    expect(formatPeriod({ start: '2021-01-01T00:00:00.000Z', end: '2022-01-01T00:00:00.000Z', precision: 'year' })).toBe(
-      '2021 – 2022',
-    )
-    expect(formatPeriod({ start: '2023-01-01T00:00:00.000Z', end: null, precision: 'month' })).toBe(
-      'January 2023 – present',
-    )
-    expect(formatPeriod({ start: '2021-01-01T00:00:00.000Z', end: '2021-01-01T00:00:00.000Z', precision: 'year' })).toBe(
-      '2021',
-    )
   })
 
   it('gives machine-readable dates', () => {

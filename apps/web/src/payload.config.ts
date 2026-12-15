@@ -39,24 +39,52 @@ const connectionString = isProduction ? process.env.DATABASE_URL : process.env.D
 const EXCLUDED_FEATURES = new Set(['upload', 'relationship', 'blocks', 'inlineBlocks', 'link'])
 
 export default buildConfig({
+  // The Control Room (P2-03 section 1): dark by default, the PrinceHQ mark,
+  // a local monogram for the avatar, our own dashboard and the review queue.
+  // Component paths are relative to src/ (importMap.baseDir). Admin components
+  // live in src/admin/, never in src/components/, which public pages share and
+  // which may not import Payload (ADR-0008 R2, tests/unit/import-ban.test.ts).
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
+    theme: 'dark',
+    avatar: { Component: '/admin/components/Avatar#Avatar' },
+    meta: {
+      titleSuffix: ' · PrinceHQ Control Room',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
+    },
+    components: {
+      graphics: {
+        Logo: '/admin/components/Mark#Logo',
+        Icon: '/admin/components/Mark#Icon',
+      },
+      views: {
+        dashboard: { Component: '/admin/components/Dashboard#Dashboard' },
+        review: {
+          Component: '/admin/components/ReviewView#ReviewView',
+          path: '/review',
+          exact: true,
+          meta: { title: 'Review queue' },
+        },
+      },
+    },
   },
+  // In the order of the Control Room's navigation (P2-03 section 1.2): within
+  // a group, Payload lists collections and globals in this order.
   collections: [
-    Users,
-    Media,
-    Organizations,
-    Skills,
     Projects,
-    Credentials,
+    Notes,
     Education,
     Experience,
-    Notes,
-    DecisionRecords,
+    Credentials,
+    Organizations,
+    Skills,
     Inquiries,
+    DecisionRecords,
+    Media,
+    Users,
   ],
-  globals: [Profile, SiteSettings, Wings, Contact, Profiles, About],
+  globals: [SiteSettings, Profile, About, Wings, Contact, Profiles],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures.filter((feature) => !EXCLUDED_FEATURES.has(feature.key)),

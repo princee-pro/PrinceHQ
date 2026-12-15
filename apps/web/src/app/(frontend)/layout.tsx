@@ -18,6 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: settings?.siteName ?? FALLBACK_SITE_NAME, template: `%s · ${settings?.siteName ?? FALLBACK_SITE_NAME}` },
     description: settings?.description ?? undefined,
+    // The PrinceHQ mark (P2-03), shared with the Control Room.
+    icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
   }
 }
 

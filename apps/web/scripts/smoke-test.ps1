@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Smoke test of a running production server (P1-01, extended in P2-01).
+  Smoke test of a running production server (P1-01, extended in P2-01 and P2-03).
 
 .DESCRIPTION
   First, in one PowerShell window at the repository root:
@@ -20,6 +20,9 @@
   records and the contact values from `pnpm seed` never appear in a GET
   response. Each POST channel check uses its own client address, so the rate
   limits of a running server are not exhausted for other checks.
+  P2-03 (ADR-0013): no page shows a seeded start date, end date or period of
+  Education, Experience or Projects, /record has no year bands, and an
+  anonymous /admin/review is sent to the login page.
   Exit code 0 when every check passes, 1 otherwise.
 #>
 param(
@@ -62,11 +65,12 @@ function Assert-Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
 # that no interaction depends on a script: no inline event handlers and no
 # javascript: links.
 $publicPaths = @('/', '/work', "/work/$Slug", '/collections', '/collections?discipline=research&status=completed',
-  '/laboratory', '/laboratory?stage=idea', '/archive', '/record', '/record?lane=work&lane=education&from=2020&to=2026',
+  '/laboratory', '/laboratory?stage=idea', '/archive', '/record', '/record?lane=work&lane=education',
   '/writing', '/colophon', '/correspondence', '/correspondence?sent=1', '/ask', '/ask?q=demo', '/about', '/cv')
 if (-not $NoSeedChecks) {
   $publicPaths += @('/archive/demo-program', '/archive/demo-course-one', '/record/demo-engineer', '/record/demo-degree',
-    '/writing/demo-note-one', '/work/demo-flagship-two', '/work/demo-lab-idea')
+    '/writing/demo-note-one', '/work/demo-flagship-two', '/work/demo-lab-idea', '/work/demo-cabinet-data',
+    '/work/demo-lab-experiment', '/record/demo-school', '/record/demo-analyst')
 }
 $script:pages = @{}
 foreach ($path in $publicPaths) {
@@ -96,6 +100,16 @@ $r = Get-Response '/admin'
 Assert-Check ($r.Status -eq 200 -or ($r.Status -ge 300 -and $r.Status -lt 400)) 'GET /admin (Host localhost:3000) -> 200 or 3xx' "(got $($r.Status))"
 Assert-Check ($r.Headers['content-security-policy'] -match "script-src 'self' 'nonce-[^']+' 'strict-dynamic'") 'admin CSP carries a per-request nonce'
 Assert-Check ($r.Headers['cache-control'] -match 'no-store') 'admin response is no-store'
+
+# P2-03 section 1.4: Payload does not guard custom admin views, so the review
+# queue redirects an anonymous visitor to the login page itself. Like
+# Payload's own /admin, the admin page streams, so the redirect arrives either
+# as a 3xx with Location or as Next.js's streamed redirect in a 200 body.
+$r = Get-Response '/admin/review'
+$toLogin = ($r.Status -ge 300 -and $r.Status -lt 400 -and $r.Headers['location'] -match '^(https?://[^/]+)?/admin/login') -or
+  ($r.Status -eq 200 -and $r.Body -match 'NEXT_REDIRECT;(replace|push);/admin/login[?;]')
+Assert-Check $toLogin 'GET /admin/review (anonymous) -> redirect to /admin/login' "(got $($r.Status) $($r.Headers['location']))"
+Assert-Check (-not ($r.Body -match 'phq-review|phq-table|Publish as public')) 'GET /admin/review (anonymous) renders no queue'
 
 # Host boundary: a public host gets 404 for /admin and /api, whatever the spelling.
 # Redirects are followed: Next.js answers //admin with its own 308 to /admin
@@ -137,6 +151,26 @@ if (-not $NoSeedChecks) {
   foreach ($path in $script:pages.Keys) {
     $leaks = @($neverPublic | Where-Object { $script:pages[$path].Contains($_) })
     Assert-Check ($leaks.Count -eq 0) "GET $path contains no private seed value" "(found: $($leaks -join ', '))"
+  }
+
+  # ADR-0013: the seed keeps the dates of its education, work and projects, and
+  # no page shows them, in words, in a <time> attribute or as an ISO date.
+  # (Credential completion dates and note publication dates may appear; none
+  # of these strings collides with them.)
+  $seededPeriods = @('March 2024', 'May 2023', 'January 2024', 'February 2022', 'November 2022', 'February 2025',
+    'September 2022', 'January 2018', 'December 2019', 'January 2023', '2021–2022', '2018–2019',
+    'datetime="2024-03', 'datetime="2023-05', 'datetime="2022-02', 'datetime="2022-09', 'datetime="2018',
+    'datetime="2019', 'datetime="2023-01', 'datetime="2021', '2024-03-01', '2023-05-01', '2024-01-01', '2022-02-01',
+    '2022-11-01', '2021-01-01', '2025-02-01', '2022-09-01', '2018-01-01', '2019-12-01', '2023-01-01', '2022-01-01',
+    'startDate', 'endDate', 'periodPrecision')
+  foreach ($path in $script:pages.Keys) {
+    $text = $script:pages[$path] -replace '<!-- -->', ''
+    $found = @($seededPeriods | Where-Object { $text.Contains($_) })
+    Assert-Check ($found.Count -eq 0) "GET $path shows no education, work or project date" "(found: $($found -join ', '))"
+  }
+  Assert-Check (-not ($script:pages['/record'] -match 'id="y\d{4}"|name="from"|name="to"|zoom')) '/record has no year bands, zoom or from/to selects'
+  foreach ($section in @('Formation', 'Practice', 'Credentials', 'Works')) {
+    Assert-Check ($script:pages['/record'].Contains(">$section<")) "/record has the $section section"
   }
 
   # Owner decisions (P2-01 section 10) on the seeded pages.

@@ -1,7 +1,7 @@
 # Project status
 
-**Last updated:** 2026-12-13 by Claude Code (P2-01: phase, task rows, owner decisions D-07 to D-14, and the P2-01 status).
-**Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process).
+**Last updated:** 2026-12-14 by Claude Code (P2-03: P2-01 and P2-02 merged, P2-03 and P2-01-V rows, D-08 and D-12, ADR-0013; P2-03 implemented).
+**Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work
 | Item | Status | Evidence |
@@ -19,8 +19,10 @@
 ## Next work
 | Item | Status | Note |
 | --- | --- | --- |
-| P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | Implemented | `tasks/P2-01-museum-architecture.md`; branch `task/P2-01-museum`; `reports/P2-01-report.md`. P2-02's exhibits are merged into this branch on the owner's instruction, so one build checks both. Gates on the final tree: typecheck exit 0; lint 0 errors; `pnpm test` 199 of 199; build exit 0; smoke test 151 of 151 on port 3100; screenshots taken. Migration `p2_01_museum` created (additive), not yet applied with `payload migrate`. Awaiting independent verification. Reviewed by the lead architect (ADR-0012). |
-| P2-02: flagship exhibits. AXIIS interface study, FXIL research pipeline, PrinceHQ build ledger (Codex) | In progress | `tasks/P2-02-flagship-exhibits.md`; branch `task/P2-02-exhibits`. Writes only `apps/web/src/exhibits/**`. |
+| P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | Merged | `tasks/P2-01-museum-architecture.md`; `reports/P2-01-report.md`. Merged into `main` by the owner after the lead architect's review (ADR-0012), together with P2-02. Its privacy boundary is verified separately by P2-01-V. |
+| P2-02: flagship exhibits. AXIIS interface study, FXIL research pipeline, PrinceHQ build ledger (Codex) | Merged | `tasks/P2-02-flagship-exhibits.md`. Merged through P2-01. |
+| P2-01-V: verify the privacy boundary of the merged museum (Codex, read-only) | In progress | `tasks/P2-01-V-verify.md`; branch `task/P2-01-V`. Writes only `reports/reviews/P2-01-V-review.md`. |
+| P2-03: the Control Room, and a Record without dates (Claude Code) | Implemented | `tasks/P2-03-control-room.md`; `reports/P2-03-report.md`; branch `task/P2-03-control-room`; ADR-0013. All gates passed. Known limitation: the Museum nav group is first on screen but last in keyboard order. Awaiting independent verification. |
 | Owner: create the admin account | Planned | `engineering/local-development.md` §4 |
 | Owner: first inventory run on the real resources | Planned | `content/resource-pipeline.md` §2 |
 | P1-03: content import of the approved content packet (drafts only) | Planned | Architect writes the task |
@@ -41,7 +43,7 @@ The owner approved Addendum A1 (A1.1 to A1.4) in the architect conversation on 2
 | D-05 | Application stack. **Resolved:** ADR-0003 Accepted (ADR-0011 F4). | G1 |
 | D-06 | Hosting and accounts: Cloudflare, Neon, compute host (ADR-0004) | Before P1-04 |
 | D-07 | Code hosting. **Resolved (owner form, 2026-12-13):** a private GitHub repository on the owner's account `princee-pro`, created at G3. No remote before then. | Before T2 |
-| D-08 | Domain name. **Resolved (owner form, 2026-12-13):** the owner is buying the domain at Cloudflare Registrar. The name is recorded once it is bought. | Before T3 |
+| D-08 | Domain name. **Resolved (owner form, 2026-12-13):** the domain `princegisubizomazimpaka.com` is chosen; the owner is buying it at Cloudflare Registrar. | Before T3 |
 | D-09 | Cost ceiling. **Resolved (owner form, 2026-12-13):** hosting on free tiers only, $0 a month. Domain: up to $15 a year. | Before P1-04 |
 | D-10 | Visual direction. **Resolved (owner form, 2026-12-13):** Strata. | End of D2 |
 | D-11 | Primary positioning line. **Resolved (owner form, 2026-12-13):** the owner's own positioning line (content; arrives through the import command). | Before T3 |

@@ -1,0 +1,387 @@
+// The Control Room's look (P2-03 section 1.1): Strata colours, type,
+// spacing and hairlines on Payload's own components. Payload's CSS sits in
+// the `payload-default` cascade layer, so these unlayered rules win without
+// forking any component. Values come from src/styles/tokens.css, imported
+// by the (payload) layout.
+
+html[data-theme='dark'] {
+  // Payload's elevation scale, from the page (0) to the brightest text
+  // (1000), rebuilt from Strata ink, line, muted and text-on-ink.
+  --theme-elevation-0: var(--color-ink);
+  --theme-elevation-50: #181919;
+  --theme-elevation-100: #212323;
+  --theme-elevation-150: var(--color-line);
+  --theme-elevation-200: #3a3c3e;
+  --theme-elevation-250: #484a4b;
+  --theme-elevation-300: #57585a;
+  --theme-elevation-350: #666664;
+  --theme-elevation-400: #75736f;
+  --theme-elevation-450: #8b8984;
+  --theme-elevation-500: var(--color-muted);
+  --theme-elevation-550: #aea9a0;
+  --theme-elevation-600: #bab5ad;
+  --theme-elevation-650: #c7c2ba;
+  --theme-elevation-700: #d3cfc7;
+  --theme-elevation-750: #e0dcd4;
+  --theme-elevation-800: var(--color-text-on-ink);
+  --theme-elevation-850: #efebe4;
+  --theme-elevation-900: var(--color-paper);
+  --theme-elevation-950: #f8f6f1;
+  --theme-elevation-1000: #ffffff;
+
+  --theme-bg: var(--color-ink);
+  --theme-bg-color: var(--color-ink);
+  --theme-input-bg: var(--theme-elevation-50);
+  --theme-border-color: var(--color-line);
+  --accessibility-outline: 2px solid var(--color-accent);
+  --accessibility-outline-offset: 2px;
+}
+
+:root {
+  // The same self-hosted fonts as the public site (next/font variables set
+  // on <html> by the layout).
+  --font-body: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --style-radius-s: var(--radius-sm);
+  --style-radius-m: var(--radius-md);
+  --style-radius-l: var(--radius-md);
+}
+
+html,
+body {
+  font-family: var(--font-body);
+}
+
+a {
+  text-decoration-thickness: var(--rule-width);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: var(--accessibility-outline-offset, 2px);
+}
+
+// ---------------------------------------------------------------------------
+// Navigation: Museum first (section 1.2). Payload orders groups by the first
+// collection or global in each, and globals come after collections, so the
+// Museum group (globals only) would be last. The groups are direct children
+// of the flex column .nav__wrap.
+
+#nav-group-Museum {
+  order: -1;
+}
+
+.nav-group__label {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.nav {
+  border-right: var(--rule-width) solid var(--color-line);
+}
+
+.nav__link-indicator {
+  background: var(--color-accent);
+}
+
+// ---------------------------------------------------------------------------
+// The PrinceHQ mark (src/admin/components/Mark.tsx).
+
+.phq-mark {
+  color: var(--color-text-on-ink);
+}
+
+.phq-mark--logo {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.phq-mark__word {
+  margin: 0;
+  font-size: 40px;
+  line-height: var(--line-height-display);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.phq-mark__serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--font-weight-regular);
+}
+
+.phq-mark__mono {
+  font-family: var(--font-mono);
+  font-size: 0.55em;
+  letter-spacing: var(--letter-spacing-label);
+  margin-left: var(--space-1);
+  vertical-align: 0.35em;
+}
+
+.phq-mark__rule {
+  display: block;
+  width: var(--space-8);
+  height: var(--rule-width);
+  background: var(--color-accent);
+}
+
+.phq-mark__line {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.phq-mark--icon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: var(--rule-width) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font-size: 17px;
+  line-height: 1;
+}
+
+// The account monogram (src/admin/components/Avatar.tsx).
+.phq-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: var(--rule-width) solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  color: var(--color-text-on-ink);
+  background: var(--theme-elevation-50);
+}
+
+// ---------------------------------------------------------------------------
+// The dashboard and the review queue (src/admin/components/).
+
+.phq-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.phq-dashboard,
+.phq-review-view {
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.phq-dashboard__header {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--rule-width) solid var(--color-line);
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-section);
+    line-height: var(--line-height-heading);
+  }
+}
+
+.phq-lede {
+  margin: 0;
+  max-width: var(--measure);
+  color: var(--color-muted);
+}
+
+.phq-dashboard__grid {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+}
+
+.phq-panel {
+  border: var(--rule-width) solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+.phq-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.phq-figure {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-title);
+
+  span {
+    font-size: var(--font-size-small);
+    color: var(--color-muted);
+  }
+}
+
+.phq-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+
+  th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--letter-spacing-label);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-bottom: var(--rule-width) solid var(--color-line);
+    vertical-align: baseline;
+  }
+}
+
+.phq-table__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.phq-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-3);
+    align-items: baseline;
+    padding: var(--space-2) 0;
+    border-bottom: var(--rule-width) solid var(--color-line);
+    font-size: var(--font-size-small);
+  }
+
+  li > span:not(:first-child),
+  time {
+    color: var(--color-muted);
+  }
+}
+
+.phq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phq-link {
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+}
+
+.phq-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: var(--rule-width) solid var(--color-text-on-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-text-on-ink);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-small);
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+}
+
+.phq-button--quiet {
+  background: transparent;
+  border-color: var(--color-line);
+  color: var(--color-text-on-ink);
+}
+
+.phq-view-on-site {
+  margin-right: var(--space-3);
+}
+
+.phq-review__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.phq-review__outcome {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: var(--rule-width) solid var(--color-line);
+  border-radius: var(--radius-md);
+
+  ul {
+    margin: var(--space-2) 0 0;
+    padding-left: var(--space-5);
+  }
+}
+
+.phq-review__message {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.phq-review__message--failed {
+  color: var(--theme-error-500, var(--color-text-on-ink));
+}
+
+.phq-review__empty {
+  color: var(--color-muted);
+}
+
+.phq-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

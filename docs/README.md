@@ -42,6 +42,7 @@ Each record states its own status. This list gives only the number and the subje
 | `decisions/0010-wave-3-decisions.md` | Wave 3 decisions |
 | `decisions/0011-integration-baseline.md` | Integration baseline |
 | `decisions/0012-light-process.md` | Light process for building the site |
+| `decisions/0013-dates-and-content-branch.md` | No dates for education, work and projects; a separate database branch for the owner's content |
 
 ## Rules
 

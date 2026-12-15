@@ -37,7 +37,8 @@ export type PublicBlock =
   | (BlockBase & { type: 'evidence'; items: { label: string; url: string; kind: string }[] })
   | (BlockBase & {
       type: 'timeline'
-      entries: { date: string; precision: 'month' | 'year'; title: string; description: string | null }[]
+      /** In date order, without their dates (ADR-0013: the public site shows no such dates). */
+      entries: { title: string; description: string | null }[]
     })
 
 const rows = (value: unknown): PublicRecord[] =>
@@ -121,15 +122,15 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
       return items.length > 0 ? { ...base, type: 'evidence', items } : null
     }
     case 'timeline': {
+      // ADR-0013: the dates only order the entries; they never leave this module.
       const entries = rows(raw.entries)
         .flatMap((row) => {
           const date = text(row.date)
           const title = text(row.title)
-          if (!date || !title) return []
-          const precision: 'month' | 'year' = row.precision === 'year' ? 'year' : 'month'
-          return [{ date, precision, title, description: text(row.description) }]
+          return date && title ? [{ date, title, description: text(row.description) }] : []
         })
         .sort((a, b) => a.date.localeCompare(b.date))
+        .map(({ title, description }) => ({ title, description }))
       return entries.length > 0 ? { ...base, type: 'timeline', entries } : null
     }
     default:

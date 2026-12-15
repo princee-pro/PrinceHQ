@@ -102,7 +102,7 @@
   padding: clamp(var(--space-4), 3vw, var(--space-6));
 }
 
-.panelBody h3 {
+.panelBody :is(h3, h4) {
   font-family: "Space Grotesk", var(--font-sans);
   font-size: var(--font-size-title);
 }

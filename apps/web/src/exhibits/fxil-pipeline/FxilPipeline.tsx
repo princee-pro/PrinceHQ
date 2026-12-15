@@ -1,9 +1,12 @@
 import { useId } from 'react'
 
+import { type ExhibitProps, headings } from '../heading'
+
 import { pipeline, stages } from './data'
 import styles from './pipeline.module.css'
 
-export function FxilPipeline() {
+export function FxilPipeline({ headingLevel }: ExhibitProps = {}) {
+  const { Title, Sub } = headings(headingLevel)
   const id = useId()
   const title = `${id}-title`
   const evaluation = `${id}-evaluation`
@@ -11,7 +14,7 @@ export function FxilPipeline() {
   return (
     <section className={styles.exhibit} aria-labelledby={title}>
       <header className={styles.header}>
-        <h2 id={title}>{pipeline.title}</h2>
+        <Title id={title}>{pipeline.title}</Title>
         <p className={styles.introduction}>{pipeline.introduction}</p>
         <p className={styles.projectStatus}>{pipeline.status}</p>
       </header>
@@ -31,7 +34,7 @@ export function FxilPipeline() {
           ))}
         </ol>
         <aside className={styles.discipline} aria-labelledby={evaluation}>
-          <h3 id={evaluation}>{pipeline.evaluation.title}</h3>
+          <Sub id={evaluation}>{pipeline.evaluation.title}</Sub>
           <dl>
             {pipeline.evaluation.rules.map((rule) => (
               <div className={styles.rule} key={rule.title}>

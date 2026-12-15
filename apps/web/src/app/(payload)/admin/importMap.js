@@ -19,6 +19,12 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ViewOnSite as ViewOnSite_131582247fab301aadf0f6049d3b94b0 } from '../../../admin/components/ViewOnSite'
+import { Avatar as Avatar_7755d814caa876cc147a54fb2cf67784 } from '../../../admin/components/Avatar'
+import { Icon as Icon_76703acff5cd676a03be891a42cae055 } from '../../../admin/components/Mark'
+import { Logo as Logo_76703acff5cd676a03be891a42cae055 } from '../../../admin/components/Mark'
+import { Dashboard as Dashboard_b295b4b15b1580ad6909e17dc5fe938c } from '../../../admin/components/Dashboard'
+import { ReviewView as ReviewView_98982dad55f2b3f6af633ea0ece3e19a } from '../../../admin/components/ReviewView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -44,5 +50,11 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/admin/components/ViewOnSite#ViewOnSite": ViewOnSite_131582247fab301aadf0f6049d3b94b0,
+  "/admin/components/Avatar#Avatar": Avatar_7755d814caa876cc147a54fb2cf67784,
+  "/admin/components/Mark#Icon": Icon_76703acff5cd676a03be891a42cae055,
+  "/admin/components/Mark#Logo": Logo_76703acff5cd676a03be891a42cae055,
+  "/admin/components/Dashboard#Dashboard": Dashboard_b295b4b15b1580ad6909e17dc5fe938c,
+  "/admin/components/ReviewView#ReviewView": ReviewView_98982dad55f2b3f6af633ea0ece3e19a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

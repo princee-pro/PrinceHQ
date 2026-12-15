@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { CabinetCard, EmptyState } from '@/components/museum'
-import { formatPeriod, plural } from '@/content/format'
+import { plural } from '@/content/format'
 import { DISCIPLINES, LAB_STATUSES, labelFor } from '@/content/options'
 import { getWings, listProjects } from '@/server/public-data'
 
@@ -52,10 +52,7 @@ export default async function LaboratoryPage({ searchParams }: { searchParams: S
               key={project.slug}
               href={`/work/${project.slug}`}
               title={project.title}
-              meta={[
-                labelFor(LAB_STATUSES, project.labStatus) || 'Experiment',
-                project.period ? formatPeriod(project.period) : '',
-              ]}
+              meta={[labelFor(LAB_STATUSES, project.labStatus) || 'Experiment']}
               summary={project.summary}
               tags={project.discipline.map((value) => labelFor(DISCIPLINES, value))}
             />

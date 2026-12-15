@@ -1,104 +1,117 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { EmptyState } from '@/components/museum'
-import { formatDate, formatPeriod, machineDate, plural, yearOf } from '@/content/format'
-import { getWings, listTimeline, type TimelineItem, type TimelineLane } from '@/server/public-data'
+import { EmptyState, Section } from '@/components/museum'
+import { formatDate, machineDate, plural } from '@/content/format'
+import {
+  CREDENTIAL_STATUSES,
+  EDUCATION_LEVELS,
+  EDUCATION_STATUSES,
+  ENGAGEMENT_TYPES,
+  GALLERIES,
+  labelFor,
+  PROJECT_STATUSES,
+} from '@/content/options'
+import { byCompletion, programmesByCompletion } from '@/content/record'
+import {
+  getWings,
+  listCredentialsGrouped,
+  listEducation,
+  listExperience,
+  listProjects,
+  type PublicCredential,
+} from '@/server/public-data'
 
 import pages from '../_components/pages.module.css'
-import { queryValue, type SearchParams } from '../_components/query'
+import type { SearchParams } from '../_components/query'
 import { WingHeader } from '../_components/wing-header'
-import styles from './page.module.css'
 
 export const metadata: Metadata = { title: 'The Record' }
 
-const LANES: { key: TimelineLane; label: string }[] = [
-  { key: 'education', label: 'Education' },
-  { key: 'work', label: 'Work' },
+// A record of background, not a timeline (P2-03 section 2, ADR-0013): four
+// sections, each in the owner's order. No date or period of education, work
+// or projects is shown; credentials keep their completion date. The lane
+// keys stay as they were, so existing ?lane= links keep working.
+type SectionKey = 'education' | 'work' | 'credentials' | 'projects'
+
+const SECTIONS: { key: SectionKey; label: string }[] = [
+  { key: 'education', label: 'Formation' },
+  { key: 'work', label: 'Practice' },
   { key: 'credentials', label: 'Credentials' },
-  { key: 'projects', label: 'Projects' },
+  { key: 'projects', label: 'Works' },
 ]
 
-const LANE_COUNT_CLASS = [styles.lanes1, styles.lanes1, styles.lanes2, styles.lanes3, styles.lanes4]
-
-type Placed = { item: TimelineItem; continued: boolean }
-
-function selectedLanes(params: Record<string, string | string[] | undefined>): TimelineLane[] {
+function selectedSections(params: Record<string, string | string[] | undefined>): SectionKey[] {
   const raw = params.lane
   const values = Array.isArray(raw) ? raw : raw ? [raw] : []
-  const lanes = LANES.map((lane) => lane.key).filter((key) => values.includes(key))
-  return lanes.length > 0 ? lanes : LANES.map((lane) => lane.key)
+  const keys = SECTIONS.map((section) => section.key).filter((key) => values.includes(key))
+  return keys.length > 0 ? keys : SECTIONS.map((section) => section.key)
 }
 
-function yearParam(params: Record<string, string | string[] | undefined>, key: string): number | null {
-  const value = queryValue(params, key)
-  return value && /^\d{4}$/.test(value) ? Number(value) : null
-}
-
-/** The /record URL for a lane selection and a span of years. `toggle` switches one lane on or off. */
-function recordHref(lanes: TimelineLane[], from: number | null, to: number | null, toggle?: TimelineLane): string {
-  const next = toggle ? (lanes.includes(toggle) ? lanes.filter((lane) => lane !== toggle) : [...lanes, toggle]) : lanes
+/** The /record URL with one section switched on or off. */
+function toggleHref(selected: SectionKey[], toggle: SectionKey): string {
+  const next = selected.includes(toggle) ? selected.filter((key) => key !== toggle) : [...selected, toggle]
   const query = new URLSearchParams()
-  if (next.length > 0 && next.length < LANES.length) for (const lane of next) query.append('lane', lane)
-  if (from !== null) query.set('from', String(from))
-  if (to !== null) query.set('to', String(to))
+  if (next.length > 0 && next.length < SECTIONS.length) for (const key of next) query.append('lane', key)
   const text = query.toString()
   return text ? `/record?${text}` : '/record'
 }
 
-function ItemEntry({ placed }: { placed: Placed }) {
-  const { item, continued } = placed
-  const title = item.href ? <Link href={item.href}>{item.title}</Link> : item.title
-  if (continued) {
-    return (
-      <li className={styles.continued}>
-        <span aria-hidden="true">↳ </span>
-        {title} <span className={pages.muted}>(continued)</span>
-      </li>
-    )
-  }
-  const when =
-    item.lane === 'credentials'
-      ? `Completed ${formatDate(item.start, item.precision)}`
-      : formatPeriod({ start: item.start, end: item.end, precision: item.precision })
+const present = (values: (string | null | undefined)[]): string[] => values.filter((value): value is string => Boolean(value))
+
+function Row({ title, href, meta, summary }: { title: string; href: string | null; meta: string[]; summary: string | null }) {
   return (
-    <li className={item.ongoing ? `${styles.item} ${styles.ongoing}` : styles.item}>
-      <p className={styles.itemTitle}>{title}</p>
-      {item.detail ? <p className={styles.itemDetail}>{item.detail}</p> : null}
-      <p className={pages.meta}>
-        <time dateTime={machineDate(item.start, item.precision)}>{when}</time>
-      </p>
-    </li>
+    <div className={pages.row}>
+      <h3 className={pages.rowTitle}>{href ? <Link href={href}>{title}</Link> : title}</h3>
+      {meta.length > 0 ? <p className={pages.meta}>{meta.join(' · ')}</p> : null}
+      {summary ? <p className={pages.muted}>{summary}</p> : null}
+    </div>
   )
 }
 
-// Filter (?lane=) and zoom (?from=&to=) are query strings; #y2024 jumps to a
-// year. Everything works without JavaScript.
-export default async function RecordPage({ searchParams }: { searchParams: SearchParams }) {
-  const params = await searchParams
-  const lanes = selectedLanes(params)
-  const shownLanes = LANES.filter((lane) => lanes.includes(lane.key))
-  const [wings, timeline] = await Promise.all([getWings(), listTimeline()])
-  const currentYear = new Date().getUTCFullYear()
+function CredentialRow({ credential, level }: { credential: PublicCredential; level: 3 | 4 }) {
+  const Heading = level === 3 ? 'h3' : 'h4'
+  const meta = present([
+    credential.issuer?.name,
+    credential.status !== 'completed' ? labelFor(CREDENTIAL_STATUSES, credential.status) : null,
+  ])
+  return (
+    <div className={pages.row}>
+      <Heading className={pages.rowTitle}>
+        {credential.exhibit && credential.slug ? <Link href={`/archive/${credential.slug}`}>{credential.title}</Link> : credential.title}
+      </Heading>
+      <p className={pages.meta}>
+        {meta.join(' · ')}
+        {credential.completedOn ? (
+          <>
+            {meta.length > 0 ? ' · ' : null}
+            Completed <time dateTime={machineDate(credential.completedOn)}>{formatDate(credential.completedOn)}</time>
+          </>
+        ) : null}
+      </p>
+    </div>
+  )
+}
 
-  // Each item sits in the band of the year it started, and is listed as
-  // "continued" in every later year it spans.
-  const bands = new Map<number, Placed[]>()
-  for (const item of timeline) {
-    if (!lanes.includes(item.lane)) continue
-    const start = yearOf(item.start)
-    if (start === null) continue
-    const end = item.ongoing ? currentYear : (yearOf(item.end ?? item.start) ?? start)
-    for (let year = start; year <= Math.max(start, end); year += 1) {
-      bands.set(year, [...(bands.get(year) ?? []), { item, continued: year !== start }])
-    }
+// The section filter is a query string (?lane=): everything works without JavaScript.
+export default async function RecordPage({ searchParams }: { searchParams: SearchParams }) {
+  const selected = selectedSections(await searchParams)
+  const [wings, education, experience, credentials, projects] = await Promise.all([
+    getWings(),
+    listEducation(),
+    listExperience(),
+    listCredentialsGrouped(),
+    listProjects(),
+  ])
+  const programmes = programmesByCompletion(credentials.programs)
+  const standalone = [...credentials.standalone].sort(byCompletion)
+  const counts: Record<SectionKey, number> = {
+    education: education.length,
+    work: experience.length,
+    credentials: programmes.length + standalone.length,
+    projects: projects.length,
   }
-  const allYears = [...bands.keys()].sort((a, b) => b - a)
-  const from = yearParam(params, 'from')
-  const to = yearParam(params, 'to')
-  const years = allYears.filter((year) => (from === null || year >= from) && (to === null || year <= to))
-  const zoomed = from !== null || to !== null
-  const columns = LANE_COUNT_CLASS[shownLanes.length]
+  const shown = SECTIONS.filter((section) => selected.includes(section.key) && counts[section.key] > 0)
 
   return (
     <>
@@ -110,123 +123,88 @@ export default async function RecordPage({ searchParams }: { searchParams: Searc
         </p>
       </WingHeader>
 
-      <div className={styles.controls}>
-        <nav aria-label="Lanes">
-          <p className={pages.fieldLabel}>Lanes</p>
-          <ul className={pages.chips}>
-            {LANES.map((lane) => (
-              <li key={lane.key}>
-                <Link
-                  href={recordHref(lanes, from, to, lane.key)}
-                  aria-current={lanes.includes(lane.key) ? 'true' : undefined}
-                >
-                  <span aria-hidden="true">{lanes.includes(lane.key) ? '■ ' : '□ '}</span>
-                  {lane.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <nav aria-label="Sections">
+        <p className={pages.fieldLabel}>Sections</p>
+        <ul className={pages.chips}>
+          {SECTIONS.map((section) => (
+            <li key={section.key}>
+              <Link href={toggleHref(selected, section.key)} aria-current={selected.includes(section.key) ? 'true' : undefined}>
+                <span aria-hidden="true">{selected.includes(section.key) ? '■ ' : '□ '}</span>
+                {section.label} · {counts[section.key]}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-        <form className={pages.filters} method="get" action="/record" aria-label="Zoom to a span of years">
-          {lanes.length < LANES.length
-            ? lanes.map((lane) => <input key={lane} type="hidden" name="lane" value={lane} />)
-            : null}
-          <label className={pages.field}>
-            <span className={pages.fieldLabel}>From</span>
-            <select className={pages.select} name="from" defaultValue={from ?? ''}>
-              <option value="">Earliest</option>
-              {[...allYears].reverse().map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={pages.field}>
-            <span className={pages.fieldLabel}>To</span>
-            <select className={pages.select} name="to" defaultValue={to ?? ''}>
-              <option value="">Latest</option>
-              {allYears.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className={pages.button} type="submit">
-            Zoom
-          </button>
-          {zoomed ? (
-            <Link className={pages.quietLink} href={recordHref(lanes, null, null)}>
-              All years
-            </Link>
-          ) : null}
-        </form>
+      {shown.length === 0 ? <EmptyState>Nothing on the record for this selection.</EmptyState> : null}
 
-        {years.length > 0 ? (
-          <nav aria-label="Jump to a year">
-            <ul className={styles.yearIndex}>
-              {years.map((year) => (
-                <li key={year}>
-                  <a href={`#y${year}`}>{year}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
-      </div>
-
-      {years.length === 0 ? (
-        <EmptyState>Nothing on the record for this selection.</EmptyState>
-      ) : (
-        <div className={styles.timeline}>
-          <div className={`${styles.laneHeads} ${columns}`} aria-hidden="true">
-            <span />
-            {shownLanes.map((lane) => (
-              <span key={lane.key}>{lane.label}</span>
-            ))}
+      {shown.map((section) => (
+        <Section key={section.key} id={`record-${section.key}`} title={section.label}>
+          <p className={pages.meta}>{plural(counts[section.key], 'entry', 'entries')}</p>
+          <div className={pages.catalogue}>
+            {section.key === 'education'
+              ? education.map((entry) => (
+                  <Row
+                    key={entry.slug ?? entry.title}
+                    title={entry.title}
+                    href={entry.slug ? `/record/${entry.slug}` : null}
+                    meta={present([
+                      entry.institution?.name,
+                      labelFor(EDUCATION_LEVELS, entry.level),
+                      labelFor(EDUCATION_STATUSES, entry.status),
+                    ])}
+                    summary={entry.programme}
+                  />
+                ))
+              : null}
+            {section.key === 'work'
+              ? experience.map((entry) => (
+                  <Row
+                    key={entry.slug ?? entry.role}
+                    title={entry.role}
+                    href={entry.slug ? `/record/${entry.slug}` : null}
+                    meta={present([
+                      entry.confidentialOrganization ? 'Confidential organisation' : entry.organization?.name,
+                      labelFor(ENGAGEMENT_TYPES, entry.engagementType),
+                    ])}
+                    summary={entry.summary}
+                  />
+                ))
+              : null}
+            {section.key === 'credentials' ? (
+              <>
+                {programmes.map((programme) => (
+                  <div key={programme.id}>
+                    <CredentialRow credential={programme} level={3} />
+                    {programme.courses.length > 0 ? (
+                      <div className={pages.nested} aria-label={`Courses in ${programme.title}`}>
+                        {programme.courses.map((course) => (
+                          <CredentialRow key={course.id} credential={course} level={4} />
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+                {standalone.map((credential) => (
+                  <CredentialRow key={credential.id} credential={credential} level={3} />
+                ))}
+              </>
+            ) : null}
+            {section.key === 'projects'
+              ? projects.map((project) => (
+                  <Row
+                    key={project.slug}
+                    title={project.title}
+                    href={`/work/${project.slug}`}
+                    meta={present([labelFor(GALLERIES, project.gallery), labelFor(PROJECT_STATUSES, project.status)])}
+                    summary={project.summary}
+                  />
+                ))
+              : null}
           </div>
-          {years.map((year) => {
-            const placed = bands.get(year) ?? []
-            const started = placed.filter((entry) => !entry.continued).length
-            return (
-              <section
-                key={year}
-                id={`y${year}`}
-                className={`${styles.band} ${columns}`}
-                aria-labelledby={`y${year}-title`}
-                data-reveal=""
-              >
-                <h2 id={`y${year}-title`} className={styles.year}>
-                  {year}
-                  <span className={styles.yearCount}> · {plural(started, 'new entry', 'new entries')}</span>
-                </h2>
-                {shownLanes.map((lane) => {
-                  const entries = placed.filter((entry) => entry.item.lane === lane.key)
-                  return (
-                    <div key={lane.key} className={styles.lane}>
-                      <h3 className={styles.laneLabel}>{lane.label}</h3>
-                      {entries.length > 0 ? (
-                        <ul className={styles.entries}>
-                          {entries.map((entry) => (
-                            <ItemEntry key={`${entry.item.lane}-${entry.item.title}-${entry.item.start}`} placed={entry} />
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className={styles.none}>
-                          <span aria-hidden="true">—</span>
-                          <span className={styles.srOnly}>Nothing in this lane</span>
-                        </p>
-                      )}
-                    </div>
-                  )
-                })}
-              </section>
-            )
-          })}
-        </div>
-      )}
+        </Section>
+      ))}
     </>
   )
 }

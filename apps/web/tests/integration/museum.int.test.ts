@@ -12,7 +12,6 @@ import {
   listEducation,
   listExperience,
   listNotes,
-  listTimeline,
   searchPublicRecords,
 } from '@/server/public-data'
 
@@ -286,7 +285,8 @@ describe('Experience', () => {
     if (entry?.kind !== 'experience') throw new Error('expected an experience entry')
     expect(entry.organization).toBeNull()
     expect(entry.stack.map((skill) => skill.name)).toEqual(['Museum Skill Public'])
-    expect(entry.period?.precision).toBe('year')
+    // ADR-0013: the stored period never leaves the public-data module.
+    expect(JSON.stringify(entry)).not.toMatch(/startDate|endDate|periodPrecision|2023-01-01/)
     expect(entry.referencesOnRequest).toBe(true)
     expectNoLeaks(entry, ['sources', 'internalNotes'])
   })
@@ -362,10 +362,10 @@ describe('Credential exhibits', () => {
   })
 })
 
-describe('The Record timeline and the search', () => {
-  it('the timeline holds only public published entries', async () => {
-    const items = await listTimeline()
-    expect(items.map((item) => item.title)).toEqual(expect.arrayContaining(['Museum Role Public', 'Museum Degree Public']))
+describe('The Record and the search', () => {
+  it('the Record holds only public published entries', async () => {
+    const items = [...(await listExperience()).map((entry) => entry.role), ...(await listEducation()).map((entry) => entry.title)]
+    expect(items).toEqual(expect.arrayContaining(['Museum Role Public', 'Museum Degree Public']))
     expectNoLeaks(items)
   })
 

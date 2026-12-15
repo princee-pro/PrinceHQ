@@ -1,16 +1,19 @@
 import { useId } from 'react'
 
+import { type ExhibitProps, headings } from '../heading'
+
 import { consoleData, overview, panels } from './data'
 import styles from './console.module.css'
 
-export function AxiisConsole() {
+export function AxiisConsole({ headingLevel }: ExhibitProps = {}) {
+  const { Title, Sub } = headings(headingLevel)
   const id = useId()
   const panelId = (panel: string) => `axiis-console-${id}-${panel}`
 
   return (
     <figure className={styles.vitrine}>
       <figcaption className={styles.plate}>
-        <h2 className={styles.title}>{consoleData.title}</h2>
+        <Title className={styles.title}>{consoleData.title}</Title>
         <p className={styles.disclosure}>{consoleData.reconstructionLabel}</p>
       </figcaption>
       <div className={styles.console}>
@@ -33,7 +36,7 @@ export function AxiisConsole() {
               tabIndex={-1}
             >
               <div className={styles.panelBody}>
-                <h3 id={`${panelId(panel.id)}-title`}>{panel.title}</h3>
+                <Sub id={`${panelId(panel.id)}-title`}>{panel.title}</Sub>
                 {panel.notes?.map((note) => <p className={styles.note} key={note}>{note}</p>)}
                 <ul className={styles.entries}>
                   {panel.entries.map((entry) => (

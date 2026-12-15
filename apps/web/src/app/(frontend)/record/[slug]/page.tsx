@@ -5,7 +5,6 @@ import { cache } from 'react'
 
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
 import { DepthRuler, ExhibitHeader, OrgMonogram, Section, TableOfContents } from '@/components/museum'
-import { formatPeriod } from '@/content/format'
 import {
   EDUCATION_LEVELS,
   EDUCATION_STATUSES,
@@ -72,8 +71,8 @@ function Organisation({ name, url, confidential }: { name: string; url: string |
 }
 
 function ExperienceEntry({ entry }: { entry: PublicExperience }) {
+  // ADR-0013: no period on the public site.
   const facts: SpecimenFact[] = []
-  if (entry.period) facts.push({ label: 'Period', value: formatPeriod(entry.period) })
   if (entry.engagementType) facts.push({ label: 'Engagement', value: labelFor(ENGAGEMENT_TYPES, entry.engagementType) })
   if (entry.mode) facts.push({ label: 'Mode', value: labelFor(WORK_MODES, entry.mode) })
   if (entry.location) facts.push({ label: 'Location', value: entry.location })
@@ -144,7 +143,6 @@ function ExperienceEntry({ entry }: { entry: PublicExperience }) {
 
 function EducationEntry({ entry }: { entry: PublicEducation }) {
   const facts: SpecimenFact[] = []
-  if (entry.period) facts.push({ label: 'Period', value: formatPeriod(entry.period) })
   if (entry.level) facts.push({ label: 'Level', value: labelFor(EDUCATION_LEVELS, entry.level) })
   facts.push({ label: 'Status', value: labelFor(EDUCATION_STATUSES, entry.status) })
   if (entry.faculty) facts.push({ label: 'Faculty', value: entry.faculty })

@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload, type CollectionSlug, type Payload, type RequiredDataFromCollectionSlug, type Where } from 'payload'
 
 import { endpointId, PRODUCTION_ENDPOINT_ID } from '../../scripts/check-env.mjs'
+import { refuseNonSyntheticDatabase, SEED_OWNER_NAME, SEED_SITE_NAME, SeedRefused } from './guard'
 
 // `pnpm seed` (repository root): synthetic demo content for local development.
 // Every value is invented and labelled as such; nothing describes the owner.
@@ -15,6 +16,13 @@ import { endpointId, PRODUCTION_ENDPOINT_ID } from '../../scripts/check-env.mjs'
 // entries of different engagement types, one education entry with modules,
 // two notes, three decision records, wing intros, and the section 10 globals
 // (Contact with the test values the smoke test looks for, Profiles, About).
+// P2-03 cases: an `order` on every record entry and project, a tool beside
+// the skills, and an education entry with the status "attended". The record
+// entries and projects keep their dates, so tests can prove that no date of
+// education, work or projects is ever rendered (ADR-0013).
+//
+// ADR-0013: before writing anything, the seed refuses a database that holds
+// non-synthetic content (src/seed/guard.ts).
 
 const quiet = { context: { disableRevalidate: true } } as const
 const published = { _status: 'published', verification: 'unverified' } as const
@@ -237,10 +245,19 @@ async function seedCollections(payload: Payload): Promise<void> {
     visibility: 'private',
     ...published,
   })
+  await upsert(payload, 'skills', bySlug('demo-tool-editor'), {
+    name: 'Demo Tool: Editor (synthetic)',
+    slug: 'demo-tool-editor',
+    discipline: 'software-engineering',
+    kind: 'tool',
+    visibility: 'public',
+    ...published,
+  })
 
   // Wing A: flagships. The first one carries every block type.
   const flagship = await upsert(payload, 'projects', bySlug('demo-public-flagship'), {
     title: 'Demo Flagship (synthetic)',
+    order: 1,
     slug: 'demo-public-flagship',
     gallery: 'flagship',
     tier: 'flagship',
@@ -269,6 +286,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   })
   await upsert(payload, 'projects', bySlug('demo-flagship-two'), {
     title: 'Demo Flagship Two (synthetic)',
+    order: 2,
     slug: 'demo-flagship-two',
     gallery: 'flagship',
     tier: 'flagship',
@@ -290,6 +308,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   })
   await upsert(payload, 'projects', bySlug('demo-flagship-three'), {
     title: 'Demo Flagship Three (synthetic)',
+    order: 3,
     slug: 'demo-flagship-three',
     gallery: 'flagship',
     tier: 'flagship',
@@ -303,6 +322,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   })
   await upsert(payload, 'projects', bySlug('demo-private-flagship'), {
     title: 'Demo Private Flagship (synthetic)',
+    order: 4,
     slug: 'demo-private-flagship',
     gallery: 'flagship',
     tier: 'flagship',
@@ -332,6 +352,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   // Wing B: collections.
   await upsert(payload, 'projects', bySlug('demo-linked-private-skill'), {
     title: 'Demo Project With A Private Skill (synthetic)',
+    order: 2,
     slug: 'demo-linked-private-skill',
     gallery: 'collection',
     tier: 'standard',
@@ -348,6 +369,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   })
   await upsert(payload, 'projects', bySlug('demo-cabinet-data'), {
     title: 'Demo Data Cabinet (synthetic)',
+    order: 1,
     slug: 'demo-cabinet-data',
     gallery: 'collection',
     tier: 'standard',
@@ -365,6 +387,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   // Wing C: laboratory.
   await upsert(payload, 'projects', bySlug('demo-lab-idea'), {
     title: 'Demo Idea (synthetic)',
+    order: 1,
     slug: 'demo-lab-idea',
     gallery: 'laboratory',
     labStatus: 'idea',
@@ -377,6 +400,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   })
   await upsert(payload, 'projects', bySlug('demo-lab-experiment'), {
     title: 'Demo Experiment (synthetic)',
+    order: 2,
     slug: 'demo-lab-experiment',
     gallery: 'laboratory',
     labStatus: 'experiment',
@@ -469,10 +493,11 @@ async function seedCollections(payload: Payload): Promise<void> {
     ...published,
   })
 
-  // Wing E: the record. One education entry, two public roles of different
-  // engagement types, and one private role.
+  // Wing E: the record. Two education entries (one "attended"), two public
+  // roles of different engagement types, and one private role.
   await upsert(payload, 'education', byTitle('Demo Degree (synthetic)'), {
     title: 'Demo Degree (synthetic)',
+    order: 1,
     slug: 'demo-degree',
     level: 'bachelor',
     programme: 'Demo Programme in Systems (synthetic)',
@@ -490,8 +515,22 @@ async function seedCollections(payload: Payload): Promise<void> {
     visibility: 'public',
     ...published,
   })
+  await upsert(payload, 'education', byTitle('Demo School (synthetic)'), {
+    title: 'Demo School (synthetic)',
+    order: 2,
+    slug: 'demo-school',
+    level: 'secondary',
+    institution: universityOrg,
+    status: 'attended',
+    startDate: on('2018-01'),
+    endDate: on('2019-12'),
+    periodPrecision: 'month',
+    visibility: 'public',
+    ...published,
+  })
   await upsert(payload, 'experience', { role: { equals: 'Demo Engineer (synthetic)' } }, {
     role: 'Demo Engineer (synthetic)',
+    order: 1,
     slug: 'demo-engineer',
     engagementType: 'contract-freelance',
     organization: studioOrg,
@@ -528,6 +567,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   })
   await upsert(payload, 'experience', { role: { equals: 'Demo Analyst (synthetic)' } }, {
     role: 'Demo Analyst (synthetic)',
+    order: 2,
     slug: 'demo-analyst',
     engagementType: 'programme-simulation',
     organization: publicOrg,
@@ -542,6 +582,7 @@ async function seedCollections(payload: Payload): Promise<void> {
   })
   await upsert(payload, 'experience', { role: { equals: 'Demo Role (synthetic)' } }, {
     role: 'Demo Role (synthetic)',
+    order: 3,
     organization: privateOrg,
     organizationConfidential: true,
     summary: 'Synthetic experience record.',
@@ -610,7 +651,7 @@ async function seedGlobals(payload: Payload): Promise<void> {
   await payload.updateGlobal({
     slug: 'profile',
     data: {
-      name: 'Demo Owner',
+      name: SEED_OWNER_NAME,
       positioningLine: 'Synthetic profile for local development. Replace through the admin.',
       nowLine: 'seeded by pnpm seed',
       ...published,
@@ -620,7 +661,7 @@ async function seedGlobals(payload: Payload): Promise<void> {
   await payload.updateGlobal({
     slug: 'site-settings',
     data: {
-      siteName: 'PrinceHQ (local demo)',
+      siteName: SEED_SITE_NAME,
       ownerName: 'Demo Owner (synthetic)',
       description: 'Local development site with synthetic content.',
       footerNote: 'Synthetic seed data',
@@ -712,6 +753,7 @@ async function seedGlobals(payload: Payload): Promise<void> {
 refuseProduction()
 const payload = await getPayload({ config })
 try {
+  await refuseNonSyntheticDatabase(payload)
   await seedCollections(payload)
   await seedGlobals(payload)
   // Totals let a second run show that nothing was duplicated.
@@ -729,6 +771,10 @@ try {
     slugs.map(async (collection) => `${collection}=${(await payload.count({ collection })).totalDocs}`),
   )
   payload.logger.info(`seed: synthetic demo content is in place (${totals.join(' ')})`)
+} catch (error) {
+  if (!(error instanceof SeedRefused)) throw error
+  payload.logger.error(error.message)
+  process.exitCode = 1
 } finally {
   await payload.destroy()
 }

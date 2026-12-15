@@ -67,17 +67,17 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
-    media: Media;
-    organizations: Organization;
-    skills: Skill;
     projects: Project;
-    credentials: Credential;
+    notes: Note;
     education: Education;
     experience: Experience;
-    notes: Note;
-    'decision-records': DecisionRecord;
+    credentials: Credential;
+    organizations: Organization;
+    skills: Skill;
     inquiries: Inquiry;
+    'decision-records': DecisionRecord;
+    media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -85,17 +85,17 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
-    organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
-    skills: SkillsSelect<false> | SkillsSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
-    credentials: CredentialsSelect<false> | CredentialsSelect<true>;
+    notes: NotesSelect<false> | NotesSelect<true>;
     education: EducationSelect<false> | EducationSelect<true>;
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
-    notes: NotesSelect<false> | NotesSelect<true>;
-    'decision-records': DecisionRecordsSelect<false> | DecisionRecordsSelect<true>;
+    credentials: CredentialsSelect<false> | CredentialsSelect<true>;
+    organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
+    skills: SkillsSelect<false> | SkillsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
+    'decision-records': DecisionRecordsSelect<false> | DecisionRecordsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -106,20 +106,20 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
-    profile: Profile;
     'site-settings': SiteSetting;
+    profile: Profile;
+    about: About;
     wings: Wing;
     contact: Contact;
     profiles: PublicProfiles;
-    about: About;
   };
   globalsSelect: {
-    profile: ProfileSelect<false> | ProfileSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    profile: ProfileSelect<false> | ProfileSelect<true>;
+    about: AboutSelect<false> | AboutSelect<true>;
     wings: WingsSelect<false> | WingsSelect<true>;
     contact: ContactSelect<false> | ContactSelect<true>;
     profiles: ProfilesSelect<false> | ProfilesSelect<true>;
-    about: AboutSelect<false> | AboutSelect<true>;
   };
   locale: null;
   widgets: {
@@ -150,113 +150,8 @@ export interface UserAuthOperations {
   };
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  /**
-   * Only published and public records ever reach the public site.
-   */
-  visibility: 'private' | 'public';
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organizations".
- */
-export interface Organization {
-  id: number;
-  name: string;
-  /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
-   */
-  slug?: string | null;
-  website?: string | null;
-  /**
-   * Only published and public records ever reach the public site.
-   */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
-  /**
-   * Which owner resources support this record.
-   */
-  sources?: string | null;
-  internalNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "skills".
- */
-export interface Skill {
-  id: number;
-  name: string;
-  /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
-   */
-  slug: string;
-  discipline:
-    | 'ai-systems'
-    | 'ml-data-science'
-    | 'data-engineering'
-    | 'software-engineering'
-    | 'systems-architecture'
-    | 'research';
-  /**
-   * Only published and public records ever reach the public site.
-   */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
-  /**
-   * Which owner resources support this record.
-   */
-  sources?: string | null;
-  internalNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
+ * Flagships, cabinets and experiments. Feeds /work, /collections, /laboratory, the Record and search.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
@@ -267,6 +162,10 @@ export interface Project {
    * Lower-case letters, digits and hyphens. Part of the public URL.
    */
   slug: string;
+  /**
+   * Position within its section on the public site. Lower numbers come first.
+   */
+  order?: number | null;
   /**
    * Where the project hangs in the museum.
    */
@@ -362,7 +261,7 @@ export interface Project {
              */
             heading?: string | null;
             /**
-             * Catalogue ID, for example PHQ-001. Period, status, discipline and stack come from the record.
+             * Catalogue ID, for example PHQ-001. Status, discipline and stack come from the record.
              */
             specimenId?: string | null;
             /**
@@ -510,6 +409,9 @@ export interface Project {
              */
             heading?: string | null;
             entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
               date: string;
               precision?: ('month' | 'year') | null;
               title: string;
@@ -537,45 +439,54 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Uploaded images. Only files marked public can ever reach the site.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "credentials".
+ * via the `definition` "media".
  */
-export interface Credential {
+export interface Media {
   id: number;
-  title: string;
+  alt: string;
+  /**
+   * Only published and public records ever reach the public site.
+   */
+  visibility: 'private' | 'public';
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Skills and tools. Feeds "Skills and tools" on /about, the CV and the stack lines of exhibits.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills".
+ */
+export interface Skill {
+  id: number;
+  name: string;
   /**
    * Lower-case letters, digits and hyphens. Part of the public URL.
    */
-  slug?: string | null;
-  kind: 'program' | 'course' | 'single';
+  slug: string;
+  discipline:
+    | 'ai-systems'
+    | 'ml-data-science'
+    | 'data-engineering'
+    | 'software-engineering'
+    | 'systems-architecture'
+    | 'research';
   /**
-   * The program this course belongs to.
+   * A tool is a technology or product; /about lists tools separately.
    */
-  parent?: (number | null) | Credential;
-  issuer?: (number | null) | Organization;
-  status: 'in-progress' | 'completed' | 'expired';
-  completedOn?: string | null;
-  credentialId?: string | null;
-  /**
-   * Show the credential ID on the public site.
-   */
-  publishCredentialId?: boolean | null;
-  /**
-   * The issuer's verification page (https).
-   */
-  verificationUrl?: string | null;
-  /**
-   * Give this credential its own exhibit page in the archive (needs a slug).
-   */
-  exhibit?: boolean | null;
-  syllabus?:
-    | {
-        topic: string;
-        id?: string | null;
-      }[]
-    | null;
-  skills?: (number | Skill)[] | null;
-  relatedProjects?: (number | Project)[] | null;
+  kind?: ('skill' | 'tool') | null;
   /**
    * Only published and public records ever reach the public site.
    */
@@ -591,6 +502,288 @@ export interface Credential {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Schools, employers and issuers. Named on the public records that link to them, when public.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organizations".
+ */
+export interface Organization {
+  id: number;
+  name: string;
+  /**
+   * Lower-case letters, digits and hyphens. Part of the public URL.
+   */
+  slug?: string | null;
+  website?: string | null;
+  /**
+   * Only published and public records ever reach the public site.
+   */
+  visibility: 'private' | 'public';
+  verification: 'unverified' | 'verified';
+  /**
+   * Which owner resources support this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Essays and notes. Feeds /writing and search, with their publication dates.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notes".
+ */
+export interface Note {
+  id: number;
+  title: string;
+  /**
+   * Lower-case letters, digits and hyphens. Part of the public URL.
+   */
+  slug: string;
+  kind: 'essay' | 'note';
+  /**
+   * The date shown with the note.
+   */
+  publishedOn?: string | null;
+  summary?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional exhibit blocks after the body.
+   */
+  blocks?:
+    | (
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            body: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            dropCap?: boolean | null;
+            /**
+             * Optional quotation set beside the text.
+             */
+            pullQuote?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'narrative';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * Catalogue ID, for example PHQ-001. Status, discipline and stack come from the record.
+             */
+            specimenId?: string | null;
+            /**
+             * Additional rows.
+             */
+            rows?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'specimen';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * The diagram title, read by screen readers.
+             */
+            title: string;
+            description?: string | null;
+            /**
+             * { "nodes": [{ "id": "a", "label": "A", "group": "core" }], "edges": [{ "from": "a", "to": "b", "label": "calls" }] }
+             */
+            graph:
+              | {
+                  [k: string]: unknown;
+                }
+              | unknown[]
+              | string
+              | number
+              | boolean
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'diagram';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            stages: {
+              name: string;
+              status: 'done' | 'in-progress' | 'planned' | 'not-authorised';
+              description?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pipeline';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              statement: string;
+              /**
+               * One line: why.
+               */
+              rationale?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'principles';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            image?: (number | null) | Media;
+            caption?: string | null;
+            credit?: string | null;
+            /**
+             * Labels the plate "Interface study (reconstruction)".
+             */
+            reconstruction?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'figure';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * The key of an exhibit component, for example axiis-console.
+             */
+            exhibitKey: string;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'interfaceStudy';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              value: number;
+              unit?: string | null;
+              label: string;
+              /**
+               * Required. A URL or a document reference. A metric without a source is never shown.
+               */
+              source: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'metrics';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              label: string;
+              /**
+               * https:// URL, or a path on this site.
+               */
+              url: string;
+              kind: 'repository' | 'document' | 'verification' | 'decision-record';
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'evidence';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
+              date: string;
+              precision?: ('month' | 'year') | null;
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeline';
+          }
+      )[]
+    | null;
+  tags?: string[] | null;
+  /**
+   * Only published and public records ever reach the public site.
+   */
+  visibility: 'private' | 'public';
+  verification: 'unverified' | 'verified';
+  /**
+   * Which owner resources support this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Formation: schools and degrees. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "education".
  */
@@ -601,11 +794,15 @@ export interface Education {
    * Lower-case letters, digits and hyphens. Part of the public URL.
    */
   slug?: string | null;
+  /**
+   * Position within its section on the public site. Lower numbers come first.
+   */
+  order?: number | null;
   level?: ('secondary' | 'bachelor' | 'other') | null;
   programme?: string | null;
   faculty?: string | null;
   institution?: (number | null) | Organization;
-  status: 'in-progress' | 'coursework-completed' | 'graduated' | 'discontinued';
+  status: 'in-progress' | 'coursework-completed' | 'graduated' | 'discontinued' | 'attended';
   startDate?: string | null;
   endDate?: string | null;
   periodPrecision?: ('month' | 'year') | null;
@@ -639,6 +836,8 @@ export interface Education {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Practice: roles and engagements. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience".
  */
@@ -649,6 +848,10 @@ export interface Experience {
    * Lower-case letters, digits and hyphens. Part of the public URL.
    */
   slug?: string | null;
+  /**
+   * Position within its section on the public site. Lower numbers come first.
+   */
+  order?: number | null;
   engagementType?:
     | (
         | 'employment-full-time'
@@ -737,7 +940,7 @@ export interface Experience {
              */
             heading?: string | null;
             /**
-             * Catalogue ID, for example PHQ-001. Period, status, discipline and stack come from the record.
+             * Catalogue ID, for example PHQ-001. Status, discipline and stack come from the record.
              */
             specimenId?: string | null;
             /**
@@ -885,6 +1088,9 @@ export interface Experience {
              */
             heading?: string | null;
             entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
               date: string;
               precision?: ('month' | 'year') | null;
               title: string;
@@ -917,238 +1123,47 @@ export interface Experience {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Programmes, courses and single credentials. Feeds the Archive, the Record and the CV, with completion dates.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notes".
+ * via the `definition` "credentials".
  */
-export interface Note {
+export interface Credential {
   id: number;
   title: string;
   /**
    * Lower-case letters, digits and hyphens. Part of the public URL.
    */
-  slug: string;
-  kind: 'essay' | 'note';
+  slug?: string | null;
+  kind: 'program' | 'course' | 'single';
   /**
-   * The date shown with the note.
+   * The program this course belongs to.
    */
-  publishedOn?: string | null;
-  summary?: string | null;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  parent?: (number | null) | Credential;
+  issuer?: (number | null) | Organization;
+  status: 'in-progress' | 'completed' | 'expired';
+  completedOn?: string | null;
+  credentialId?: string | null;
   /**
-   * Optional exhibit blocks after the body.
+   * Show the credential ID on the public site.
    */
-  blocks?:
-    | (
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            body: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            };
-            dropCap?: boolean | null;
-            /**
-             * Optional quotation set beside the text.
-             */
-            pullQuote?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'narrative';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            /**
-             * Catalogue ID, for example PHQ-001. Period, status, discipline and stack come from the record.
-             */
-            specimenId?: string | null;
-            /**
-             * Additional rows.
-             */
-            rows?:
-              | {
-                  label: string;
-                  value: string;
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'specimen';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            /**
-             * The diagram title, read by screen readers.
-             */
-            title: string;
-            description?: string | null;
-            /**
-             * { "nodes": [{ "id": "a", "label": "A", "group": "core" }], "edges": [{ "from": "a", "to": "b", "label": "calls" }] }
-             */
-            graph:
-              | {
-                  [k: string]: unknown;
-                }
-              | unknown[]
-              | string
-              | number
-              | boolean
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'diagram';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            stages: {
-              name: string;
-              status: 'done' | 'in-progress' | 'planned' | 'not-authorised';
-              description?: string | null;
-              id?: string | null;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'pipeline';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            items: {
-              statement: string;
-              /**
-               * One line: why.
-               */
-              rationale?: string | null;
-              id?: string | null;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'principles';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            image?: (number | null) | Media;
-            caption?: string | null;
-            credit?: string | null;
-            /**
-             * Labels the plate "Interface study (reconstruction)".
-             */
-            reconstruction?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'figure';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            /**
-             * The key of an exhibit component, for example axiis-console.
-             */
-            exhibitKey: string;
-            caption?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'interfaceStudy';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            items: {
-              value: number;
-              unit?: string | null;
-              label: string;
-              /**
-               * Required. A URL or a document reference. A metric without a source is never shown.
-               */
-              source: string;
-              id?: string | null;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'metrics';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            items: {
-              label: string;
-              /**
-               * https:// URL, or a path on this site.
-               */
-              url: string;
-              kind: 'repository' | 'document' | 'verification' | 'decision-record';
-              id?: string | null;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'evidence';
-          }
-        | {
-            /**
-             * Optional. Becomes an entry in the table of contents.
-             */
-            heading?: string | null;
-            entries: {
-              date: string;
-              precision?: ('month' | 'year') | null;
-              title: string;
-              description?: string | null;
-              id?: string | null;
-            }[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'timeline';
-          }
-      )[]
+  publishCredentialId?: boolean | null;
+  /**
+   * The issuer's verification page (https).
+   */
+  verificationUrl?: string | null;
+  /**
+   * Give this credential its own exhibit page in the archive (needs a slug).
+   */
+  exhibit?: boolean | null;
+  syllabus?:
+    | {
+        topic: string;
+        id?: string | null;
+      }[]
     | null;
-  tags?: string[] | null;
+  skills?: (number | Skill)[] | null;
+  relatedProjects?: (number | Project)[] | null;
   /**
    * Only published and public records ever reach the public site.
    */
@@ -1164,6 +1179,28 @@ export interface Note {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Messages from the Correspondence form. Private: never shown on the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries".
+ */
+export interface Inquiry {
+  id: number;
+  name: string;
+  email: string;
+  organisation?: string | null;
+  inquiryType: 'collaboration' | 'role' | 'question' | 'other';
+  message: string;
+  /**
+   * Tick once you have answered. The dashboard counts the rest.
+   */
+  handled?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Decision records. Feeds the Colophon and search.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "decision-records".
  */
@@ -1207,18 +1244,32 @@ export interface DecisionRecord {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * The owner's admin account. Never public.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inquiries".
+ * via the `definition` "users".
  */
-export interface Inquiry {
+export interface User {
   id: number;
-  name: string;
-  email: string;
-  organisation?: string | null;
-  inquiryType: 'collaboration' | 'role' | 'question' | 'other';
-  message: string;
   updatedAt: string;
   createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1245,28 +1296,12 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null)
-    | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
-    | ({
-        relationTo: 'organizations';
-        value: number | Organization;
-      } | null)
-    | ({
-        relationTo: 'skills';
-        value: number | Skill;
-      } | null)
-    | ({
         relationTo: 'projects';
         value: number | Project;
       } | null)
     | ({
-        relationTo: 'credentials';
-        value: number | Credential;
+        relationTo: 'notes';
+        value: number | Note;
       } | null)
     | ({
         relationTo: 'education';
@@ -1277,16 +1312,32 @@ export interface PayloadLockedDocument {
         value: number | Experience;
       } | null)
     | ({
-        relationTo: 'notes';
-        value: number | Note;
+        relationTo: 'credentials';
+        value: number | Credential;
+      } | null)
+    | ({
+        relationTo: 'organizations';
+        value: number | Organization;
+      } | null)
+    | ({
+        relationTo: 'skills';
+        value: number | Skill;
+      } | null)
+    | ({
+        relationTo: 'inquiries';
+        value: number | Inquiry;
       } | null)
     | ({
         relationTo: 'decision-records';
         value: number | DecisionRecord;
       } | null)
     | ({
-        relationTo: 'inquiries';
-        value: number | Inquiry;
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1332,85 +1383,12 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  visibility?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organizations_select".
- */
-export interface OrganizationsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  website?: T;
-  visibility?: T;
-  verification?: T;
-  sources?: T;
-  internalNotes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "skills_select".
- */
-export interface SkillsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  discipline?: T;
-  visibility?: T;
-  verification?: T;
-  sources?: T;
-  internalNotes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  order?: T;
   gallery?: T;
   labStatus?: T;
   tier?: T;
@@ -1579,28 +1557,151 @@ export interface ProjectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "credentials_select".
+ * via the `definition` "notes_select".
  */
-export interface CredentialsSelect<T extends boolean = true> {
+export interface NotesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   kind?: T;
-  parent?: T;
-  issuer?: T;
-  status?: T;
-  completedOn?: T;
-  credentialId?: T;
-  publishCredentialId?: T;
-  verificationUrl?: T;
-  exhibit?: T;
-  syllabus?:
+  publishedOn?: T;
+  summary?: T;
+  body?: T;
+  blocks?:
     | T
     | {
-        topic?: T;
-        id?: T;
+        narrative?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              dropCap?: T;
+              pullQuote?: T;
+              id?: T;
+              blockName?: T;
+            };
+        specimen?:
+          | T
+          | {
+              heading?: T;
+              specimenId?: T;
+              rows?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        diagram?:
+          | T
+          | {
+              heading?: T;
+              title?: T;
+              description?: T;
+              graph?: T;
+              id?: T;
+              blockName?: T;
+            };
+        pipeline?:
+          | T
+          | {
+              heading?: T;
+              stages?:
+                | T
+                | {
+                    name?: T;
+                    status?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        principles?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    statement?: T;
+                    rationale?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        figure?:
+          | T
+          | {
+              heading?: T;
+              image?: T;
+              caption?: T;
+              credit?: T;
+              reconstruction?: T;
+              id?: T;
+              blockName?: T;
+            };
+        interfaceStudy?:
+          | T
+          | {
+              heading?: T;
+              exhibitKey?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        metrics?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    value?: T;
+                    unit?: T;
+                    label?: T;
+                    source?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        evidence?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    kind?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        timeline?:
+          | T
+          | {
+              heading?: T;
+              entries?:
+                | T
+                | {
+                    date?: T;
+                    precision?: T;
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
       };
-  skills?: T;
-  relatedProjects?: T;
+  tags?: T;
   visibility?: T;
   verification?: T;
   sources?: T;
@@ -1616,6 +1717,7 @@ export interface CredentialsSelect<T extends boolean = true> {
 export interface EducationSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  order?: T;
   level?: T;
   programme?: T;
   faculty?: T;
@@ -1651,6 +1753,7 @@ export interface EducationSelect<T extends boolean = true> {
 export interface ExperienceSelect<T extends boolean = true> {
   role?: T;
   slug?: T;
+  order?: T;
   engagementType?: T;
   organization?: T;
   organizationConfidential?: T;
@@ -1822,151 +1925,28 @@ export interface ExperienceSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notes_select".
+ * via the `definition` "credentials_select".
  */
-export interface NotesSelect<T extends boolean = true> {
+export interface CredentialsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   kind?: T;
-  publishedOn?: T;
-  summary?: T;
-  body?: T;
-  blocks?:
+  parent?: T;
+  issuer?: T;
+  status?: T;
+  completedOn?: T;
+  credentialId?: T;
+  publishCredentialId?: T;
+  verificationUrl?: T;
+  exhibit?: T;
+  syllabus?:
     | T
     | {
-        narrative?:
-          | T
-          | {
-              heading?: T;
-              body?: T;
-              dropCap?: T;
-              pullQuote?: T;
-              id?: T;
-              blockName?: T;
-            };
-        specimen?:
-          | T
-          | {
-              heading?: T;
-              specimenId?: T;
-              rows?:
-                | T
-                | {
-                    label?: T;
-                    value?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        diagram?:
-          | T
-          | {
-              heading?: T;
-              title?: T;
-              description?: T;
-              graph?: T;
-              id?: T;
-              blockName?: T;
-            };
-        pipeline?:
-          | T
-          | {
-              heading?: T;
-              stages?:
-                | T
-                | {
-                    name?: T;
-                    status?: T;
-                    description?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        principles?:
-          | T
-          | {
-              heading?: T;
-              items?:
-                | T
-                | {
-                    statement?: T;
-                    rationale?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        figure?:
-          | T
-          | {
-              heading?: T;
-              image?: T;
-              caption?: T;
-              credit?: T;
-              reconstruction?: T;
-              id?: T;
-              blockName?: T;
-            };
-        interfaceStudy?:
-          | T
-          | {
-              heading?: T;
-              exhibitKey?: T;
-              caption?: T;
-              id?: T;
-              blockName?: T;
-            };
-        metrics?:
-          | T
-          | {
-              heading?: T;
-              items?:
-                | T
-                | {
-                    value?: T;
-                    unit?: T;
-                    label?: T;
-                    source?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        evidence?:
-          | T
-          | {
-              heading?: T;
-              items?:
-                | T
-                | {
-                    label?: T;
-                    url?: T;
-                    kind?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        timeline?:
-          | T
-          | {
-              heading?: T;
-              entries?:
-                | T
-                | {
-                    date?: T;
-                    precision?: T;
-                    title?: T;
-                    description?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
+        topic?: T;
+        id?: T;
       };
-  tags?: T;
+  skills?: T;
+  relatedProjects?: T;
   visibility?: T;
   verification?: T;
   sources?: T;
@@ -1974,6 +1954,53 @@ export interface NotesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organizations_select".
+ */
+export interface OrganizationsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  website?: T;
+  visibility?: T;
+  verification?: T;
+  sources?: T;
+  internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills_select".
+ */
+export interface SkillsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  discipline?: T;
+  kind?: T;
+  visibility?: T;
+  verification?: T;
+  sources?: T;
+  internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  organisation?: T;
+  inquiryType?: T;
+  message?: T;
+  handled?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1996,16 +2023,45 @@ export interface DecisionRecordsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inquiries_select".
+ * via the `definition` "media_select".
  */
-export interface InquiriesSelect<T extends boolean = true> {
-  name?: T;
-  email?: T;
-  organisation?: T;
-  inquiryType?: T;
-  message?: T;
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  visibility?: T;
   updatedAt?: T;
   createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2048,6 +2104,30 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * The site name, owner line, description and footer note. Feeds the header, the footer and page metadata.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName: string;
+  /**
+   * Used in the footer: "© <year> <owner name>. All rights reserved."
+   */
+  ownerName?: string | null;
+  /**
+   * Used for page metadata.
+   */
+  description?: string | null;
+  footerNote?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The owner's name, positioning line, Now line and location. Feeds the Atrium, the CV and the About room.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "profile".
  */
@@ -2074,221 +2154,8 @@ export interface Profile {
   createdAt?: string | null;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings".
- */
-export interface SiteSetting {
-  id: number;
-  siteName: string;
-  /**
-   * Used in the footer: "© <year> <owner name>. All rights reserved."
-   */
-  ownerName?: string | null;
-  /**
-   * Used for page metadata.
-   */
-  description?: string | null;
-  footerNote?: string | null;
-  _status?: ('draft' | 'published') | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "wings".
- */
-export interface Wing {
-  id: number;
-  atrium?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  work?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  collections?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  laboratory?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  archive?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  record?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  writing?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  about?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  colophon?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-    team?:
-      | {
-          member: string;
-          responsibility: string;
-          id?: string | null;
-        }[]
-      | null;
-    governance?:
-      | {
-          rule: string;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  correspondence?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  ask?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
-  _status?: ('draft' | 'published') | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contact".
- */
-export interface Contact {
-  id: number;
-  publicEmail?: string | null;
-  /**
-   * Digits only, with the country code: for example 250700000000.
-   */
-  whatsappNumber?: string | null;
-  /**
-   * https:// link to a booking page.
-   */
-  bookingUrl?: string | null;
-  /**
-   * For example: Book a 30-minute conversation.
-   */
-  bookingLabel?: string | null;
-  /**
-   * For example: Kigali · UTC+2.
-   */
-  timezoneLabel?: string | null;
-  /**
-   * Short lines: what the owner is open to.
-   */
-  openTo?:
-    | {
-        line: string;
-        id?: string | null;
-      }[]
-    | null;
-  showOpenTo?: boolean | null;
-  _status?: ('draft' | 'published') | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "profiles".
- */
-export interface PublicProfiles {
-  id: number;
-  entries?:
-    | {
-        /**
-         * For example: GitHub.
-         */
-        network: string;
-        /**
-         * https:// URL. Leave empty to hide the entry.
-         */
-        url?: string | null;
-        placements?: ('header' | 'footer' | 'contact')[] | null;
-        order?: number | null;
-        id?: string | null;
-      }[]
-    | null;
-  _status?: ('draft' | 'published') | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
+ * The Maker: portrait, narrative, languages and interests. Feeds /about.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "about".
  */
@@ -2338,7 +2205,7 @@ export interface About {
              */
             heading?: string | null;
             /**
-             * Catalogue ID, for example PHQ-001. Period, status, discipline and stack come from the record.
+             * Catalogue ID, for example PHQ-001. Status, discipline and stack come from the record.
              */
             specimenId?: string | null;
             /**
@@ -2486,6 +2353,9 @@ export interface About {
              */
             heading?: string | null;
             entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
               date: string;
               precision?: ('month' | 'year') | null;
               title: string;
@@ -2520,21 +2390,205 @@ export interface About {
   createdAt?: string | null;
 }
 /**
+ * Each wing's specimen label and intro. Feeds the Atrium's floor plan and every wing's header.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "profile_select".
+ * via the `definition` "wings".
  */
-export interface ProfileSelect<T extends boolean = true> {
-  name?: T;
-  positioningLine?: T;
-  nowLine?: T;
-  location?: T;
-  verification?: T;
-  sources?: T;
-  internalNotes?: T;
-  _status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+export interface Wing {
+  id: number;
+  atrium?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  work?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  collections?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  laboratory?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  archive?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  record?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  writing?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  about?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  colophon?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+    team?:
+      | {
+          member: string;
+          responsibility: string;
+          id?: string | null;
+        }[]
+      | null;
+    governance?:
+      | {
+          rule: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  correspondence?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  ask?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Booking link, time zone and open-to lines for /correspondence. The email and WhatsApp number are only revealed on request.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact".
+ */
+export interface Contact {
+  id: number;
+  publicEmail?: string | null;
+  /**
+   * Digits only, with the country code: for example 250700000000.
+   */
+  whatsappNumber?: string | null;
+  /**
+   * https:// link to a booking page.
+   */
+  bookingUrl?: string | null;
+  /**
+   * For example: Book a 30-minute conversation.
+   */
+  bookingLabel?: string | null;
+  /**
+   * For example: Kigali · UTC+2.
+   */
+  timezoneLabel?: string | null;
+  /**
+   * Short lines: what the owner is open to.
+   */
+  openTo?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
+  showOpenTo?: boolean | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Links to public profiles. Feeds the header, the footer, Correspondence and the CV.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profiles".
+ */
+export interface PublicProfiles {
+  id: number;
+  entries?:
+    | {
+        /**
+         * For example: GitHub.
+         */
+        network: string;
+        /**
+         * https:// URL. Leave empty to hide the entry.
+         */
+        url?: string | null;
+        placements?: ('header' | 'footer' | 'contact')[] | null;
+        order?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2552,129 +2606,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "wings_select".
+ * via the `definition` "profile_select".
  */
-export interface WingsSelect<T extends boolean = true> {
-  atrium?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  work?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  collections?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  laboratory?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  archive?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  record?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  writing?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  about?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  colophon?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-        team?:
-          | T
-          | {
-              member?: T;
-              responsibility?: T;
-              id?: T;
-            };
-        governance?:
-          | T
-          | {
-              rule?: T;
-              id?: T;
-            };
-      };
-  correspondence?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  ask?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
-  _status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contact_select".
- */
-export interface ContactSelect<T extends boolean = true> {
-  publicEmail?: T;
-  whatsappNumber?: T;
-  bookingUrl?: T;
-  bookingLabel?: T;
-  timezoneLabel?: T;
-  openTo?:
-    | T
-    | {
-        line?: T;
-        id?: T;
-      };
-  showOpenTo?: T;
-  _status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "profiles_select".
- */
-export interface ProfilesSelect<T extends boolean = true> {
-  entries?:
-    | T
-    | {
-        network?: T;
-        url?: T;
-        placements?: T;
-        order?: T;
-        id?: T;
-      };
+export interface ProfileSelect<T extends boolean = true> {
+  name?: T;
+  positioningLine?: T;
+  nowLine?: T;
+  location?: T;
+  verification?: T;
+  sources?: T;
+  internalNotes?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2833,6 +2774,136 @@ export interface AboutSelect<T extends boolean = true> {
     | T
     | {
         interest?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wings_select".
+ */
+export interface WingsSelect<T extends boolean = true> {
+  atrium?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  work?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  collections?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  laboratory?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  archive?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  record?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  writing?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  about?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  colophon?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+        team?:
+          | T
+          | {
+              member?: T;
+              responsibility?: T;
+              id?: T;
+            };
+        governance?:
+          | T
+          | {
+              rule?: T;
+              id?: T;
+            };
+      };
+  correspondence?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  ask?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact_select".
+ */
+export interface ContactSelect<T extends boolean = true> {
+  publicEmail?: T;
+  whatsappNumber?: T;
+  bookingUrl?: T;
+  bookingLabel?: T;
+  timezoneLabel?: T;
+  openTo?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
+  showOpenTo?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profiles_select".
+ */
+export interface ProfilesSelect<T extends boolean = true> {
+  entries?:
+    | T
+    | {
+        network?: T;
+        url?: T;
+        placements?: T;
+        order?: T;
         id?: T;
       };
   _status?: T;

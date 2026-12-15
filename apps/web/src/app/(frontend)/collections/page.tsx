@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { CabinetCard, EmptyState } from '@/components/museum'
-import { formatPeriod, plural } from '@/content/format'
+import { plural } from '@/content/format'
 import { DISCIPLINES, labelFor, PROJECT_STATUSES } from '@/content/options'
 import { getWings, listProjects } from '@/server/public-data'
 
@@ -72,7 +72,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
               key={project.slug}
               href={`/work/${project.slug}`}
               title={project.title}
-              meta={[labelFor(PROJECT_STATUSES, project.status), project.period ? formatPeriod(project.period) : '']}
+              meta={[labelFor(PROJECT_STATUSES, project.status)]}
               summary={project.summary}
               tags={project.discipline.map((value) => labelFor(DISCIPLINES, value))}
             />

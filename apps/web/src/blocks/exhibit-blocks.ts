@@ -37,7 +37,7 @@ const specimen: Block = {
     {
       name: 'specimenId',
       type: 'text',
-      admin: { description: 'Catalogue ID, for example PHQ-001. Period, status, discipline and stack come from the record.' },
+      admin: { description: 'Catalogue ID, for example PHQ-001. Status, discipline and stack come from the record.' },
     },
     {
       name: 'rows',
@@ -202,7 +202,12 @@ const timeline: Block = {
       required: true,
       minRows: 1,
       fields: [
-        { name: 'date', type: 'date', required: true },
+        {
+          name: 'date',
+          type: 'date',
+          required: true,
+          admin: { description: 'Orders the entries. Never shown on the public site (ADR-0013).' },
+        },
         { name: 'precision', type: 'select', defaultValue: 'month', options: PERIOD_PRECISIONS },
         { name: 'title', type: 'text', required: true },
         { name: 'description', type: 'textarea' },

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { ADMIN_GROUP } from '@/admin/groups'
 import { DECISION_STATUSES } from '@/content/options'
 import { contentFields, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
@@ -10,7 +11,12 @@ import { contentCollectionDefaults } from './shared'
 export const DecisionRecords: CollectionConfig = {
   slug: 'decision-records',
   labels: { singular: 'Decision record', plural: 'Decision records' },
-  admin: { useAsTitle: 'title', defaultColumns: ['number', 'title', 'decisionStatus', 'visibility', '_status'] },
+  admin: {
+    group: ADMIN_GROUP.archive,
+    description: 'Decision records. Feeds the Colophon and search.',
+    useAsTitle: 'title',
+    defaultColumns: ['number', 'title', 'decisionStatus', 'visibility', '_status'],
+  },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'number', type: 'number', required: true, min: 0, index: true },

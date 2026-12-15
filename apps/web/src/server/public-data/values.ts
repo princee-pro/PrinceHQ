@@ -13,18 +13,23 @@ import { type PublicRecord, publicRelations } from './eligibility'
 export const ANONYMOUS = { overrideAccess: false, draft: false } as const
 export const DEPTH = 1
 export const LIST_LIMIT = 500
+/**
+ * ADR-0013: Education, Experience and Projects are ordered by the owner's
+ * `order` number, never by date. Their period fields (startDate, endDate,
+ * periodPrecision) are never selected, so no date can reach a public page.
+ */
+export const RECORD_ORDER = 'order'
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export const ELIGIBILITY_FIELDS = { _status: true, visibility: true } as const
-export const SKILL_SELECT = { name: true, slug: true, discipline: true, ...ELIGIBILITY_FIELDS } as const
+export const SKILL_SELECT = { name: true, slug: true, discipline: true, kind: true, ...ELIGIBILITY_FIELDS } as const
 export const ORGANIZATION_SELECT = { name: true, website: true, ...ELIGIBILITY_FIELDS } as const
 export const MEDIA_SELECT = { alt: true, filename: true, url: true, width: true, height: true, visibility: true } as const
 export const PROJECT_REF_SELECT = { title: true, slug: true, ...ELIGIBILITY_FIELDS } as const
 
-export type PublicSkill = { name: string; slug: string; discipline: string }
+export type PublicSkill = { name: string; slug: string; discipline: string; kind: 'skill' | 'tool' }
 export type PublicOrganization = { name: string; website: string | null }
 export type PublicMedia = { alt: string; url: string | null; width: number | null; height: number | null }
-export type PublicPeriod = { start: string; end: string | null; precision: 'month' | 'year' }
 export type PublicRef = { slug: string; title: string }
 
 export async function payloadClient() {
@@ -61,7 +66,12 @@ export function textList(values: unknown, key: string): string[] {
 }
 
 export function toSkill(record: PublicRecord): PublicSkill {
-  return { name: String(record.name), slug: String(record.slug), discipline: String(record.discipline) }
+  return {
+    name: String(record.name),
+    slug: String(record.slug),
+    discipline: String(record.discipline),
+    kind: record.kind === 'tool' ? 'tool' : 'skill',
+  }
 }
 
 export function toSkills(values: unknown): PublicSkill[] {
@@ -78,10 +88,4 @@ export function toMedia(record: PublicRecord): PublicMedia {
 
 export function toRef(record: PublicRecord): PublicRef {
   return { slug: String(record.slug), title: String(record.title) }
-}
-
-export function toPeriod(record: PublicRecord): PublicPeriod | null {
-  const start = text(record.startDate)
-  if (!start) return null
-  return { start, end: text(record.endDate), precision: record.periodPrecision === 'year' ? 'year' : 'month' }
 }
