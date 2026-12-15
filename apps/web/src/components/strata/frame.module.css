@@ -181,6 +181,13 @@
   text-transform: uppercase;
 }
 
+/* Links and the current page share one box, so every crumb sits on one line. */
+.trail li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 .trail li + li::before {
   content: '→';
   margin-right: 10px;
@@ -188,8 +195,8 @@
 
 .trail a {
   display: inline-flex;
-  min-height: 24px;
   align-items: center;
+  min-height: 24px;
 }
 
 .trailCurrent {

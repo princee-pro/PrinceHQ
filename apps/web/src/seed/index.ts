@@ -184,6 +184,15 @@ function everyBlock() {
         { date: on('2025'), precision: 'year' as const, title: 'Alpha (synthetic)' },
       ],
     },
+    {
+      blockType: 'lineage' as const,
+      heading: 'Lineage (synthetic)',
+      stages: [
+        { label: 'I · A first name', name: 'Demo Engine (synthetic)', superseded: true },
+        { label: 'II · A wider remit', name: 'Demo Platform (synthetic)', superseded: true },
+        { label: 'III · Today', name: 'Demo Flagship (synthetic)', superseded: false },
+      ],
+    },
   ]
 }
 
@@ -260,6 +269,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     order: 1,
     slug: 'demo-public-flagship',
     gallery: 'flagship',
+    climate: 'axiis',
     tier: 'flagship',
     status: 'prototype',
     discipline: ['software-engineering', 'ai-systems'],
@@ -289,6 +299,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     order: 2,
     slug: 'demo-flagship-two',
     gallery: 'flagship',
+    climate: 'fxil',
     tier: 'flagship',
     status: 'alpha',
     discipline: ['data-engineering'],
@@ -311,6 +322,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     order: 3,
     slug: 'demo-flagship-three',
     gallery: 'flagship',
+    climate: 'princehq',
     tier: 'flagship',
     status: 'concept',
     discipline: ['research'],
@@ -414,7 +426,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     ...published,
   })
 
-  // Wing D: the archive. A programme with three public courses, one private
+  // Wing D: the archive. A programme with ten public courses, one private
   // course, and a single credential whose ID stays hidden.
   const program = await upsert(payload, 'credentials', byTitle('Demo Program (synthetic)'), {
     title: 'Demo Program (synthetic)',
@@ -481,6 +493,31 @@ async function seedCollections(payload: Payload): Promise<void> {
     visibility: 'public',
     ...published,
   })
+  // P2-04: seven more public courses, so one drawer of the cabinet is full.
+  // Their months avoid every period the ADR-0013 smoke check looks for.
+  const moreCourses: [string, string | null][] = [
+    ['Five', '2024-04'],
+    ['Six', '2024-05'],
+    ['Seven', '2024-07'],
+    ['Eight', '2024-08'],
+    ['Nine', '2024-10'],
+    ['Ten', '2024-11'],
+    ['Eleven', null],
+  ]
+  for (const [number, completed] of moreCourses) {
+    await upsert(payload, 'credentials', byTitle(`Demo Course ${number} (synthetic)`), {
+      title: `Demo Course ${number} (synthetic)`,
+      slug: `demo-course-${number.toLowerCase()}`,
+      kind: 'course',
+      parent: program,
+      issuer: publicOrg,
+      status: completed ? 'completed' : 'in-progress',
+      ...(completed ? { completedOn: on(completed) } : {}),
+      verificationUrl: `https://example.com/verify/demo-course-${number.toLowerCase()}`,
+      visibility: 'public',
+      ...published,
+    })
+  }
   await upsert(payload, 'credentials', byTitle('Demo Certificate (synthetic)'), {
     title: 'Demo Certificate (synthetic)',
     kind: 'single',

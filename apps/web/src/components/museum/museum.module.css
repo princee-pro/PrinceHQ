@@ -360,6 +360,7 @@
   line-height: var(--leading-display);
   letter-spacing: var(--c-title-tracking);
   color: var(--c-heading);
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 

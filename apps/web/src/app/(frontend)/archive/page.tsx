@@ -5,6 +5,7 @@ import ui from '@/components/strata/ui.module.css'
 import { VerifyStamp } from '@/components/strata/VerifyStamp'
 import { formatDay, machineDate, plural } from '@/content/format'
 import { CREDENTIAL_KINDS, CREDENTIAL_STATUSES, labelFor } from '@/content/options'
+import { byCompletion, programmesByCompletion } from '@/content/record'
 import { getWings, listCredentialsGrouped, type PublicCredential, type PublicProgram } from '@/server/public-data'
 
 import { PageFrame } from '../_components/frame'
@@ -122,7 +123,12 @@ function Drawer({ credential, number, open }: { credential: PublicCredential | P
 // JavaScript.
 export default async function ArchivePage() {
   const [wings, credentials] = await Promise.all([getWings(), listCredentialsGrouped()])
-  const drawers: (PublicCredential | PublicProgram)[] = [...credentials.programs, ...credentials.standalone]
+  // The same order as the Record: in progress first, then the most recently
+  // completed; each programme's courses likewise, so the index numbers follow it.
+  const drawers: (PublicCredential | PublicProgram)[] = [
+    ...programmesByCompletion(credentials.programs),
+    ...[...credentials.standalone].sort(byCompletion),
+  ]
 
   return (
     <PageFrame wing="archive" tone="paper">

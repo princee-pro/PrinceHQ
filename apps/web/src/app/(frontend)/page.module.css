@@ -260,7 +260,7 @@
 .rooms a {
   display: block;
   height: 100%;
-  padding: 18px 14px;
+  padding: 18px 8px;
   background: var(--c-bg);
   text-align: center;
 }
@@ -275,10 +275,15 @@
   color: var(--c-muted);
 }
 
+/* A long room name ("Correspondence") breaks inside its cell rather than leaving it. */
 .roomName {
+  display: block;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: var(--size-text-m);
+  font-size: var(--size-text);
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 /* ---- Vaults ---------------------------------------------------------- */

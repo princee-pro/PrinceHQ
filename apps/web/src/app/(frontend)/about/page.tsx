@@ -47,7 +47,11 @@ export default async function AboutPage() {
           </Plate>
 
           <div className={styles.text}>
-            {about && about.blocks.length > 0 ? <ExhibitBlocks blocks={about.blocks} /> : null}
+            {about && about.blocks.length > 0 ? (
+            <div className={styles.wall}>
+              <ExhibitBlocks blocks={about.blocks} />
+            </div>
+          ) : null}
 
             {location ? (
               <dl className={ui.placard}>

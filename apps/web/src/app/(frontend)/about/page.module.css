@@ -39,6 +39,15 @@
   font-weight: var(--weight-light);
 }
 
+/* The wall text: the owner's own words, set in the serif (P2-04). */
+.wall p {
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: var(--size-serif-m);
+  line-height: 1.4;
+}
+
 .placardSection {
   display: flex;
   flex-direction: column;

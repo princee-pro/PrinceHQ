@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Smoke test of a running production server (P1-01, extended in P2-01 and P2-03).
+  Smoke test of a running production server (P1-01, extended in P2-01, P2-03 and P2-04).
 
 .DESCRIPTION
   First, in one PowerShell window at the repository root:
@@ -23,12 +23,18 @@
   P2-03 (ADR-0013): no page shows a seeded start date, end date or period of
   Education, Experience or Projects, /record has no year bands, and an
   anonymous /admin/review is sent to the login page.
+  P2-04: every public page has the depth gauge and no inline script other
+  than the framework's flight data and chunk list; the three seeded flagships are lit in the axiis,
+  fxil and princehq climates; the stylesheets opt into cross-document view
+  transitions; and, through headless Edge (scripts/overflow-check.mjs), no
+  public page scrolls sideways at 360 px. -NoBrowser skips that last check.
   Exit code 0 when every check passes, 1 otherwise.
 #>
 param(
   [string]$BaseUrl = 'http://localhost:3000',
   [string]$Slug = 'demo-public-flagship',
-  [switch]$NoSeedChecks
+  [switch]$NoSeedChecks,
+  [switch]$NoBrowser
 )
 $ErrorActionPreference = 'Stop'
 $script:failures = 0
@@ -69,7 +75,7 @@ $publicPaths = @('/', '/work', "/work/$Slug", '/collections', '/collections?disc
   '/writing', '/colophon', '/correspondence', '/correspondence?sent=1', '/ask', '/ask?q=demo', '/about', '/cv')
 if (-not $NoSeedChecks) {
   $publicPaths += @('/archive/demo-program', '/archive/demo-course-one', '/record/demo-engineer', '/record/demo-degree',
-    '/writing/demo-note-one', '/work/demo-flagship-two', '/work/demo-lab-idea', '/work/demo-cabinet-data',
+    '/writing/demo-note-one', '/work/demo-flagship-two', '/work/demo-flagship-three', '/work/demo-lab-idea', '/work/demo-cabinet-data',
     '/work/demo-lab-experiment', '/record/demo-school', '/record/demo-analyst')
 }
 $script:pages = @{}
@@ -83,6 +89,42 @@ foreach ($path in $publicPaths) {
 foreach ($path in @('/work/no-such-exhibit', '/archive/no-such-credential', '/record/no-such-entry', '/writing/no-such-note')) {
   $r = Get-Response $path
   Assert-Check ($r.Status -eq 404) "GET $path -> 404" "(got $($r.Status))"
+}
+
+# P2-04 section 6: the Strata II frame. Every public page carries the depth
+# gauge. The only inline scripts are the framework's own: Next.js's flight data
+# (self.__next_f) and Turbopack's chunk list (globalThis["TURBOPACK"]), which
+# the CSP blocks anyway (script-src 'self'). Nothing of ours runs inline.
+foreach ($path in $publicPaths) {
+  $body = $script:pages[$path]
+  Assert-Check ($body.Contains('data-depth-gauge')) "GET $path has the depth gauge"
+  $inline = @([regex]::Matches($body, '<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)</script>') |
+    Where-Object { -not ($_.Groups[1].Value -match '^\s*\(?(self\.__next_f|globalThis\["TURBOPACK"\])') })
+  Assert-Check ($inline.Count -eq 0) "GET $path has no inline script of its own" "(found $($inline.Count): $($inline | ForEach-Object { $_.Value.Substring(0, [math]::Min(60, $_.Value.Length)) }))"
+}
+
+# Cross-document view transitions are declared in the stylesheets of the
+# Atrium, inside the reduced-motion guard (crossfades only).
+$hrefs = @([regex]::Matches($script:pages['/'], '<link\b[^>]*>') | Where-Object { $_.Value -match 'rel="stylesheet"' } |
+  ForEach-Object { [regex]::Match($_.Value, 'href="([^"]+)"').Groups[1].Value })
+$css = ($hrefs | ForEach-Object { (Get-Response $_).Body }) -join "`n"
+Assert-Check ($css -match '@view-transition\s*\{\s*navigation:\s*auto') 'the stylesheets opt into cross-document view transitions' "($($hrefs.Count) stylesheets)"
+Assert-Check ($css -match 'prefers-reduced-motion:\s*no-preference\)\s*\{\s*@view-transition') 'view transitions only without a reduced-motion preference'
+
+if (-not $NoSeedChecks) {
+  # The three seeded flagships, each in its own climate: the page's first data-climate.
+  foreach ($pair in @(@('demo-public-flagship', 'axiis'), @('demo-flagship-two', 'fxil'), @('demo-flagship-three', 'princehq'))) {
+    $first = [regex]::Match($script:pages["/work/$($pair[0])"], 'data-climate="([a-z]+)"').Groups[1].Value
+    Assert-Check ($first -eq $pair[1]) "/work/$($pair[0]) is lit in the $($pair[1]) climate" "(got '$first')"
+  }
+}
+
+# No public page scrolls sideways at 360 px (headless Edge; it prints its own lines).
+if (-not $NoBrowser) {
+  $lines = @(& node (Join-Path $PSScriptRoot 'overflow-check.mjs') $BaseUrl @($publicPaths + '/work/no-such-exhibit'))
+  $lines | ForEach-Object { Write-Output $_ }
+  $script:failures += @($lines | Where-Object { $_ -like 'FAIL*' }).Count
+  if ($LASTEXITCODE -ne 0 -and -not ($lines | Where-Object { $_ -like 'FAIL*' })) { Write-Output "FAIL  overflow-check.mjs exited $LASTEXITCODE"; $script:failures++ }
 }
 
 # The CSP allows the WhatsApp redirect as a form target, and nothing else changed (P2-01 section 10).

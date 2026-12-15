@@ -112,7 +112,13 @@
   font-size: var(--c-title-size);
   line-height: var(--leading-display);
   letter-spacing: var(--c-title-tracking);
+  hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+/* The climates' title sizes are drawn for short names ("AXIIS"); a longer title steps down. */
+.h1[data-long] {
+  font-size: var(--size-h1-long);
 }
 
 .h2Feature {

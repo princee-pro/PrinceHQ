@@ -238,6 +238,8 @@
     /* An h1 is at least 56 px at 360 px. */
     --size-h1: clamp(56px, 9.4vw, 136px);
     --size-h1-axiis: clamp(64px, 15vw, 220px);
+    /* A gallery title longer than a short name: still at least 56 px at 360 px. */
+    --size-h1-long: clamp(56px, 6.1vw, 88px);
     --size-feature: clamp(48px, 7.8vw, 112px);
     --size-feature-2: clamp(42px, 6.1vw, 88px);
     --size-h2: clamp(38px, 5vw, 72px);

@@ -22,8 +22,8 @@
 /* Every second band takes the climate's second ground, full width. */
 .block:nth-child(even) {
   background: var(--c-alt);
-  box-shadow: 0 0 0 100vmax var(--c-alt);
-  clip-path: inset(0 -100vmax);
+  box-shadow: 0 0 0 100vw var(--c-alt);
+  clip-path: inset(0 -100vw);
 }
 
 .heading {
