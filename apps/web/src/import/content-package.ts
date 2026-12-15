@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs'
-import { readdir, readFile } from 'node:fs/promises'
-import { join, relative, resolve } from 'node:path'
+import { constants } from 'node:fs'
+import { lstat, open, readdir, readFile, realpath } from 'node:fs/promises'
+import { extname, join, relative, resolve } from 'node:path'
 
 import type { CollectionSlug, Field, GlobalSlug, Payload, SanitizedConfig } from 'payload'
 
@@ -16,9 +16,8 @@ import { diagramGraphErrors, metricsWithoutSource } from '@/content/exhibit-rule
 // It never publishes: every write is a draft, and a published record only
 // ever gains a new draft version. A new record is private; an existing record
 // keeps its current visibility (the import never writes that field on an
-// update, so an owner's choice survives a re-import). It prints counts,
-// and with --verbose the slugs; for globals it prints field names, never
-// values (the Contact global holds the private email and WhatsApp number).
+// update, so an owner's choice survives a re-import). Output identifies
+// records by position and reports only schema field names and outcomes.
 
 export const IMPORTABLE_COLLECTIONS = [
   'organizations',
@@ -44,18 +43,17 @@ type ImportableCollection = (typeof IMPORTABLE_COLLECTIONS)[number]
 type ImportableGlobal = (typeof IMPORTABLE_GLOBALS)[number]
 
 /** Keys a record may not carry: the import, the admin or Payload sets them. */
-const FORBIDDEN_KEYS: Record<string, string> = {
-  id: 'Payload assigns ids',
-  _status: 'the import never publishes; it always writes drafts',
-  visibility: 'new records are private and existing ones keep theirs; the owner sets visibility in the admin',
-  verification: 'verification is set by the owner in the admin',
-  createdAt: 'Payload sets timestamps',
-  updatedAt: 'Payload sets timestamps',
-  deletedAt: 'Payload sets timestamps',
-}
+const FORBIDDEN_KEYS = new Set(['id', '_status', 'visibility', 'verification', 'createdAt', 'updatedAt', 'deletedAt'])
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const MEDIA_FILE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|webp|avif)$/
+const MEDIA_MIME_TYPES: Readonly<Record<string, string>> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+}
 const CONTENT_FORMAT = 1
 const quiet = { context: { disableRevalidate: true } } as const
 
@@ -65,7 +63,7 @@ export type ImportReport = {
   collections: Partial<Record<ImportableCollection, ImportCounts>>
   globals: ImportCounts
   media: ImportCounts
-  /** One line per record (slugs, or a global's field names). Printed with --verbose. */
+  /** One line per record, with the position and applicable schema field names. */
   details: string[]
 }
 
@@ -76,9 +74,19 @@ export class ContentPackageError extends Error {
   }
 }
 
-// Placeholders put into the prepared data, replaced with ids at write time.
-type Ref = { $ref: { collection: ImportableCollection; slug: string } }
-type MediaRef = { $media: { file: string; alt: string } }
+// Only schema validation creates these placeholders. The opaque wrapper also
+// stops traversal at a rich-text or JSON field, regardless of its contents.
+class Ref {
+  constructor(readonly collection: ImportableCollection, readonly slug: string, readonly path: string) {}
+}
+
+class MediaRef {
+  constructor(readonly file: string, readonly alt: string, readonly path: string) {}
+}
+
+class OpaqueJson {
+  constructor(readonly value: unknown) {}
+}
 
 type PreparedRecord = {
   kind: 'collection'
@@ -93,8 +101,8 @@ type Prepared = PreparedRecord | PreparedGlobal
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const isRef = (value: unknown): value is Ref => isRecord(value) && isRecord(value.$ref)
-const isMediaRef = (value: unknown): value is MediaRef => isRecord(value) && isRecord(value.$media)
+const isImportableCollection = (value: unknown): value is ImportableCollection =>
+  (IMPORTABLE_COLLECTIONS as readonly unknown[]).includes(value)
 
 // ---------------------------------------------------------------------------
 // Reading the package
@@ -118,8 +126,63 @@ async function readJson(path: string, label: string, problems: string[]): Promis
   try {
     return JSON.parse(await readFile(path, 'utf8')) as unknown
   } catch {
-    problems.push(`${label}: not valid JSON`)
+    problems.push(`${label}: JSON_INVALID`)
     return undefined
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Checking media paths
+
+async function pathInfo(path: string) {
+  try {
+    return await lstat(path, { bigint: true })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw error
+  }
+}
+
+async function checkedMediaDirectory(folder: string): Promise<string | null> {
+  const path = join(folder, 'media')
+  const stat = await pathInfo(path)
+  if (!stat) return null
+  if (stat.isDirectory() && !stat.isSymbolicLink()) {
+    const canonical = await realpath(path)
+    if (relative(path, canonical) === '') return canonical
+  }
+  throw new ContentPackageError(['media: MEDIA_DIRECTORY_UNSAFE'])
+}
+
+async function checkedMediaFile(folder: string, directory: string, file: string, location: string) {
+  const unsafe = () => new ContentPackageError([`${location}: MEDIA_FILE_UNSAFE`])
+  if ((await checkedMediaDirectory(folder)) !== directory) throw unsafe()
+  const path = join(directory, file)
+  const stat = await pathInfo(path)
+  if (!stat?.isFile() || stat.isSymbolicLink()) throw unsafe()
+  const canonical = await realpath(path)
+  if (relative(path, canonical) !== '') throw unsafe()
+  return { canonical, stat }
+}
+
+async function readCheckedMedia(folder: string, directory: string, reference: MediaRef, mimetype: string) {
+  const { file, path } = reference
+  const checked = await checkedMediaFile(folder, directory, file, path)
+  const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0)
+  const handle = await open(checked.canonical, flags)
+  try {
+    // Match the open handle against checks on both sides of open, so Payload
+    // receives bytes from that checked handle even if the path changes later.
+    const opened = await handle.stat({ bigint: true })
+    const current = await checkedMediaFile(folder, directory, file, path)
+    const sameFile = (stat: typeof opened) => stat.dev === opened.dev && stat.ino === opened.ino
+    if (!opened.isFile() || !sameFile(checked.stat) || !sameFile(current.stat)) {
+      throw new ContentPackageError([`${path}: MEDIA_FILE_UNSAFE`])
+    }
+    const data = await handle.readFile()
+    return { data, name: file, mimetype, size: data.length }
+  } finally {
+    await handle.close()
   }
 }
 
@@ -152,8 +215,8 @@ function optionValues(field: Field): string[] {
 }
 
 function prepareValue(field: Field, value: unknown, path: string, ctx: Context): unknown {
-  const fail = (message: string) => {
-    ctx.problems.push(`${path}: ${message}`)
+  const fail = (code: string, at = path) => {
+    ctx.problems.push(`${at}: ${code}`)
     return undefined
   }
   if (value === null) return null
@@ -163,97 +226,89 @@ function prepareValue(field: Field, value: unknown, path: string, ctx: Context):
     case 'email':
     case 'code': {
       if ('hasMany' in field && field.hasMany) {
-        return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : fail('expected a list of text')
+        return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : fail('TEXT_LIST_EXPECTED')
       }
-      return typeof value === 'string' ? value : fail('expected text')
+      return typeof value === 'string' ? value : fail('TEXT_EXPECTED')
     }
     case 'number':
-      return typeof value === 'number' && Number.isFinite(value) ? value : fail('expected a number')
+      return typeof value === 'number' && Number.isFinite(value) ? value : fail('NUMBER_EXPECTED')
     case 'checkbox':
-      return typeof value === 'boolean' ? value : fail('expected true or false')
+      return typeof value === 'boolean' ? value : fail('BOOLEAN_EXPECTED')
     case 'date': {
-      if (typeof value !== 'string' || Number.isNaN(new Date(value).getTime())) return fail('expected a date (ISO 8601)')
+      if (typeof value !== 'string' || Number.isNaN(new Date(value).getTime())) return fail('DATE_EXPECTED')
       return new Date(value).toISOString()
     }
     case 'select':
     case 'radio': {
       const allowed = optionValues(field)
       const values = 'hasMany' in field && field.hasMany ? value : [value]
-      if (!Array.isArray(values)) return fail('expected a list of options')
+      if (!Array.isArray(values)) return fail('OPTION_LIST_EXPECTED')
       const unknown = values.filter((item) => typeof item !== 'string' || !allowed.includes(item))
-      if (unknown.length > 0) return fail(`not one of the allowed options (${allowed.join(', ')})`)
+      if (unknown.length > 0) return fail('OPTION_INVALID')
       return value
     }
     case 'richText':
     case 'json':
-      return isRecord(value) || Array.isArray(value) ? value : fail('expected a JSON object')
+      return isRecord(value) || Array.isArray(value) ? new OpaqueJson(value) : fail('JSON_OBJECT_EXPECTED')
     case 'relationship': {
       const target = field.relationTo
-      if (typeof target !== 'string' || !(IMPORTABLE_COLLECTIONS as readonly string[]).includes(target)) {
-        return fail('this relationship cannot be set by import')
+      if (!isImportableCollection(target)) {
+        return fail('RELATION_TARGET_FORBIDDEN')
       }
-      const toRef = (slug: unknown, at: string): Ref | undefined => {
-        if (typeof slug !== 'string' || !SLUG_PATTERN.test(slug)) {
-          ctx.problems.push(`${at}: expected the slug of a ${target} record`)
-          return undefined
-        }
-        return { $ref: { collection: target as ImportableCollection, slug } }
-      }
+      const toRef = (slug: unknown, at: string) =>
+        typeof slug === 'string' && SLUG_PATTERN.test(slug) ? new Ref(target, slug, at) : fail('RELATION_SLUG_INVALID', at)
       if (field.hasMany) {
-        if (!Array.isArray(value)) return fail(`expected a list of ${target} slugs`)
+        if (!Array.isArray(value)) return fail('RELATION_LIST_EXPECTED')
         return value.map((slug, index) => toRef(slug, `${path}[${index}]`))
       }
       return toRef(value, path)
     }
     case 'upload': {
       if (field.relationTo !== 'media' || ('hasMany' in field && field.hasMany)) {
-        return fail('this upload cannot be set by import')
+        return fail('UPLOAD_TARGET_FORBIDDEN')
       }
       if (!isRecord(value) || typeof value.file !== 'string' || typeof value.alt !== 'string' || value.alt.trim() === '') {
-        return fail('expected { "file": "<name in media/>", "alt": "<text>" }')
+        return fail('MEDIA_REFERENCE_INVALID')
       }
       const unknownKeys = Object.keys(value).filter((key) => key !== 'file' && key !== 'alt')
-      if (unknownKeys.length > 0) return fail(`unknown keys ${unknownKeys.join(', ')}`)
+      if (unknownKeys.length > 0) return fail('MEDIA_KEY_UNKNOWN')
       if (!MEDIA_FILE_PATTERN.test(value.file)) {
-        return fail('the file must be a plain .jpg, .png, .webp or .avif name inside media/')
+        return fail('MEDIA_NAME_INVALID', `${path}.file`)
       }
-      if (!ctx.mediaFiles.has(value.file)) return fail(`media/${value.file} is not in the package`)
-      return { $media: { file: value.file, alt: value.alt.trim() } } satisfies MediaRef
+      if (!ctx.mediaFiles.has(value.file)) return fail('MEDIA_FILE_MISSING', `${path}.file`)
+      return new MediaRef(value.file, value.alt.trim(), `${path}.file`)
     }
     case 'group':
-      return isRecord(value) ? prepareFields(field.fields, value, path, ctx) : fail('expected an object')
+      return isRecord(value) ? prepareFields(field.fields, value, path, ctx) : fail('OBJECT_EXPECTED')
     case 'array': {
-      if (!Array.isArray(value)) return fail('expected a list')
+      if (!Array.isArray(value)) return fail('LIST_EXPECTED')
       return value.map((row, index) =>
-        isRecord(row) ? prepareFields(field.fields, row, `${path}[${index}]`, ctx) : fail(`[${index}] expected an object`),
+        isRecord(row) ? prepareFields(field.fields, row, `${path}[${index}]`, ctx) : fail('OBJECT_EXPECTED', `${path}[${index}]`),
       )
     }
     case 'blocks': {
-      if (!Array.isArray(value)) return fail('expected a list of blocks')
+      if (!Array.isArray(value)) return fail('BLOCK_LIST_EXPECTED')
       const blocks = (field.blocks ?? []).filter((block): block is Exclude<typeof block, string> => typeof block !== 'string')
       return value.map((row, index) => {
         const at = `${path}[${index}]`
-        if (!isRecord(row)) return fail(`[${index}] expected a block object`)
+        if (!isRecord(row)) return fail('BLOCK_OBJECT_EXPECTED', at)
         const block = blocks.find((candidate) => candidate.slug === row.blockType)
-        if (!block) {
-          ctx.problems.push(`${at}: unknown blockType (expected one of ${blocks.map((candidate) => candidate.slug).join(', ')})`)
-          return undefined
-        }
+        if (!block) return fail('BLOCK_TYPE_UNKNOWN', `${at}.blockType`)
         const { blockType, ...rest } = row
         // Honesty rules that drafts would otherwise skip (P2-01 section 3).
         if (blockType === 'metrics') {
           for (const position of metricsWithoutSource(rest.items)) {
-            ctx.problems.push(`${at}.items[${position - 1}]: a metric needs a source`)
+            fail('METRIC_SOURCE_REQUIRED', `${at}.items[${position - 1}].source`)
           }
         }
-        if (blockType === 'diagram') {
-          for (const error of diagramGraphErrors(rest.graph)) ctx.problems.push(`${at}.graph: ${error}`)
+        if (blockType === 'diagram' && diagramGraphErrors(rest.graph).length > 0) {
+          fail('DIAGRAM_INVALID', `${at}.graph`)
         }
         return { blockType, ...prepareFields(block.fields, rest, at, ctx) }
       })
     }
     default:
-      return fail(`fields of type "${field.type}" cannot be imported`)
+      return fail('FIELD_TYPE_UNSUPPORTED')
   }
 }
 
@@ -262,26 +317,25 @@ function prepareFields(fields: Field[], data: Record<string, unknown>, path: str
   const byName = new Map(named.map((field) => [('name' in field ? field.name : '') as string, field]))
   const result: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(data)) {
-    const at = path ? `${path}.${key}` : key
-    if (key in FORBIDDEN_KEYS) {
-      ctx.problems.push(`${at}: not allowed (${FORBIDDEN_KEYS[key]})`)
+    if (FORBIDDEN_KEYS.has(key)) {
+      ctx.problems.push(`${path}.${key}: FIELD_FORBIDDEN`)
       continue
     }
     const field = byName.get(key)
     if (!field) {
-      ctx.problems.push(`${at}: unknown field`)
+      ctx.problems.push(`${path}: FIELD_UNKNOWN`)
       continue
     }
-    const prepared = prepareValue(field, value, at, ctx)
+    const prepared = prepareValue(field, value, `${path}.${key}`, ctx)
     if (prepared !== undefined) result[key] = prepared
   }
   for (const field of named) {
     const name = 'name' in field ? field.name : ''
-    if (name in FORBIDDEN_KEYS) continue
+    if (FORBIDDEN_KEYS.has(name ?? '')) continue
     const required = 'required' in field && field.required === true
     const hasDefault = 'defaultValue' in field && field.defaultValue !== undefined
     if (required && !hasDefault && isMissing(data[name])) {
-      ctx.problems.push(`${path ? `${path}.` : ''}${name}: required field is missing`)
+      ctx.problems.push(`${path}.${name}: FIELD_REQUIRED`)
     }
   }
   return result
@@ -318,12 +372,13 @@ const refKey = (collection: string, slug: string) => `${collection}/${slug}`
  * first), so an unresolved one stops the import instead of writing null.
  */
 function materialise(value: unknown, resolver: Resolver, dryRun: boolean): unknown {
-  const resolved = (id: number | undefined, what: string) => {
-    if (id === undefined && !dryRun) throw new Error(`internal: ${what} was not written before a record that refers to it`)
+  const resolved = (id: number | undefined, path: string) => {
+    if (id === undefined && !dryRun) throw new ContentPackageError([`${path}: REFERENCE_UNRESOLVED`])
     return id ?? null
   }
-  if (isRef(value)) return resolved(resolver.ids.get(refKey(value.$ref.collection, value.$ref.slug)), refKey(value.$ref.collection, value.$ref.slug))
-  if (isMediaRef(value)) return resolved(resolver.mediaIds.get(value.$media.file), `media/${value.$media.file}`)
+  if (value instanceof Ref) return resolved(resolver.ids.get(refKey(value.collection, value.slug)), value.path)
+  if (value instanceof MediaRef) return resolved(resolver.mediaIds.get(value.file), value.path)
+  if (value instanceof OpaqueJson) return value.value
   if (Array.isArray(value)) return value.map((item) => materialise(item, resolver, dryRun))
   if (isRecord(value)) {
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, materialise(item, resolver, dryRun)]))
@@ -331,10 +386,12 @@ function materialise(value: unknown, resolver: Resolver, dryRun: boolean): unkno
   return value
 }
 
-function collectRefs(value: unknown, refs: Ref[], media: MediaRef[]): void {
-  if (isRef(value)) refs.push(value)
-  else if (isMediaRef(value)) media.push(value)
-  else if (Array.isArray(value)) for (const item of value) collectRefs(item, refs, media)
+function collectRefs(value: unknown, refs: Ref[], media: Map<string, MediaRef>): void {
+  if (value instanceof OpaqueJson) return
+  if (value instanceof Ref) refs.push(value)
+  else if (value instanceof MediaRef) {
+    if (!media.has(value.file)) media.set(value.file, value)
+  } else if (Array.isArray(value)) for (const item of value) collectRefs(item, refs, media)
   else if (isRecord(value)) for (const item of Object.values(value)) collectRefs(item, refs, media)
 }
 
@@ -357,7 +414,10 @@ function writeOrder(a: PreparedRecord, b: PreparedRecord): number {
   return programFirst || a.slug.localeCompare(b.slug)
 }
 
-async function findBySlug(payload: Payload, collection: ImportableCollection, slug: string) {
+async function findBySlug(payload: Payload, collection: ImportableCollection, slug: string, path: string) {
+  if (!isImportableCollection(collection) || !SLUG_PATTERN.test(slug)) {
+    throw new ContentPackageError([`${path}: COLLECTION_REFERENCE_INVALID`])
+  }
   const result = await payload.find({
     collection,
     where: { slug: { equals: slug } },
@@ -375,65 +435,78 @@ const emptyCounts = (): ImportCounts => ({ created: 0, updated: 0, unchanged: 0 
 // ---------------------------------------------------------------------------
 // Checking a package (steps 1 to 3): files and the Payload config only, no database.
 
-export type CheckedPackage = { folder: string; prepared: Prepared[] }
+export type CheckedPackage = {
+  folder: string
+  prepared: Prepared[]
+  mediaDirectory: string | null
+  mediaFiles: Set<string>
+}
 
 export async function checkContentPackage(config: SanitizedConfig, folderPath: string): Promise<CheckedPackage> {
-  const folder = resolve(folderPath)
+  const path = resolve(folderPath)
+  if (!(await pathInfo(path))) throw new ContentPackageError(['package: PACKAGE_MISSING'])
+  const folder = await realpath(path)
+  if (!(await pathInfo(folder))?.isDirectory()) throw new ContentPackageError(['package: PACKAGE_DIRECTORY_EXPECTED'])
   const problems: string[] = []
-  if (!existsSync(folder)) throw new ContentPackageError(['the folder does not exist'])
 
   // 1. The manifest.
   const manifestPath = join(folder, 'package.json')
-  if (!existsSync(manifestPath)) {
-    problems.push('package.json: missing (every content package needs a manifest)')
+  if (!(await pathInfo(manifestPath))) {
+    problems.push('manifest: MANIFEST_REQUIRED')
   } else {
-    const manifest = await readJson(manifestPath, 'package.json', problems)
+    const manifest = await readJson(manifestPath, 'manifest', problems)
     if (manifest !== undefined) {
       if (!isRecord(manifest) || typeof manifest.name !== 'string' || manifest.name.trim() === '') {
-        problems.push('package.json: needs a "name"')
+        problems.push('manifest.name: MANIFEST_NAME_REQUIRED')
       }
       if (!isRecord(manifest) || manifest.contentFormat !== CONTENT_FORMAT) {
-        problems.push(`package.json: "contentFormat" must be ${CONTENT_FORMAT}`)
+        problems.push('manifest.contentFormat: MANIFEST_FORMAT_UNSUPPORTED')
       }
     }
   }
 
-  // 2. The media files on offer.
-  const mediaDir = join(folder, 'media')
-  const mediaFiles = new Set(
-    existsSync(mediaDir)
-      ? (await readdir(mediaDir, { withFileTypes: true })).filter((entry) => entry.isFile()).map((entry) => entry.name)
-      : [],
-  )
+  // 2. Check the media directory and every file before looking at records.
+  const mediaDirectory = await checkedMediaDirectory(folder)
+  const mediaFiles = new Set<string>()
+  if (mediaDirectory) {
+    const entries = await readdir(mediaDirectory, { withFileTypes: true })
+    entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    for (const [index, entry] of entries.entries()) {
+      if (entry.isDirectory()) continue
+      await checkedMediaFile(folder, mediaDirectory, entry.name, `media[${index}]`)
+      mediaFiles.add(entry.name)
+    }
+  }
   const ctx: Context = { problems, mediaFiles }
 
   // 3. Every record, checked against the Payload config.
   const prepared: Prepared[] = []
   const seen = new Set<string>()
-  for (const file of await listJsonFiles(folder, folder)) {
-    const label = relative(folder, file).replaceAll('\\', '/')
+  const files = await listJsonFiles(folder, folder)
+  for (const [fileIndex, file] of files.entries()) {
+    const label = `records[${fileIndex}]`
     const parsed = await readJson(file, label, problems)
     if (parsed === undefined) continue
     const entries = Array.isArray(parsed) ? parsed : [parsed]
     entries.forEach((entry, index) => {
-      const source = Array.isArray(parsed) ? `${label}[${index}]` : label
+      const source = `${label}[${index}]`
       if (!isRecord(entry)) {
-        problems.push(`${source}: a record must be a JSON object`)
+        problems.push(`${source}: RECORD_OBJECT_EXPECTED`)
         return
       }
       const { collection, global, slug, ...fields } = entry
       if (collection !== undefined && global !== undefined) {
-        problems.push(`${source}: give "collection" or "global", not both`)
+        problems.push(`${source}: RECORD_KIND_AMBIGUOUS`)
         return
       }
       if (global !== undefined) {
         if (typeof global !== 'string' || !(IMPORTABLE_GLOBALS as readonly string[]).includes(global)) {
-          problems.push(`${source}: "global" must be one of ${IMPORTABLE_GLOBALS.join(', ')}`)
+          problems.push(`${source}.global: GLOBAL_UNKNOWN`)
           return
         }
-        if (slug !== undefined) problems.push(`${source}: a global has no slug`)
+        if (slug !== undefined) problems.push(`${source}.slug: GLOBAL_SLUG_FORBIDDEN`)
         const key = `global:${global}`
-        if (seen.has(key)) problems.push(`${source}: the global ${global} appears twice in the package`)
+        if (seen.has(key)) problems.push(`${source}.global: GLOBAL_DUPLICATE`)
         seen.add(key)
         const globalConfig = config.globals.find((candidate) => candidate.slug === global)
         if (!globalConfig) return
@@ -445,31 +518,31 @@ export async function checkContentPackage(config: SanitizedConfig, folderPath: s
         })
         return
       }
-      if (typeof collection !== 'string' || !(IMPORTABLE_COLLECTIONS as readonly string[]).includes(collection)) {
-        problems.push(`${source}: "collection" must be one of ${IMPORTABLE_COLLECTIONS.join(', ')}`)
+      if (!isImportableCollection(collection)) {
+        problems.push(`${source}.collection: COLLECTION_UNKNOWN`)
         return
       }
       if (typeof slug !== 'string' || !SLUG_PATTERN.test(slug)) {
-        problems.push(`${source}: needs a "slug" of lower-case letters, digits and single hyphens`)
+        problems.push(`${source}.slug: SLUG_INVALID`)
         return
       }
       const key = refKey(collection, slug)
-      if (seen.has(key)) problems.push(`${source}: ${key} appears twice in the package`)
+      if (seen.has(key)) problems.push(`${source}.slug: RECORD_DUPLICATE`)
       seen.add(key)
       const collectionConfig = config.collections.find((candidate) => candidate.slug === collection)
       if (!collectionConfig) return
       prepared.push({
         kind: 'collection',
-        collection: collection as ImportableCollection,
+        collection,
         slug,
         source,
         data: prepareFields(collectionConfig.fields, { slug, ...fields }, source, ctx),
       })
     })
   }
-  if (prepared.length === 0 && problems.length === 0) problems.push('the package has no records')
+  if (prepared.length === 0 && problems.length === 0) problems.push('package: RECORDS_REQUIRED')
   if (problems.length > 0) throw new ContentPackageError(problems)
-  return { folder, prepared }
+  return { folder, prepared, mediaDirectory, mediaFiles }
 }
 
 // ---------------------------------------------------------------------------
@@ -480,7 +553,7 @@ export async function importContentPackage(
   folderPath: string,
   { dryRun }: { dryRun: boolean },
 ): Promise<ImportReport> {
-  const { folder, prepared } = await checkContentPackage(payload.config, folderPath)
+  const { folder, prepared, mediaDirectory, mediaFiles } = await checkContentPackage(payload.config, folderPath)
   const problems: string[] = []
 
   // 4. Every reference must point at a record that exists or is in the package.
@@ -490,29 +563,34 @@ export async function importContentPackage(
   const existing = new Map<string, Record<string, unknown> | null>()
   for (const record of records) {
     const key = refKey(record.collection, record.slug)
-    const doc = await findBySlug(payload, record.collection, record.slug)
+    const doc = await findBySlug(payload, record.collection, record.slug, `${record.source}.slug`)
     existing.set(key, doc)
     if (doc) resolver.ids.set(key, Number(doc.id))
     else resolver.pendingInPackage.add(key)
   }
-  const media: MediaRef[] = []
+  const media = new Map<string, MediaRef>()
   for (const item of prepared) {
     const refs: Ref[] = []
     collectRefs(item.data, refs, media)
     for (const ref of refs) {
-      const key = refKey(ref.$ref.collection, ref.$ref.slug)
+      const key = refKey(ref.collection, ref.slug)
       if (resolver.ids.has(key) || resolver.pendingInPackage.has(key)) continue
-      const doc = await findBySlug(payload, ref.$ref.collection, ref.$ref.slug)
+      const doc = await findBySlug(payload, ref.collection, ref.slug, ref.path)
       if (doc) resolver.ids.set(key, Number(doc.id))
-      else problems.push(`${item.source}: refers to ${key}, which is neither in the database nor in the package`)
+      else problems.push(`${ref.path}: RELATION_RECORD_MISSING`)
     }
   }
   if (problems.length > 0) throw new ContentPackageError(problems)
 
   // 5. Media, then records in dependency order, then globals.
   const report: ImportReport = { dryRun, collections: {}, globals: emptyCounts(), media: emptyCounts(), details: [] }
-  for (const file of new Set(media.map((ref) => ref.$media.file))) {
-    const alt = media.find((ref) => ref.$media.file === file)?.$media.alt ?? file
+  for (const reference of media.values()) {
+    const { file, alt, path } = reference
+    const mimetype = MEDIA_MIME_TYPES[extname(file)]
+    if (!mediaDirectory || !MEDIA_FILE_PATTERN.test(file) || !mimetype || !mediaFiles.has(file)) {
+      throw new ContentPackageError([`${path}: MEDIA_REFERENCE_INVALID`])
+    }
+    await checkedMediaFile(folder, mediaDirectory, file, path)
     const found = await payload.find({
       collection: 'media',
       where: { filename: { equals: file } },
@@ -525,17 +603,17 @@ export async function importContentPackage(
     if (doc) {
       resolver.mediaIds.set(file, doc.id)
       report.media.unchanged += 1
-      report.details.push(`media/${file}: unchanged`)
+      report.details.push(`${path}: unchanged`)
       continue
     }
     report.media.created += 1
-    report.details.push(`media/${file}: ${dryRun ? 'would be created' : 'created'}`)
+    report.details.push(`${path}: ${dryRun ? 'would be created' : 'created'}`)
     if (dryRun) continue
     // Media re-encodes every upload, which strips EXIF and other metadata.
     const created = await payload.create({
       collection: 'media',
       data: { alt, visibility: 'private' },
-      filePath: join(folder, 'media', file),
+      file: await readCheckedMedia(folder, mediaDirectory, reference, mimetype),
       overrideAccess: true,
       ...quiet,
     })
@@ -549,12 +627,12 @@ export async function importContentPackage(
     const data = materialise(record.data, resolver, dryRun) as Record<string, unknown>
     if (current && isSubset(data, current)) {
       counts.unchanged += 1
-      report.details.push(`${key}: unchanged`)
+      report.details.push(`${record.source}: unchanged`)
       continue
     }
     const outcome = current ? 'updated' : 'created'
     counts[outcome] += 1
-    report.details.push(`${key}: ${dryRun ? `would be ${outcome}` : outcome}`)
+    report.details.push(`${record.source}: ${dryRun ? `would be ${outcome}` : outcome}`)
     if (dryRun) continue
     // The Local API's overloads cannot be resolved for a union of slugs; the data was checked above.
     // An update sends no visibility, so Payload keeps the record's current value; only a new record is private.
@@ -583,11 +661,11 @@ export async function importContentPackage(
     const fieldNames = Object.keys(data).join(', ')
     if (isSubset(data, current)) {
       report.globals.unchanged += 1
-      report.details.push(`global ${item.global} (${fieldNames}): unchanged`)
+      report.details.push(`${item.source} (${fieldNames}): unchanged`)
       continue
     }
     report.globals.updated += 1
-    report.details.push(`global ${item.global} (${fieldNames}): ${dryRun ? 'would be updated' : 'updated'}`)
+    report.details.push(`${item.source} (${fieldNames}): ${dryRun ? 'would be updated' : 'updated'}`)
     if (dryRun) continue
     // Every importable global has drafts: write a draft, never publish.
     await payload.updateGlobal({
