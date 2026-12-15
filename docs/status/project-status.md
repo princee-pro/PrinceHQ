@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-14 by Claude Code (P2-03: P2-01 and P2-02 merged, P2-03 and P2-01-V rows, D-08 and D-12, ADR-0013; P2-03 implemented).
+**Last updated:** 2026-12-15 by Claude Code (P2-04: the P2-04 row; P2-04 implemented).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work
@@ -23,6 +23,7 @@
 | P2-02: flagship exhibits. AXIIS interface study, FXIL research pipeline, PrinceHQ build ledger (Codex) | Merged | `tasks/P2-02-flagship-exhibits.md`. Merged through P2-01. |
 | P2-01-V: verify the privacy boundary of the merged museum (Codex, read-only) | In progress | `tasks/P2-01-V-verify.md`; branch `task/P2-01-V`. Writes only `reports/reviews/P2-01-V-review.md`. |
 | P2-03: the Control Room, and a Record without dates (Claude Code) | Implemented | `tasks/P2-03-control-room.md`; `reports/P2-03-report.md`; branch `task/P2-03-control-room`; ADR-0013. All gates passed. Known limitation: the Museum nav group is first on screen but last in keyboard order. Awaiting independent verification. |
+| P2-04: Strata II, the art-directed museum (Claude Code) | Implemented | `reports/P2-04-report.md`; branch `task/P2-04-strata-ii`. The public site rebuilt in the museum language: the frame, climates on Projects, the `lineage` block, additive migration `p2_04_strata_ii`. Typecheck, lint, unit and exhibit tests (601 of 601), build, smoke (305 of 305) and screenshots passed. The full `pnpm test` was stopped for low memory before any result, so the integration tests are Unverified and must run again. Known limitation: the gallery index does not highlight the current section (no client JavaScript). Awaiting independent verification (ADR-0012). |
 | Owner: create the admin account | Planned | `engineering/local-development.md` §4 |
 | Owner: first inventory run on the real resources | Planned | `content/resource-pipeline.md` §2 |
 | P1-03: content import of the approved content packet (drafts only) | Planned | Architect writes the task |
