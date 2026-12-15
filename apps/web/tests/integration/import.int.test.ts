@@ -119,14 +119,14 @@ describe('the import command', () => {
     expect(after?.updatedAt).toBe(before?.updatedAt)
   })
 
-  it('prints counts, and with --verbose the slugs and the Contact field names, never their values', async () => {
+  it('prints counts, and with --verbose positions and the Contact field names', async () => {
     const report = await importContentPackage(payload, EXAMPLE, { dryRun: true })
     const quietText = formatReport(report, false)
     expect(quietText).not.toContain('example-imported-cabinet')
     const verbose = formatReport(report, true)
-    expect(verbose).toContain('projects/example-imported-cabinet: unchanged')
-    expect(verbose).toContain('global contact (bookingLabel, timezoneLabel): unchanged')
-    for (const value of ['Book a 30-minute conversation', 'Example City']) {
+    expect(verbose).toContain('records[4][0]: unchanged')
+    expect(verbose).toContain('records[1][0] (bookingLabel, timezoneLabel): unchanged')
+    for (const value of ['example-imported-cabinet', 'projects.json', 'Book a 30-minute conversation', 'Example City']) {
       expect(quietText).not.toContain(value)
       expect(verbose).not.toContain(value)
     }
@@ -193,6 +193,9 @@ describe('the import command', () => {
     })
     const report = await importContentPackage(payload, folder, { dryRun: false })
     expect(report.media).toEqual({ created: 1, updated: 0, unchanged: 0 })
+    const verbose = formatReport(report, true)
+    expect(verbose).toContain('records[4][0].cover.file: created')
+    expect(verbose).not.toContain('example-cover.jpg')
 
     const media = await payload.find({
       collection: 'media',

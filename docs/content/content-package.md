@@ -1,6 +1,6 @@
 # Content packages and `pnpm import:content`
 
-**Status:** Implemented in P2-01. The validation is covered by unit tests; the writes are covered by integration tests (see the P2-01 report for which of them were run).
+**Status:** Implemented in P2-01 and hardened in P2-01-C1. See the [P2-01-C1 report](../reports/P2-01-C1-report.md) for verification results.
 
 A content package is how approved content (state 5 in `resource-pipeline.md`) reaches the CMS. The import turns a folder of JSON files into **drafts**: new records are private, existing records keep their visibility. It never publishes. The owner reviews each draft in the admin, sets its visibility and publishes it (state 6).
 
@@ -16,7 +16,7 @@ pnpm import:content apps/web/content-examples/demo-package --verbose
 
 - The folder is resolved against the directory you type the command in.
 - `--dry-run` checks the whole package and reports what would be created or updated. It writes nothing.
-- `--verbose` adds one line per record: the collection and slug, or for a global its **field names**. Field values are never printed.
+- `--verbose` adds a line for each record and referenced media outcome. It uses record positions and schema field names. Counts identify the importable collections, globals and media.
 - It needs `apps/web/.env.local` and runs against the database in that file (the Neon `dev` branch). It takes a few seconds for a small package.
 - Exit code 0 when the import finished, 1 when the package was refused or the import stopped, 2 for a usage error.
 
@@ -71,7 +71,7 @@ Users, Media (except through `media/`) and Inquiries cannot be imported.
 
 ## 3. What the import refuses
 
-The whole package is checked first. If anything is wrong, nothing is written, and every problem is listed with its file, record position and field path (never its value):
+The importer validates the package before writing. Diagnostics report a fixed code and, where applicable, a record position and schema field path. For example, `records[1][0].cover.file: MEDIA_FILE_MISSING` identifies the first record in the second record JSON file. Both indices start at zero. The importer sorts record JSON files by path and excludes the manifest, the root media directory and dot-prefixed subdirectories. Media directory entries reported as `media[n]` use a separate zero-based order by name.
 
 - an unknown collection, global, field or block type;
 - a missing required field;
@@ -80,8 +80,12 @@ The whole package is checked first. If anything is wrong, nothing is written, an
 - a **metric without a source** (P2-01 section 3; also checked in the admin when publishing);
 - a diagram whose graph is not valid;
 - a relationship to a slug that is neither in the database nor in the package;
-- a media file that is not in `media/`, or a name with a path in it;
-- the keys `visibility`, `_status`, `verification`, `id`, `createdAt`, `updatedAt` and `deletedAt`: the import, the owner or Payload sets them.
+- a media file that is not in `media/`, a name with a path in it, or a symbolic link or junction at `media/` or a media entry;
+- the schema-managed keys `visibility`, `_status`, `verification`, `id`, `createdAt`, `updatedAt` and `deletedAt` in record fields. The import, the owner or Payload sets them.
+
+Rich text and JSON are imported as data. Only values validated against a relationship or upload field can trigger a reference lookup. The importer rechecks media containment before lookup and reads uploads from a checked regular file handle.
+
+Unexpected import errors use the fixed code `IMPORT_FAILED`. Cleanup failures use `IMPORT_CLEANUP_FAILED`. If an import stops during writes, earlier writes may already exist as drafts or private media.
 
 ## 4. What the import writes
 

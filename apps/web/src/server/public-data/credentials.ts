@@ -1,5 +1,7 @@
 import 'server-only'
 
+import type { Payload } from 'payload'
+
 import type { Credential } from '@/payload-types'
 
 import { assertPublic, type PublicRecord, publicRelation, publicRelations } from './eligibility'
@@ -57,14 +59,33 @@ const CREDENTIAL_SELECT = {
   issuer: true,
   status: true,
   completedOn: true,
-  credentialId: true,
   publishCredentialId: true,
   verificationUrl: true,
   exhibit: true,
   ...ELIGIBILITY_FIELDS,
 } as const
 
-function toCredential(record: PublicRecord): PublicCredential {
+async function readCredentialIds(payload: Payload, records: PublicRecord[]): Promise<Map<number, string | null>> {
+  const ids = records.filter((record) => record.publishCredentialId === true).map((record) => Number(record.id))
+  if (ids.length === 0) return new Map()
+
+  const { docs } = await payload.find({
+    collection: 'credentials',
+    ...ANONYMOUS,
+    depth: 0,
+    pagination: false,
+    where: { id: { in: ids }, publishCredentialId: { equals: true } },
+    select: { credentialId: true, publishCredentialId: true, ...ELIGIBILITY_FIELDS },
+  })
+  const values = new Map<number, string | null>()
+  for (const doc of docs) {
+    const record = assertPublic(doc, 'credential')
+    if (record.publishCredentialId === true) values.set(Number(record.id), text(record.credentialId))
+  }
+  return values
+}
+
+function toCredential(record: PublicRecord, credentialIds: Map<number, string | null>): PublicCredential {
   const issuer = publicRelation(record.issuer)
   const slug = text(record.slug)
   return {
@@ -76,7 +97,7 @@ function toCredential(record: PublicRecord): PublicCredential {
     issuer: issuer ? toOrganization(issuer) : null,
     completedOn: text(record.completedOn),
     // Belt and braces: field access already hides it unless the flag is set.
-    credentialId: record.publishCredentialId === true ? text(record.credentialId) : null,
+    credentialId: record.publishCredentialId === true ? (credentialIds.get(Number(record.id)) ?? null) : null,
     verificationUrl: httpUrl(record.verificationUrl),
     exhibit: record.exhibit === true && slug !== null,
   }
@@ -95,10 +116,11 @@ export async function listCredentialsGrouped(): Promise<PublicCredentialGroups> 
     populate: { organizations: ORGANIZATION_SELECT, credentials: ELIGIBILITY_FIELDS },
   })
   const records = result.docs.map((doc) => assertPublic(doc, 'credential'))
+  const credentialIds = await readCredentialIds(payload, records)
 
   const programs: PublicProgram[] = records
     .filter((record) => record.kind === 'program')
-    .map((record) => ({ ...toCredential(record), courses: [] }))
+    .map((record) => ({ ...toCredential(record, credentialIds), courses: [] }))
   const programsById = new Map(programs.map((program) => [program.id, program]))
   const standalone: PublicCredential[] = []
 
@@ -108,8 +130,8 @@ export async function listCredentialsGrouped(): Promise<PublicCredentialGroups> 
     // the private program is never named (ADR-0008 R9).
     const parent = record.kind === 'course' ? publicRelation(record.parent) : null
     const program = parent ? programsById.get(Number(parent.id)) : undefined
-    if (program) program.courses.push(toCredential(record))
-    else standalone.push(toCredential(record))
+    if (program) program.courses.push(toCredential(record, credentialIds))
+    else standalone.push(toCredential(record, credentialIds))
   }
   return { programs, standalone }
 }
@@ -136,8 +158,7 @@ export async function getCredentialBySlug(slug: string): Promise<PublicCredentia
   const doc = result.docs[0]
   if (!doc) return null
   const record = assertPublic(doc, 'credential')
-  const credential = toCredential(record)
-  if (!credential.exhibit) return null
+  if (record.exhibit !== true || !text(record.slug)) return null
 
   const parent = record.kind === 'course' ? publicRelation(record.parent) : null
   const courses =
@@ -150,22 +171,23 @@ export async function getCredentialBySlug(slug: string): Promise<PublicCredentia
             limit: LIST_LIMIT,
             pagination: false,
             sort: 'title',
-            where: { parent: { equals: credential.id } },
+            where: { parent: { equals: Number(record.id) } },
             select: CREDENTIAL_SELECT,
             populate: { organizations: ORGANIZATION_SELECT, credentials: ELIGIBILITY_FIELDS },
           })
-        ).docs.map((course) => toCredential(assertPublic(course, 'credential')))
+        ).docs.map((course) => assertPublic(course, 'credential'))
       : []
+  const credentialIds = await readCredentialIds(payload, [record, ...courses])
 
   return {
-    ...credential,
+    ...toCredential(record, credentialIds),
     syllabus: textList(record.syllabus, 'topic'),
     skills: toSkills(record.skills),
     relatedProjects: publicRelations(record.relatedProjects).map(toRef),
     program: parent
       ? { title: String(parent.title), slug: parent.exhibit === true ? text(parent.slug) : null }
       : null,
-    courses,
+    courses: courses.map((course) => toCredential(course, credentialIds)),
   }
 }
 

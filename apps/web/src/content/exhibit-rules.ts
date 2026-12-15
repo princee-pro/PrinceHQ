@@ -36,7 +36,7 @@ export function diagramGraphErrors(value: unknown): string[] {
       errors.push(`node ${index + 1}: "group" must be short text`)
     }
     const id = String(node.id).trim()
-    if (ids.has(id)) errors.push(`duplicate node id "${id}"`)
+    if (ids.has(id)) errors.push(`node ${index + 1}: duplicate "id"`)
     ids.add(id)
   })
   edges.forEach((edge, index) => {
@@ -44,8 +44,8 @@ export function diagramGraphErrors(value: unknown): string[] {
       errors.push(`edge ${index + 1} needs "from" and "to"`)
       return
     }
-    for (const end of [String(edge.from).trim(), String(edge.to).trim()]) {
-      if (!ids.has(end)) errors.push(`edge ${index + 1} refers to an unknown node "${end}"`)
+    for (const field of ['from', 'to'] as const) {
+      if (!ids.has(String(edge[field]).trim())) errors.push(`edge ${index + 1}: "${field}" refers to an unknown node`)
     }
     if (edge.label !== undefined && edge.label !== null && !shortText(edge.label)) {
       errors.push(`edge ${index + 1}: "label" must be short text`)

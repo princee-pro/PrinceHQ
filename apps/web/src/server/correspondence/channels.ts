@@ -9,9 +9,8 @@ import { allowCorrespondence, clientKeyFrom } from './rate-limit'
 // exception to "every public read is anonymous": publicEmail and
 // whatsappNumber are hidden from anonymous reads by field access, so they are
 // read here with overrideAccess, one field at a time, and only from the
-// published version of the Contact global. Only the two POST routes call
-// this module, and their answers are no-store and noindex. A GET response
-// never contains either value.
+// published version of the Contact global. Only the two POST handlers
+// read those fields, and their answers are no-store and noindex.
 
 type Channel = 'email' | 'whatsapp'
 
@@ -33,10 +32,9 @@ export async function readChannel(channel: Channel): Promise<string | null> {
   return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value) ? value : null
 }
 
-/** Whether each channel is configured. Booleans only: never the values. */
+/** Render both POST controls. Each POST checks whether its channel is configured. */
 export async function channelAvailability(): Promise<Record<Channel, boolean>> {
-  const [email, whatsapp] = await Promise.all([readChannel('email'), readChannel('whatsapp')])
-  return { email: email !== null, whatsapp: whatsapp !== null }
+  return { email: true, whatsapp: true }
 }
 
 export const PRIVATE_RESPONSE_HEADERS = {

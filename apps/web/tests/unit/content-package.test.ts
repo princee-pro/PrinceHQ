@@ -1,11 +1,13 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdtemp, mkdir, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import type { SanitizedConfig } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type { Payload, SanitizedConfig } from 'payload'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { checkContentPackage, ContentPackageError, formatReport } from '@/import/content-package'
+import { checkContentPackage, ContentPackageError, formatReport, importContentPackage } from '@/import/content-package'
+
+vi.mock('node:fs/promises', { spy: true })
 
 // P2-01 section 5: the content package check, against the real Payload
 // config and without a database. The writes (upsert, drafts, idempotence)
@@ -84,12 +86,12 @@ describe('the synthetic example package', () => {
 describe('the check refuses a package and names the problem', () => {
   it('a metric without a source', async () => {
     const problems = await problemsOf(await writePackage([metricsProject([{ value: 3, label: 'Unsourced' }])]))
-    expect(problems).toContain('records.json[0].blocks[0].items[0]: a metric needs a source')
+    expect(problems).toContain('records[0][0].blocks[0].items[0].source: METRIC_SOURCE_REQUIRED')
   })
 
   it('a metric with a blank source', async () => {
     const problems = await problemsOf(await writePackage([metricsProject([{ value: 3, label: 'Blank', source: '  ' }])]))
-    expect(problems).toContain('records.json[0].blocks[0].items[0]: a metric needs a source')
+    expect(problems).toContain('records[0][0].blocks[0].items[0].source: METRIC_SOURCE_REQUIRED')
   })
 
   it('accepts a metric with a source', async () => {
@@ -104,13 +106,13 @@ describe('the check refuses a package and names the problem', () => {
         { ...metricsProject([{ value: 1, label: 'x', source: 's', confidence: 'high' }]) },
       ]),
     )
-    expect(problems).toContain('records.json[0].colour: unknown field')
-    expect(problems).toContain('records.json[1].blocks[0].items[0].confidence: unknown field')
+    expect(problems).toContain('records[0][0]: FIELD_UNKNOWN')
+    expect(problems).toContain('records[0][1].blocks[0].items[0]: FIELD_UNKNOWN')
   })
 
   it('a missing required field', async () => {
     const problems = await problemsOf(await writePackage([{ collection: 'skills', slug: 'no-name', discipline: 'research' }]))
-    expect(problems).toContain('records.json[0].name: required field is missing')
+    expect(problems).toContain('records[0][0].name: FIELD_REQUIRED')
   })
 
   it('visibility, _status, id and verification, which the import sets or the owner sets', async () => {
@@ -118,7 +120,7 @@ describe('the check refuses a package and names the problem', () => {
       await writePackage([{ ...skill, visibility: 'public', _status: 'published', id: 7, verification: 'verified' }]),
     )
     for (const key of ['visibility', '_status', 'id', 'verification']) {
-      expect(problems.some((problem) => problem.startsWith(`records.json[0].${key}: not allowed`))).toBe(true)
+      expect(problems).toContain(`records[0][0].${key}: FIELD_FORBIDDEN`)
     }
   })
 
@@ -132,10 +134,10 @@ describe('the check refuses a package and names the problem', () => {
         { ...skill, slug: 'unit-skill-two', discipline: 'astrology' },
       ]),
     )
-    expect(problems.some((problem) => problem.startsWith('records.json[0]: "collection" must be one of'))).toBe(true)
-    expect(problems.some((problem) => problem.startsWith('records.json[1]: needs a "slug"'))).toBe(true)
-    expect(problems).toContain('records.json[3]: skills/unit-skill appears twice in the package')
-    expect(problems.some((problem) => problem.startsWith('records.json[4].discipline: not one of the allowed options'))).toBe(true)
+    expect(problems).toContain('records[0][0].collection: COLLECTION_UNKNOWN')
+    expect(problems).toContain('records[0][1].slug: SLUG_INVALID')
+    expect(problems).toContain('records[0][3].slug: RECORD_DUPLICATE')
+    expect(problems).toContain('records[0][4].discipline: OPTION_INVALID')
   })
 
   it('an unknown block type and an invalid diagram', async () => {
@@ -149,17 +151,17 @@ describe('the check refuses a package and names the problem', () => {
         },
       ]),
     )
-    expect(problems.some((problem) => problem.startsWith('records.json[0].blocks[0]: unknown blockType'))).toBe(true)
-    expect(problems.some((problem) => problem.startsWith('records.json[0].blocks[1].graph:'))).toBe(true)
+    expect(problems).toContain('records[0][0].blocks[0].blockType: BLOCK_TYPE_UNKNOWN')
+    expect(problems).toContain('records[0][0].blocks[1].graph: DIAGRAM_INVALID')
   })
 
   it('a missing manifest, or one without a name or the content format', async () => {
     expect(await problemsOf(await writePackage([skill], { manifest: null }))).toContain(
-      'package.json: missing (every content package needs a manifest)',
+      'manifest: MANIFEST_REQUIRED',
     )
     const problems = await problemsOf(await writePackage([skill], { manifest: { contentFormat: 2 } }))
-    expect(problems).toContain('package.json: needs a "name"')
-    expect(problems).toContain('package.json: "contentFormat" must be 1')
+    expect(problems).toContain('manifest.name: MANIFEST_NAME_REQUIRED')
+    expect(problems).toContain('manifest.contentFormat: MANIFEST_FORMAT_UNSUPPORTED')
   })
 
   it('a media file that is not in media/, or a name that leaves the folder', async () => {
@@ -174,9 +176,7 @@ describe('the check refuses a package and names the problem', () => {
         media: ['present.png'],
       }),
     )
-    expect(problems).toContain('records.json[0].cover: media/missing.png is not in the package')
-    expect(problems.some((problem) => problem.startsWith('records.json[1].cover: the file must be a plain'))).toBe(true)
-    expect(problems.some((problem) => problem.startsWith('records.json[2]'))).toBe(false)
+    expect(problems).toEqual(['records[0][0].cover.file: MEDIA_FILE_MISSING', 'records[0][1].cover.file: MEDIA_NAME_INVALID'])
   })
 
   it('a global: unknown, with a slug, or with a field it does not have', async () => {
@@ -187,23 +187,110 @@ describe('the check refuses a package and names the problem', () => {
         { global: 'profiles', colour: 'blue' },
       ]),
     )
-    expect(problems.some((problem) => problem.startsWith('records.json[0]: "global" must be one of'))).toBe(true)
-    expect(problems).toContain('records.json[1]: a global has no slug')
-    expect(problems).toContain('records.json[2].colour: unknown field')
+    expect(problems).toContain('records[0][0].global: GLOBAL_UNKNOWN')
+    expect(problems).toContain('records[0][1].slug: GLOBAL_SLUG_FORBIDDEN')
+    expect(problems).toContain('records[0][2]: FIELD_UNKNOWN')
   })
 
   it('never puts a field value into a problem (Contact holds private values)', async () => {
     const marker = 'value-marker-curator@example.invalid'
-    const problems = await problemsOf(
-      await writePackage([
-        { global: 'contact', publicEmail: 42, whatsappNumber: ['250700000000'], mystery: marker },
-        { ...skill, name: 7, colour: marker },
-      ]),
-    )
-    expect(problems.length).toBeGreaterThan(0)
+    const folder = await writePackage([
+      { global: 'contact', publicEmail: 42, whatsappNumber: ['250700000000'], [marker]: marker },
+      { ...skill, name: 7, colour: marker },
+      {
+        ...metricsProject([]),
+        cover: { file: 'media-value-marker.png', alt: marker },
+        blocks: [{
+          blockType: 'diagram',
+          title: 'Synthetic diagram',
+          graph: {
+            nodes: [{ id: marker, label: 'One' }, { id: marker, label: 'Two' }],
+            edges: [{ from: marker, to: 'edge-value-marker' }],
+          },
+        }],
+      },
+    ])
+    await rename(join(folder, 'records.json'), join(folder, 'record-value-marker.json'))
+    const problems = await problemsOf(folder)
+    expect(problems).toContain('records[0][2].blocks[0].graph: DIAGRAM_INVALID')
+    expect(problems).toContain('records[0][2].cover.file: MEDIA_FILE_MISSING')
     const text = problems.join('\n')
     expect(text).not.toContain(marker)
+    expect(text).not.toContain('value-marker')
     expect(text).not.toContain('250700000000')
+  })
+})
+
+describe('the import boundaries', () => {
+  it('stores reference-shaped rich text and JSON as data without their own lookup or upload', async () => {
+    const referenceLike = {
+      $ref: { collection: 'organizations', slug: 'synthetic-reference' },
+      $media: { file: 'synthetic-image.png', alt: 'Synthetic image' },
+    }
+    const body = { root: { children: [{ ...referenceLike }] } }
+    const graph = { nodes: [{ id: 'node', label: 'Node' }], edges: [], ...referenceLike }
+    const folder = await writePackage({
+      ...metricsProject([]),
+      body,
+      blocks: [{ blockType: 'diagram', title: 'Synthetic diagram', graph }],
+    })
+    const find = vi.fn().mockResolvedValue({ docs: [] })
+    const create = vi.fn().mockResolvedValue({ id: 1 })
+    const payload = { config, find, create } as unknown as Payload
+
+    await importContentPackage(payload, folder, { dryRun: false })
+
+    expect(find).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ collection: 'projects' }))
+    expect(create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      collection: 'projects',
+      data: expect.objectContaining({
+        body,
+        blocks: [{ blockType: 'diagram', title: 'Synthetic diagram', graph }],
+      }),
+    }))
+  })
+
+  it('refuses a linked media directory before reaching Payload', async () => {
+    const folder = await writePackage(skill)
+    const target = join(root, 'shared-media')
+    await mkdir(target)
+    await symlink(target, join(folder, 'media'), process.platform === 'win32' ? 'junction' : 'dir')
+    expect(await problemsOf(folder)).toEqual(['media: MEDIA_DIRECTORY_UNSAFE'])
+  })
+
+  it('refuses a linked media file', async ({ skip }) => {
+    const folder = await writePackage(skill, { media: ['regular.png'] })
+    const target = join(folder, 'media', 'regular.png')
+    try {
+      await symlink(target, join(folder, 'media', 'linked.png'), 'file')
+    } catch (error) {
+      if (process.platform === 'win32' && (error as NodeJS.ErrnoException).code === 'EPERM') {
+        skip('Windows did not grant file-symlink creation.')
+        return
+      }
+      throw error
+    }
+    expect(await problemsOf(folder)).toEqual(['media[0]: MEDIA_FILE_UNSAFE'])
+  })
+
+  it('refuses a file whose filesystem metadata identifies it as a link', async () => {
+    // Exercise the link rejection even on Windows accounts that cannot create a file symlink.
+    const folder = await writePackage(skill, { media: ['image.png'] })
+    const file = join(await realpath(folder), 'media', 'image.png')
+    const fs = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises')
+    vi.mocked(lstat).mockImplementation(async (path, options) => {
+      const stat = await fs.lstat(path, options)
+      if (path === file) {
+        stat.isSymbolicLink = () => true
+        stat.isFile = () => false
+      }
+      return stat
+    })
+    try {
+      expect(await problemsOf(folder)).toEqual(['media[0]: MEDIA_FILE_UNSAFE'])
+    } finally {
+      vi.mocked(lstat).mockRestore()
+    }
   })
 })
 
@@ -213,17 +300,17 @@ describe('the printed summary', () => {
     collections: { skills: { created: 1, updated: 0, unchanged: 2 } },
     globals: { created: 0, updated: 1, unchanged: 0 },
     media: { created: 0, updated: 0, unchanged: 0 },
-    details: ['skills/unit-skill: would be created', 'global contact (bookingLabel): would be updated'],
+    details: ['records[0][0]: would be created', 'records[0][1] (bookingLabel): would be updated'],
   }
 
   it('prints counts only by default', () => {
     const text = formatReport(report, false)
     expect(text).toContain('Dry run: nothing was written.')
     expect(text).toMatch(/skills\s+created 1, updated 0, unchanged 2/)
-    expect(text).not.toContain('unit-skill')
+    expect(text).not.toContain('records[0][0]')
   })
 
   it('adds one line per record with --verbose', () => {
-    expect(formatReport(report, true)).toContain('skills/unit-skill: would be created')
+    expect(formatReport(report, true)).toContain('records[0][0]: would be created')
   })
 })
