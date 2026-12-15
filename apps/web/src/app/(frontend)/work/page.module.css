@@ -1,0 +1,6 @@
+/* Wing A (P2-04): the vitrines at full size. */
+.vitrines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}

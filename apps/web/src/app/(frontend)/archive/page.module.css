@@ -1,0 +1,311 @@
+/* Wing D, the Archive (P2-04): a cabinet of drawers on paper. */
+
+.cabinet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: var(--rule) solid var(--cabinet-edge);
+  background: var(--cabinet-wood);
+  box-shadow: 0 30px 80px var(--museum-shadow-deep);
+}
+
+/* ---- A drawer front: handle, label holder, title, count -------------- */
+
+.drawerFront {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  min-height: 64px;
+  padding: 18px var(--space-5);
+  border: var(--rule) solid var(--drawer-edge);
+  background: linear-gradient(180deg, var(--drawer-top), var(--drawer-bottom));
+  color: var(--drawer-text);
+}
+
+summary.drawerFront {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.drawerFront::-webkit-details-marker {
+  display: none;
+}
+
+summary.drawerFront:hover .handle {
+  background: linear-gradient(180deg, var(--brass-light), var(--brass-light));
+}
+
+.handle {
+  flex: 0 0 120px;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  box-shadow: inset 0 -2px 0 var(--brass-shade);
+}
+
+.holder {
+  padding: 6px 14px;
+  border: var(--rule) solid var(--brass);
+  background: var(--museum-paper);
+  color: var(--museum-ink);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.drawer[open] .holder::after {
+  content: ' · Open';
+}
+
+.drawerTitle {
+  flex: 1 1 280px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--size-italic);
+  line-height: 1.25;
+}
+
+.drawerCount {
+  margin-left: auto;
+  color: var(--brass-text);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.reserved {
+  opacity: 0.9;
+}
+
+.reservedText {
+  color: var(--brass-text);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 20px;
+}
+
+/* ---- Inside an open drawer ------------------------------------------- */
+
+.drawerInside {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding: 36px clamp(var(--space-4), 2.5vw, 32px) 40px;
+  border-inline: var(--rule) solid var(--cabinet-edge);
+  background: var(--museum-paper-2);
+  box-shadow: inset 0 18px 30px var(--museum-shadow-deep);
+  color: var(--museum-ink);
+}
+
+.front {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-7);
+}
+
+.exhibit {
+  position: relative;
+  flex: 2 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--space-7) clamp(20px, 3vw, 36px);
+  border: var(--rule) solid var(--museum-ink);
+  background: var(--museum-card);
+  box-shadow: 0 16px 40px var(--museum-shadow-strong);
+}
+
+.exhibitTab {
+  position: absolute;
+  top: -12px;
+  left: 28px;
+  padding: 4px 10px;
+  background: var(--museum-ink);
+  color: var(--museum-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.exhibitTitle {
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-title-2);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.exhibitTitle a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.exhibitMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: auto;
+  color: var(--museum-muted-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.stamp {
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stamp svg {
+  transition: transform var(--duration-slow) var(--ease-lift);
+}
+
+.stamp:hover svg {
+  transform: rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp:hover svg {
+    transform: none;
+  }
+}
+
+/* ---- Index cards: ruled like the real thing, a red line at the top ---- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 210px;
+  padding: 18px 18px var(--space-4);
+  border: var(--rule) solid var(--museum-line-paper);
+  border-top: 3px solid var(--museum-stamp);
+  background: repeating-linear-gradient(180deg, var(--museum-card) 0 27px, var(--museum-card-rule) 27px 28px);
+  box-shadow:
+    0 1px 0 var(--museum-line-paper),
+    0 10px 24px var(--museum-shadow);
+  transition:
+    transform var(--duration-slow) var(--ease-lift),
+    box-shadow var(--duration-slow) var(--ease-lift);
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translateY(var(--lift-card));
+  box-shadow:
+    0 1px 0 var(--museum-line-paper),
+    0 18px 34px var(--museum-shadow-strong);
+}
+
+.card[data-exhibit] {
+  border-color: var(--museum-ink);
+  border-top-color: var(--museum-stamp);
+}
+
+.cardTab {
+  position: absolute;
+  top: -12px;
+  right: 18px;
+  padding: 4px 10px;
+  background: var(--museum-ink);
+  color: var(--museum-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.cardNumber,
+.cardVerify {
+  color: var(--museum-lamp-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.cardTitle {
+  color: var(--museum-ink);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: 21px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px var(--space-3);
+  margin-top: auto;
+  color: var(--museum-muted-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.cardVerify {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.cardVerify:hover {
+  color: var(--museum-ink);
+}
+
+@media (max-width: 559px) {
+  .cabinet {
+    padding: 10px;
+  }
+
+  .handle {
+    flex-basis: 64px;
+  }
+}
+
+@media print {
+  .cabinet {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .drawerFront,
+  .drawerInside {
+    background: none;
+    color: inherit;
+    box-shadow: none;
+  }
+
+  .card {
+    background: none;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
+
+summary.drawerFront:focus-visible {
+  outline-color: var(--brass-light);
+}

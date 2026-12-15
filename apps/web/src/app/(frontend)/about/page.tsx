@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 
 import { ExhibitBlocks } from '@/components/blocks/ExhibitBlocks'
-import { Plate, Section } from '@/components/museum'
+import { Plate } from '@/components/museum'
 import { initials } from '@/content/format'
 import { DISCIPLINES, labelFor, LANGUAGE_LEVELS } from '@/content/options'
 import { getAbout, getProfile, getSiteSettings, getWings, listSkills } from '@/server/public-data'
+import ui from '@/components/strata/ui.module.css'
 
-import pages from '../_components/pages.module.css'
+import { PageFrame } from '../_components/frame'
 import { WingHeader } from '../_components/wing-header'
 import styles from './page.module.css'
 
@@ -32,79 +33,87 @@ export default async function AboutPage() {
   const tools = skills.filter((skill) => skill.kind === 'tool').map((skill) => skill.name)
 
   return (
-    <>
+    <PageFrame wing="about">
       <WingHeader wingKey="about" wings={wings} />
-      <div className={styles.layout}>
-        {/* The portrait is a Media upload. Public pages show the monogram plate
-            until the public media route exists (P1-05); the portrait will then
-            be shown in greyscale (.portrait img). */}
-        <Plate className={styles.portrait} label="Plate I · The maker" caption={name}>
-          <span className={styles.monogram} aria-hidden="true">
-            {initials(name)}
-          </span>
-        </Plate>
+      <div className={`${ui.wrap} ${ui.body}`}>
+        <div className={styles.layout}>
+          {/* The portrait is a Media upload. Public pages show the monogram plate
+              until the public media route exists (P1-05); the portrait will then
+              be shown in greyscale (.portrait img). */}
+          <Plate className={styles.portrait} label="Plate I · The maker" caption={name}>
+            <span className={styles.monogram} aria-hidden="true">
+              {initials(name)}
+            </span>
+          </Plate>
 
-        <div className={pages.stack}>
-          {about && about.blocks.length > 0 ? <ExhibitBlocks blocks={about.blocks} /> : null}
+          <div className={styles.text}>
+            {about && about.blocks.length > 0 ? <ExhibitBlocks blocks={about.blocks} /> : null}
 
-          <dl className={pages.facts}>
             {location ? (
-              <div>
-                <dt>Location</dt>
-                <dd>{location}</dd>
-              </div>
-            ) : null}
-          </dl>
-
-          {about && about.languages.length > 0 ? (
-            <Section id="languages-title" title="Languages">
-              <dl className={pages.catalogue}>
-                {about.languages.map((entry) => (
-                  <div key={entry.language} className={`${pages.row} ${styles.language}`}>
-                    <dt>{entry.language}</dt>
-                    <dd className={pages.meta}>{labelFor(LANGUAGE_LEVELS, entry.level)}</dd>
-                  </div>
-                ))}
+              <dl className={ui.placard}>
+                <div>
+                  <dt>Location</dt>
+                  <dd>{location}</dd>
+                </div>
               </dl>
-            </Section>
-          ) : null}
+            ) : null}
 
-          {skillGroups.length > 0 || tools.length > 0 ? (
-            <Section id="skills-title" title="Skills and tools">
-              {skillGroups.length > 0 ? (
-                <dl className={pages.catalogue}>
-                  {skillGroups.map((group) => (
-                    <div key={group.label} className={pages.row}>
-                      <dt className={pages.meta}>{group.label}</dt>
-                      <dd>{group.names.join(', ')}</dd>
+            {about && about.languages.length > 0 ? (
+              <section className={styles.placardSection} aria-labelledby="languages-title">
+                <h2 id="languages-title" className={styles.placardTitle}>
+                  Languages
+                </h2>
+                <dl className={ui.placard}>
+                  {about.languages.map((entry) => (
+                    <div key={entry.language}>
+                      <dt>{labelFor(LANGUAGE_LEVELS, entry.level)}</dt>
+                      <dd className={styles.entry}>{entry.language}</dd>
                     </div>
                   ))}
                 </dl>
-              ) : null}
-              {tools.length > 0 ? (
-                <div className={pages.row}>
-                  <h3 className={pages.meta}>Tools</h3>
-                  <ul className={pages.inlineList}>
-                    {tools.map((tool) => (
-                      <li key={tool}>{tool}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </Section>
-          ) : null}
+              </section>
+            ) : null}
 
-          {about && about.interests.length > 0 ? (
-            <Section id="interests-title" title="Interests">
-              <ul className={pages.inlineList}>
-                {about.interests.map((interest) => (
-                  <li key={interest}>{interest}</li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
+            {skillGroups.length > 0 || tools.length > 0 ? (
+              <section id="skills" className={styles.placardSection} aria-labelledby="skills-title">
+                <h2 id="skills-title" className={styles.placardTitle}>
+                  Skills and tools
+                </h2>
+                <dl className={ui.placard}>
+                  {skillGroups.map((group) => (
+                    <div key={group.label}>
+                      <dt>{group.label}</dt>
+                      <dd>{group.names.join(' · ')}</dd>
+                    </div>
+                  ))}
+                  {tools.length > 0 ? (
+                    <div>
+                      <dt>Tools</dt>
+                      <dd>{tools.join(' · ')}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </section>
+            ) : null}
+
+            {about && about.interests.length > 0 ? (
+              <section className={styles.placardSection} aria-labelledby="interests-title">
+                <h2 id="interests-title" className={styles.placardTitle}>
+                  Interests
+                </h2>
+                <dl className={ui.placard}>
+                  {about.interests.map((interest, index) => (
+                    <div key={interest}>
+                      <dt>No. {String(index + 1).padStart(2, '0')}</dt>
+                      <dd className={styles.entry}>{interest}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
+          </div>
         </div>
       </div>
-    </>
+    </PageFrame>
   )
 }

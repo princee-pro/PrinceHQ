@@ -1,15 +1,59 @@
+/* The bands of a gallery (P2-04). Colours follow the page's climate. */
+
 .blocks {
-  display: grid;
-  gap: var(--space-8);
+  display: flex;
+  flex-direction: column;
 }
 
 .block {
-  display: grid;
-  gap: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding-block: var(--space-10);
+  border-top: var(--rule) solid var(--c-line);
   scroll-margin-top: var(--space-6);
 }
 
+.block:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Every second band takes the climate's second ground, full width. */
+.block:nth-child(even) {
+  background: var(--c-alt);
+  box-shadow: 0 0 0 100vmax var(--c-alt);
+  clip-path: inset(0 -100vmax);
+}
+
 .heading {
-  font-size: var(--font-size-title);
-  letter-spacing: var(--letter-spacing-display);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: var(--size-h2-small);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-title);
+  color: var(--c-heading);
+}
+
+.number {
+  color: var(--c-signal);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+}
+
+@media print {
+  .block {
+    padding-block: var(--space-5);
+  }
+
+  .block:nth-child(even) {
+    background: none;
+    box-shadow: none;
+    clip-path: none;
+  }
 }

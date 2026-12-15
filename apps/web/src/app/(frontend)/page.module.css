@@ -1,65 +1,552 @@
+/* The Atrium (Strata II, P2-04). Values come only from tokens.css. */
+
+/* ---- Hero: the surface ----------------------------------------------- */
+
 .hero {
-  display: grid;
-  gap: var(--space-5);
-  padding-bottom: var(--space-9);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-9);
+  padding-block: var(--hero-top) var(--band-top);
+}
+
+.heroText {
+  flex: 1 1 620px;
+  min-width: 0;
 }
 
 .name {
-  font-size: var(--font-size-display);
-  line-height: var(--line-height-display);
-  letter-spacing: var(--letter-spacing-display);
+  margin-top: var(--space-2);
 }
 
-.positioning {
-  max-width: var(--measure);
-  color: var(--color-muted);
-  font-size: var(--font-size-title);
-  line-height: var(--line-height-heading);
+.placard {
+  max-width: 620px;
+  margin-top: var(--space-8);
+  border-top: var(--rule) solid var(--c-line-strong);
 }
 
-.now {
-  max-width: var(--measure);
-}
-
-.now em {
-  font-family: var(--font-serif-italic);
-  font-style: italic;
-}
-
-.label {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
+.placardTitle {
+  padding-block: var(--space-4);
+  border-bottom: var(--rule) solid var(--c-line);
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
+.placardLines li {
+  display: flex;
+  gap: 20px;
+  padding-block: 14px;
+  border-bottom: var(--rule) solid var(--c-line);
+  font-size: var(--size-text-m);
+  line-height: 1.45;
+}
+
+.numeral {
+  flex: 0 0 28px;
+  color: var(--c-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.now {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  max-width: 600px;
+  margin-top: var(--space-7);
+}
+
+.nowLabel {
+  flex: 0 0 48px;
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.nowText {
+  color: var(--c-now);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--size-italic);
+  line-height: 1.4;
+}
+
+.actions {
+  margin-top: var(--space-8);
+}
+
 .openTo {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: var(--space-7);
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .openToTitle {
-  color: var(--color-accent);
+  color: var(--c-accent);
 }
 
-.openToLine {
-  color: var(--color-text-on-ink);
+/* ---- The Section: the museum cut vertically -------------------------- */
+
+.section {
+  flex: 1 1 460px;
+  min-width: 0;
+  border: var(--rule) solid var(--c-frame);
+  background: var(--c-surface);
 }
 
-.floorPlan {
+.sectionCaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 20px;
+  border-bottom: var(--rule) solid var(--c-frame);
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.facade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px var(--space-5) 0;
+}
+
+.roof {
+  width: min(300px, 100%);
+  height: 46px;
+  background: var(--facade);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.cornice {
+  width: min(300px, 100%);
+  height: 6px;
+  background: var(--facade-roof);
+}
+
+.columns {
+  display: flex;
+  justify-content: space-between;
+  width: min(276px, 92%);
+  height: 84px;
+}
+
+.columns > span {
+  width: 10px;
+  background: var(--facade);
+}
+
+.columns > .door {
+  width: 38px;
+  height: 56px;
+  align-self: flex-end;
+  border: var(--rule) solid var(--c-accent);
+  border-bottom: 0;
+  background: transparent;
+}
+
+.ground {
+  display: block;
+  height: var(--rule-heavy);
+  background: var(--c-accent);
+}
+
+.stratum {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 60px;
+  padding: 0 20px;
+  border-bottom: var(--rule) solid var(--c-line);
+  transition: box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.stratum:hover,
+.stratum:focus-visible {
+  box-shadow: inset var(--rule-heavy) 0 0 var(--c-accent);
+}
+
+.stratum[data-wing='work'] {
+  min-height: 68px;
+  background: repeating-linear-gradient(135deg, var(--band-work-a) 0 2px, var(--band-work-b) 2px 9px);
+}
+
+.stratum[data-wing='collections'] {
+  background: repeating-linear-gradient(90deg, var(--band-collections-a) 0 1px, var(--band-collections-b) 1px 14px);
+}
+
+.stratum[data-wing='laboratory'] {
+  min-height: 56px;
+  background: radial-gradient(circle at 2px 2px, var(--band-laboratory-a) 1.2px, var(--band-laboratory-b) 1.4px) 0 0 / 12px 12px;
+}
+
+.stratum[data-wing='archive'] {
+  min-height: 64px;
+  background: repeating-linear-gradient(45deg, var(--band-archive-a) 0 2px, var(--band-archive-b) 2px 10px);
+}
+
+.stratum[data-wing='record'] {
+  min-height: 64px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--band-record-a) 0 3px,
+    var(--band-record-b) 3px 6px,
+    var(--band-record-c) 6px 14px
+  );
+}
+
+.stratum[data-wing='writing'] {
+  min-height: 52px;
+  background: var(--band-writing);
+}
+
+.stratumDepth,
+.stratumCount,
+.roomMark {
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.stratumDepth {
+  flex: 0 0 52px;
+  color: var(--c-muted);
+}
+
+.stratumName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.stratum[data-wing='work'] .stratumName {
+  font-size: 24px;
+}
+
+.stratumCount {
+  color: var(--c-accent);
+  text-align: right;
+}
+
+.stratumCount.preparing {
+  color: var(--c-muted);
+}
+
+.rooms {
   display: grid;
-  gap: var(--space-6);
-  padding-block: var(--space-8);
-  border-top: var(--rule-width) solid var(--color-line);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--rule);
+  background: var(--c-line);
 }
 
-.floorPlanHeader {
+.rooms a {
+  display: block;
+  height: 100%;
+  padding: 18px 14px;
+  background: var(--c-bg);
+  text-align: center;
+}
+
+.rooms a:hover .roomName {
+  color: var(--c-strong);
+}
+
+.roomMark {
+  display: block;
+  font-size: var(--size-label-xs);
+  color: var(--c-muted);
+}
+
+.roomName {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--size-text-m);
+}
+
+/* ---- Vaults ---------------------------------------------------------- */
+
+.vitrines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+/* ---- Evidence (paper) ------------------------------------------------ */
+
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-9);
+}
+
+.evidenceMain {
+  flex: 2 1 640px;
+  min-width: 0;
+}
+
+.evidenceTitle {
+  margin-bottom: var(--space-8);
+}
+
+.counts {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-7);
+}
+
+.counts a {
+  display: block;
+  padding-top: 20px;
+  border-top: var(--rule-heavy) solid var(--c-heading);
+}
+
+.countNumber {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: var(--size-numeral);
+  line-height: 0.9;
+  letter-spacing: var(--tracking-numeral);
+  color: var(--c-heading);
+}
+
+.countText {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: var(--size-text);
+  line-height: 1.45;
+  color: var(--c-soft);
+}
+
+.counts a:hover .countText {
+  color: var(--c-heading);
+}
+
+.stamp {
+  flex: 1 1 280px;
+  display: flex;
+  justify-content: center;
+}
+
+.stamp svg {
+  transition: transform var(--duration-slow) var(--ease-lift);
+}
+
+.stamp:hover svg {
+  transform: rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp:hover svg {
+    transform: none;
+  }
+}
+
+/* ---- Floor plan ------------------------------------------------------ */
+
+.planTitle {
+  margin-bottom: var(--space-6);
+}
+
+.planIntro {
+  margin-bottom: var(--space-8);
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--rule);
+  margin-top: var(--space-8);
+  border: var(--rule) solid var(--c-line-strong);
+  background: var(--c-line-strong);
+}
+
+.room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 220px;
+  padding: 28px;
+  background: var(--c-bg);
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.room:hover,
+.room:focus-within {
+  background: var(--c-hover);
+}
+
+.room a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  gap: var(--space-5);
+}
+
+.roomLabel {
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.roomTitle {
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--c-heading);
+}
+
+.roomHolds {
+  font-size: var(--size-text-s);
+  color: var(--c-muted);
+}
+
+.doorArc {
+  display: none;
+  position: absolute;
+  width: var(--touch);
+  height: var(--touch);
+  pointer-events: none;
+}
+
+/* The plan, as drawn: three wide or tall rooms, each with a door swing. */
+@media (min-width: 960px) {
+  .room:nth-child(1),
+  .room:nth-child(9) {
+    grid-column: span 2;
+  }
+
+  .room:nth-child(3) {
+    grid-row: span 2;
+  }
+
+  .room:nth-child(1) .roomTitle,
+  .room:nth-child(9) .roomTitle {
+    font-size: 40px;
+  }
+
+  .room:nth-child(1) .doorArc {
+    display: block;
+    right: -1px;
+    bottom: -1px;
+    border-top: var(--rule) solid var(--c-accent);
+    border-left: var(--rule) solid var(--c-accent);
+    border-top-left-radius: var(--touch);
+  }
+
+  .room:nth-child(3) .doorArc {
+    display: block;
+    left: -1px;
+    top: -1px;
+    border-bottom: var(--rule) solid var(--c-accent);
+    border-right: var(--rule) solid var(--c-accent);
+    border-bottom-right-radius: var(--touch);
+  }
+
+  .room:nth-child(9) .doorArc {
+    display: block;
+    left: -1px;
+    bottom: -1px;
+    border-top: var(--rule) solid var(--c-accent);
+    border-right: var(--rule) solid var(--c-accent);
+    border-top-right-radius: var(--touch);
+  }
+}
+
+@media (max-width: 959px) {
+  .plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559px) {
+  .plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room {
+    min-height: 0;
+  }
+
+  .rooms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Correspondence (paper) ------------------------------------------ */
+
+.desk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-7) var(--space-10);
+}
+
+.deskText {
+  flex: 1 1 640px;
+  min-width: 0;
+}
+
+.deskIntro {
+  margin-top: var(--space-7);
+}
+
+.deskActions {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
 }
 
-.sectionTitle {
-  font-size: var(--font-size-section);
-  letter-spacing: var(--letter-spacing-display);
+.deskActions > a {
+  min-height: 56px;
+  padding-inline: var(--space-5);
+}
+
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.channels form {
+  flex: 1 1 140px;
+}
+
+.channel {
+  width: 100%;
+  min-height: var(--button-height);
+  border: var(--rule) solid var(--c-line-strong);
+  background: transparent;
+  cursor: pointer;
+}
+
+.channel:hover {
+  border-color: var(--c-heading);
 }

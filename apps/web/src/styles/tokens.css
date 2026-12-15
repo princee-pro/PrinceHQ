@@ -123,6 +123,7 @@
     --museum-glow: rgb(201 164 106 / 0.14);
     --museum-glow-paper: rgb(255 255 255 / 0.9);
     --museum-glass: rgb(255 255 255 / 0.02);
+    --museum-glass-paper: rgb(243 239 231 / 0.7);
     --museum-shadow: rgb(21 21 21 / 0.06);
     --museum-shadow-strong: rgb(21 21 21 / 0.14);
     --museum-shadow-deep: rgb(21 21 21 / 0.18);
@@ -200,6 +201,7 @@
     --axiis-gate-text: #e9c894;
     --axiis-glow: rgb(159 153 255 / 0.22);
     --axiis-glow-soft: rgb(108 99 255 / 0.18);
+    --axiis-glass: rgb(10 10 15 / 0.6);
     --axiis-shadow: rgb(108 99 255 / 0.12);
     --axiis-gate-tint: rgb(255 180 84 / 0.1);
     --axiis-gate-tint-faint: rgb(255 180 84 / 0.03);
@@ -218,6 +220,7 @@
     --fxil-plaque-bottom: #0c140f;
     --fxil-struck: #6e7a6c;
     --fxil-glow: rgb(217 164 65 / 0.18);
+    --fxil-glass: rgb(14 22 17 / 0.6);
 
     --princehq-paper: #ece6da;
 
@@ -344,6 +347,7 @@
     --c-signal: var(--museum-lamp);
     --c-live: var(--museum-lamp);
     --c-rule: var(--museum-lamp);
+    --c-brand: var(--museum-lamp);
     --c-glow: var(--museum-glow);
     --c-glass: var(--museum-glass);
     --c-plaque-top: var(--museum-plaque-top);
@@ -380,8 +384,9 @@
     --c-signal: var(--museum-lamp-paper);
     --c-live: var(--museum-lamp-paper);
     --c-rule: var(--museum-lamp-paper);
+    --c-brand: var(--museum-lamp-paper);
     --c-glow: var(--museum-glow-paper);
-    --c-glass: var(--museum-glass);
+    --c-glass: var(--museum-glass-paper);
     --c-plaque-top: var(--museum-card);
     --c-plaque-bottom: var(--museum-paper);
     --c-pin: var(--museum-line-strong-paper);
@@ -416,8 +421,9 @@
     --c-signal: var(--axiis-amber);
     --c-live: var(--axiis-teal);
     --c-rule: var(--axiis-violet);
+    --c-brand: var(--museum-lamp);
     --c-glow: var(--axiis-glow);
-    --c-glass: var(--museum-glass);
+    --c-glass: var(--axiis-glass);
     --c-plaque-top: var(--axiis-plaque-top);
     --c-plaque-bottom: var(--axiis-plaque-bottom);
     --c-pin: var(--axiis-pin);
@@ -451,8 +457,9 @@
     --c-signal: var(--fxil-ochre);
     --c-live: var(--fxil-ochre);
     --c-rule: var(--fxil-ochre);
+    --c-brand: var(--museum-lamp);
     --c-glow: var(--fxil-glow);
-    --c-glass: var(--museum-glass);
+    --c-glass: var(--fxil-glass);
     --c-plaque-top: var(--fxil-plaque-top);
     --c-plaque-bottom: var(--fxil-plaque-bottom);
     --c-pin: var(--fxil-line-strong);

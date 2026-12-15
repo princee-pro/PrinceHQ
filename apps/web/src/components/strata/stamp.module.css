@@ -1,0 +1,38 @@
+/* The "Verify at source" stamp (P2-04). Values come only from tokens.css. */
+.stamp {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  --stamp-ink: var(--c-accent);
+}
+
+.stamp[data-tone='stamp'] {
+  --stamp-ink: var(--museum-stamp);
+  width: 220px;
+}
+
+.ring {
+  stroke: var(--stamp-ink);
+}
+
+.circular {
+  fill: var(--stamp-ink);
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 4px;
+}
+
+.word {
+  fill: var(--c-heading);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 30px;
+}
+
+.small {
+  fill: var(--c-heading);
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 3px;
+}

@@ -59,10 +59,10 @@ export function depthLabel(depth: number): string {
 }
 
 /** The wings drawn as strata in the Atrium's section, top to bottom. */
-export const STRATA_WINGS: readonly WingKey[] = ['work', 'collections', 'laboratory', 'archive', 'record', 'writing']
+export const STRATA_WINGS = ['work', 'collections', 'laboratory', 'archive', 'record', 'writing'] as const satisfies readonly WingKey[]
 
 /** The rooms beside the Atrium: the bottom row of the section. */
-export const ROOM_WINGS: readonly WingKey[] = ['about', 'colophon', 'correspondence', 'ask']
+export const ROOM_WINGS = ['about', 'colophon', 'correspondence', 'ask'] as const satisfies readonly WingKey[]
 
 /** Wings in the header navigation. The rest are linked from the footer and the floor plan. */
 export const HEADER_WINGS: readonly WingKey[] = ['work', 'collections', 'laboratory', 'archive', 'record', 'writing', 'ask']

@@ -1,7 +1,112 @@
+/* Desk I, Correspondence (P2-04): a letter on ruled paper stationery, the other ways in beside it. */
+
+.openTo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.openToTitle {
+  color: var(--c-accent);
+}
+
+.desk {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+/* The stationery: paper, a red margin rule, a ruled line every 36 px. */
+.letter {
+  position: relative;
+  flex: 2 1 640px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-8) clamp(20px, 4vw, 56px) var(--space-8) clamp(36px, 6vw, 88px);
+  border: var(--rule) solid var(--museum-line-paper);
+  background:
+    linear-gradient(90deg, transparent calc(clamp(36px, 6vw, 88px) - 16px), var(--museum-stamp) 0 calc(clamp(36px, 6vw, 88px) - 15px), transparent 0),
+    repeating-linear-gradient(180deg, var(--museum-card) 0 35px, var(--museum-card-rule) 35px 36px);
+  box-shadow: 0 24px 60px var(--museum-shadow-deep);
+}
+
+.letterhead {
+  color: var(--museum-lamp-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.letterTitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--weight-light);
+  font-size: var(--size-title-2);
+  line-height: 1.1;
+}
+
 .form {
-  display: grid;
-  gap: var(--space-4);
-  max-width: 40rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.fieldLabel {
+  color: var(--museum-muted-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Written on the line: no box, only the rule beneath. */
+.input,
+.textarea {
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: var(--rule) solid var(--museum-line-strong-paper);
+  border-radius: 0;
+  background: transparent;
+  color: var(--museum-ink);
+  font-family: var(--font-display);
+  font-size: var(--size-serif-s);
+}
+
+.textarea {
+  min-height: calc(36px * 7);
+  border: var(--rule) solid var(--museum-line-strong-paper);
+  padding: var(--space-2) var(--space-3);
+  line-height: 36px;
+  resize: vertical;
+}
+
+.input:focus-visible,
+.textarea:focus-visible {
+  outline: var(--rule-heavy) solid var(--museum-lamp-paper);
+  outline-offset: 2px;
+  border-color: var(--museum-ink);
+}
+
+.note {
+  color: var(--museum-muted-paper);
+  font-size: var(--size-text-s);
 }
 
 /* Off-screen, not display: none, so simple bots still fill it in. */
@@ -13,17 +118,54 @@
   overflow: hidden;
 }
 
+.actions {
+  flex: 1 1 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.actions > a {
+  min-height: 56px;
+  padding-inline: var(--space-5);
+}
+
 .channels {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
 }
 
-.openTo {
-  display: grid;
-  gap: var(--space-1);
+.channels form {
+  flex: 1 1 140px;
 }
 
-.openToTitle {
-  color: var(--color-accent);
+.channel {
+  width: 100%;
+  min-height: var(--button-height);
+  border: var(--rule) solid var(--c-line-strong);
+  background: transparent;
+  cursor: pointer;
+}
+
+.channel:hover {
+  border-color: var(--c-text);
+}
+
+.profile {
+  color: var(--c-accent);
+  overflow-wrap: anywhere;
+}
+
+.cv {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  color: var(--c-accent);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }

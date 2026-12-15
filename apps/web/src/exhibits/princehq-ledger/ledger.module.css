@@ -1,11 +1,15 @@
+/* The PrinceHQ ledger, in the PrinceHQ climate (P2-04): paper, ink and the lamp on paper. */
 .ledger {
   container-type: inline-size;
   display: grid;
   gap: var(--space-5);
   margin-inline: auto;
-  max-inline-size: var(--container-max);
-  color: var(--color-text-on-ink);
-  font-family: var(--font-sans);
+  max-inline-size: var(--frame-max);
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+  border: var(--rule) solid var(--museum-line-paper);
+  background: var(--princehq-paper);
+  color: var(--museum-ink);
+  font-family: var(--font-text);
 }
 
 .header,
@@ -15,22 +19,26 @@
 }
 
 .header :is(h2, h3) {
-  font-size: var(--font-size-title);
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: var(--size-serif-l);
+  line-height: 1.1;
 }
 
 .header p,
 .workflow p,
 .phase p,
 .control dd {
-  max-inline-size: var(--measure);
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
+  max-inline-size: 68ch;
+  color: var(--museum-muted-paper);
+  font-size: var(--size-text-s);
 }
 
+/* The phases as ruled ledger columns. */
 .strata {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-block: var(--rule-width) solid var(--color-line);
+  border-block: var(--rule) solid var(--museum-ink);
   margin: 0;
   padding: 0;
   list-style-type: "\200b";
@@ -41,22 +49,27 @@
   align-content: start;
   gap: var(--space-2);
   padding: var(--space-4);
-  border-block-start: var(--rule-width) solid var(--color-accent);
+  border-block-start: 3px solid var(--museum-lamp-paper);
+  background: repeating-linear-gradient(180deg, transparent 0 31px, var(--museum-line-paper) 31px 32px);
 }
 
 .phase + .phase {
-  border-inline-start: var(--rule-width) solid var(--color-line);
+  border-inline-start: var(--rule) solid var(--museum-line-strong-paper);
 }
 
 .phase .taskRange {
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
+  color: var(--museum-lamp-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .phase :is(h3, h4),
 .workflow :is(h3, h4) {
-  font-size: var(--font-size-title);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-serif-m);
 }
 
 .process {
@@ -73,9 +86,12 @@
   display: grid;
   place-items: center;
   padding: var(--space-2);
-  border-block: var(--rule-width) solid var(--color-line);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
+  border: var(--rule) solid var(--museum-line-strong-paper);
+  background: var(--museum-card);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   text-align: center;
 }
 
@@ -86,13 +102,16 @@
   inset-block-start: calc(50% - var(--space-1));
   inline-size: var(--space-2);
   block-size: var(--space-2);
-  border-block-start: var(--rule-width) solid var(--color-accent);
-  border-inline-end: var(--rule-width) solid var(--color-accent);
+  border-block-start: var(--rule) solid var(--museum-lamp-paper);
+  border-inline-end: var(--rule) solid var(--museum-lamp-paper);
   transform: rotate(45deg);
 }
 
 .workflow .mergeRule {
-  color: var(--color-text-on-ink);
+  color: var(--museum-ink);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--size-serif-s);
 }
 
 .controls {
@@ -106,17 +125,22 @@
   align-content: start;
   gap: var(--space-2);
   padding-block: var(--space-3);
-  border-block-start: var(--rule-width) solid var(--color-line);
+  border-block-start: var(--rule) solid var(--museum-line-strong-paper);
 }
 
 .control dt {
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--weight-medium);
 }
 
 @container (max-width: 40rem) {
+  .strata,
   .process,
   .controls {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phase + .phase {
+    border-inline-start: 0;
   }
 
   .process li:not(:last-child)::after {

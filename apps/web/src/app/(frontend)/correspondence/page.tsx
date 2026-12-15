@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { ProfileLinks, Section, SpecimenLabel } from '@/components/museum'
+import ui from '@/components/strata/ui.module.css'
 import { INQUIRY_TYPES } from '@/content/options'
+import { wing } from '@/content/wings'
 import { sendInquiry } from '@/server/correspondence/actions'
 import { channelAvailability } from '@/server/correspondence/channels'
 import { HONEYPOT_FIELD } from '@/server/correspondence/inquiries'
 import { getContactPublic, getProfiles, getWings } from '@/server/public-data'
 
+import { PageFrame } from '../_components/frame'
 import pages from '../_components/pages.module.css'
 import { optionValue, queryValue, type SearchParams } from '../_components/query'
 import { WingHeader } from '../_components/wing-header'
@@ -63,37 +65,52 @@ export default async function CorrespondencePage({ searchParams }: { searchParam
   const presetType = optionValue(params, 'type', INQUIRY_TYPES)
 
   return (
-    <>
-      <WingHeader wingKey="correspondence" wings={wings}>
+    <PageFrame wing="correspondence">
+      <WingHeader
+        wingKey="correspondence"
+        wings={wings}
+        heading={
+          <>
+            Write to <em>the desk.</em>
+          </>
+        }
+      >
         {contact.openTo.length > 0 ? (
-          <SpecimenLabel className={styles.openTo}>
-            <span className={styles.openToTitle}>Open to</span>
+          <p className={styles.openTo}>
+            <span className={styles.openToTitle}>
+              <span aria-hidden="true">● </span>Open to
+            </span>
             {contact.openTo.map((line) => (
               <span key={line}>{line}</span>
             ))}
-          </SpecimenLabel>
+            {contact.timezoneLabel ? <span>{contact.timezoneLabel}</span> : null}
+          </p>
         ) : null}
       </WingHeader>
 
-      <div className={pages.columns}>
-        <Section id="inquiry" title="Write a message">
+      <div className={`${ui.wrap} ${ui.body} ${styles.desk}`}>
+        <section id="write" className={styles.letter} data-tone="paper" aria-labelledby="write-title">
+          <p className={styles.letterhead}>{wings.correspondence.label ?? wing('correspondence').defaultLabel}</p>
+          <h2 id="write-title" className={styles.letterTitle}>
+            Write a letter
+          </h2>
           <Outcome params={params} />
           <form className={styles.form} action={sendInquiry}>
-            <label className={pages.field}>
-              <span className={pages.fieldLabel}>Name</span>
-              <input className={pages.input} name="name" required maxLength={200} autoComplete="name" />
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Name</span>
+              <input className={styles.input} name="name" required maxLength={200} autoComplete="name" />
             </label>
-            <label className={pages.field}>
-              <span className={pages.fieldLabel}>Email</span>
-              <input className={pages.input} name="email" type="email" required maxLength={254} autoComplete="email" />
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Email</span>
+              <input className={styles.input} name="email" type="email" required maxLength={254} autoComplete="email" />
             </label>
-            <label className={pages.field}>
-              <span className={pages.fieldLabel}>Organisation (optional)</span>
-              <input className={pages.input} name="organisation" maxLength={200} autoComplete="organization" />
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Organisation (optional)</span>
+              <input className={styles.input} name="organisation" maxLength={200} autoComplete="organization" />
             </label>
-            <label className={pages.field}>
-              <span className={pages.fieldLabel}>About</span>
-              <select className={pages.select} name="inquiryType" defaultValue={presetType ?? 'collaboration'}>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>About</span>
+              <select className={styles.input} name="inquiryType" defaultValue={presetType ?? 'collaboration'}>
                 {INQUIRY_TYPES.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
@@ -101,9 +118,9 @@ export default async function CorrespondencePage({ searchParams }: { searchParam
                 ))}
               </select>
             </label>
-            <label className={pages.field}>
-              <span className={pages.fieldLabel}>Message</span>
-              <textarea className={pages.textarea} name="message" required maxLength={5000} rows={8} />
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Message</span>
+              <textarea className={styles.textarea} name="message" required maxLength={5000} rows={9} />
             </label>
             {/* The honeypot: hidden from people and from assistive technology. */}
             <div className={styles.honeypot} aria-hidden="true">
@@ -112,58 +129,60 @@ export default async function CorrespondencePage({ searchParams }: { searchParam
                 <input name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" defaultValue="" />
               </label>
             </div>
-            <p className={pages.muted}>
+            <p className={styles.note}>
               Your message is stored privately for the owner to read. Nothing is published, and no email is sent yet.
             </p>
             <div>
-              <button className={pages.button} type="submit">
-                Send
+              <button className={ui.button} type="submit">
+                Send the letter <span aria-hidden="true">→</span>
               </button>
             </div>
           </form>
-        </Section>
+        </section>
 
-        <div className={pages.stack}>
-          {channels.email || channels.whatsapp ? (
-            <Section id="direct-title" title="Direct">
-              <div className={styles.channels}>
-                {channels.email ? (
-                  <form method="post" action="/correspondence/email">
-                    <button className={pages.button} type="submit">
-                      Show the email address
-                    </button>
-                  </form>
-                ) : null}
-                {channels.whatsapp ? (
-                  <form method="post" action="/correspondence/whatsapp">
-                    <button className={pages.button} type="submit">
-                      Open WhatsApp
-                    </button>
-                  </form>
-                ) : null}
-              </div>
-            </Section>
-          ) : null}
-
+        <aside className={styles.actions} aria-label="Other ways to reach the desk">
           {contact.bookingUrl ? (
-            <p>
-              <a className={pages.quietLink} href={contact.bookingUrl} rel="noopener">
-                {contact.bookingLabel ?? 'Book a conversation'}
-              </a>
-            </p>
+            <a className={ui.buttonGhost} href={contact.bookingUrl} rel="noopener">
+              {contact.bookingLabel ?? 'Book a conversation'} <span aria-hidden="true">↗</span>
+            </a>
           ) : null}
-
-          {contact.timezoneLabel ? <p className={pages.meta}>{contact.timezoneLabel}</p> : null}
-
-          <ProfileLinks label="Profiles" links={contactProfiles} />
-
-          <p>
-            <Link className={pages.quietLink} href="/cv">
-              Curriculum vitae
-            </Link>
-          </p>
-        </div>
+          {channels.email || channels.whatsapp ? (
+            <div className={styles.channels}>
+              {channels.email ? (
+                <form method="post" action="/correspondence/email">
+                  <button className={styles.channel} type="submit">
+                    Reveal the email
+                  </button>
+                </form>
+              ) : null}
+              {channels.whatsapp ? (
+                <form method="post" action="/correspondence/whatsapp">
+                  <button className={styles.channel} type="submit">
+                    WhatsApp
+                  </button>
+                </form>
+              ) : null}
+            </div>
+          ) : null}
+          {contactProfiles.length > 0 ? (
+            <dl className={ui.placard}>
+              {contactProfiles.map((profile) => (
+                <div key={`${profile.network}-${profile.url}`}>
+                  <dt>{profile.network}</dt>
+                  <dd>
+                    <a className={styles.profile} href={profile.url} rel="me noopener noreferrer">
+                      {profile.url.replace(/^https?:\/\//, '')}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          <Link className={styles.cv} href="/cv">
+            Curriculum vitae <span aria-hidden="true">→</span>
+          </Link>
+        </aside>
       </div>
-    </>
+    </PageFrame>
   )
 }

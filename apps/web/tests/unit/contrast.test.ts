@@ -75,7 +75,7 @@ const PALETTES: Record<string, string> = {
 
 // The semantic tokens every public component uses.
 const BACKGROUNDS = ['--c-bg', '--c-surface', '--c-alt', '--c-plaque-top', '--c-plaque-bottom', '--c-chip', '--c-hover']
-const TEXT_TOKENS = ['--c-heading', '--c-text', '--c-soft', '--c-now', '--c-muted', '--c-quiet', '--c-accent', '--c-signal', '--c-live']
+const TEXT_TOKENS = ['--c-heading', '--c-text', '--c-soft', '--c-now', '--c-muted', '--c-quiet', '--c-accent', '--c-signal', '--c-live', '--c-brand']
 const DISPLAY_TOKENS = ['--c-struck']
 
 const SEMANTIC_PAIRS = Object.entries(PALETTES).flatMap(([name, selector]) => [

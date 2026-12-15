@@ -1,7 +1,12 @@
+/* Rich text in the museum's measure (P2-04). Colours follow the climate. */
 .prose {
-  display: grid;
-  gap: var(--space-4);
-  max-width: var(--measure);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 880px;
+  color: var(--c-text);
+  font-size: var(--size-text-l);
+  line-height: var(--leading-prose);
 }
 
 .prose p,
@@ -11,9 +16,14 @@
   margin: 0;
 }
 
+.prose > p ~ p {
+  color: var(--c-soft);
+}
+
 .prose ul,
 .prose ol {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   padding-left: var(--space-5);
 }
@@ -30,30 +40,49 @@
 .prose h3,
 .prose h4 {
   margin: var(--space-4) 0 0;
-  font-size: var(--font-size-title);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-title-3);
+  line-height: var(--leading-title);
+  color: var(--c-heading);
 }
 
 .prose a {
-  color: var(--color-accent);
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 .prose blockquote {
-  padding-left: var(--space-4);
-  border-left: var(--rule-width) solid var(--color-accent);
-  font-family: var(--font-serif-italic);
+  padding-left: var(--space-5);
+  border-left: var(--rule-heavy) solid var(--c-rule);
+  font-family: var(--font-display);
   font-style: italic;
+  color: var(--c-heading);
 }
 
 .prose code {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-family: var(--font-label);
+  font-size: 0.85em;
 }
 
-.dropCap p:first-of-type::first-letter {
+.dropCap > p:first-of-type::first-letter {
   float: left;
-  margin: var(--space-1) var(--space-2) 0 0;
-  color: var(--color-accent);
-  font-family: var(--font-serif-italic);
-  font-size: calc(var(--font-size-body) * 3.6);
+  margin: 6px 14px 0 0;
+  color: var(--c-accent);
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: var(--weight-regular);
   line-height: 0.8;
+}
+
+@media print {
+  .prose {
+    font-size: 11pt;
+  }
+
+  .dropCap > p:first-of-type::first-letter {
+    font-size: 3em;
+  }
 }

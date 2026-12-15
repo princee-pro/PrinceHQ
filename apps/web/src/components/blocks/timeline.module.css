@@ -1,32 +1,53 @@
+/* A rail without dates (ADR-0013, P2-04): milestones in order on a vertical line. */
 .timeline {
-  display: grid;
-  border-left: var(--rule-width) solid var(--color-line);
+  max-width: 880px;
+  display: flex;
+  flex-direction: column;
 }
 
 .entry {
   position: relative;
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3) 0 var(--space-3) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-7) 40px;
 }
 
 .entry::before {
   content: '';
   position: absolute;
-  top: calc(var(--space-3) + 0.6em);
-  left: calc(var(--space-1) * -1);
-  width: var(--space-2);
-  height: var(--space-2);
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border: var(--rule) solid var(--c-live);
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--c-bg);
+}
+
+.entry:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  left: 8px;
+  width: var(--rule);
+  background: var(--c-pin);
+}
+
+.entry:last-child::before {
+  background: var(--c-live);
 }
 
 .title {
-  font-weight: var(--font-weight-medium);
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-size: var(--size-serif-s);
+  line-height: 1.3;
 }
 
 .description {
-  max-width: var(--measure);
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
+  color: var(--c-soft);
+  font-size: var(--size-text-s);
+  line-height: 1.5;
 }

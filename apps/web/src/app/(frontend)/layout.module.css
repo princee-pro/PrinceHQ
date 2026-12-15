@@ -2,11 +2,14 @@
   position: absolute;
   left: var(--space-4);
   top: var(--space-4);
-  z-index: 1;
+  z-index: 3;
   padding: var(--space-2) var(--space-4);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  border-radius: var(--radius-sm);
+  background: var(--c-button-bg);
+  color: var(--c-button-ink);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   transform: translateY(-200%);
   transition: transform var(--duration-fast) var(--ease-standard);
 }
@@ -15,95 +18,8 @@
   transform: none;
 }
 
-.header,
-.main,
-.footer {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: var(--space-5);
-}
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-  padding-block: var(--space-5);
-  border-bottom: var(--rule-width) solid var(--color-line);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.siteName {
-  text-decoration: none;
-}
-
-.navWrap {
-  flex: 1 1 auto;
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-}
-
-.nav a {
-  text-decoration: none;
-}
-
-.nav a:hover {
-  color: var(--color-accent);
-}
-
-.main {
-  flex: 1;
-  padding-block: var(--space-7) var(--space-8);
-}
-
-.footer {
-  display: grid;
-  gap: var(--space-4);
-  padding-block: var(--space-6);
-  border-top: var(--rule-width) solid var(--color-line);
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.footerRow {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-}
-
-.timezone::before {
-  content: ' · ';
-}
-
-@media (min-width: 900px) {
-  .navWrap {
-    display: flex;
-    justify-content: center;
-  }
-}
-
 @media print {
-  .skipLink,
-  .header,
-  .footer {
+  .skipLink {
     display: none;
-  }
-
-  .main {
-    max-width: none;
-    padding: 0;
   }
 }

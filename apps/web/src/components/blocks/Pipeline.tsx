@@ -5,26 +5,27 @@ import styles from './pipeline.module.css'
 
 type Block = Extract<PublicBlock, { type: 'pipeline' }>
 
-const STATUS_CLASS: Record<string, string | undefined> = {
-  done: styles.done,
-  'in-progress': styles.inProgress,
-  planned: styles.planned,
-  'not-authorised': styles.notAuthorised,
-}
+/** Filled for work done or under way; hollow for work planned or not authorised. */
+const FILLED = new Set(['done', 'in-progress'])
 
-/** Ordered stages: horizontal on wide screens, vertical on narrow ones. The status is always written out. */
+/**
+ * The roadmap rail (P2-04): a dot per stage on one line, filled or hollow by
+ * status, across the page on wide screens and down it on narrow ones. The
+ * status is always written out, never carried by the colour alone.
+ */
 export function Pipeline({ block }: { block: Block }) {
   return (
-    <ol className={styles.pipeline}>
+    <ol className={styles.rail}>
       {block.stages.map((stage, index) => (
-        <li key={`${index}-${stage.name}`} className={styles.stage}>
-          <span className={styles.index} aria-hidden="true">
-            {String(index + 1).padStart(2, '0')}
-          </span>
+        <li
+          key={`${index}-${stage.name}`}
+          className={styles.stage}
+          data-filled={FILLED.has(stage.status) ? '' : undefined}
+          data-next-filled={FILLED.has(block.stages[index + 1]?.status ?? '') ? '' : undefined}
+        >
+          <span className={styles.dot} aria-hidden="true" />
+          <p className={styles.status}>{labelFor(STAGE_STATUSES, stage.status) || stage.status}</p>
           <p className={styles.name}>{stage.name}</p>
-          <p className={`${styles.status} ${STATUS_CLASS[stage.status] ?? ''}`}>
-            {labelFor(STAGE_STATUSES, stage.status) || stage.status}
-          </p>
           {stage.description ? <p className={styles.description}>{stage.description}</p> : null}
         </li>
       ))}

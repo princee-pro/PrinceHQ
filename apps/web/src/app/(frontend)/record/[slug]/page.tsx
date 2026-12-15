@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
-import { DepthRuler, ExhibitHeader, OrgMonogram, Section, TableOfContents } from '@/components/museum'
+import { ExhibitHeader, OrgMonogram, Section, TableOfContents } from '@/components/museum'
+import { Trail, trailTo } from '@/components/strata/Frame'
 import {
   EDUCATION_LEVELS,
   EDUCATION_STATUSES,
@@ -12,14 +13,15 @@ import {
   labelFor,
   WORK_MODES,
 } from '@/content/options'
-import { wing } from '@/content/wings'
 import {
   getRecordEntryBySlug,
   listRecordEntrySlugs,
   type PublicEducation,
   type PublicExperience,
 } from '@/server/public-data'
+import ui from '@/components/strata/ui.module.css'
 
+import { PageFrame } from '../../_components/frame'
 import pages from '../../_components/pages.module.css'
 import styles from './page.module.css'
 
@@ -187,13 +189,16 @@ function EducationEntry({ entry }: { entry: PublicEducation }) {
 export default async function RecordEntryPage({ params }: Props) {
   const entry = await loadEntry((await params).slug)
   if (!entry) notFound()
-  const record = wing('record')
   const title = entry.kind === 'experience' ? entry.role : entry.title
 
   return (
-    <article>
-      <DepthRuler trail={[{ label: record.name, href: record.path }, { label: title }]} />
-      {entry.kind === 'experience' ? <ExperienceEntry entry={entry} /> : <EducationEntry entry={entry} />}
-    </article>
+    <PageFrame wing="record" page={title}>
+      <div className={`${ui.wrap} ${ui.body}`}>
+        <Trail crumbs={trailTo('record', title)} />
+        <article className={styles.specimenTag}>
+          {entry.kind === 'experience' ? <ExperienceEntry entry={entry} /> : <EducationEntry entry={entry} />}
+        </article>
+      </div>
+    </PageFrame>
   )
 }

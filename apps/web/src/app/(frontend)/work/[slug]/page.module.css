@@ -1,20 +1,223 @@
-.main {
-  display: grid;
+/* A gallery (Strata II, P2-04). Colours follow the page's data-climate. */
+
+.hero {
+  padding-block: var(--space-7) var(--space-9);
+  background: radial-gradient(ellipse 50% 60% at 78% 30%, var(--c-glow), transparent 70%);
+}
+
+.heroGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-8);
+  margin-top: var(--space-9);
+}
+
+.heroText {
+  flex: 1 1 640px;
   min-width: 0;
 }
 
-.links {
-  display: grid;
-  gap: var(--space-3);
-  font-size: var(--font-size-small);
+.summary {
+  max-width: 620px;
+  margin-top: var(--space-7);
+  color: var(--c-soft);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--weight-light);
+  font-size: var(--size-lede);
+  line-height: 1.2;
 }
 
-.links li {
-  display: grid;
-  gap: var(--space-1);
+.heroAside {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-7);
 }
 
-.links a {
+.placard dd {
   overflow-wrap: anywhere;
+}
+
+.medium {
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.placardLink {
+  color: var(--c-accent);
+}
+
+/* ---- The gallery: a sticky index beside the bands --------------------- */
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-9);
+  padding-block: var(--space-10);
+  border-top: var(--rule) solid var(--c-line);
+}
+
+.index {
+  position: sticky;
+  top: var(--space-7);
+  /* Above the full-width grounds of the bands (exhibit-blocks.module.css). */
+  z-index: 1;
+  flex: 0 1 240px;
+  min-width: 0;
+}
+
+.indexTitle {
+  margin-bottom: 20px;
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.index ol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-left: var(--rule) solid var(--c-line-strong);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.index a {
+  display: block;
+  margin-left: -1px;
+  padding-left: var(--space-4);
+  border-left: var(--rule-heavy) solid transparent;
+  color: var(--c-soft);
+}
+
+.index a:hover,
+.index a:focus-visible {
+  border-left-color: var(--c-signal);
+  color: var(--c-heading);
+}
+
+.main {
+  flex: 1 1 720px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wallText {
+  padding-bottom: var(--space-10);
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block: var(--space-9);
+  border-top: var(--rule) solid var(--c-line);
+}
+
+.bandTitle {
+  color: var(--c-signal);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chips a,
+.chips span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: var(--rule) solid var(--c-line-strong);
+  background: var(--c-chip);
+  font-size: var(--size-text-s);
+}
+
+.chips a:hover {
+  border-color: var(--c-accent);
+}
+
+/* ---- Exit: the next vault, in its own light --------------------------- */
+
+.exit {
+  display: block;
+  border-top: var(--rule) solid var(--c-line);
+}
+
+.exitRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-5);
+  padding-block: var(--space-10);
+}
+
+.exitLabel {
+  display: block;
+  color: var(--c-signal);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.exitTitle {
+  display: block;
+  margin-top: var(--space-3);
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: var(--size-h2);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.exit:hover .exitTitle {
+  color: var(--c-strong);
+}
+
+.exitNote {
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@media (max-width: 959px) {
+  .index {
+    position: static;
+    flex-basis: 100%;
+  }
+}
+
+@media print {
+  .index,
+  .exit {
+    display: none;
+  }
+
+  .hero {
+    background: none;
+  }
 }

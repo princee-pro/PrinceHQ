@@ -1,16 +1,14 @@
+/* The AXIIS console, in the AXIIS climate (P2-04): its own tokens, whatever gallery it hangs in. */
 .vitrine {
-  --console-surface: #0a0a0f;
-  --console-violet: #6c63ff;
-  --console-teal: #00d4aa;
-  --console-amber: #ffb454;
-
   max-inline-size: 1100px;
   margin: 0 auto;
   padding: clamp(var(--space-3), 3vw, var(--space-6));
-  border: var(--rule-width) solid var(--color-line);
-  background: var(--color-ink);
-  color: var(--color-text-on-ink);
-  font-family: var(--font-sans);
+  border: var(--rule) solid var(--axiis-line-strong);
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, var(--axiis-glow-soft), transparent 70%),
+    var(--axiis-bg);
+  color: var(--axiis-text);
+  font-family: var(--font-text);
 }
 
 .plate {
@@ -20,28 +18,35 @@
 }
 
 .title {
-  font-family: "Space Grotesk", var(--font-sans);
-  font-size: var(--font-size-title);
+  color: var(--axiis-ink);
+  font-family: var(--font-text);
+  font-weight: var(--weight-bold);
+  font-size: var(--size-serif-m);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
 }
 
 .disclosure {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
+  color: var(--axiis-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .console {
   display: grid;
   grid-template-columns: minmax(11rem, 1fr) minmax(0, 4fr);
-  background: var(--console-surface);
-  border: var(--rule-width) solid var(--color-line);
-  border-block-start-color: var(--console-violet);
-  font-family: Inter, var(--font-sans);
+  background: var(--axiis-deep);
+  border: var(--rule) solid var(--axiis-line);
+  border-block-start: 2px solid var(--axiis-violet);
+  box-shadow: 0 30px 80px var(--axiis-shadow);
 }
 
 .sidebar {
   padding: var(--space-4);
-  border-inline-end: var(--rule-width) solid var(--color-line);
+  border-inline-end: var(--rule) solid var(--axiis-line);
+  background: var(--axiis-layer);
 }
 
 .sidebar ul {
@@ -54,22 +59,27 @@
 }
 
 .tab {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
   padding: var(--space-2) var(--space-3);
-  border-inline-start: var(--rule-width) solid transparent;
-  color: var(--color-text-on-ink);
-  font-size: var(--font-size-small);
+  border-inline-start: 2px solid transparent;
+  color: var(--axiis-text);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   text-decoration: none;
 }
 
 .tab:is(:hover, :focus-visible) {
-  border-inline-start-color: var(--console-violet);
-  color: var(--color-axiis-accent);
-  background: var(--color-ink);
+  border-inline-start-color: var(--axiis-violet);
+  background: var(--axiis-selected);
+  color: var(--axiis-violet-soft);
 }
 
 .tab:focus-visible {
-  outline: var(--rule-width) solid var(--color-axiis-accent);
+  outline: var(--rule-heavy) solid var(--axiis-violet-soft);
   outline-offset: var(--space-1);
 }
 
@@ -103,15 +113,19 @@
 }
 
 .panelBody :is(h3, h4) {
-  font-family: "Space Grotesk", var(--font-sans);
-  font-size: var(--font-size-title);
+  color: var(--axiis-ink);
+  font-family: var(--font-text);
+  font-weight: var(--weight-bold);
+  font-size: var(--size-serif-s);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
 }
 
 .note {
-  max-inline-size: var(--measure);
+  max-inline-size: 68ch;
   margin-block-start: var(--space-3);
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
+  color: var(--axiis-muted);
+  font-size: var(--size-text-s);
 }
 
 .entries {
@@ -132,43 +146,49 @@
   align-content: start;
   gap: var(--space-1);
   padding: var(--space-3);
-  border-block-start: var(--rule-width) solid var(--color-line);
-  font-size: var(--font-size-small);
+  border-block-start: var(--rule) solid var(--axiis-line);
+  font-size: var(--size-text-s);
 }
 
 .overview .entry {
-  border: var(--rule-width) solid var(--color-line);
-  border-radius: var(--radius-sm);
+  border: var(--rule) solid var(--axiis-line);
+  background: var(--axiis-chip);
 }
 
 .entryTitle {
-  font-weight: var(--font-weight-medium);
+  color: var(--axiis-ink);
+  font-weight: var(--weight-medium);
 }
 
 .entryDescription {
-  color: var(--color-muted);
+  color: var(--axiis-muted);
 }
 
 .badge {
-  color: var(--color-axiis-accent);
-  font-family: "JetBrains Mono", var(--font-mono);
-  font-size: var(--font-size-label);
+  color: var(--axiis-violet-soft);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .badge[data-tone="ready"] {
-  color: var(--console-teal);
+  color: var(--axiis-teal);
 }
 
 .badge[data-tone="gate"] {
-  color: var(--console-amber);
+  color: var(--axiis-amber);
 }
 
 .caption {
   padding: var(--space-3) clamp(var(--space-4), 3vw, var(--space-6));
-  border-block-start: var(--rule-width) solid var(--console-violet);
-  background: var(--color-ink);
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
+  border-block-start: var(--rule) solid var(--axiis-violet);
+  background: var(--axiis-bg);
+  color: var(--axiis-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 @media (max-width: 45rem) {
@@ -178,7 +198,7 @@
 
   .sidebar {
     border-inline-end: 0;
-    border-block-end: var(--rule-width) solid var(--color-line);
+    border-block-end: var(--rule) solid var(--axiis-line);
   }
 
   .sidebar ul {

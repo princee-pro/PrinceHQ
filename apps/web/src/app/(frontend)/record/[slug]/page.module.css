@@ -9,3 +9,57 @@
   align-items: center;
   gap: var(--space-3);
 }
+
+/* One large specimen tag (P2-04): the tag's eyelet and string, the entry written on the card. */
+.specimenTag {
+  position: relative;
+  max-width: 1160px;
+  padding: clamp(28px, 5vw, 72px) clamp(20px, 5vw, 72px) clamp(28px, 5vw, 72px) clamp(28px, 7vw, 112px);
+  border: var(--rule) solid var(--c-frame);
+  background: linear-gradient(180deg, var(--c-plaque-top), var(--c-plaque-bottom));
+  box-shadow: 0 30px 80px var(--museum-shadow-strong);
+}
+
+/* The eyelet. */
+.specimenTag::before {
+  content: '';
+  position: absolute;
+  top: clamp(28px, 5vw, 72px);
+  left: clamp(10px, 2.5vw, 40px);
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--c-accent);
+  border-radius: 50%;
+}
+
+/* The string, up out of the tag. */
+.specimenTag::after {
+  content: '';
+  position: absolute;
+  top: calc(clamp(28px, 5vw, 72px) * -1);
+  left: calc(clamp(10px, 2.5vw, 40px) + 8px);
+  width: 1px;
+  height: calc(clamp(28px, 5vw, 72px) * 2);
+  background: linear-gradient(180deg, transparent, var(--c-accent));
+}
+
+/* Inside the tag the bands stay on the card: no full-width ground. */
+.specimenTag [data-block] {
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+}
+
+@media print {
+  .specimenTag {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .specimenTag::before,
+  .specimenTag::after {
+    content: none;
+  }
+}

@@ -1,10 +1,9 @@
+/* The AXIIS architecture, drawn as a plate in the AXIIS climate (P2-04). */
 .figure {
-  --gate-accent: #ffb454;
-
-  max-inline-size: var(--container-max);
+  max-inline-size: var(--frame-max);
   margin: 0 auto;
-  color: var(--color-text-on-ink);
-  font-family: var(--font-sans);
+  color: var(--axiis-text);
+  font-family: var(--font-text);
 }
 
 .caption {
@@ -14,18 +13,25 @@
 }
 
 .caption :is(h2, h3) {
-  font-size: var(--font-size-title);
+  color: var(--axiis-ink);
+  font-family: var(--font-text);
+  font-weight: var(--weight-bold);
+  font-size: var(--size-serif-m);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
 }
 
 .caption p {
-  max-inline-size: var(--measure);
-  color: var(--color-muted);
+  max-inline-size: 68ch;
+  color: var(--axiis-muted);
 }
 
 .scroll {
   overflow-x: auto;
-  background: var(--color-axiis-surface);
-  border: var(--rule-width) solid var(--color-line);
+  border: var(--rule) solid var(--axiis-line-strong);
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, var(--axiis-glow-soft), transparent 70%),
+    var(--axiis-deep);
 }
 
 .diagram {
@@ -38,45 +44,46 @@
 }
 
 .layer {
-  fill: var(--color-ink);
-  stroke: var(--color-line);
+  fill: var(--axiis-bg);
+  stroke: var(--axiis-line);
 }
 
 .layerName {
-  fill: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
+  fill: var(--axiis-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
 .edge {
   fill: none;
-  stroke: var(--color-axiis-accent);
+  stroke: var(--axiis-violet-soft);
   stroke-width: 1.5;
 }
 
 .arrowhead {
-  fill: var(--color-axiis-accent);
+  fill: var(--axiis-violet-soft);
 }
 
 .node rect {
-  fill: var(--color-axiis-surface);
-  stroke: var(--color-muted);
+  fill: var(--axiis-layer);
+  stroke: var(--axiis-line-strong);
 }
 
 .node text {
-  fill: var(--color-text-on-ink);
-  font-size: var(--font-size-small);
+  fill: var(--axiis-text);
+  font-size: var(--size-text-s);
 }
 
 .node[data-node="approval"] rect {
-  stroke: var(--gate-accent);
+  fill: var(--axiis-layer-2);
+  stroke: var(--axiis-amber);
   stroke-width: 2;
 }
 
 .node[data-node="approval"] text {
-  fill: var(--gate-accent);
+  fill: var(--axiis-amber);
 }
 
 .node[data-node="external"] rect {
@@ -85,17 +92,25 @@
 
 .alternative {
   padding-block: var(--space-3);
-  border-block-end: var(--rule-width) solid var(--color-line);
-  font-size: var(--font-size-small);
+  border-block-end: var(--rule) solid var(--axiis-line);
+  font-size: var(--size-text-s);
 }
 
 .alternative summary {
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
   width: fit-content;
+  color: var(--axiis-text);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
 .alternative summary:is(:hover, :focus-visible) {
-  color: var(--color-axiis-accent);
+  color: var(--axiis-violet-soft);
 }
 
 .transcript {
@@ -107,8 +122,9 @@
 
 .transcript dt,
 .transcript :is(h3, h4) {
+  color: var(--axiis-ink);
   font-size: inherit;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--weight-medium);
 }
 
 .transcript dl div + div {
@@ -117,5 +133,5 @@
 
 .transcript dd,
 .transcript li {
-  color: var(--color-muted);
+  color: var(--axiis-muted);
 }

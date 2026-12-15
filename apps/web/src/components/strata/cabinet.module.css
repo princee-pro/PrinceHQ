@@ -1,0 +1,60 @@
+/* A cabinet card (P2-04). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-5);
+}
+
+.cabinet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: var(--rule) solid var(--c-line-strong);
+  background: linear-gradient(180deg, var(--c-plaque-top), var(--c-plaque-bottom));
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    transform var(--duration-slow) var(--ease-lift);
+}
+
+.cabinet:hover,
+.cabinet:focus-within {
+  border-color: var(--c-accent);
+  transform: translateY(var(--lift-card));
+}
+
+.cabinet:has(a:focus-visible) {
+  outline: var(--rule-heavy) solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+.cabinet a:focus-visible {
+  outline: none;
+}
+
+.mark {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--space-4);
+  border-bottom: var(--rule) solid var(--c-line);
+}
+
+.title {
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-title-3);
+  line-height: var(--leading-title);
+  overflow-wrap: anywhere;
+}
+
+.placard {
+  font-size: var(--size-text-xs);
+}
+
+.summary {
+  color: var(--c-soft);
+  font-size: var(--size-text-s);
+  line-height: 1.5;
+}

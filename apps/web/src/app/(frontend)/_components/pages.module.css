@@ -1,8 +1,8 @@
 /* Layout shared by the public pages (P2-01). Values come only from tokens.css. */
 
 .intro {
-  max-width: var(--measure);
-  color: var(--color-muted);
+  max-width: 68ch;
+  color: var(--c-muted);
 }
 
 .entrances {
@@ -29,7 +29,7 @@
   align-items: end;
   gap: var(--space-4);
   padding-block: var(--space-4);
-  border-block: var(--rule-width) solid var(--color-line);
+  border-block: var(--rule) solid var(--c-line);
 }
 
 .field {
@@ -38,10 +38,10 @@
 }
 
 .fieldLabel {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
@@ -50,10 +50,10 @@
 .textarea {
   min-width: 12rem;
   padding: var(--space-2) var(--space-3);
-  border: var(--rule-width) solid var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--color-ink);
-  color: var(--color-text-on-ink);
+  border: var(--rule) solid var(--c-line);
+  border-radius: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
   font: inherit;
 }
 
@@ -65,27 +65,27 @@
 
 .button {
   padding: var(--space-2) var(--space-4);
-  border: var(--rule-width) solid var(--color-accent);
-  border-radius: var(--radius-sm);
+  border: var(--rule) solid var(--c-accent);
+  border-radius: 0;
   background: transparent;
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
+  color: var(--c-accent);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .button:hover {
-  background: var(--color-accent);
-  color: var(--color-ink);
+  background: var(--c-accent);
+  color: var(--c-bg);
 }
 
 .quietLink {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
@@ -98,18 +98,18 @@
 .chips a,
 .chips span {
   padding: 0 var(--space-2);
-  border: var(--rule-width) solid var(--color-line);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
+  border: var(--rule) solid var(--c-line);
+  border-radius: 0;
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
   text-decoration: none;
   text-transform: uppercase;
 }
 
 .chips [aria-current='true'] {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent);
 }
 
 /* A catalogue: rows separated by hairlines. */
@@ -121,7 +121,7 @@
   display: grid;
   gap: var(--space-2);
   padding-block: var(--space-5);
-  border-top: var(--rule-width) solid var(--color-line);
+  border-top: var(--rule) solid var(--c-line);
 }
 
 .rowHead {
@@ -133,7 +133,7 @@
 }
 
 .rowTitle {
-  font-size: var(--font-size-title);
+  font-size: var(--size-serif-m);
 }
 
 .rowTitle a {
@@ -141,18 +141,18 @@
 }
 
 .rowTitle a:hover {
-  color: var(--color-accent);
+  color: var(--c-accent);
 }
 
 .muted {
-  color: var(--color-muted);
+  color: var(--c-muted);
 }
 
 .meta {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
@@ -160,7 +160,7 @@
   display: grid;
   margin-top: var(--space-3);
   padding-left: var(--space-5);
-  border-left: var(--rule-width) solid var(--color-line);
+  border-left: var(--rule) solid var(--c-line);
 }
 
 .nested .row {
@@ -168,7 +168,7 @@
 }
 
 .nested .rowTitle {
-  font-size: var(--font-size-body);
+  font-size: var(--size-text);
 }
 
 /* Exhibit pages: the exhibit, with a side column for contents and facts. */
@@ -200,14 +200,14 @@
 .facts {
   display: grid;
   gap: var(--space-3);
-  font-size: var(--font-size-small);
+  font-size: var(--size-text-s);
 }
 
 .facts dt {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
@@ -230,10 +230,10 @@
 }
 
 .notice {
-  max-width: var(--measure);
+  max-width: 68ch;
   padding: var(--space-4);
-  border: var(--rule-width) solid var(--color-line);
-  border-left: calc(var(--rule-width) * 3) solid var(--color-accent);
+  border: var(--rule) solid var(--c-line);
+  border-left: calc(var(--rule) * 3) solid var(--c-accent);
 }
 
 .columns {
@@ -251,4 +251,68 @@
 .stack {
   display: grid;
   gap: var(--space-4);
+}
+
+/* ---- Strata II (P2-04): the shared page pieces in the museum's language ---- */
+
+.rowTitle {
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-serif-m);
+  line-height: 1.2;
+}
+
+.input,
+.select,
+.textarea {
+  min-height: var(--touch);
+  border-color: var(--c-line-strong);
+  background: var(--c-surface);
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--c-accent);
+}
+
+.button {
+  min-height: var(--button-height);
+  padding: 0 26px;
+  border: var(--rule) solid var(--c-button-bg);
+  border-radius: 0;
+  background: var(--c-button-bg);
+  color: var(--c-button-ink);
+  font-weight: var(--weight-medium);
+}
+
+.button:hover {
+  border-color: var(--c-strong);
+  background: var(--c-strong);
+  color: var(--c-button-ink);
+}
+
+.quietLink {
+  color: var(--c-accent);
+}
+
+.chips a,
+.chips span {
+  min-height: var(--touch);
+  border-color: var(--c-line-strong);
+  border-radius: 0;
+  background: var(--c-chip);
+}
+
+.facts dt {
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.notice {
+  border-left: var(--rule-heavy) solid var(--c-accent);
+  border-radius: 0;
 }

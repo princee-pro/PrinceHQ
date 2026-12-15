@@ -1,0 +1,116 @@
+/* Room H, the Colophon (P2-04): a credits wall, plaques and numbered archive cards. */
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding-top: var(--space-8);
+  border-top: var(--rule) solid var(--c-line);
+}
+
+.partTitle {
+  color: var(--c-signal);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* The credits wall: the role small above, the name large beneath, centred. */
+.credits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-8) var(--space-6);
+  padding: var(--space-8) var(--space-5);
+  border: var(--rule) solid var(--c-line-strong);
+  background: var(--c-surface);
+  text-align: center;
+}
+
+.credits dt {
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.credits dd {
+  margin: var(--space-2) 0 0;
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--size-serif-l);
+  line-height: 1.15;
+}
+
+/* Decision records as archive cards, each with its number. */
+.records {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-4);
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: var(--rule) solid var(--c-line-strong);
+  border-top: 3px solid var(--c-accent);
+  background: linear-gradient(180deg, var(--c-plaque-top), var(--c-plaque-bottom));
+}
+
+.recordNumber {
+  color: var(--c-accent);
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: var(--size-title-3);
+  line-height: 1;
+}
+
+.recordStatus {
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.recordTitle {
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-serif-s);
+  line-height: 1.25;
+}
+
+.recordSummary {
+  color: var(--c-soft);
+  font-size: var(--size-text-s);
+  line-height: 1.5;
+}
+
+.recordBody {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: var(--rule) solid var(--c-line);
+}
+
+.recordBody summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--c-accent);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.recordBody[open] > div {
+  margin-top: var(--space-4);
+  font-size: var(--size-text-s);
+}

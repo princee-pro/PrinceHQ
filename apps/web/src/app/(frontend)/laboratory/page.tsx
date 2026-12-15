@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { CabinetCard, EmptyState } from '@/components/museum'
+import { Cabinet } from '@/components/strata/Cabinet'
+import cabinets from '@/components/strata/cabinet.module.css'
+import ui from '@/components/strata/ui.module.css'
 import { plural } from '@/content/format'
 import { DISCIPLINES, LAB_STATUSES, labelFor } from '@/content/options'
 import { getWings, listProjects } from '@/server/public-data'
 
+import { PageFrame } from '../_components/frame'
 import pages from '../_components/pages.module.css'
 import { optionValue, type SearchParams } from '../_components/query'
 import { WingHeader } from '../_components/wing-header'
@@ -20,8 +23,9 @@ export default async function LaboratoryPage({ searchParams }: { searchParams: S
   const shown = stage ? all.filter((project) => project.labStatus === stage) : all
 
   return (
-    <>
+    <PageFrame wing="laboratory">
       <WingHeader wingKey="laboratory" wings={wings} />
+      <div className={`${ui.wrap} ${ui.body}`}>
       <nav aria-label="Filter by stage">
         <ul className={pages.chips}>
           <li>
@@ -44,21 +48,24 @@ export default async function LaboratoryPage({ searchParams }: { searchParams: S
       </p>
 
       {shown.length === 0 ? (
-        <EmptyState>Nothing on the bench at this stage.</EmptyState>
+        <p className={ui.empty}>Nothing on the bench at this stage.</p>
       ) : (
-        <div className={pages.cabinets}>
+        <div className={cabinets.grid}>
           {shown.map((project) => (
-            <CabinetCard
+            <Cabinet
               key={project.slug}
               href={`/work/${project.slug}`}
               title={project.title}
-              meta={[labelFor(LAB_STATUSES, project.labStatus) || 'Experiment']}
+              facts={[
+                { label: 'Stage', value: labelFor(LAB_STATUSES, project.labStatus) || 'Experiment' },
+                { label: 'Discipline', value: project.discipline.map((value) => labelFor(DISCIPLINES, value)).join(', ') },
+              ]}
               summary={project.summary}
-              tags={project.discipline.map((value) => labelFor(DISCIPLINES, value))}
             />
           ))}
         </div>
       )}
-    </>
+      </div>
+    </PageFrame>
   )
 }

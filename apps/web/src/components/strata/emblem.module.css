@@ -1,0 +1,142 @@
+/* Emblems (P2-04 section 3). Colours from tokens.css; opacities as drawn. */
+
+.holder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.emblem {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.holder[data-size='small'] .emblem {
+  width: 160px;
+}
+
+.holder[data-size='large'] .emblem {
+  width: 320px;
+}
+
+.wide {
+  width: 260px;
+}
+
+.holder[data-size='large'] .wide {
+  width: 340px;
+}
+
+/* AXIIS: rings and a gate */
+.axiisOuter {
+  stroke: var(--axiis-violet);
+  stroke-opacity: 0.35;
+}
+
+.axiisDashed {
+  stroke: var(--axiis-violet);
+  stroke-opacity: 0.6;
+  stroke-dasharray: 2 6;
+}
+
+.axiisTeal {
+  stroke: var(--axiis-teal);
+  stroke-opacity: 0.85;
+}
+
+.axiisInner {
+  stroke: var(--axiis-violet-soft);
+}
+
+.axiisCore {
+  fill: var(--axiis-ink);
+}
+
+.axiisGap {
+  fill: var(--axiis-bg);
+}
+
+.axiisGate {
+  fill: var(--axiis-amber);
+}
+
+.axiisPath {
+  stroke: var(--axiis-amber);
+  stroke-dasharray: 3 3;
+}
+
+/* FXIL: seven strata, A to G */
+.fxilStratum {
+  stroke: var(--fxil-ochre);
+}
+
+.fxilStratum[data-depth='1'] {
+  stroke-opacity: 0.85;
+}
+
+.fxilStratum[data-depth='2'] {
+  stroke-opacity: 0.7;
+}
+
+.fxilStratum[data-depth='3'] {
+  stroke-opacity: 0.55;
+}
+
+.fxilStratum[data-depth='4'] {
+  stroke-opacity: 0.42;
+}
+
+.fxilStratum[data-depth='5'] {
+  stroke-opacity: 0.3;
+}
+
+.fxilStratum[data-depth='6'] {
+  stroke-opacity: 0.2;
+}
+
+.letters {
+  fill: var(--fxil-ink);
+  font-family: var(--font-label);
+  font-size: 9px;
+}
+
+/* PrinceHQ: a floor plan with its doors */
+.planWall {
+  stroke: var(--museum-ink);
+}
+
+.planDoor {
+  stroke: var(--museum-lamp-paper);
+}
+
+.planLetters {
+  fill: var(--museum-ink);
+  font-family: var(--font-label);
+  font-size: 8px;
+}
+
+/* The museum's specimen mark, in the light it hangs in */
+.specimenCase {
+  stroke: var(--c-line-strong);
+}
+
+.specimenCross {
+  stroke: var(--c-line-strong);
+  stroke-dasharray: 2 6;
+}
+
+.specimenRing {
+  stroke: var(--c-accent);
+}
+
+.specimenCore {
+  fill: var(--c-heading);
+}
+
+.specimenTag {
+  stroke: var(--c-accent);
+}

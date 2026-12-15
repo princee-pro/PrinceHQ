@@ -1,0 +1,258 @@
+/* Wing E, the Record (P2-04): a core sample, entries tagged beside each stratum. */
+
+.lanes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.lanes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lanes ul a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 18px;
+  border: var(--rule) solid var(--c-line-strong);
+}
+
+.lanes ul a:hover {
+  border-color: var(--c-text);
+}
+
+.lanes ul a[aria-current] {
+  border-color: var(--c-button-bg);
+  background: var(--c-button-bg);
+  color: var(--c-button-ink);
+}
+
+.cv {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin-left: auto;
+  padding: 0 18px;
+  color: var(--c-accent);
+}
+
+/* ---- The core --------------------------------------------------------- */
+
+.stratum {
+  display: grid;
+  grid-template-columns: 200px 240px minmax(0, 1fr);
+  column-gap: 40px;
+}
+
+.stratum + .stratum .legend,
+.stratum + .stratum .tags {
+  border-top: var(--rule) solid var(--c-line);
+}
+
+.sample {
+  border-inline: var(--rule) solid var(--core-edge);
+  border-top: var(--rule) solid var(--core-seam);
+}
+
+.stratum:first-child .sample {
+  border-top-color: var(--core-edge);
+  border-radius: 100px 100px 0 0 / 28px 28px 0 0;
+}
+
+.stratum:last-child .sample {
+  border-bottom: var(--rule) solid var(--core-edge);
+  border-radius: 0 0 100px 100px / 0 0 28px 28px;
+}
+
+.stratum:only-child .sample {
+  border-radius: 100px / 28px;
+}
+
+.stratum[data-stratum='projects'] .sample {
+  background:
+    linear-gradient(90deg, var(--core-shade), var(--core-light) 45%, var(--core-shade-deep)),
+    repeating-linear-gradient(170deg, var(--core-works-a) 0 3px, var(--core-works-b) 3px 11px);
+}
+
+.stratum[data-stratum='credentials'] .sample {
+  background:
+    linear-gradient(90deg, var(--core-shade), var(--core-light) 45%, var(--core-shade-deep)),
+    radial-gradient(circle at 3px 3px, var(--core-credentials-a) 1.4px, var(--core-credentials-b) 1.8px) 0 0 / 10px 10px;
+}
+
+.stratum[data-stratum='work'] .sample {
+  background:
+    linear-gradient(90deg, var(--core-shade), var(--core-light) 45%, var(--core-shade-deep)),
+    repeating-linear-gradient(100deg, var(--core-practice-a) 0 2px, var(--core-practice-b) 2px 14px);
+}
+
+.stratum[data-stratum='education'] .sample {
+  background:
+    linear-gradient(90deg, var(--core-shade), var(--core-light) 45%, var(--core-shade-deep)),
+    repeating-linear-gradient(
+      0deg,
+      var(--core-formation-a) 0 6px,
+      var(--core-formation-b) 6px 9px,
+      var(--core-formation-c) 9px 20px
+    );
+}
+
+.legend {
+  padding-block: var(--space-8) 40px;
+}
+
+.depth,
+.count {
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.stratumTitle {
+  margin-top: var(--space-2);
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-title-2);
+  line-height: 1;
+}
+
+.count {
+  margin-top: var(--space-3);
+}
+
+.tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  align-content: start;
+  gap: var(--space-3);
+  padding-block: var(--space-8) 40px;
+}
+
+/* ---- A specimen tag ---------------------------------------------------- */
+
+.tag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px 18px 40px;
+  border: var(--rule) solid var(--c-frame);
+  background: var(--c-chip);
+  transition: border-color var(--duration-base) var(--ease-standard);
+}
+
+.tag::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 14px;
+  width: 10px;
+  height: 10px;
+  border: var(--rule) solid var(--c-accent);
+  border-radius: 50%;
+}
+
+.tag:hover,
+.tag:focus-within {
+  border-color: var(--c-accent);
+}
+
+.tagTitle {
+  color: var(--c-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-serif-m);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.tagSubtitle {
+  color: var(--c-soft);
+  font-size: var(--size-text-s);
+  line-height: 1.45;
+}
+
+.tagLabels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) 20px;
+  color: var(--c-muted);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* A flagship's tag carries its gallery's light. */
+.tag[data-light='axiis'] .tagLead {
+  color: var(--axiis-teal);
+}
+
+.tag[data-light='fxil'] .tagLead {
+  color: var(--fxil-ochre);
+}
+
+.tag[data-light='princehq'] .tagLead,
+.tag[data-light='museum'] .tagLead {
+  color: var(--c-accent);
+}
+
+.verify {
+  position: relative;
+  z-index: 1;
+  color: var(--c-accent);
+}
+
+.verify:hover {
+  color: var(--c-strong);
+}
+
+@media (max-width: 959px) {
+  .stratum {
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: var(--space-5);
+  }
+
+  .sample {
+    grid-row: span 2;
+  }
+
+  .legend {
+    padding-bottom: 0;
+  }
+
+  .stratum + .stratum .tags {
+    border-top: 0;
+  }
+
+  .tags {
+    padding-top: var(--space-5);
+  }
+}
+
+@media print {
+  .lanes,
+  .sample {
+    display: none;
+  }
+
+  .stratum {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+
+  .tag {
+    background: none;
+    break-inside: avoid;
+  }
+}

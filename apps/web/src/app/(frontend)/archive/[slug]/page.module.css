@@ -1,0 +1,167 @@
+/* A credential's exhibit (P2-04): its index card at large scale, on paper. */
+
+.page {
+  padding-block: var(--space-7) var(--band-bottom);
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-top: var(--space-9);
+}
+
+.card {
+  position: relative;
+  flex: 3 1 640px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding: var(--space-8) clamp(20px, 4vw, 56px) var(--space-8);
+  border: var(--rule) solid var(--museum-line-paper);
+  border-top: 4px solid var(--museum-stamp);
+  background: repeating-linear-gradient(180deg, var(--museum-card) 0 35px, var(--museum-card-rule) 35px 36px);
+  box-shadow:
+    0 1px 0 var(--museum-line-paper),
+    0 24px 60px var(--museum-shadow-strong);
+  color: var(--museum-ink);
+}
+
+.tab {
+  color: var(--museum-lamp-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: var(--size-feature-2);
+  line-height: var(--leading-feature);
+  letter-spacing: var(--tracking-heading);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+
+.meta dt,
+.heading {
+  color: var(--museum-muted-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.meta dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--size-text-m);
+}
+
+.meta a,
+.ruled a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.heading {
+  margin-bottom: var(--space-3);
+}
+
+/* A ruled list: one line of the card per entry. */
+.ruled {
+  border-top: var(--rule) solid var(--museum-line-strong-paper);
+  counter-reset: line;
+}
+
+.ruled li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  min-height: 36px;
+  padding-block: 6px;
+  border-bottom: var(--rule) solid var(--museum-line-paper);
+  font-size: var(--size-text-m);
+  line-height: 1.4;
+}
+
+ol.ruled li::before {
+  counter-increment: line;
+  content: counter(line, decimal-leading-zero);
+  flex: 0 0 36px;
+  color: var(--museum-lamp-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  line-height: 2;
+}
+
+ol.ruled li > span:first-of-type {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.date {
+  color: var(--museum-muted-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label-s);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.skills a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: var(--rule) solid var(--museum-line-strong-paper);
+  background: var(--museum-paper);
+}
+
+.skills a:hover {
+  border-color: var(--museum-ink);
+}
+
+.stamp {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding-top: var(--space-7);
+}
+
+.stampText {
+  color: var(--museum-lamp-paper);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.stamp:hover .stampText {
+  color: var(--museum-ink);
+}
+
+@media print {
+  .card {
+    background: none;
+    box-shadow: none;
+  }
+}

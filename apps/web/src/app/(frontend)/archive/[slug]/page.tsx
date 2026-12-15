@@ -3,13 +3,15 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { DepthRuler, ExhibitHeader, Section, VerifyLink } from '@/components/museum'
-import { formatDay } from '@/content/format'
+import { type Crumb, Trail, trailTo } from '@/components/strata/Frame'
+import ui from '@/components/strata/ui.module.css'
+import { VerifyStamp } from '@/components/strata/VerifyStamp'
+import { formatDay, machineDate } from '@/content/format'
 import { CREDENTIAL_KINDS, CREDENTIAL_STATUSES, labelFor } from '@/content/options'
-import { wing } from '@/content/wings'
 import { getCredentialBySlug, listCredentialExhibitSlugs } from '@/server/public-data'
 
-import pages from '../../_components/pages.module.css'
+import { PageFrame } from '../../_components/frame'
+import styles from './page.module.css'
 
 export const revalidate = 60
 
@@ -27,13 +29,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return credential ? { title: credential.title } : {}
 }
 
+// A credential's own exhibit (P2-04): its index card at large scale.
 export default async function CredentialExhibitPage({ params }: Props) {
   const credential = await loadCredential((await params).slug)
   if (!credential) notFound()
 
-  const archive = wing('archive')
-  const trail = [
-    { label: archive.name, href: archive.path },
+  const [atrium, archive] = trailTo('archive', credential.title)
+  const crumbs: Crumb[] = [
+    atrium,
+    archive,
     ...(credential.program
       ? [{ label: credential.program.title, href: credential.program.slug ? `/archive/${credential.program.slug}` : undefined }]
       : []),
@@ -41,106 +45,136 @@ export default async function CredentialExhibitPage({ params }: Props) {
   ]
 
   return (
-    <article>
-      <DepthRuler trail={trail} />
-      <ExhibitHeader
-        label={`${labelFor(CREDENTIAL_KINDS, credential.kind)} · ${labelFor(CREDENTIAL_STATUSES, credential.status)}`}
-        title={credential.title}
-      >
-        {credential.verificationUrl ? <VerifyLink href={credential.verificationUrl} subject={credential.title} /> : null}
-      </ExhibitHeader>
+    <PageFrame wing="archive" page={credential.title} tone="paper">
+      <div className={`${ui.wrap} ${styles.page}`}>
+        <Trail crumbs={crumbs} />
+        <div className={styles.layout}>
+          <article className={styles.card}>
+            <p className={styles.tab}>
+              {labelFor(CREDENTIAL_KINDS, credential.kind)} · {labelFor(CREDENTIAL_STATUSES, credential.status)}
+            </p>
+            <h1 className={styles.title}>{credential.title}</h1>
+            <dl className={styles.meta}>
+              {credential.issuer ? (
+                <div>
+                  <dt>Issuer</dt>
+                  <dd>
+                    {credential.issuer.website ? (
+                      <a href={credential.issuer.website} rel="noopener noreferrer">
+                        {credential.issuer.name}
+                      </a>
+                    ) : (
+                      credential.issuer.name
+                    )}
+                  </dd>
+                </div>
+              ) : null}
+              {credential.completedOn ? (
+                <div>
+                  <dt>Completed</dt>
+                  <dd>
+                    <time dateTime={machineDate(credential.completedOn)}>{formatDay(credential.completedOn)}</time>
+                  </dd>
+                </div>
+              ) : null}
+              {credential.credentialId ? (
+                <div>
+                  <dt>Credential ID</dt>
+                  <dd>{credential.credentialId}</dd>
+                </div>
+              ) : null}
+              {credential.program ? (
+                <div>
+                  <dt>Part of</dt>
+                  <dd>
+                    {credential.program.slug ? (
+                      <Link href={`/archive/${credential.program.slug}`}>{credential.program.title}</Link>
+                    ) : (
+                      credential.program.title
+                    )}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
 
-      <div className={pages.columns}>
-        <div className={pages.stack}>
-          {credential.syllabus.length > 0 ? (
-            <Section id="syllabus-title" title="Syllabus">
-              <ol className={pages.list}>
-                {credential.syllabus.map((topic) => (
-                  <li key={topic}>{topic}</li>
-                ))}
-              </ol>
-            </Section>
-          ) : null}
+            {credential.syllabus.length > 0 ? (
+              <section aria-labelledby="syllabus-title">
+                <h2 id="syllabus-title" className={styles.heading}>
+                  Syllabus
+                </h2>
+                <ol className={styles.ruled}>
+                  {credential.syllabus.map((topic) => (
+                    <li key={topic}>
+                      <span>{topic}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
 
-          {credential.courses.length > 0 ? (
-            <Section id="courses-title" title="Courses">
-              <ul className={pages.list}>
-                {credential.courses.map((course) => (
-                  <li key={course.id}>
-                    {course.exhibit && course.slug ? <Link href={`/archive/${course.slug}`}>{course.title}</Link> : course.title}
-                    {course.completedOn ? <span className={pages.muted}> · {formatDay(course.completedOn)}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
+            {credential.courses.length > 0 ? (
+              <section aria-labelledby="courses-title">
+                <h2 id="courses-title" className={styles.heading}>
+                  Courses
+                </h2>
+                <ol className={styles.ruled}>
+                  {credential.courses.map((course) => (
+                    <li key={course.id}>
+                      <span>
+                        {course.exhibit && course.slug ? <Link href={`/archive/${course.slug}`}>{course.title}</Link> : course.title}
+                      </span>
+                      {course.completedOn ? (
+                        <span className={styles.date}>
+                          <time dateTime={machineDate(course.completedOn)}>{formatDay(course.completedOn)}</time>
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
 
-          {credential.skills.length > 0 ? (
-            <Section id="skills-title" title="Skills">
-              <ul className={pages.chips}>
-                {credential.skills.map((skill) => (
-                  <li key={skill.slug}>
-                    <Link href={`/ask?q=${encodeURIComponent(skill.name)}`}>{skill.name}</Link>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
+            {credential.skills.length > 0 ? (
+              <section aria-labelledby="skills-title">
+                <h2 id="skills-title" className={styles.heading}>
+                  Skills
+                </h2>
+                <ul className={styles.skills}>
+                  {credential.skills.map((skill) => (
+                    <li key={skill.slug}>
+                      <Link href={`/ask?q=${encodeURIComponent(skill.name)}`}>{skill.name}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
-          {credential.relatedProjects.length > 0 ? (
-            <Section id="related-title" title="Related projects">
-              <ul className={pages.list}>
-                {credential.relatedProjects.map((project) => (
-                  <li key={project.slug}>
-                    <Link href={`/work/${project.slug}`}>{project.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </Section>
+            {credential.relatedProjects.length > 0 ? (
+              <section aria-labelledby="related-title">
+                <h2 id="related-title" className={styles.heading}>
+                  Related works
+                </h2>
+                <ul className={styles.ruled}>
+                  {credential.relatedProjects.map((project) => (
+                    <li key={project.slug}>
+                      <Link href={`/work/${project.slug}`}>{project.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </article>
+
+          {credential.verificationUrl ? (
+            <a className={styles.stamp} href={credential.verificationUrl} rel="noopener noreferrer">
+              <VerifyStamp tone="stamp" />
+              <span className={styles.stampText}>
+                Verify at source <span aria-hidden="true">↗</span>
+              </span>
+            </a>
           ) : null}
         </div>
-
-        <dl className={pages.facts} aria-label="Credential details">
-          {credential.issuer ? (
-            <div>
-              <dt>Issuer</dt>
-              <dd>
-                {credential.issuer.website ? (
-                  <a href={credential.issuer.website} rel="noopener noreferrer">
-                    {credential.issuer.name}
-                  </a>
-                ) : (
-                  credential.issuer.name
-                )}
-              </dd>
-            </div>
-          ) : null}
-          {credential.completedOn ? (
-            <div>
-              <dt>Completed</dt>
-              <dd>{formatDay(credential.completedOn)}</dd>
-            </div>
-          ) : null}
-          {credential.credentialId ? (
-            <div>
-              <dt>Credential ID</dt>
-              <dd>{credential.credentialId}</dd>
-            </div>
-          ) : null}
-          {credential.program ? (
-            <div>
-              <dt>Part of</dt>
-              <dd>
-                {credential.program.slug ? (
-                  <Link href={`/archive/${credential.program.slug}`}>{credential.program.title}</Link>
-                ) : (
-                  credential.program.title
-                )}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
       </div>
-    </article>
+    </PageFrame>
   )
 }

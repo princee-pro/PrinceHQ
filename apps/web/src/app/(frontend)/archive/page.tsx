@@ -1,87 +1,146 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { EmptyState, Section, VerifyLink } from '@/components/museum'
-import { formatDay, machineDate } from '@/content/format'
-import { CREDENTIAL_STATUSES, labelFor } from '@/content/options'
-import { getWings, listCredentialsGrouped, type PublicCredential } from '@/server/public-data'
+import ui from '@/components/strata/ui.module.css'
+import { VerifyStamp } from '@/components/strata/VerifyStamp'
+import { formatDay, machineDate, plural } from '@/content/format'
+import { CREDENTIAL_KINDS, CREDENTIAL_STATUSES, labelFor } from '@/content/options'
+import { getWings, listCredentialsGrouped, type PublicCredential, type PublicProgram } from '@/server/public-data'
 
-import pages from '../_components/pages.module.css'
+import { PageFrame } from '../_components/frame'
 import { WingHeader } from '../_components/wing-header'
+import styles from './page.module.css'
 
 export const revalidate = 60
 
 export const metadata: Metadata = { title: 'Archive of credentials' }
 
-function CredentialRow({ credential, headingLevel }: { credential: PublicCredential; headingLevel: 3 | 4 }) {
-  const Heading = headingLevel === 3 ? 'h3' : 'h4'
-  const meta = [
-    credential.issuer?.name,
-    credential.status !== 'completed' ? labelFor(CREDENTIAL_STATUSES, credential.status) : null,
-    credential.credentialId ? `ID ${credential.credentialId}` : null,
-  ].filter(Boolean)
+/** Two empty drawers below the filled ones: the cabinet has room to grow. */
+const RESERVED_DRAWERS = 2
+
+function Completed({ credential }: { credential: PublicCredential }) {
+  if (credential.completedOn) {
+    return <time dateTime={machineDate(credential.completedOn)}>{formatDay(credential.completedOn)}</time>
+  }
+  return <>{labelFor(CREDENTIAL_STATUSES, credential.status)}</>
+}
+
+/** The programme's (or the single credential's) own card at the front of its drawer, with the stamp beside it. */
+function ExhibitCard({ credential }: { credential: PublicCredential }) {
   return (
-    <div className={pages.row}>
-      <div className={pages.rowHead}>
-        <Heading className={pages.rowTitle}>
+    <div className={styles.front}>
+      <article className={styles.exhibit}>
+        <p className={styles.exhibitTab}>
+          {credential.exhibit ? 'Exhibit · ' : null}
+          {labelFor(CREDENTIAL_KINDS, credential.kind)}
+        </p>
+        <h2 className={styles.exhibitTitle}>
           {credential.exhibit && credential.slug ? (
             <Link href={`/archive/${credential.slug}`}>{credential.title}</Link>
           ) : (
             credential.title
           )}
-        </Heading>
-        {credential.verificationUrl ? <VerifyLink href={credential.verificationUrl} subject={credential.title} /> : null}
-      </div>
-      <p className={pages.meta}>
-        {meta.join(' · ')}
-        {credential.completedOn ? (
-          <>
-            {meta.length > 0 ? ' · ' : null}
-            Completed <time dateTime={machineDate(credential.completedOn)}>{formatDay(credential.completedOn)}</time>
-          </>
-        ) : null}
-      </p>
+        </h2>
+        <p className={styles.exhibitMeta}>
+          {credential.issuer ? <span>Issuer · {credential.issuer.name}</span> : null}
+          <span>
+            {credential.completedOn ? 'Completed · ' : null}
+            <Completed credential={credential} />
+          </span>
+          {credential.credentialId ? <span>ID {credential.credentialId}</span> : null}
+        </p>
+      </article>
+      {credential.verificationUrl ? (
+        <a className={styles.stamp} href={credential.verificationUrl} rel="noopener noreferrer">
+          <span className={ui.srOnly}>Verify {credential.title} at its source</span>
+          <VerifyStamp tone="stamp" />
+        </a>
+      ) : null}
     </div>
   )
 }
 
+/** A course's index card: number, title, date, ID (when published) and its verification link. */
+function IndexCard({ credential, number }: { credential: PublicCredential; number: number }) {
+  return (
+    <li className={styles.card} data-exhibit={credential.exhibit ? '' : undefined}>
+      {credential.exhibit ? <span className={styles.cardTab}>Exhibit</span> : null}
+      <span className={styles.cardNumber}>No. {String(number).padStart(2, '0')}</span>
+      <h3 className={styles.cardTitle}>
+        {credential.exhibit && credential.slug ? (
+          <Link href={`/archive/${credential.slug}`}>{credential.title}</Link>
+        ) : (
+          credential.title
+        )}
+      </h3>
+      <p className={styles.cardMeta}>
+        <span>
+          <Completed credential={credential} />
+        </span>
+        {credential.credentialId ? <span>ID {credential.credentialId}</span> : null}
+      </p>
+      {credential.verificationUrl ? (
+        <a className={styles.cardVerify} href={credential.verificationUrl} rel="noopener noreferrer">
+          Verify at source <span aria-hidden="true">↗</span>
+          <span className={ui.srOnly}>: {credential.title}</span>
+        </a>
+      ) : null}
+    </li>
+  )
+}
+
+function Drawer({ credential, number, open }: { credential: PublicCredential | PublicProgram; number: number; open: boolean }) {
+  const courses = 'courses' in credential ? credential.courses : []
+  const count = courses.length > 0 ? plural(courses.length, 'course') : labelFor(CREDENTIAL_KINDS, credential.kind)
+  return (
+    <details className={styles.drawer} open={open}>
+      <summary className={styles.drawerFront}>
+        <span className={styles.handle} aria-hidden="true" />
+        <span className={styles.holder}>Drawer {number}</span>
+        <span className={styles.drawerTitle}>
+          {credential.issuer ? `${credential.issuer.name} · ` : null}
+          {credential.title}
+        </span>
+        <span className={styles.drawerCount}>{count}</span>
+      </summary>
+      <div className={styles.drawerInside}>
+        <ExhibitCard credential={credential} />
+        {courses.length > 0 ? (
+          <ol className={styles.cards} aria-label={`Courses in ${credential.title}`}>
+            {courses.map((course, index) => (
+              <IndexCard key={course.id} credential={course} number={index + 1} />
+            ))}
+          </ol>
+        ) : null}
+      </div>
+    </details>
+  )
+}
+
+// Wing D (P2-04): a cabinet with one drawer per programme and one per single
+// credential. The first drawer is open; <details> opens the rest, without
+// JavaScript.
 export default async function ArchivePage() {
   const [wings, credentials] = await Promise.all([getWings(), listCredentialsGrouped()])
-  const empty = credentials.programs.length === 0 && credentials.standalone.length === 0
+  const drawers: (PublicCredential | PublicProgram)[] = [...credentials.programs, ...credentials.standalone]
 
   return (
-    <>
+    <PageFrame wing="archive" tone="paper">
       <WingHeader wingKey="archive" wings={wings} />
-      {empty ? <EmptyState>No credential is on display yet.</EmptyState> : null}
-
-      {credentials.programs.length > 0 ? (
-        <Section id="programmes-title" title="Programmes">
-          <div className={pages.catalogue}>
-            {credentials.programs.map((program) => (
-              <div key={program.id}>
-                <CredentialRow credential={program} headingLevel={3} />
-                {program.courses.length > 0 ? (
-                  <div className={pages.nested} aria-label={`Courses in ${program.title}`}>
-                    {program.courses.map((course) => (
-                      <CredentialRow key={course.id} credential={course} headingLevel={4} />
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </Section>
-      ) : null}
-
-      {credentials.standalone.length > 0 ? (
-        <Section id="single-title" title="Single credentials">
-          <div className={pages.catalogue}>
-            {credentials.standalone.map((credential) => (
-              <CredentialRow key={credential.id} credential={credential} headingLevel={3} />
-            ))}
-          </div>
-        </Section>
-      ) : null}
-    </>
+      <div className={`${ui.wrap} ${ui.body}`}>
+        <section className={styles.cabinet} aria-label="The cabinet">
+          {drawers.map((credential, index) => (
+            <Drawer key={credential.id} credential={credential} number={index + 1} open={index === 0} />
+          ))}
+          {Array.from({ length: RESERVED_DRAWERS }, (_, index) => (
+            <div key={index} className={`${styles.drawerFront} ${styles.reserved}`}>
+              <span className={styles.handle} aria-hidden="true" />
+              <span className={styles.holder}>Drawer {drawers.length + index + 1}</span>
+              <span className={styles.reservedText}>Reserved</span>
+            </div>
+          ))}
+        </section>
+      </div>
+    </PageFrame>
   )
 }
