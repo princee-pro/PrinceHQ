@@ -35,6 +35,7 @@ export type PublicBlock =
       items: { value: number; unit: string | null; label: string; source: string; sourceUrl: string | null }[]
     })
   | (BlockBase & { type: 'evidence'; items: { label: string; url: string; kind: string }[] })
+  | (BlockBase & { type: 'lineage'; stages: { label: string | null; name: string; superseded: boolean }[] })
   | (BlockBase & {
       type: 'timeline'
       /** In date order, without their dates (ADR-0013: the public site shows no such dates). */
@@ -120,6 +121,13 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         return label && url ? [{ label, url, kind: text(row.kind) ?? 'document' }] : []
       })
       return items.length > 0 ? { ...base, type: 'evidence', items } : null
+    }
+    case 'lineage': {
+      const stages = rows(raw.stages).flatMap((row) => {
+        const name = text(row.name)
+        return name ? [{ label: text(row.label), name, superseded: row.superseded === true }] : []
+      })
+      return stages.length > 0 ? { ...base, type: 'lineage', stages } : null
     }
     case 'timeline': {
       // ADR-0013: the dates only order the entries; they never leave this module.

@@ -216,6 +216,28 @@ const timeline: Block = {
   ],
 }
 
+// P2-04: how a name or an idea became what it is now. The last stage is the
+// current one; superseded names are struck through on the public page.
+const lineage: Block = {
+  slug: 'lineage',
+  labels: { singular: 'Lineage', plural: 'Lineages' },
+  fields: [
+    heading,
+    {
+      name: 'stages',
+      type: 'array',
+      required: true,
+      minRows: 1,
+      admin: { description: 'In order, oldest first. The last stage is shown as the current one.' },
+      fields: [
+        { name: 'label', type: 'text', admin: { description: 'A short caption, for example "I · A borrowed name".' } },
+        { name: 'name', type: 'text', required: true },
+        { name: 'superseded', type: 'checkbox', defaultValue: false },
+      ],
+    },
+  ],
+}
+
 export const EXHIBIT_BLOCKS: Block[] = [
   narrative,
   specimen,
@@ -229,6 +251,8 @@ export const EXHIBIT_BLOCKS: Block[] = [
   timeline,
 ]
 
-export function blocksField(description = 'The exhibit, block by block.'): Field {
-  return { name: 'blocks', type: 'blocks', blocks: EXHIBIT_BLOCKS, admin: { description } }
+/** `lineage`: also offer the lineage block (P2-04: Projects and Notes only). */
+export function blocksField(description = 'The exhibit, block by block.', { lineage: withLineage = false } = {}): Field {
+  const blocks = withLineage ? [...EXHIBIT_BLOCKS, lineage] : EXHIBIT_BLOCKS
+  return { name: 'blocks', type: 'blocks', blocks, admin: { description } }
 }

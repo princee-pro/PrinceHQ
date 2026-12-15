@@ -64,6 +64,14 @@ export const GALLERIES: Option[] = [
   { label: 'Laboratory', value: 'laboratory' },
 ]
 
+// P2-04: the light a gallery hangs in (src/styles/tokens.css, [data-climate]).
+export const CLIMATES: Option[] = [
+  { label: 'Museum (basalt and lamp)', value: 'museum' },
+  { label: 'AXIIS (violet and teal)', value: 'axiis' },
+  { label: 'FXIL (green and ochre)', value: 'fxil' },
+  { label: 'PrinceHQ (paper)', value: 'princehq' },
+]
+
 export const LAB_STATUSES: Option[] = [
   { label: 'Idea', value: 'idea' },
   { label: 'Experiment', value: 'experiment' },

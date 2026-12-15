@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { ADMIN_GROUP } from '@/admin/groups'
 import { viewOnSiteControl } from '@/admin/site-path'
 import { blocksField } from '@/blocks/exhibit-blocks'
-import { DISCIPLINES, GALLERIES, LAB_STATUSES, LINK_KINDS, PROJECT_STATUSES, PROJECT_TIERS } from '@/content/options'
+import { CLIMATES, DISCIPLINES, GALLERIES, LAB_STATUSES, LINK_KINDS, PROJECT_STATUSES, PROJECT_TIERS } from '@/content/options'
 import { contentFields, orderField, periodField, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
@@ -37,6 +37,15 @@ export const Projects: CollectionConfig = {
       index: true,
       options: GALLERIES,
       admin: { position: 'sidebar', description: 'Where the project hangs in the museum.' },
+    },
+    {
+      // Optional with a default: existing records and imports need no change,
+      // and the public pages read a missing value as "museum".
+      name: 'climate',
+      type: 'select',
+      defaultValue: 'museum',
+      options: CLIMATES,
+      admin: { position: 'sidebar', description: 'The light of its gallery page and of its vitrine in the Atrium.' },
     },
     {
       name: 'labStatus',
@@ -78,7 +87,7 @@ export const Projects: CollectionConfig = {
         { name: 'kind', type: 'select', required: true, defaultValue: 'documentation', options: LINK_KINDS },
       ],
     },
-    blocksField(),
+    blocksField(undefined, { lineage: true }),
     ...contentFields,
   ],
 }

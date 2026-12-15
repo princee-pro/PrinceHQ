@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { catalogueNumber, type Climate, climateOf } from '@/content/climate'
 import type { Project } from '@/payload-types'
 
 import { type PublicBlock, type RichTextData, toPublicBlocks } from './blocks'
@@ -31,6 +32,8 @@ export type PublicProjectCard = {
   slug: string
   title: string
   gallery: Gallery
+  /** P2-04: the light of its gallery page and vitrine. */
+  climate: Climate
   labStatus: Project['labStatus'] | null
   tier: Project['tier']
   status: Project['status']
@@ -55,6 +58,7 @@ const CARD_SELECT = {
   title: true,
   slug: true,
   gallery: true,
+  climate: true,
   labStatus: true,
   tier: true,
   status: true,
@@ -69,6 +73,7 @@ function toProjectCard(record: PublicRecord): PublicProjectCard {
     slug: String(record.slug),
     title: String(record.title),
     gallery: (record.gallery as Gallery) ?? 'collection',
+    climate: climateOf(record.climate),
     labStatus: (record.labStatus as Project['labStatus']) ?? null,
     tier: record.tier as Project['tier'],
     status: record.status as Project['status'],
@@ -106,6 +111,37 @@ export async function listProjects(gallery?: Gallery): Promise<PublicProjectCard
 
 export async function listFlagshipProjects(): Promise<PublicProjectCard[]> {
   return listProjects('flagship')
+}
+
+export type PublicFlagship = PublicProjectCard & {
+  /** The specimen block's ID, or PHQ-F01, PHQ-F02… by the owner's order. */
+  catalogue: string
+  stack: PublicSkill[]
+}
+
+/** The flagship vaults (P2-04), in the owner's order, each with its catalogue number and stack. */
+export async function listFlagships(): Promise<PublicFlagship[]> {
+  const payload = await payloadClient()
+  const result = await payload.find({
+    collection: 'projects',
+    ...ANONYMOUS,
+    depth: DEPTH,
+    limit: LIST_LIMIT,
+    pagination: false,
+    sort: [RECORD_ORDER, 'title'],
+    where: { gallery: { equals: 'flagship' } },
+    select: { ...CARD_SELECT, stack: true, blocks: true },
+    populate: { skills: SKILL_SELECT, media: MEDIA_SELECT },
+  })
+  return result.docs.map((doc, index) => {
+    const record = assertPublic(doc, 'project')
+    const specimen = toPublicBlocks(record.blocks).find((block) => block.type === 'specimen')
+    return {
+      ...toProjectCard(record),
+      catalogue: catalogueNumber(specimen?.type === 'specimen' ? specimen.specimenId : null, index + 1),
+      stack: toSkills(record.stack),
+    }
+  })
 }
 
 const PROJECT_SELECT = {

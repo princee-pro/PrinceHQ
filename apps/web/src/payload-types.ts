@@ -170,6 +170,10 @@ export interface Project {
    * Where the project hangs in the museum.
    */
   gallery: 'flagship' | 'collection' | 'laboratory';
+  /**
+   * The light of its gallery page and of its vitrine in the Atrium.
+   */
+  climate?: ('museum' | 'axiis' | 'fxil' | 'princehq') | null;
   labStatus?: ('idea' | 'experiment' | 'paused') | null;
   tier: 'flagship' | 'standard' | 'lab';
   status: 'concept' | 'prototype' | 'alpha' | 'in-use' | 'paused' | 'completed' | 'archived';
@@ -421,6 +425,27 @@ export interface Project {
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * In order, oldest first. The last stage is shown as the current one.
+             */
+            stages: {
+              /**
+               * A short caption, for example "I · A borrowed name".
+               */
+              label?: string | null;
+              name: string;
+              superseded?: boolean | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'lineage';
           }
       )[]
     | null;
@@ -763,6 +788,27 @@ export interface Note {
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * In order, oldest first. The last stage is shown as the current one.
+             */
+            stages: {
+              /**
+               * A short caption, for example "I · A borrowed name".
+               */
+              label?: string | null;
+              name: string;
+              superseded?: boolean | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'lineage';
           }
       )[]
     | null;
@@ -1390,6 +1436,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   slug?: T;
   order?: T;
   gallery?: T;
+  climate?: T;
   labStatus?: T;
   tier?: T;
   status?: T;
@@ -1546,6 +1593,21 @@ export interface ProjectsSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        lineage?:
+          | T
+          | {
+              heading?: T;
+              stages?:
+                | T
+                | {
+                    label?: T;
+                    name?: T;
+                    superseded?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
       };
   visibility?: T;
   verification?: T;
@@ -1695,6 +1757,21 @@ export interface NotesSelect<T extends boolean = true> {
                     precision?: T;
                     title?: T;
                     description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        lineage?:
+          | T
+          | {
+              heading?: T;
+              stages?:
+                | T
+                | {
+                    label?: T;
+                    name?: T;
+                    superseded?: T;
                     id?: T;
                   };
               id?: T;

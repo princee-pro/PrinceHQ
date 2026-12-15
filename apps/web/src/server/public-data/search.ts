@@ -35,6 +35,8 @@ function blocksText(blocks: PublicBlock[]): string {
           return [heading, ...block.entries.map((entry) => `${entry.title} ${entry.description ?? ''}`)].join(' ')
         case 'diagram':
           return [heading, block.title, block.description ?? ''].join(' ')
+        case 'lineage':
+          return [heading, ...block.stages.map((stage) => `${stage.label ?? ''} ${stage.name}`)].join(' ')
         default:
           return heading
       }

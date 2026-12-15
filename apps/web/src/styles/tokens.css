@@ -2,17 +2,26 @@
  * Strata design tokens (ADR-0007, design/design-system-approach.md).
  * The only source of visual values. Components consume these custom
  * properties and never use raw colours, sizes or durations.
+ *
+ * Two families live here:
+ *  - the base tokens (P1, P2-01), which the Control Room's custom.scss still
+ *    uses, unchanged (P2-04: "the admin stays as it is");
+ *  - Strata II (P2-04): the museum's colours, the climates and the display
+ *    type of the public site. Public components read the semantic `--c-*`
+ *    tokens, which a [data-climate] or [data-tone] ancestor redefines.
+ * tests/unit/contrast.test.ts reads this file and checks every declared
+ * text and background pair.
  */
 @layer tokens {
   :root {
-    /* Base colours */
+    /* Base colours (the Control Room) */
     --color-ink: #0e0f0f;
     --color-paper: #f3efe7;
     --color-text-on-ink: #ece8e1;
     --color-muted: #a29c92;
     --color-line: #2a2d30;
 
-    /* Signal colour */
+    /* Signal colour: the Control Room only. P2-04 removed it from public pages. */
     --color-accent: #7b93ff;
 
     /* Print (the CV and any printed page): black on white, to save ink */
@@ -71,12 +80,384 @@
     --duration-fast: 120ms;
     --duration-base: 200ms;
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    /* ------------------------------------------------------------------ */
+    /* Strata II (P2-04): the museum                                       */
+    /* ------------------------------------------------------------------ */
+
+    --museum-basalt: #0b0c0c;
+    --museum-stone: #0e1011;
+    --museum-line: #22262a;
+    --museum-line-strong: #3a3d40;
+    --museum-bone: #ece8e1;
+    --museum-paper: #f3efe7;
+    --museum-paper-2: #eae3d4;
+    --museum-ink: #151515;
+    --museum-muted: #a29c92;
+    --museum-quiet: #8c877e;
+    --museum-muted-paper: #5e5a54;
+    --museum-lamp: #c9a46a;
+    --museum-lamp-paper: #7a5c27;
+    /* Decoration only: never text. */
+    --museum-stamp: #b5543c;
+
+    /* Supporting values, as drawn on the reference pages */
+    --museum-white: #ffffff;
+    --museum-black: #000000;
+    --museum-now: #d9d4cb;
+    --museum-lede: #c9c3b9;
+    --museum-rail: #2a2d30;
+    --museum-button-line: #4a4e52;
+    --museum-hover: #17191a;
+    --museum-chip: #121415;
+    --museum-struck: #77726a;
+    --museum-plaque-top: #141617;
+    --museum-plaque-bottom: #0f1112;
+    --museum-prose-paper: #3d3a35;
+    --museum-caption-paper: #4a463f;
+    --museum-line-paper: #d8d2c6;
+    --museum-line-strong-paper: #bdb6a9;
+    --museum-struck-paper: #857f75;
+    --museum-card: #fffdf8;
+    --museum-card-rule: #e3ecf3;
+    --museum-glow: rgb(201 164 106 / 0.14);
+    --museum-glow-paper: rgb(255 255 255 / 0.9);
+    --museum-glass: rgb(255 255 255 / 0.02);
+    --museum-shadow: rgb(21 21 21 / 0.06);
+    --museum-shadow-strong: rgb(21 21 21 / 0.14);
+    --museum-shadow-deep: rgb(21 21 21 / 0.18);
+    --museum-veil: rgb(0 0 0 / 0.18);
+
+    /* The Atrium's section: one pattern per stratum (Plate 0) */
+    --band-work-a: #15181a;
+    --band-work-b: #111314;
+    --band-collections-a: #131617;
+    --band-collections-b: #101213;
+    --band-laboratory-a: #1d2022;
+    --band-laboratory-b: #0f1112;
+    --band-archive-a: #141718;
+    --band-archive-b: #0f1112;
+    --band-record-a: #121415;
+    --band-record-b: #16191b;
+    --band-record-c: #101213;
+    --band-writing: #0d0f10;
+    --facade: #2a2d30;
+    --facade-roof: #3a3d40;
+
+    /* The archive's cabinet: wood and brass */
+    --cabinet-wood: #1a1510;
+    --cabinet-edge: #0e0b08;
+    --drawer-top: #2b241c;
+    --drawer-bottom: #211b15;
+    --drawer-edge: #14100c;
+    --drawer-text: #e9dfcc;
+    --brass-light: #e2c48c;
+    --brass: #9a7b45;
+    --brass-text: #c9b38a;
+    --brass-shade: rgb(0 0 0 / 0.25);
+
+    /* The Record's core sample */
+    --core-edge: #5a4f40;
+    --core-seam: #1a1714;
+    --core-works-a: #4a4136;
+    --core-works-b: #3b342b;
+    --core-credentials-a: #6b6253;
+    --core-credentials-b: #2f2a23;
+    --core-practice-a: #45403a;
+    --core-practice-b: #36322c;
+    --core-formation-a: #3e3a33;
+    --core-formation-b: #34302a;
+    --core-formation-c: #2b2823;
+    --core-shade: rgb(0 0 0 / 0.45);
+    --core-shade-deep: rgb(0 0 0 / 0.5);
+    --core-light: rgb(255 255 255 / 0.06);
+
+    /* Climates (P2-04 section 1) */
+    --axiis-bg: #0a0a0f;
+    --axiis-ink: #f2f1f7;
+    --axiis-violet: #6c63ff;
+    --axiis-violet-soft: #9f99ff;
+    --axiis-teal: #00d4aa;
+    --axiis-amber: #ffb454;
+    --axiis-line: #23213a;
+    --axiis-line-strong: #2e2b4a;
+    --axiis-muted: #8d89a8;
+    --axiis-soft: #b9b6cc;
+    --axiis-text: #e3e1ee;
+    --axiis-lede: #cfcde0;
+    --axiis-prose: #c9c6da;
+    --axiis-alt: #0c0b13;
+    --axiis-deep: #08080c;
+    --axiis-layer: #100f18;
+    --axiis-layer-2: #12101e;
+    --axiis-plaque-top: #14131f;
+    --axiis-plaque-bottom: #0e0d16;
+    --axiis-pin: #3a3660;
+    --axiis-chip: #12111c;
+    --axiis-selected: #17152a;
+    --axiis-struck: #6f6b8c;
+    --axiis-gate-line: #6b4f2a;
+    --axiis-gate-text: #e9c894;
+    --axiis-glow: rgb(159 153 255 / 0.22);
+    --axiis-glow-soft: rgb(108 99 255 / 0.18);
+    --axiis-shadow: rgb(108 99 255 / 0.12);
+    --axiis-gate-tint: rgb(255 180 84 / 0.1);
+    --axiis-gate-tint-faint: rgb(255 180 84 / 0.03);
+    --axiis-gate-fill: rgb(255 180 84 / 0.06);
+
+    --fxil-bg: #0e1611;
+    --fxil-ink: #e7e2d3;
+    --fxil-ochre: #d9a441;
+    --fxil-line: #23302a;
+    --fxil-line-strong: #33443a;
+    --fxil-muted: #a9b2a6;
+    --fxil-quiet: #8e9a8a;
+    --fxil-prose: #c8c6b6;
+    --fxil-alt: #0b120e;
+    --fxil-plaque-top: #142019;
+    --fxil-plaque-bottom: #0c140f;
+    --fxil-struck: #6e7a6c;
+    --fxil-glow: rgb(217 164 65 / 0.18);
+
+    --princehq-paper: #ece6da;
+
+    /* Type (P2-04 section 1) */
+    --font-display: var(--font-newsreader), Georgia, serif;
+    --font-text: var(--font-geist-sans), system-ui, sans-serif;
+    --font-label: var(--font-geist-mono), ui-monospace, monospace;
+
+    --weight-light: 300;
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* An h1 is at least 56 px at 360 px. */
+    --size-h1: clamp(56px, 9.4vw, 136px);
+    --size-h1-axiis: clamp(64px, 15vw, 220px);
+    --size-feature: clamp(48px, 7.8vw, 112px);
+    --size-feature-2: clamp(42px, 6.1vw, 88px);
+    --size-h2: clamp(38px, 5vw, 72px);
+    --size-h2-small: clamp(36px, 4.4vw, 64px);
+    --size-title: clamp(34px, 3.9vw, 56px);
+    --size-title-2: clamp(30px, 3.1vw, 44px);
+    --size-title-3: clamp(26px, 2.8vw, 40px);
+    --size-lede: clamp(24px, 2.8vw, 40px);
+    --size-quote: clamp(28px, 2.8vw, 40px);
+    --size-numeral: clamp(72px, 7.8vw, 112px);
+    --size-dropcap: 96px;
+    --size-serif-l: 32px;
+    --size-serif-m: 26px;
+    --size-serif-s: 22px;
+    --size-serif-xs: 17px;
+    --size-italic: 24px;
+    --size-text-l: 21px;
+    --size-text-m: 19px;
+    --size-text: 17px;
+    --size-text-s: 15px;
+    --size-text-xs: 14px;
+    --size-label: 12px;
+    --size-label-s: 11px;
+    --size-label-xs: 10px;
+    --size-label-xxs: 9px;
+
+    --leading-display: 0.9;
+    --leading-feature: 0.95;
+    --leading-heading: 1;
+    --leading-title: 1.15;
+    --leading-lede: 1.4;
+    --leading-text: 1.6;
+    --leading-prose: 1.7;
+
+    --tracking-label: 0.16em;
+    --tracking-display: -0.035em;
+    --tracking-heading: -0.03em;
+    --tracking-title: -0.02em;
+    --tracking-numeral: -0.04em;
+    --tracking-wide: 0.06em;
+
+    /* Layout (P2-04 section 2) */
+    --frame-max: 1440px;
+    --frame-left: 20px;
+    --frame-right: 20px;
+    --band-top: clamp(64px, 8.3vw, 120px);
+    --band-bottom: clamp(72px, 9.7vw, 140px);
+    --hero-top: clamp(48px, 6.7vw, 96px);
+    --touch: 44px;
+    --button-height: 52px;
+    --rule: 1px;
+    --rule-heavy: 2px;
+    --gauge-width: 20px;
+    --gauge-tick: 24px;
+    --gauge-left: 18px;
+    --gauge-marker: 32px;
+
+    /* Motion: opacity and transform only (ADR-0008 R11) */
+    --duration-slow: 600ms;
+    --ease-lift: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --lift: -6px;
+    --lift-card: -4px;
+    --brighten: 1.35;
+  }
+
+  @media (min-width: 720px) {
+    :root {
+      --frame-left: clamp(56px, 5vw, 72px);
+      --frame-right: clamp(32px, 3.9vw, 56px);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     :root {
       --duration-fast: 0ms;
       --duration-base: 0ms;
+      --duration-slow: 0ms;
+      --lift: 0px;
+      --lift-card: 0px;
     }
+  }
+
+  /* -------------------------------------------------------------------- */
+  /* Semantic tokens. Public components use only these. A [data-climate]  */
+  /* or [data-tone] ancestor redefines them for everything inside it.     */
+  /* -------------------------------------------------------------------- */
+
+  :root,
+  [data-climate='museum'] {
+    --c-bg: var(--museum-basalt);
+    --c-surface: var(--museum-stone);
+    --c-alt: var(--museum-stone);
+    --c-heading: var(--museum-paper);
+    --c-text: var(--museum-bone);
+    --c-strong: var(--museum-white);
+    --c-soft: var(--museum-lede);
+    --c-now: var(--museum-now);
+    --c-muted: var(--museum-muted);
+    --c-quiet: var(--museum-quiet);
+    --c-struck: var(--museum-struck);
+    --c-line: var(--museum-line);
+    --c-line-strong: var(--museum-line-strong);
+    --c-frame: var(--museum-rail);
+    --c-button-line: var(--museum-button-line);
+    --c-hover: var(--museum-hover);
+    --c-accent: var(--museum-lamp);
+    --c-signal: var(--museum-lamp);
+    --c-live: var(--museum-lamp);
+    --c-rule: var(--museum-lamp);
+    --c-glow: var(--museum-glow);
+    --c-glass: var(--museum-glass);
+    --c-plaque-top: var(--museum-plaque-top);
+    --c-plaque-bottom: var(--museum-plaque-bottom);
+    --c-pin: var(--museum-line-strong);
+    --c-chip: var(--museum-chip);
+    --c-button-bg: var(--museum-bone);
+    --c-button-ink: var(--museum-basalt);
+    --c-title-font: var(--font-display);
+    --c-title-weight: var(--weight-light);
+    --c-title-tracking: var(--tracking-display);
+    --c-title-size: var(--size-h1);
+  }
+
+  [data-tone='paper'],
+  [data-climate='princehq'] {
+    --c-bg: var(--museum-paper);
+    --c-surface: var(--museum-card);
+    --c-alt: var(--museum-paper-2);
+    --c-heading: var(--museum-ink);
+    --c-text: var(--museum-ink);
+    --c-strong: var(--museum-black);
+    --c-soft: var(--museum-prose-paper);
+    --c-now: var(--museum-prose-paper);
+    --c-muted: var(--museum-muted-paper);
+    --c-quiet: var(--museum-muted-paper);
+    --c-struck: var(--museum-struck-paper);
+    --c-line: var(--museum-line-paper);
+    --c-line-strong: var(--museum-line-strong-paper);
+    --c-frame: var(--museum-line-paper);
+    --c-button-line: var(--museum-ink);
+    --c-hover: var(--museum-paper-2);
+    --c-accent: var(--museum-lamp-paper);
+    --c-signal: var(--museum-lamp-paper);
+    --c-live: var(--museum-lamp-paper);
+    --c-rule: var(--museum-lamp-paper);
+    --c-glow: var(--museum-glow-paper);
+    --c-glass: var(--museum-glass);
+    --c-plaque-top: var(--museum-card);
+    --c-plaque-bottom: var(--museum-paper);
+    --c-pin: var(--museum-line-strong-paper);
+    --c-chip: var(--museum-card);
+    --c-button-bg: var(--museum-ink);
+    --c-button-ink: var(--museum-paper);
+  }
+
+  [data-climate='princehq'] {
+    --c-bg: var(--princehq-paper);
+    --c-alt: var(--museum-paper);
+  }
+
+  [data-climate='axiis'] {
+    --c-bg: var(--axiis-bg);
+    --c-surface: var(--axiis-layer);
+    --c-alt: var(--axiis-alt);
+    --c-heading: var(--axiis-ink);
+    --c-text: var(--axiis-text);
+    --c-strong: var(--museum-white);
+    --c-soft: var(--axiis-prose);
+    --c-now: var(--axiis-lede);
+    --c-muted: var(--axiis-muted);
+    --c-quiet: var(--axiis-muted);
+    --c-struck: var(--axiis-struck);
+    --c-line: var(--axiis-line);
+    --c-line-strong: var(--axiis-line-strong);
+    --c-frame: var(--axiis-line);
+    --c-button-line: var(--axiis-line-strong);
+    --c-hover: var(--axiis-selected);
+    --c-accent: var(--axiis-violet-soft);
+    --c-signal: var(--axiis-amber);
+    --c-live: var(--axiis-teal);
+    --c-rule: var(--axiis-violet);
+    --c-glow: var(--axiis-glow);
+    --c-glass: var(--museum-glass);
+    --c-plaque-top: var(--axiis-plaque-top);
+    --c-plaque-bottom: var(--axiis-plaque-bottom);
+    --c-pin: var(--axiis-pin);
+    --c-chip: var(--axiis-chip);
+    --c-button-bg: var(--axiis-ink);
+    --c-button-ink: var(--axiis-bg);
+    --c-title-font: var(--font-text);
+    --c-title-weight: var(--weight-bold);
+    --c-title-tracking: var(--tracking-wide);
+    --c-title-size: var(--size-h1-axiis);
+  }
+
+  [data-climate='fxil'] {
+    --c-bg: var(--fxil-bg);
+    --c-surface: var(--fxil-alt);
+    --c-alt: var(--fxil-alt);
+    --c-heading: var(--fxil-ink);
+    --c-text: var(--fxil-ink);
+    --c-strong: var(--museum-white);
+    --c-soft: var(--fxil-prose);
+    --c-now: var(--fxil-prose);
+    --c-muted: var(--fxil-muted);
+    --c-quiet: var(--fxil-quiet);
+    --c-struck: var(--fxil-struck);
+    --c-line: var(--fxil-line);
+    --c-line-strong: var(--fxil-line-strong);
+    --c-frame: var(--fxil-line);
+    --c-button-line: var(--fxil-line-strong);
+    --c-hover: var(--fxil-plaque-top);
+    --c-accent: var(--fxil-ochre);
+    --c-signal: var(--fxil-ochre);
+    --c-live: var(--fxil-ochre);
+    --c-rule: var(--fxil-ochre);
+    --c-glow: var(--fxil-glow);
+    --c-glass: var(--museum-glass);
+    --c-plaque-top: var(--fxil-plaque-top);
+    --c-plaque-bottom: var(--fxil-plaque-bottom);
+    --c-pin: var(--fxil-line-strong);
+    --c-chip: var(--fxil-alt);
+    --c-button-bg: var(--fxil-ink);
+    --c-button-ink: var(--fxil-bg);
   }
 }

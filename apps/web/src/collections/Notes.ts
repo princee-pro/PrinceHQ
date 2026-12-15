@@ -27,7 +27,7 @@ export const Notes: CollectionConfig = {
     { name: 'publishedOn', type: 'date', admin: { position: 'sidebar', description: 'The date shown with the note.' } },
     { name: 'summary', type: 'textarea' },
     { name: 'body', type: 'richText' },
-    blocksField('Optional exhibit blocks after the body.'),
+    blocksField('Optional exhibit blocks after the body.', { lineage: true }),
     { name: 'tags', type: 'text', hasMany: true },
     ...contentFields,
   ],
