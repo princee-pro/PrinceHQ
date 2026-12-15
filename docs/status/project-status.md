@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-14 by Claude Code (P2-03: P2-01 and P2-02 merged, P2-03 and P2-01-V rows, D-08 and D-12, ADR-0013; P2-03 implemented).
+**Last updated:** 2026-12-15 by the lead architect (GitHub publication, ADR-0014; P2-01-V and P2-03 merged; P2-04 superseded; D-07 and D-10 revised).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work
@@ -21,13 +21,20 @@
 | --- | --- | --- |
 | P2-01: the museum. Site architecture, exhibit system and every wing (Claude Code) | Merged | `tasks/P2-01-museum-architecture.md`; `reports/P2-01-report.md`. Merged into `main` by the owner after the lead architect's review (ADR-0012), together with P2-02. Its privacy boundary is verified separately by P2-01-V. |
 | P2-02: flagship exhibits. AXIIS interface study, FXIL research pipeline, PrinceHQ build ledger (Codex) | Merged | `tasks/P2-02-flagship-exhibits.md`. Merged through P2-01. |
-| P2-01-V: verify the privacy boundary of the merged museum (Codex, read-only) | In progress | `tasks/P2-01-V-verify.md`; branch `task/P2-01-V`. Writes only `reports/reviews/P2-01-V-review.md`. |
-| P2-03: the Control Room, and a Record without dates (Claude Code) | Implemented | `tasks/P2-03-control-room.md`; `reports/P2-03-report.md`; branch `task/P2-03-control-room`; ADR-0013. All gates passed. Known limitation: the Museum nav group is first on screen but last in keyboard order. Awaiting independent verification. |
+| P2-01-V: verify the privacy boundary of the merged museum (Codex, read-only) | Merged | `reports/reviews/P2-01-V-review.md`: Not verified, six findings. F1 to F4 and F6 are fixed by P2-01-C1; F5 (trusted client IP) waits for hosting (P1-04). |
+| P2-03: the Control Room, and a Record without dates (Claude Code) | Merged | `reports/P2-03-report.md`; ADR-0013. Verified with one finding (`reports/reviews/P2-03-V-review.md`, on the P2-01-C1 branch): plain Publish can carry a draft's visibility into a live record. A correction task follows. |
+| P2-01-C1: hardening of content imports and public reads (Codex) | In review | `reports/P2-01-C1-report.md`; pull request on GitHub. |
+| P2-04: Strata II (Claude Code) | Superseded | Kept as branch `archive/P2-04-strata-ii`. Its token architecture, contrast test and smoke checks are reused by the Strata / Studio work. |
+| GitHub publication (lead architect) | Implemented | ADR-0014; `engineering/github-workflow.md`. History rewritten once and published; CI, CodeQL and secret scanning on every pull request. |
+| D0: design intelligence research (Codex, read-only) | Planned, wave 9 | `tasks/D0-design-intelligence-research.md`. Free tools only; installs nothing. |
+| S1: Strata / Studio foundation and homepage slice (Claude Code) | Planned, wave 9 | `tasks/S1-studio-foundation.md`; ADR-0015; `design/DESIGN.md`. Includes the public media route (P1-05). |
+| S1-V: independent design, browser and privacy review (Codex) | Planned, after S1 | `tasks/S1-V-verify.md` |
+| P2-03-C1: plain Publish must not carry a draft's visibility (finding of P2-03-V) | Planned, wave 10 | Touches publication: separate verification (ADR-0012). |
 | Owner: create the admin account | Planned | `engineering/local-development.md` §4 |
 | Owner: first inventory run on the real resources | Planned | `content/resource-pipeline.md` §2 |
 | P1-03: content import of the approved content packet (drafts only) | Planned | Architect writes the task |
 | P1-01-C2: bounded regeneration and a concurrency test (closes L-01) | Planned | Must be verified before G3 |
-| P1-05: public media route | Planned | ADR-0010 D9 |
+| P1-05: public media route | Planned, in S1 | ADR-0010 D9; verified in S1-V |
 | P1-04: hosting proof of concept | Planned | Needs D-06 and D-09 |
 
 ## Open decisions (owner)
@@ -42,10 +49,10 @@ The owner approved Addendum A1 (A1.1 to A1.4) in the architect conversation on 2
 | D-04 | Native Windows or WSL2. **Resolved:** native Windows with Node 24 (ADR-0008 R10, R14). | After P0-01 |
 | D-05 | Application stack. **Resolved:** ADR-0003 Accepted (ADR-0011 F4). | G1 |
 | D-06 | Hosting and accounts: Cloudflare, Neon, compute host (ADR-0004) | Before P1-04 |
-| D-07 | Code hosting. **Resolved (owner form, 2026-12-13):** a private GitHub repository on the owner's account `princee-pro`, created at G3. No remote before then. | Before T2 |
+| D-07 | Code hosting. **Superseded (owner, 2026-12-15):** a public repository, `github.com/princee-pro/PrinceHQ`, as the source of truth (ADR-0014). | Before T2 |
 | D-08 | Domain name. **Resolved (owner form, 2026-12-13):** the domain `princegisubizomazimpaka.com` is chosen; the owner is buying it at Cloudflare Registrar. | Before T3 |
 | D-09 | Cost ceiling. **Resolved (owner form, 2026-12-13):** hosting on free tiers only, $0 a month. Domain: up to $15 a year. | Before P1-04 |
-| D-10 | Visual direction. **Resolved (owner form, 2026-12-13):** Strata. | End of D2 |
+| D-10 | Visual direction. **Revised (owner, 2026-12-15):** Strata / Studio, from the owner's redesign directive; it supersedes Strata II (P2-04). | End of D2 |
 | D-11 | Primary positioning line. **Resolved (owner form, 2026-12-13):** the owner's own positioning line (content; arrives through the import command). | Before T3 |
 | D-12 | Public status of Alignvate. **Resolved (owner form, 2026-12-13):** Alignvate is shown as the owner's initiative. | Before T3 |
 | D-13 | Licence for written content. **Resolved (owner form, 2026-12-13):** all rights reserved. | Before T4 |

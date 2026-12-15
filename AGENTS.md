@@ -31,10 +31,10 @@ PrinceHQ is the personal digital headquarters of Prince Gisubizo Mazimpaka (the 
 2. **No secrets or private files in Git.** Never commit secrets, `.env` files, private documents, personal photos, or anything from outside this repository. Never bypass or disable the pre-commit guard (`.githooks/pre-commit`).
 3. **Stay inside your write scope.** Change only the files your task allows. If you need anything outside that scope, stop and report.
 4. **One task, one branch, one worktree.**
-   - Never commit to `main`.
-   - Never merge.
-   - The owner merges after independent verification.
-5. **No external commitments.** You may not create accounts, buy domains, deploy, use paid services, provision infrastructure or send data to new external services. Each of these needs the owner's explicit approval (`docs/governance/engineering-governance.md`, "Decision boundaries").
+   - Never commit or push to `main`.
+   - Never merge. The owner merges pull requests on GitHub after review (`docs/engineering/github-workflow.md`).
+   - Never force-push, and never rewrite history that has been pushed.
+5. **No external commitments.** You may not create accounts, buy domains, deploy, use paid services, provision infrastructure or send data to new external services. Pushing your task branch to the project's GitHub repository and opening its pull request are allowed (ADR-0014). Each of these needs the owner's explicit approval (`docs/governance/engineering-governance.md`, "Decision boundaries").
 6. **No invented results.**
    - Report only the commands you actually ran, with their real output.
    - Label everything you did not run or check as Unverified.
@@ -64,7 +64,8 @@ Use these words exactly; `docs/governance/engineering-governance.md` defines eac
 | Why each technology was chosen | `docs/decisions/` |
 | Security rules and threat model | `docs/security/security-baseline.md` |
 | Coding, testing and verification standards | `docs/engineering/standards.md` |
-| Design system approach | `docs/design/design-system-approach.md` |
+| Design standard, binding for any frontend work (ADR-0015) | `docs/design/DESIGN.md`, `docs/design/design-loop.md` |
+| GitHub workflow: branches, pull requests, CI, releases | `docs/engineering/github-workflow.md` |
 | Owner resources and content preparation | `docs/content/resource-pipeline.md` |
 | Machine setup and running locally | `docs/operations/environment.md` |
 
@@ -73,7 +74,8 @@ Use these words exactly; `docs/governance/engineering-governance.md` defines eac
 1. Write your report from `docs/governance/templates/task-report.md` to `docs/reports/<task-id>-report.md`.
 2. Update only the parts of `docs/status/project-status.md` that your task owns.
 3. Commit on your task branch with a clear message.
-4. Stop. Do not start another task on your own.
+4. If your environment can reach GitHub (Claude Code), push the branch and open a draft pull request: `git push -u origin <branch>`, then `gh pr create --base main --fill --draft`. If it cannot (Codex), say so in your report; the owner's wave script pushes the branch.
+5. Stop. Do not start another task on your own.
 
 ## Working conventions
 

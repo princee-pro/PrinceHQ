@@ -18,6 +18,7 @@ This folder is the project's memory. Any person or agent who has never seen our 
 | Security | `security/security-baseline.md` | Through security review |
 | Owner resources and content preparation | `content/resource-pipeline.md` | Through an ADR only |
 | Engineering standards (code, tests, evidence) | `engineering/standards.md` | Through an ADR only |
+| GitHub workflow: pull requests, CI, versions and releases | `engineering/github-workflow.md` | Through an ADR only |
 | Design system approach | `design/design-system-approach.md` | During design work |
 | Machine setup | `operations/environment.md` | When tooling changes |
 | Costs | `operations/cost-model.md` | Before any paid commitment |

@@ -1,5 +1,7 @@
 # Design system approach
 
+> **Superseded in part (2026-12-15).** The controlling visual standard is now `DESIGN.md` (ADR-0015). This file keeps its general method; where the two differ, `DESIGN.md` wins.
+
 **Status:** Proposed. The visual direction needs owner review in design exploration (track D, see `roadmap.md`).
 
 ## 1. Direction under consideration: "Strata"

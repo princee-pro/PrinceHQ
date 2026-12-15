@@ -6,6 +6,14 @@ import { EXHIBIT_KEYS, getExhibit } from '../index'
 const reconstructionLabel = 'Interface study: a reconstruction for illustration, not a screenshot.'
 const expectedKeys = ['axiis-console', 'axiis-architecture', 'fxil-pipeline', 'princehq-ledger']
 const forbiddenStrings = /127\.0\.0\.1|localhost|D:\\|:800|api_key/i
+// Names of private projects and providers are kept out of this public repository.
+// They arrive through PRINCEHQ_PRIVATE_TERMS (comma-separated): a repository secret in CI,
+// a user environment variable locally. The test reports only a count, never a term,
+// because a failure message would otherwise print a private name in a public log.
+const privateTerms = (process.env.PRINCEHQ_PRIVATE_TERMS ?? '')
+  .split(',')
+  .map((term) => term.trim().toLowerCase())
+  .filter(Boolean)
 
 function renderExhibit(key: string): string {
   const Exhibit = getExhibit(key)
@@ -26,6 +34,8 @@ describe('flagship exhibit registry', () => {
     expect(html).not.toBe('')
     expect(html).not.toMatch(/<script\b|\son\w+=/i)
     expect(html).not.toMatch(forbiddenStrings)
+    const privateHits = privateTerms.filter((term) => html.toLowerCase().includes(term)).length
+    expect(privateHits, 'private terms found in exhibit output').toBe(0)
   })
 
   it('gives every rendered SVG an accessible title and an associated description', () => {

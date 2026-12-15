@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck, lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # Placeholders so the configuration loads. No test in this job connects to a database.
+      PAYLOAD_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
+      DATABASE_URL: postgres://127.0.0.1:5432/ci
+      DATABASE_URL_UNPOOLED: postgres://127.0.0.1:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm --filter web exec vitest run --project unit --project exhibits
+        env:
+          # Private names that must never appear in public output (ADR-0014). Absent on forks.
+          PRINCEHQ_PRIVATE_TERMS: ${{ secrets.PRINCEHQ_PRIVATE_TERMS }}
+
+  guard:
+    name: Privacy guard tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.invalid"
+          git config --global init.defaultBranch main
+      - run: sh tools/guard/test-guard.sh
+
+  secrets:
+    name: Secret scan of the full history
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

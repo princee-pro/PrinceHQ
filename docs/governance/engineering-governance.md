@@ -103,7 +103,9 @@ Agents and the architect may decide routine engineering matters on their own. Th
 - `main` is always releasable. Nobody commits to it directly, agents included.
 - Branch per task: `task/<task-id>-<short-name>`, for example `task/P1-01-architecture-poc`.
 - Commit messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`) and include the task id.
-- Merge: the owner merges after verification. Squash or merge commits are both fine, but history on `main` is never rewritten.
+- Every change reaches `main` through a pull request on GitHub that passes CI (ADR-0014). The owner merges. Squash or merge commits are both fine.
+- History on `main`, and any history pushed to GitHub, is never rewritten. The single pre-publication rewrite is recorded in ADR-0014.
+- The full workflow: `docs/engineering/github-workflow.md`.
 
 ## 9. Disagreements
 
