@@ -166,6 +166,40 @@ export async function listProjectsInFull(): Promise<PublicProject[]> {
   return result.docs.map((doc) => toProject(assertPublic(doc, 'project')))
 }
 
+/** A homepage showcase (S1 section 7): a project card and the exhibits it shows, in block order. */
+export type PublicShowcaseProject = PublicProjectCard & { exhibits: string[] }
+
+const SHOWCASE_SELECT = { ...CARD_SELECT, blocks: true } as const
+
+/**
+ * The homepage's projects: the owner's featured projects in their order, or,
+ * when there are none, the flagship tier by the owner's order. Only
+ * published, public projects; a featured slug that is not eligible is dropped.
+ */
+export async function listShowcaseProjects(featuredSlugs: readonly string[]): Promise<PublicShowcaseProject[]> {
+  const slugs = featuredSlugs.filter((slug) => SLUG_PATTERN.test(slug))
+  const payload = await payloadClient()
+  const result = await payload.find({
+    collection: 'projects',
+    ...ANONYMOUS,
+    depth: DEPTH,
+    limit: LIST_LIMIT,
+    pagination: false,
+    sort: [RECORD_ORDER, 'title'],
+    where: slugs.length > 0 ? { slug: { in: slugs } } : { tier: { equals: 'flagship' } },
+    select: SHOWCASE_SELECT,
+    populate: { skills: SKILL_SELECT, media: MEDIA_SELECT },
+  })
+  const projects = result.docs.map((doc) => {
+    const record = assertPublic(doc, 'project')
+    const exhibits = toPublicBlocks(record.blocks).flatMap((block) => (block.type === 'interfaceStudy' ? [block.exhibitKey] : []))
+    return { ...toProjectCard(record), exhibits }
+  })
+  if (slugs.length === 0) return projects
+  const bySlug = new Map(projects.map((project) => [project.slug, project]))
+  return slugs.flatMap((slug) => bySlug.get(slug) ?? [])
+}
+
 export async function listProjectSlugs(): Promise<string[]> {
   const payload = await payloadClient()
   const result = await payload.find({
