@@ -1,33 +1,84 @@
 /*
- * Strata design tokens (ADR-0007, design/design-system-approach.md).
+ * Strata / Studio design tokens (ADR-0015, docs/design/DESIGN.md §2).
  * The only source of visual values. Components consume these custom
- * properties and never use raw colours, sizes or durations.
+ * properties and never use raw colours, pixel spacing or durations.
+ * tests/unit/contrast.test.ts reads this file and checks every text pair.
  */
 @layer tokens {
   :root {
-    /* Base colours */
-    --color-ink: #0e0f0f;
-    --color-paper: #f3efe7;
-    --color-text-on-ink: #ece8e1;
-    --color-muted: #a29c92;
-    --color-line: #2a2d30;
+    /* 2.1 Core palette */
+    --ink-950: #0b0c0c;
+    --ink-900: #151716;
+    --ink-800: #22262a;
+    --ink-700: #343432;
+    --paper-50: #f3efe7;
+    --paper-100: #ece8e1;
+    --paper-300: #d8d2c6;
+    --ink-text: #151515;
+    --stone-400: #a29c92;
+    --stone-600: #6b655c;
+    --brass-400: #c9a46a;
+    --brass-700: #7a5c27;
 
-    /* Signal colour */
-    --color-accent: #7b93ff;
+    /* Status colours, each at 4.5:1 or better on its surface (§2.3) */
+    --green-300: #8fd3a6;
+    --amber-300: #e8b95a;
+    --red-300: #f2938a;
+    --green-800: #2e6b45;
+    --amber-800: #8a5a12;
+    --red-800: #a23a2e;
+
+    /* 2.4 Project identities: only inside each project's own showcase and pages */
+    --axiis-bg: #0a0a0f;
+    --axiis-surface: #14131f;
+    --axiis-violet: #9f99ff;
+    --axiis-teal: #00d4aa;
+    --axiis-amber: #ffb454;
+    --axiis-fg: #ece8e1;
+    --axiis-muted: #a9a5c8;
+    --axiis-line: #2a2840;
+    --fxil-bg: #171915;
+    --fxil-surface: #20231c;
+    --fxil-brass: #d9a441;
+    --fxil-fg: #ece8e1;
+    --fxil-olive-300: #adae95;
+    --fxil-olive-700: #3a3d31;
 
     /* Print (the CV and any printed page): black on white, to save ink */
-    --color-print-paper: #ffffff;
-    --color-print-ink: #000000;
+    --print-paper: #ffffff;
+    --print-ink: #000000;
 
-    /* AXIIS sub-brand ("Signal Console"), used only inside its flagship environment */
-    --color-axiis-surface: #0a0a0f;
-    --color-axiis-accent: #9f99ff;
+    /* 2.5 Typography. Font variables are set by next/font in the layouts. */
+    --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+    --font-serif-italic: var(--font-newsreader), Georgia, serif;
 
-    /* Radii */
-    --radius-sm: 6px;
-    --radius-md: 10px;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-md: 15px;
+    --text-base: clamp(17px, 0.25vw + 16px, 19px);
+    --text-lg: clamp(19px, 0.6vw + 16.5px, 24px);
+    --text-xl: clamp(24px, 1.1vw + 19px, 32px);
+    --text-2xl: clamp(30px, 2.4vw + 21px, 48px);
+    --text-3xl: clamp(38px, 4.2vw + 22px, 76px);
+    --text-4xl: clamp(44px, 5.6vw + 22px, 96px);
+    --text-display: clamp(52px, 8.4vw + 16px, 132px);
 
-    /* Spacing scale (4 px base) */
+    --leading-display: 0.94;
+    --leading-tight: 1.04;
+    --leading-snug: 1.2;
+    --leading-body: 1.6;
+
+    --tracking-display: -0.03em;
+    --tracking-tight: -0.02em;
+    --tracking-mono: 0.06em;
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* 2.6 Space (4 px base), grid and shape */
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -38,39 +89,142 @@
     --space-8: 64px;
     --space-9: 96px;
     --space-10: 128px;
+    --space-11: 144px;
+    --space-12: 160px;
+    --section-space: clamp(var(--space-8), 9vw, var(--space-10));
 
-    /* Font families (variables are set by next/font in the frontend layout) */
-    --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-    --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-    --font-serif-italic: var(--font-newsreader), Georgia, serif;
-
-    /* Type scale: 88 px display, 48 px section titles, 17 to 19 px body */
-    --font-size-display: clamp(48px, 8vw, 88px);
-    --font-size-section: clamp(32px, 5vw, 48px);
-    --font-size-title: 24px;
-    --font-size-body: clamp(17px, 0.25vw + 16px, 19px);
-    --font-size-small: 15px;
-    --font-size-label: 12px;
-
-    --line-height-display: 1.02;
-    --line-height-heading: 1.15;
-    --line-height-body: 1.6;
-
-    --letter-spacing-display: -0.03em;
-    --letter-spacing-label: 0.08em;
-
-    --font-weight-regular: 400;
-    --font-weight-medium: 500;
-
-    /* Layout */
+    --container: 1280px;
+    --gutter: clamp(20px, 4vw, 48px);
     --measure: 68ch;
-    --container-max: 1200px;
-    --rule-width: 1px;
+    --measure-narrow: 52ch;
 
-    /* Motion: opacity and transform only (ADR-0008 R11) */
-    --duration-fast: 120ms;
-    --duration-base: 200ms;
+    --radius-0: 0;
+    --radius-1: 2px;
+    --radius-2: 8px;
+
+    --hairline: 1px;
+    --focus-width: 2px;
+    --focus-offset: 2px;
+    --control-min: 44px;
+    --control-lg: 52px;
+    --target-min: 24px;
+    --header-height: 72px;
+    --cursor-size: 10px;
+
+    --shadow-overlay: 0 18px 50px rgb(0 0 0 / 0.45);
+
+    /* The hero portrait (§2.2): shown desaturated, dimmed and faint, under a
+       scrim of --ink-950 whose opacity over the text column is at least the
+       chosen strength. The contrast test computes the worst case from these. */
+    --portrait-opacity: 0.6;
+    --portrait-brightness: 0.55;
+    --scrim-soft: 0.55;
+    --scrim-standard: 0.7;
+    --scrim-strong: 0.82;
+
+    --z-header: 20;
+    --z-floating: 22;
+    --z-overlay: 30;
+    --z-cursor: 40;
+    --z-skip: 50;
+
+    /* 2.7 Motion */
+    --dur-micro-1: 120ms;
+    --dur-micro-2: 160ms;
+    --dur-micro-3: 220ms;
+    --dur-reveal-1: 350ms;
+    --dur-reveal-2: 500ms;
+    --dur-reveal-3: 650ms;
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --stagger: 60ms;
+    --reveal-rise: 16px;
+    --nudge: 3px;
+  }
+
+  /* 2.3 Semantic tokens. Dark is the default surface. */
+  :root,
+  [data-surface='dark'] {
+    --bg: var(--ink-950);
+    --bg-raised: var(--ink-900);
+    --bg-overlay: var(--ink-800);
+    --fg: var(--paper-100);
+    --fg-muted: var(--stone-400);
+    --line: var(--ink-700);
+    --line-strong: var(--stone-400);
+    --accent: var(--brass-400);
+    --focus: var(--brass-400);
+    --selection-bg: var(--brass-400);
+    --selection-fg: var(--ink-950);
+    --success: var(--green-300);
+    --warning: var(--amber-300);
+    --danger: var(--red-300);
+    --button-bg: var(--paper-100);
+    --button-fg: var(--ink-950);
+    --button-bg-hover: var(--brass-400);
+    --button-fg-hover: var(--ink-950);
+    --frost: rgb(11 12 12 / 0.86);
+  }
+
+  [data-surface='paper'] {
+    --bg: var(--paper-50);
+    --bg-raised: var(--paper-100);
+    --bg-overlay: var(--paper-100);
+    --fg: var(--ink-text);
+    --fg-muted: var(--stone-600);
+    --line: var(--paper-300);
+    --line-strong: var(--stone-600);
+    --accent: var(--brass-700);
+    --focus: var(--brass-700);
+    --selection-bg: var(--brass-700);
+    --selection-fg: var(--paper-50);
+    --success: var(--green-800);
+    --warning: var(--amber-800);
+    --danger: var(--red-800);
+    --button-bg: var(--ink-text);
+    --button-fg: var(--paper-50);
+    --button-bg-hover: var(--brass-700);
+    --button-fg-hover: var(--paper-50);
+    --frost: rgb(243 239 231 / 0.9);
+  }
+
+  /*
+   * Legacy aliases. The pages that S2 has not redesigned yet, the museum
+   * components, the exhibit blocks and the admin (src/app/(payload)) still
+   * use these names. They point at the Strata / Studio values; S2 removes
+   * them with the last page that uses them.
+   */
+  :root {
+    --color-ink: var(--ink-950);
+    --color-paper: var(--paper-50);
+    --color-text-on-ink: var(--paper-100);
+    --color-muted: var(--stone-400);
+    --color-line: var(--ink-700);
+    --color-accent: var(--brass-400);
+    --color-print-paper: var(--print-paper);
+    --color-print-ink: var(--print-ink);
+    --color-axiis-surface: var(--axiis-bg);
+    --color-axiis-accent: var(--axiis-violet);
+    --radius-sm: var(--radius-1);
+    --radius-md: var(--radius-2);
+    --font-size-display: var(--text-4xl);
+    --font-size-section: var(--text-2xl);
+    --font-size-title: var(--text-xl);
+    --font-size-body: var(--text-base);
+    --font-size-small: var(--text-md);
+    --font-size-label: var(--text-xs);
+    --line-height-display: var(--leading-tight);
+    --line-height-heading: var(--leading-snug);
+    --line-height-body: var(--leading-body);
+    --letter-spacing-display: var(--tracking-display);
+    --letter-spacing-label: var(--tracking-mono);
+    --font-weight-regular: var(--weight-regular);
+    --font-weight-medium: var(--weight-medium);
+    --container-max: var(--container);
+    --rule-width: var(--hairline);
+    --duration-fast: var(--dur-micro-1);
+    --duration-base: var(--dur-micro-2);
   }
 
   @media (prefers-reduced-motion: reduce) {
