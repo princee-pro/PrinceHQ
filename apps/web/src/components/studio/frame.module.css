@@ -1,0 +1,422 @@
+/* The frame: SkipLink, SiteHeader, NavMenu, MobileMenu and BackToTop
+   (DESIGN.md §4, §5.2 "Header" and "Back to top", §6). */
+
+.skip {
+  position: fixed;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: var(--z-skip);
+  padding: var(--space-3) var(--space-4);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  border-radius: var(--radius-1);
+  transform: translateY(calc(-100% - var(--space-4)));
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Header: frosted with a hairline; transparent at the top of the page once
+   the enhancement layer runs (it then frosts it after 24 px of scroll). */
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  block-size: var(--header-height);
+  background: var(--frost);
+  border-block-end: var(--hairline) solid var(--line);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  view-transition-name: site-header;
+  transition:
+    background-color var(--dur-micro-3) var(--ease-standard),
+    border-color var(--dur-micro-3) var(--ease-standard);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header {
+    background: var(--bg);
+  }
+}
+
+:global(html[data-enhanced]) .header:not([data-scrolled]):not(:has(details[open])) {
+  background: transparent;
+  border-block-end-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  block-size: 100%;
+  inline-size: 100%;
+  max-inline-size: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--control-min);
+  margin-inline-end: auto;
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  text-decoration: none;
+}
+
+.mark {
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+}
+
+/* Desktop navigation: from 960 px. */
+.nav {
+  display: none;
+}
+
+@media (width >= 60rem) {
+  .nav {
+    display: block;
+  }
+}
+
+.navList {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.navLink,
+.summary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--radius-1);
+  transition: color var(--dur-micro-1) var(--ease-standard);
+}
+
+.navLink:hover,
+.summary:hover,
+.drop[open] > .summary {
+  color: var(--fg);
+}
+
+/* The current section: full colour and a brass hairline beneath. */
+.navLink[aria-current],
+.summary[data-current] {
+  color: var(--fg);
+}
+
+.navLink[aria-current]::after,
+.summary[data-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-3);
+  inset-block-end: var(--space-1);
+  block-size: var(--hairline);
+  background: var(--accent);
+}
+
+.summary {
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.chevron {
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  transition: transform var(--dur-micro-2) var(--ease-standard);
+}
+
+.drop[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.drop {
+  position: relative;
+}
+
+.dropdown {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  min-inline-size: 15rem;
+  padding: var(--space-2);
+  background: var(--bg-overlay);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-overlay);
+}
+
+.dropLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg);
+  font-size: var(--text-md);
+  text-decoration: none;
+  border-radius: var(--radius-1);
+  transition: background-color var(--dur-micro-1) var(--ease-standard);
+}
+
+.dropLink:hover {
+  background: var(--bg-raised);
+}
+
+.dropLink[aria-current] {
+  color: var(--accent);
+}
+
+/* Search and Contact, on the right. */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search,
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-1);
+  transition: border-color var(--dur-micro-1) var(--ease-standard);
+}
+
+.search:hover,
+.contact:hover {
+  border-color: var(--accent);
+}
+
+.search[aria-current],
+.contact[aria-current] {
+  border-color: var(--accent);
+}
+
+.icon {
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  flex: none;
+}
+
+.searchLabel {
+  display: none;
+}
+
+.kbd {
+  display: none;
+  padding: 0 var(--space-1);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+@media (width >= 60rem) {
+  .searchLabel {
+    display: inline;
+  }
+
+  /* The shortcut works only with the enhancement layer. */
+  :global(html[data-enhanced]) .kbd {
+    display: inline;
+  }
+}
+
+.contact {
+  display: none;
+}
+
+@media (width >= 60rem) {
+  .contact {
+    display: inline-flex;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile menu: below 960 px, a <details> disclosure with the whole map. */
+.mobile {
+  display: block;
+}
+
+@media (width >= 60rem) {
+  .mobile {
+    display: none;
+  }
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  list-style: none;
+  cursor: pointer;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+.menuButton::-webkit-details-marker {
+  display: none;
+}
+
+.mobile[open] > .menuButton {
+  border-color: var(--accent);
+}
+
+.mobilePanel {
+  position: fixed;
+  inset-block: var(--header-height) 0;
+  inset-inline: 0;
+  z-index: var(--z-overlay);
+  overflow-y: auto;
+  padding: var(--space-6) var(--gutter) var(--space-9);
+  background: var(--bg);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.mobileGroup + .mobileGroup {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.mobileTitle {
+  margin-block-end: var(--space-2);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+.mobileLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--fg);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-tight);
+  text-decoration: none;
+}
+
+.mobileLink[aria-current] {
+  color: var(--accent);
+}
+
+.mobileProfiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.mobileProfiles a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* The progress line: brass, along the header's lower edge, on long pages. */
+.progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--hairline));
+  block-size: calc(2 * var(--hairline));
+  background: var(--accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  opacity: 0;
+}
+
+.header[data-long] .progress {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   Back to top: an anchor to the skip target. The enhancement layer shows it
+   after one viewport of scroll; without it, the footer's link serves. */
+.backToTop {
+  position: fixed;
+  inset-block-end: var(--space-5);
+  inset-inline-end: var(--space-5);
+  z-index: var(--z-floating);
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-lg);
+  block-size: var(--control-lg);
+  color: var(--fg);
+  background: var(--bg-overlay);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-micro-3) var(--ease-standard),
+    visibility var(--dur-micro-3) var(--ease-standard),
+    border-color var(--dur-micro-1) var(--ease-standard);
+}
+
+.backToTop[data-visible] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.backToTop:hover {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .chevron,
+  .backToTop {
+    transition: none;
+  }
+}
+
+@media print {
+  .header,
+  .backToTop,
+  .skip {
+    display: none;
+  }
+}

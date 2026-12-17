@@ -8,7 +8,7 @@
     "build": "NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--no-deprecation next build",
     "start": "NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--no-deprecation next start",
     "lint": "eslint .",
-    "typecheck": "NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
+    "typecheck": "NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit && tsc --noEmit -p tsconfig.enhance.json",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:int": "vitest run --project integration",

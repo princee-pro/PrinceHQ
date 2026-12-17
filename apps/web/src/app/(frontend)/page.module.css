@@ -1,65 +1,11 @@
-.hero {
-  display: grid;
-  gap: var(--space-5);
-  padding-bottom: var(--space-9);
-}
+/* The homepage's own composition (S1 section 7). The bands are Studio
+   components; these are the only page-level rules. */
 
-.name {
-  font-size: var(--font-size-display);
-  line-height: var(--line-height-display);
-  letter-spacing: var(--letter-spacing-display);
-}
-
-.positioning {
-  max-width: var(--measure);
-  color: var(--color-muted);
-  font-size: var(--font-size-title);
-  line-height: var(--line-height-heading);
-}
-
-.now {
-  max-width: var(--measure);
-}
-
-.now em {
-  font-family: var(--font-serif-italic);
-  font-style: italic;
-}
-
-.label {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.openTo {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.openToTitle {
-  color: var(--color-accent);
-}
-
-.openToLine {
-  color: var(--color-text-on-ink);
-}
-
-.floorPlan {
+.showcases {
   display: grid;
   gap: var(--space-6);
-  padding-block: var(--space-8);
-  border-top: var(--rule-width) solid var(--color-line);
 }
 
-.floorPlanHeader {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.sectionTitle {
-  font-size: var(--font-size-section);
-  letter-spacing: var(--letter-spacing-display);
+.more {
+  margin-block-start: var(--space-6);
 }
