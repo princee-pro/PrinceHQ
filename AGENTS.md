@@ -65,6 +65,7 @@ Use these words exactly; `docs/governance/engineering-governance.md` defines eac
 | Security rules and threat model | `docs/security/security-baseline.md` |
 | Coding, testing and verification standards | `docs/engineering/standards.md` |
 | Design standard, binding for any frontend work (ADR-0015) | `docs/design/DESIGN.md`, `docs/design/design-loop.md` |
+| Design skill: read it before any frontend task (ADR-0016) | `.agents/skills/princehq-design/SKILL.md` |
 | GitHub workflow: branches, pull requests, CI, releases | `docs/engineering/github-workflow.md` |
 | Owner resources and content preparation | `docs/content/resource-pipeline.md` |
 | Machine setup and running locally | `docs/operations/environment.md` |
@@ -72,10 +73,10 @@ Use these words exactly; `docs/governance/engineering-governance.md` defines eac
 ## Finishing a task
 
 1. Write your report from `docs/governance/templates/task-report.md` to `docs/reports/<task-id>-report.md`.
-2. Update only the parts of `docs/status/project-status.md` that your task owns.
+2. Do not edit `docs/status/project-status.md`: only the architect edits it, so parallel branches cannot conflict. Put your status in your report.
 3. Commit on your task branch with a clear message.
-4. If your environment can reach GitHub (Claude Code), push the branch and open a draft pull request: `git push -u origin <branch>`, then `gh pr create --base main --fill --draft`. If it cannot (Codex), say so in your report; the owner's wave script pushes the branch.
-5. Stop. Do not start another task on your own.
+4. If your environment can reach GitHub (Claude Code), push after **every** commit, not only at the end. Open the draft pull request at your first push: `git push -u origin <branch>`, then `gh pr create --base main --fill --draft`. If it cannot (Codex), say so in your report; the owner runs the push script.
+5. End with exactly one line: `TASK COMPLETE: <task-id>`, or `TASK STOPPED: <task-id>: <reason>`. Then stop. Do not start another task on your own.
 
 ## Working conventions
 

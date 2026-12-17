@@ -1,8 +1,12 @@
-# GitHub Actions versions only. npm dependencies follow the project's own
-# cooling-period policy (pnpm-workspace.yaml) and are updated by task.
+# GitHub Actions versions only, grouped into one monthly pull request.
+# npm dependencies follow the project's own cooling-period policy
+# (pnpm-workspace.yaml) and are updated by task (ADR-0014).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
