@@ -21,33 +21,44 @@
 
 /* ---------------------------------------------------------------------------
    Header: frosted with a hairline; transparent at the top of the page once
-   the enhancement layer runs (it then frosts it after 24 px of scroll). */
+   the enhancement layer runs (it then frosts it after 24 px of scroll).
+   The frost lives on a pseudo-element, never on the header itself: an
+   element with a backdrop-filter becomes the containing block of its fixed
+   descendants, which shrank the mobile menu panel to the header's height
+   (S1-V finding 4). */
 .header {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-header);
   block-size: var(--header-height);
-  background: var(--frost);
   border-block-end: var(--hairline) solid var(--line);
+  view-transition-name: site-header;
+  transition: border-color var(--dur-micro-3) var(--ease-standard);
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--frost);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
-  view-transition-name: site-header;
-  transition:
-    background-color var(--dur-micro-3) var(--ease-standard),
-    border-color var(--dur-micro-3) var(--ease-standard);
+  transition: opacity var(--dur-micro-3) var(--ease-standard);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .header {
+  .header::before {
     background: var(--bg);
   }
 }
 
 :global(html[data-enhanced]) .header:not([data-scrolled]):not(:has(details[open])) {
-  background: transparent;
   border-block-end-color: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+}
+
+:global(html[data-enhanced]) .header:not([data-scrolled]):not(:has(details[open]))::before {
+  opacity: 0;
 }
 
 .bar {
@@ -65,6 +76,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  min-inline-size: 0;
   min-block-size: var(--control-min);
   margin-inline-end: auto;
   color: var(--fg);
@@ -74,8 +86,32 @@
 }
 
 .mark {
+  flex: none;
   inline-size: var(--space-5);
   block-size: var(--space-5);
+}
+
+/* DESIGN.md §3.3: the name never wraps. Below 420 px only the short name
+   shows; the full name stays in the document title and the footer. */
+.brandName,
+.brandShort {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.brandName {
+  display: none;
+}
+
+@media (width >= 26.25rem) {
+  .brandName {
+    display: inline;
+  }
+
+  .brandShort {
+    display: none;
+  }
 }
 
 /* Desktop navigation: from 960 px. */
@@ -200,8 +236,11 @@
 .search,
 .contact {
   display: inline-flex;
+  flex: none;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
+  min-inline-size: var(--control-min);
   min-block-size: var(--control-min);
   padding-inline: var(--space-3);
   color: var(--fg);
@@ -229,8 +268,16 @@
   flex: none;
 }
 
+/* Below 960 px the label is for assistive technology only (the same rules
+   as VisuallyHidden); the icon shows. */
 .searchLabel {
-  display: none;
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .kbd {
@@ -245,7 +292,12 @@
 
 @media (width >= 60rem) {
   .searchLabel {
-    display: inline;
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
   }
 
   /* The shortcut works only with the enhancement layer. */
@@ -299,12 +351,18 @@
   border-color: var(--accent);
 }
 
+/* The whole viewport below the header, scrolling within itself (S1-V
+   finding 4, DESIGN.md §3 anti-patterns). The header's frost is on a
+   pseudo-element, so the viewport is this panel's containing block. */
 .mobilePanel {
   position: fixed;
-  inset-block: var(--header-height) 0;
+  inset-block-start: var(--header-height);
   inset-inline: 0;
   z-index: var(--z-overlay);
+  block-size: calc(100vh - var(--header-height));
+  block-size: calc(100dvh - var(--header-height));
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-6) var(--gutter) var(--space-9);
   background: var(--bg);
   border-block-start: var(--hairline) solid var(--line);
@@ -405,8 +463,15 @@
   border-color: var(--accent);
 }
 
+/* The open mobile menu covers the page: nothing floats over its links. */
+:global(body:has(details[data-menu-modal][open])) .backToTop {
+  opacity: 0;
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .header,
+  .header::before,
   .chevron,
   .backToTop {
     transition: none;

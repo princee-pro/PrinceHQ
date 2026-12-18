@@ -166,7 +166,11 @@
   border-block-start: var(--hairline) solid var(--line);
 }
 
+/* The fallback is a primary control: a 44 px target (S1-V finding 6). */
 .foot a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
   margin-inline-start: auto;
   font-family: var(--font-sans);
   font-size: var(--text-sm);

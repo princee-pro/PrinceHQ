@@ -157,8 +157,11 @@ function menus() {
 }
 
 // ---------------------------------------------------------------------------
-// palette: the search dialog. The index loads on first open; if it fails,
-// the palette says so and its form and link still reach /ask.
+// palette: the search dialog. The index is fetched again on every open
+// (ADR-0008 R3), so a record withdrawn while the page stays open leaves the
+// results at the next open. One request at a time; the last results stay
+// visible while the next index loads. If a fetch fails, the old index is
+// dropped, the palette says so, and its form and link still reach /ask.
 
 /** @param {unknown} data @returns {Entry[]} */
 function readIndex(data) {
@@ -228,7 +231,7 @@ function palette() {
   let active = -1
 
   const load = () =>
-    (loading ??= fetch('/search-index.json', { headers: { accept: 'application/json' } })
+    (loading ??= fetch('/search-index.json', { cache: 'no-store', headers: { accept: 'application/json' } })
       .then((response) => {
         if (!response.ok) throw new Error(String(response.status))
         return response.json()
@@ -238,7 +241,11 @@ function palette() {
         failed = false
       })
       .catch(() => {
+        // Never keep showing an index that could no longer be checked.
+        index = null
         failed = true
+      })
+      .finally(() => {
         loading = null
       }))
 
@@ -328,13 +335,17 @@ function palette() {
     dialog.showModal()
     input.focus()
     render()
-    if (!index) void load().then(render)
+    void load().then(() => {
+      if (dialog.open) render()
+    })
   }
 
   const openers = find('[data-palette-open]', HTMLElement)
   for (const element of openers) {
     element.setAttribute('role', 'button')
     element.setAttribute('aria-haspopup', 'dialog')
+    // The shortcut exists only once this layer runs, so only now is it announced.
+    element.setAttribute('aria-keyshortcuts', 'Control+K Meta+K')
   }
   const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
   for (const hint of find('[data-shortcut]', HTMLElement)) hint.textContent = shortcut
@@ -394,6 +405,7 @@ function palette() {
       for (const element of openers) {
         element.removeAttribute('role')
         element.removeAttribute('aria-haspopup')
+        element.removeAttribute('aria-keyshortcuts')
       }
     },
   ])

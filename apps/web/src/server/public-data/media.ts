@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { readFile } from 'node:fs/promises'
+import { lstat, readFile, realpath } from 'node:fs/promises'
 import path from 'node:path'
 
 import { isMediaVariant, MEDIA_STATIC_DIR, type MediaVariant, SERVABLE_TYPES } from '@/content/media'
@@ -17,7 +17,8 @@ import { ANONYMOUS, ELIGIBILITY_FIELDS, payloadClient, text } from './values'
 // The media item itself must be public too. Everything else, including an
 // unknown ID, reads as null, so the route answers the same 404 for "does
 // not exist" and "not allowed". The file is found from the database record,
-// never from a path in the URL, and must resolve inside the media folder.
+// never from a path in the URL, and must lie inside the media folder on the
+// real filesystem, not through a link.
 
 export type PublicMediaFile = { body: Uint8Array; contentType: string }
 
@@ -80,6 +81,27 @@ export function resolveInsideMediaDir(filename: string, root = path.resolve(MEDI
   return resolved.startsWith(root + path.sep) ? resolved : null
 }
 
+/**
+ * The bytes of a stored file, only when it is physically inside the media
+ * folder (S1-V finding 2): the name must pass the lexical check above, the
+ * file must be a regular file and not a symbolic link or junction (lstat),
+ * and its real path must lie inside the real path of the folder (realpath).
+ * Every refusal and every error is null.
+ */
+export async function readContainedFile(filename: string, root = path.resolve(MEDIA_STATIC_DIR)): Promise<Uint8Array | null> {
+  const resolved = resolveInsideMediaDir(filename, root)
+  if (!resolved) return null
+  try {
+    const stats = await lstat(resolved)
+    if (stats.isSymbolicLink() || !stats.isFile()) return null
+    const [realRoot, realFile] = await Promise.all([realpath(root), realpath(resolved)])
+    if (!realFile.startsWith(realRoot + path.sep)) return null
+    return new Uint8Array(await readFile(realFile))
+  } catch {
+    return null
+  }
+}
+
 /** The bytes and type of one variant of a publicly referenced image, or null. */
 export async function readPublicMediaFile(idParam: string, variantParam: string): Promise<PublicMediaFile | null> {
   if (!ID_PATTERN.test(idParam) || !isMediaVariant(variantParam)) return null
@@ -89,11 +111,6 @@ export async function readPublicMediaFile(idParam: string, variantParam: string)
   if (!media) return null
   const file = variantFile(media, variantParam)
   if (!file || !SERVABLE_TYPES.has(file.mimeType)) return null
-  const resolved = resolveInsideMediaDir(file.filename)
-  if (!resolved) return null
-  try {
-    return { body: new Uint8Array(await readFile(resolved)), contentType: file.mimeType }
-  } catch {
-    return null
-  }
+  const body = await readContainedFile(file.filename)
+  return body ? { body, contentType: file.mimeType } : null
 }

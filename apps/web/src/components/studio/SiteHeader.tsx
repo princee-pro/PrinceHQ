@@ -14,6 +14,9 @@ import {
 import styles from './frame.module.css'
 import { ArrowUpIcon, ChevronIcon, MenuIcon, SearchIcon } from './icons'
 
+/** The header's name below 420 px (DESIGN.md §3.3); the full name stays in the title and the footer. */
+export const SHORT_SITE_NAME = 'PrinceHQ'
+
 /** Where the visitor is: the site section, and the path of the section's index page. */
 export type CurrentPlace = { section: NavSection | null; path: string | null }
 
@@ -167,21 +170,24 @@ export function SiteHeader({ siteName, place, profiles }: { siteName: string; pl
           {/* The PrinceHQ mark (P2-03); the name beside it is the accessible label. */}
           {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG from public/, no optimisation needed */}
           <img className={styles.mark} src="/favicon.svg" alt="" width={24} height={24} />
-          <span>{siteName}</span>
+          {/* DESIGN.md §3.3: the name never wraps; below 420 px only the short name shows. */}
+          <span className={styles.brandName}>{siteName}</span>
+          <span className={styles.brandShort}>{SHORT_SITE_NAME}</span>
         </Link>
         <NavMenu place={place} />
         <div className={styles.tools}>
+          {/* The visible label is the accessible name (WCAG 2.5.3): the shortcut hint
+              is aria-hidden, and the enhancement layer, which makes the shortcut work,
+              announces it with aria-keyshortcuts. Below 960 px the label is for
+              assistive technology only and the icon shows. */}
           <Link
             className={styles.search}
             href={SEARCH_HREF}
             data-palette-open=""
             aria-current={place.section === 'search' ? 'true' : undefined}
-            aria-label="Search"
           >
             <SearchIcon className={styles.icon} />
-            <span className={styles.searchLabel} aria-hidden="true">
-              Search
-            </span>
+            <span className={styles.searchLabel}>Search</span>
             <kbd className={styles.kbd} data-shortcut="" aria-hidden="true">
               Ctrl K
             </kbd>
