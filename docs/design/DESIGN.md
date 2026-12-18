@@ -128,6 +128,40 @@ The scale is fluid with `clamp()`, in steps from `--text-xs` to `--text-display`
   - FXIL gets a research-pipeline visual: stages, data provenance, validation. **Never a rising curve, an equity line or anything that reads as returns**, unless the owner publishes real, sourced results.
 - **Owned words only.** The hero says who Prince is, in his own approved positioning line. No generic slogans ("Systems built with purpose", "Three disciplines. One direction.").
 
+### 3.1 Flagship showcases on the homepage (added after S1-V)
+- **Copy first.** The panel's copy comes first and sits at the top of its column, in this order:
+  - number and metadata;
+  - title;
+  - summary;
+  - two or three facts from the record (role, status, main stack);
+  - the action.
+
+  On desktop, the title and the action are visible together without scrolling inside the panel.
+- **A preview, not the exhibit.** The visual is a **compact preview** made for the homepage: a simplified, fixed-proportion drawing of the project's real structure, at most 560 px high on desktop. It carries no heading of its own and is labelled "Illustration". The full exhibit lives only on the project page.
+  - AXIIS: its real layers as stacked bands, with two or three named modules per band and the approval gate marked.
+  - FXIL: its research stages as one rail with each stage's status, with no charts.
+- **No scrolling inside a panel.** Nothing inside a homepage panel scrolls horizontally, at any width.
+- **Mobile:** copy, then action, then preview, at full width.
+
+### 3.2 Surface sequence on the homepage
+- **Dark runs.** No more than two consecutive dark sections; the hero and its focus strip count as one. The paper surface must appear by the third section.
+- **Default order:**
+
+  | # | Section | Surface |
+  | --- | --- | --- |
+  | 1 | Hero with focus strip | Dark |
+  | 2 | Flagships | Dark, identity panels |
+  | 3 | PrinceHQ feature | Paper |
+  | 4 | Capabilities | Paper |
+  | 5 | Record and credentials | Dark |
+  | 6 | Contact | Paper |
+  | 7 | Footer | Dark |
+
+### 3.3 The header's name
+- The site name never wraps.
+- Below 420 px wide, the header shows the short mark and name only.
+- The full site name stays in the document title and the footer.
+
 ### Anti-patterns (each one fails review)
 - A grid of identical cards as a page's main structure.
 - Pills or badges on everything.
@@ -141,6 +175,8 @@ The scale is fluid with `clamp()`, in steps from `--text-xs` to `--text-display`
 - Lorem ipsum, or controls that do nothing.
 - Links to `#`.
 - Visual imitation of any real brand's assets.
+- A full exhibit, or any horizontally scrolling region, inside a homepage panel.
+- A mobile menu panel that does not show every destination, or scroll within the full viewport height.
 
 ## 4. Components
 
@@ -246,9 +282,12 @@ All of these are typed fields or allowed variants. Nothing injects arbitrary CSS
 - **Gates:** typecheck, lint, unit tests, build, the smoke test, and the axe checks, with their real output.
 - **Realistic content:** a long title, a record with no image, one item, many items.
 - **Review loop:** `docs/design/design-loop.md`. A critical failure blocks acceptance.
+- **Where the evidence goes:** screenshots in `docs/assets/screenshots/<task-id>/`; browser and accessibility tests in `apps/web/tests/browser/` (ADR-0016). The full evidence list is in `.agents/skills/princehq-design/references/evidence.md`.
+- **References:** `docs/design/research/reference-library.md`, for principles, never assets.
 
 ## 11. Changes to this standard
 
 | Date | Change | By |
 | --- | --- | --- |
 | 2026-12-15 | First version, from the owner's Strata / Studio directive | Lead architect |
+| 2026-12-17 | §3.1 showcases, §3.2 surface sequence, §3.3 header name, evidence location and references (after S1-V and D0) | Lead architect |
