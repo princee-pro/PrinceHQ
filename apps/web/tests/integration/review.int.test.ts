@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto'
 
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { listReviewQueue, publishFromQueue } from '@/admin/review'
 
-import { quiet, startTestPayload, stopTestPayload } from './helpers'
+import { anonymousRest, quiet, startTestPayload, stopTestPayload } from './helpers'
 
 // P2-03 section 1.4: the review queue's publish action. It authenticates the
 // request headers itself, acts only on items in the user's queue, and runs
@@ -104,18 +104,20 @@ describe('publishFromQueue', () => {
     expect(await payload.findByID({ collection: 'users', id: userId, overrideAccess: true })).toBeTruthy()
   })
 
-  it('"Publish" changes only the selected record and keeps its visibility', async () => {
+  it('"Publish" first publishes only the selected private draft and keeps it private', async () => {
     const outcome = await publishFromQueue(payload, { headers, keys: [key('projects', ids.draftA)], mode: 'publish' })
     expect(outcome).toEqual({ ok: true, succeeded: [{ key: key('projects', ids.draftA), title: 'Draft A' }], failed: [] })
     expect(await latest('projects', ids.draftA)).toMatchObject({ _status: 'published', visibility: 'private' })
+    expect(await payload.findByID({ collection: 'projects', id: ids.draftA, draft: false, overrideAccess: true })).toMatchObject({ _status: 'published', visibility: 'private' })
     expect(await latest('projects', ids.draftB)).toMatchObject({ _status: 'draft', visibility: 'private' })
     expect(await latest('notes', ids.draftNote)).toMatchObject({ _status: 'draft' })
   })
 
-  it('"Publish as public" sets visibility public, then publishes', async () => {
+  it('"Publish as public" publishes a private draft as public', async () => {
     const outcome = await publishFromQueue(payload, { headers, keys: [key('projects', ids.draftB)], mode: 'publish-public' })
     expect(outcome).toMatchObject({ ok: true, failed: [] })
     expect(await latest('projects', ids.draftB)).toMatchObject({ _status: 'published', visibility: 'public' })
+    expect(await payload.findByID({ collection: 'projects', id: ids.draftB, draft: false, overrideAccess: true })).toMatchObject({ _status: 'published', visibility: 'public' })
     expect(await latest('notes', ids.draftNote)).toMatchObject({ _status: 'draft' })
   })
 
@@ -125,6 +127,51 @@ describe('publishFromQueue', () => {
     expect(outcome).toMatchObject({ ok: true, failed: [] })
     const live = await payload.findByID({ collection: 'projects', id: ids.publishedP, draft: false, overrideAccess: true })
     expect(live).toMatchObject({ title: 'Published P (revised)', _status: 'published', visibility: 'private' })
+  })
+
+  it.each([
+    { liveVisibility: 'private', draftVisibility: 'public', anonymousStatus: 404 },
+    { liveVisibility: 'public', draftVisibility: 'private', anonymousStatus: 200 },
+  ] as const)('plain Publish keeps $liveVisibility live visibility with a $draftVisibility draft', async ({ liveVisibility, draftVisibility, anonymousStatus }) => {
+    const title = `Divergent ${liveVisibility}`
+    const { id } = await payload.create({ collection: 'projects', data: { ...project(title), visibility: liveVisibility, _status: 'published' }, ...quiet })
+    await payload.update({ collection: 'projects', id, draft: true, data: { title: `${title} revised`, visibility: draftVisibility }, ...quiet })
+    expect(await latest('projects', id)).toMatchObject({ _status: 'draft', visibility: draftVisibility })
+    expect(await payload.findByID({ collection: 'projects', id, draft: false, overrideAccess: true })).toMatchObject({ _status: 'published', visibility: liveVisibility })
+
+    const outcome = await publishFromQueue(payload, { headers, keys: [key('projects', id)], mode: 'publish' })
+    expect(outcome).toEqual({ ok: true, succeeded: [{ key: key('projects', id), title: `${title} revised` }], failed: [] })
+    expect(await payload.findByID({ collection: 'projects', id, draft: false, overrideAccess: true })).toMatchObject({ title: `${title} revised`, _status: 'published', visibility: liveVisibility })
+    const anonymous = await anonymousRest(`/projects/${id}?depth=0`)
+    expect(anonymous.status).toBe(anonymousStatus)
+    if (liveVisibility === 'private') expect(JSON.stringify(anonymous.body)).not.toContain(title)
+  })
+
+  it('refuses an item when its live version cannot be read and continues the batch', async () => {
+    const { id } = await payload.create({ collection: 'projects', data: { ...project('Unreadable Live'), visibility: 'private', _status: 'published' }, ...quiet })
+    await payload.update({ collection: 'projects', id, draft: true, data: { visibility: 'public' }, ...quiet })
+    const other = await payload.create({ collection: 'projects', draft: true, data: { ...project('Other Draft'), visibility: 'private' }, ...quiet })
+    const findByID = payload.findByID.bind(payload)
+    const read = vi.spyOn(payload, 'findByID').mockImplementation(async (options) => {
+      if (options.collection === 'projects' && options.id === id && options.draft === false) {
+        throw new Error('Synthetic live read failure')
+      }
+      return findByID(options)
+    })
+    try {
+      const outcome = await publishFromQueue(payload, { headers, keys: [key('projects', id), key('projects', other.id)], mode: 'publish' })
+      expect(outcome).toEqual({
+        ok: true,
+        succeeded: [{ key: key('projects', other.id), title: 'Other Draft' }],
+        failed: [{ key: key('projects', id), title: 'Unreadable Live', reason: 'live-visibility-unavailable' }],
+      })
+      expect(read).toHaveBeenCalledWith(expect.objectContaining({ collection: 'projects', id, draft: false, overrideAccess: false, user: expect.objectContaining({ id: userId }) }))
+    } finally {
+      read.mockRestore()
+    }
+    expect(await latest('projects', id)).toMatchObject({ _status: 'draft', visibility: 'public' })
+    expect(await payload.findByID({ collection: 'projects', id, draft: false, overrideAccess: true })).toMatchObject({ _status: 'published', visibility: 'private' })
+    expect(await payload.findByID({ collection: 'projects', id: other.id, draft: false, overrideAccess: true })).toMatchObject({ _status: 'published', visibility: 'private' })
   })
 
   it('a global publishes with "Publish", without a visibility field, and refuses "Publish as public"', async () => {
