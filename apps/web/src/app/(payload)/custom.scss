@@ -64,12 +64,12 @@ a {
 }
 
 // ---------------------------------------------------------------------------
-// Navigation: Museum first (section 1.2). Payload orders groups by the first
-// collection or global in each, and globals come after collections, so the
-// Museum group (globals only) would be last. The groups are direct children
-// of the flex column .nav__wrap.
+// Navigation: the site's globals first (section 1.2). Payload orders groups
+// by the first collection or global in each, and globals come after
+// collections, so the Site group (globals only) would be last. The groups are
+// direct children of the flex column .nav__wrap. (S1: labelled "Site".)
 
-#nav-group-Museum {
+#nav-group-Site {
   order: -1;
 }
 

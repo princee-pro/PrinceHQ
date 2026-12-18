@@ -1,0 +1,173 @@
+import { getPayload } from 'payload'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { DEFAULT_HOME, getHome } from '@/server/public-data/globals'
+
+// S1 section 8 (S1-V finding 3): the `home` public read. The anonymous read
+// asks for published fields only, and getHome() rebuilds its output from
+// them: private and unknown fields never pass, the portrait appears only
+// while it is shown and public, and storage file names never leave.
+
+vi.mock('@payload-config', () => ({ default: {} }))
+vi.mock('payload', () => ({ getPayload: vi.fn() }))
+
+const FILENAME = 'STORAGE-FILENAME-MARKER.png'
+const findGlobal = vi.fn()
+
+const publicImage = {
+  id: 9,
+  alt: 'Synthetic abstract texture',
+  visibility: 'public',
+  mimeType: 'image/png',
+  filename: FILENAME,
+  url: `/api/media/file/${FILENAME}`,
+  width: 2400,
+  height: 1600,
+  sizes: {
+    'hero-390': { width: 390, height: 260, filename: `hero-390-${FILENAME}` },
+    'hero-1440': { width: 1440, height: 960, filename: `hero-1440-${FILENAME}` },
+  },
+}
+
+const published = {
+  _status: 'published',
+  positioning: 'Synthetic positioning line',
+  description: 'Synthetic description',
+  primaryAction: { label: 'See the work', target: 'work' },
+  secondaryAction: { label: 'Off the list', target: 'https://example.invalid' },
+  portrait: publicImage,
+  showPortrait: true,
+  portraitFocusX: 33,
+  portraitFocusY: 101,
+  scrim: 'soft',
+  focusItems: [
+    { label: 'Building', line: 'A synthetic line', target: 'work' },
+    { label: 'Reading', line: null, target: 'nowhere' },
+    { label: '', line: 'No label, so dropped', target: 'work' },
+  ],
+  featuredProjects: [
+    { id: 1, slug: 'public-one', title: 'Public one', _status: 'published', visibility: 'public', internalNotes: 'NOTE-MARKER' },
+    { id: 2, slug: 'draft-two', title: 'Draft two', _status: 'draft', visibility: 'public' },
+    { id: 3, slug: 'private-three', title: 'Private three', _status: 'published', visibility: 'private' },
+    4,
+  ],
+  sections: [
+    { section: 'hero', visible: true },
+    { section: 'capabilities', visible: false },
+    { section: 'flagships', visible: true },
+    { section: 'hero', visible: true },
+    { section: 'unknown', visible: true },
+  ],
+  motionLevel: 'calm',
+  effects: { magnetic: true, reveal: true, tilt: true },
+  internalNotes: 'HOME-PRIVATE-MARKER',
+}
+
+beforeEach(() => {
+  findGlobal.mockReset()
+  vi.mocked(getPayload).mockResolvedValue({ findGlobal } as unknown as Awaited<ReturnType<typeof getPayload>>)
+})
+
+describe('getHome()', () => {
+  it('reads the published global anonymously, with an explicit field list', async () => {
+    findGlobal.mockResolvedValue(published)
+    await getHome()
+    const options = findGlobal.mock.calls[0]?.[0]
+    expect(options).toMatchObject({ slug: 'home', overrideAccess: false, draft: false })
+    expect(options).not.toHaveProperty('user')
+    expect(Object.keys(options.select).sort()).toEqual(
+      [
+        '_status',
+        'description',
+        'effects',
+        'featuredProjects',
+        'focusItems',
+        'motionLevel',
+        'portrait',
+        'portraitFocusX',
+        'portraitFocusY',
+        'positioning',
+        'primaryAction',
+        'scrim',
+        'secondaryAction',
+        'sections',
+        'showPortrait',
+      ].sort(),
+    )
+    expect(options.populate.media).not.toHaveProperty('filename')
+    expect(options.populate.media).not.toHaveProperty('url')
+  })
+
+  it('returns the defaults while nothing is published', async () => {
+    findGlobal.mockResolvedValue({ ...published, _status: 'draft' })
+    expect(await getHome()).toEqual(DEFAULT_HOME)
+  })
+
+  it('rebuilds the output: no private field, no storage file name, no Payload URL', async () => {
+    findGlobal.mockResolvedValue(published)
+    const home = await getHome()
+    const serialized = JSON.stringify(home)
+    expect(Object.keys(home).sort()).toEqual(
+      ['description', 'featuredProjects', 'focusItems', 'motion', 'portrait', 'positioning', 'primaryAction', 'secondaryAction', 'sections'].sort(),
+    )
+    for (const marker of ['HOME-PRIVATE-MARKER', 'NOTE-MARKER', 'STORAGE-FILENAME-MARKER', '/api/']) {
+      expect(serialized).not.toContain(marker)
+    }
+  })
+
+  it('returns the portrait only through the media route, with clamped focal points', async () => {
+    findGlobal.mockResolvedValue(published)
+    const { portrait } = await getHome()
+    expect(portrait).toEqual({
+      alt: 'Synthetic abstract texture',
+      width: 1440,
+      height: 960,
+      focusX: 35,
+      focusY: 100,
+      scrim: 'soft',
+      sources: [
+        { variant: 'hero-390', url: '/media/9/hero-390', width: 390, height: 260 },
+        { variant: 'hero-1440', url: '/media/9/hero-1440', width: 1440, height: 960 },
+      ],
+    })
+  })
+
+  it('leaves the portrait out while it is hidden, private or unpopulated', async () => {
+    for (const doc of [
+      { ...published, showPortrait: false },
+      { ...published, portrait: { ...publicImage, visibility: 'private' } },
+      { ...published, portrait: 9 },
+    ]) {
+      findGlobal.mockResolvedValue(doc)
+      expect((await getHome()).portrait).toBeNull()
+    }
+  })
+
+  it('keeps only eligible featured projects, as slug and title, in order', async () => {
+    findGlobal.mockResolvedValue(published)
+    expect((await getHome()).featuredProjects).toEqual([{ slug: 'public-one', title: 'Public one' }])
+  })
+
+  it('turns targets into paths only through the fixed list', async () => {
+    findGlobal.mockResolvedValue(published)
+    const home = await getHome()
+    expect(home.primaryAction).toEqual({ label: 'See the work', href: '/work' })
+    expect(home.secondaryAction).toBeNull()
+    expect(home.focusItems).toEqual([
+      { label: 'Building', line: 'A synthetic line', href: '/work' },
+      { label: 'Reading', line: null, href: null },
+    ])
+  })
+
+  it('keeps the visible, known sections once each, in the owner’s order', async () => {
+    findGlobal.mockResolvedValue(published)
+    expect((await getHome()).sections).toEqual(['hero', 'flagships'])
+  })
+
+  it('limits the effects to the motion level', async () => {
+    findGlobal.mockResolvedValue(published)
+    expect((await getHome()).motion).toEqual({ level: 'calm', effects: ['reveal'] })
+    findGlobal.mockResolvedValue({ ...published, motionLevel: 'off' })
+    expect((await getHome()).motion).toEqual({ level: 'off', effects: [] })
+  })
+})

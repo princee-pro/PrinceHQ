@@ -19,6 +19,7 @@ import { Skills } from './collections/Skills'
 import { Users } from './collections/Users'
 import { About } from './globals/About'
 import { Contact } from './globals/Contact'
+import { Home } from './globals/Home'
 import { Profile } from './globals/Profile'
 import { Profiles } from './globals/Profiles'
 import { SiteSettings } from './globals/SiteSettings'
@@ -84,7 +85,7 @@ export default buildConfig({
     Media,
     Users,
   ],
-  globals: [SiteSettings, Profile, About, Wings, Contact, Profiles],
+  globals: [SiteSettings, Home, Profile, About, Wings, Contact, Profiles],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures.filter((feature) => !EXCLUDED_FEATURES.has(feature.key)),

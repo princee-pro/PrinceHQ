@@ -28,6 +28,12 @@
   border: var(--rule-width) solid var(--color-line);
 }
 
+/* A keyboard stop for panning the diagram (S1-V finding 5). */
+.scroll:focus-visible {
+  outline: var(--focus-width) solid var(--color-axiis-accent);
+  outline-offset: var(--focus-offset);
+}
+
 .diagram {
   display: block;
   inline-size: 100%;

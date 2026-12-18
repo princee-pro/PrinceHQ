@@ -107,6 +107,7 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'site-settings': SiteSetting;
+    home: Home;
     profile: Profile;
     about: About;
     wings: Wing;
@@ -115,6 +116,7 @@ export interface Config {
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    home: HomeSelect<false> | HomeSelect<true>;
     profile: ProfileSelect<false> | ProfileSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
     wings: WingsSelect<false> | WingsSelect<true>;
@@ -462,6 +464,40 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    'hero-390'?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    'hero-768'?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    'hero-1440'?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    'hero-1920'?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * Skills and tools. Feeds "Skills and tools" on /about, the CV and the stack lines of exhibits.
@@ -2039,6 +2075,50 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        'hero-390'?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        'hero-768'?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        'hero-1440'?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        'hero-1920'?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2121,6 +2201,142 @@ export interface SiteSetting {
    */
   description?: string | null;
   footerNote?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The homepage: hero text and actions, the portrait, the focus strip, the flagships, the order of the sections and the motion. Feeds / and the motion of every page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  /**
+   * The line under the name. When empty, the Profile's positioning line is used.
+   */
+  positioning?: string | null;
+  /**
+   * One or two short, direct sentences.
+   */
+  description?: string | null;
+  primaryAction?: {
+    label?: string | null;
+    target?:
+      | (
+          | 'work'
+          | 'collections'
+          | 'laboratory'
+          | 'writing'
+          | 'record'
+          | 'record-experience'
+          | 'record-education'
+          | 'archive'
+          | 'cv'
+          | 'about'
+          | 'correspondence'
+          | 'ask'
+          | 'colophon'
+        )
+      | null;
+  };
+  secondaryAction?: {
+    label?: string | null;
+    target?:
+      | (
+          | 'work'
+          | 'collections'
+          | 'laboratory'
+          | 'writing'
+          | 'record'
+          | 'record-experience'
+          | 'record-education'
+          | 'archive'
+          | 'cv'
+          | 'about'
+          | 'correspondence'
+          | 'ask'
+          | 'colophon'
+        )
+      | null;
+  };
+  /**
+   * The full-bleed background of the hero. Shown only when "Show the portrait" is on and the image is public.
+   */
+  portrait?: (number | null) | Media;
+  /**
+   * 0 is the left edge, 100 the right.
+   */
+  portraitFocusX?: number | null;
+  /**
+   * 0 is the top, 100 the bottom.
+   */
+  portraitFocusY?: number | null;
+  showPortrait?: boolean | null;
+  /**
+   * How strongly the portrait is darkened behind the text. Every option keeps the text readable.
+   */
+  scrim?: ('soft' | 'standard' | 'strong') | null;
+  /**
+   * The strip under the hero. When empty, it is hidden.
+   */
+  focusItems?:
+    | {
+        label: string;
+        /**
+         * One short line.
+         */
+        line?: string | null;
+        target?:
+          | (
+              | 'work'
+              | 'collections'
+              | 'laboratory'
+              | 'writing'
+              | 'record'
+              | 'record-experience'
+              | 'record-education'
+              | 'archive'
+              | 'cv'
+              | 'about'
+              | 'correspondence'
+              | 'ask'
+              | 'colophon'
+            )
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * In this order. A project showing a PrinceHQ exhibit becomes the featured entry; the others become showcases. When empty, the flagship-tier projects are used.
+   */
+  featuredProjects?: (number | Project)[] | null;
+  /**
+   * The page's order. A section that is not listed, or not visible, is not shown. When empty, every section is shown in the default order.
+   */
+  sections?:
+    | {
+        section: 'hero' | 'focus' | 'flagships' | 'feature' | 'capabilities' | 'record' | 'credentials' | 'contact';
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * For every page. A visitor who asks their system for reduced motion always gets none.
+   */
+  motionLevel?: ('full' | 'calm' | 'off') | null;
+  /**
+   * Each effect can be switched off. Calm turns off everything but the reveals.
+   */
+  effects?: {
+    magnetic?: boolean | null;
+    spotlight?: boolean | null;
+    tilt?: boolean | null;
+    cursor?: boolean | null;
+    drift?: boolean | null;
+    reveal?: boolean | null;
+  };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2599,6 +2815,62 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   ownerName?: T;
   description?: T;
   footerNote?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  positioning?: T;
+  description?: T;
+  primaryAction?:
+    | T
+    | {
+        label?: T;
+        target?: T;
+      };
+  secondaryAction?:
+    | T
+    | {
+        label?: T;
+        target?: T;
+      };
+  portrait?: T;
+  portraitFocusX?: T;
+  portraitFocusY?: T;
+  showPortrait?: T;
+  scrim?: T;
+  focusItems?:
+    | T
+    | {
+        label?: T;
+        line?: T;
+        target?: T;
+        id?: T;
+      };
+  featuredProjects?: T;
+  sections?:
+    | T
+    | {
+        section?: T;
+        visible?: T;
+        id?: T;
+      };
+  motionLevel?: T;
+  effects?:
+    | T
+    | {
+        magnetic?: T;
+        spotlight?: T;
+        tilt?: T;
+        cursor?: T;
+        drift?: T;
+        reveal?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

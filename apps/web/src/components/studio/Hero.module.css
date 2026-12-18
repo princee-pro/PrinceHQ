@@ -1,0 +1,320 @@
+/* Hero (DESIGN.md §5.2 "Hero entrance", §7 "Hero portrait", S1 section 7).
+   On dark. With the portrait: full-bleed, desaturated, at low visibility,
+   under a scrim whose worst case keeps every text colour readable
+   (tests/unit/contrast.test.ts). Without it: a typographic hero. */
+
+.hero {
+  --spot-colour: var(--brass-400);
+
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-block-size: 92svh;
+  margin-block-start: calc(-1 * var(--header-height));
+  padding-block: calc(var(--header-height) + var(--space-9)) var(--space-9);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@media (width >= 60rem) {
+  .hero {
+    min-block-size: 100svh;
+    padding-block-end: var(--space-10);
+  }
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.portrait {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--fx, 50%) var(--fy, 50%);
+  filter: grayscale(1) brightness(var(--portrait-brightness));
+  opacity: var(--portrait-opacity);
+}
+
+/* The scrim: a uniform layer at the chosen strength (the contrast test's
+   worst case), plus a gradient that only darkens further toward the text. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.scrim::before,
+.scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.scrim::before {
+  background: var(--ink-950);
+  opacity: var(--scrim-strong);
+}
+
+.scrim[data-scrim='soft']::before {
+  opacity: var(--scrim-soft);
+}
+
+.scrim[data-scrim='standard']::before {
+  opacity: var(--scrim-standard);
+}
+
+.scrim::after {
+  background:
+    linear-gradient(to top, var(--ink-950), transparent 55%),
+    linear-gradient(to right, var(--ink-950), transparent 70%);
+  opacity: 0.7;
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-5);
+  inline-size: 100%;
+  max-inline-size: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.name {
+  max-inline-size: 12ch;
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+/* The surname: the hero's one expressive accent (DESIGN.md §2.5). */
+.surname {
+  font-family: var(--font-serif-italic);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+
+.positioning {
+  max-inline-size: 32ch;
+  margin-block-start: var(--space-3);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.description {
+  max-inline-size: var(--measure-narrow);
+  color: var(--fg-muted);
+  font-size: var(--text-lg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+
+/* The entrance: once, about 650 ms, never with reduced motion or "off". */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion='off'])) .enter {
+    animation: hero-in var(--dur-reveal-3) var(--ease-emphasized) both;
+  }
+
+  :global(html:not([data-motion='off'])) .enter + .enter {
+    animation-delay: var(--stagger);
+  }
+
+  :global(html:not([data-motion='off'])) .enter + .enter + .enter {
+    animation-delay: calc(2 * var(--stagger));
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-rise));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The focal point, in steps of 5 % (an inline style would break the CSP). */
+.portrait[data-fx='0'] {
+  --fx: 0%;
+}
+
+.portrait[data-fx='5'] {
+  --fx: 5%;
+}
+
+.portrait[data-fx='10'] {
+  --fx: 10%;
+}
+
+.portrait[data-fx='15'] {
+  --fx: 15%;
+}
+
+.portrait[data-fx='20'] {
+  --fx: 20%;
+}
+
+.portrait[data-fx='25'] {
+  --fx: 25%;
+}
+
+.portrait[data-fx='30'] {
+  --fx: 30%;
+}
+
+.portrait[data-fx='35'] {
+  --fx: 35%;
+}
+
+.portrait[data-fx='40'] {
+  --fx: 40%;
+}
+
+.portrait[data-fx='45'] {
+  --fx: 45%;
+}
+
+.portrait[data-fx='50'] {
+  --fx: 50%;
+}
+
+.portrait[data-fx='55'] {
+  --fx: 55%;
+}
+
+.portrait[data-fx='60'] {
+  --fx: 60%;
+}
+
+.portrait[data-fx='65'] {
+  --fx: 65%;
+}
+
+.portrait[data-fx='70'] {
+  --fx: 70%;
+}
+
+.portrait[data-fx='75'] {
+  --fx: 75%;
+}
+
+.portrait[data-fx='80'] {
+  --fx: 80%;
+}
+
+.portrait[data-fx='85'] {
+  --fx: 85%;
+}
+
+.portrait[data-fx='90'] {
+  --fx: 90%;
+}
+
+.portrait[data-fx='95'] {
+  --fx: 95%;
+}
+
+.portrait[data-fx='100'] {
+  --fx: 100%;
+}
+
+.portrait[data-fy='0'] {
+  --fy: 0%;
+}
+
+.portrait[data-fy='5'] {
+  --fy: 5%;
+}
+
+.portrait[data-fy='10'] {
+  --fy: 10%;
+}
+
+.portrait[data-fy='15'] {
+  --fy: 15%;
+}
+
+.portrait[data-fy='20'] {
+  --fy: 20%;
+}
+
+.portrait[data-fy='25'] {
+  --fy: 25%;
+}
+
+.portrait[data-fy='30'] {
+  --fy: 30%;
+}
+
+.portrait[data-fy='35'] {
+  --fy: 35%;
+}
+
+.portrait[data-fy='40'] {
+  --fy: 40%;
+}
+
+.portrait[data-fy='45'] {
+  --fy: 45%;
+}
+
+.portrait[data-fy='50'] {
+  --fy: 50%;
+}
+
+.portrait[data-fy='55'] {
+  --fy: 55%;
+}
+
+.portrait[data-fy='60'] {
+  --fy: 60%;
+}
+
+.portrait[data-fy='65'] {
+  --fy: 65%;
+}
+
+.portrait[data-fy='70'] {
+  --fy: 70%;
+}
+
+.portrait[data-fy='75'] {
+  --fy: 75%;
+}
+
+.portrait[data-fy='80'] {
+  --fy: 80%;
+}
+
+.portrait[data-fy='85'] {
+  --fy: 85%;
+}
+
+.portrait[data-fy='90'] {
+  --fy: 90%;
+}
+
+.portrait[data-fy='95'] {
+  --fy: 95%;
+}
+
+.portrait[data-fy='100'] {
+  --fy: 100%;
+}

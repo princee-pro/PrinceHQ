@@ -22,7 +22,10 @@ export function AxiisArchitecture({ headingLevel }: ExhibitProps = {}) {
         <Title id={heading}>{architecture.title}</Title>
         <p id={caption}>{architecture.caption}</p>
       </figcaption>
-      <div className={styles.scroll} role="region" aria-labelledby={heading}>
+      {/* The diagram scrolls sideways on narrow screens, so the region is a keyboard
+          stop with a visible ring (WCAG 2.1.1; S1-V finding 5). */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable to be panned by keyboard */}
+      <div className={styles.scroll} role="region" aria-labelledby={heading} tabIndex={0}>
         <svg
           className={styles.diagram}
           viewBox="0 0 800 692"

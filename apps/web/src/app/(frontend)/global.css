@@ -1,5 +1,7 @@
-/* Base element styles for the public site. Values come only from tokens.css. */
-@layer reset, tokens, base;
+/* Base element styles for the public site (Strata / Studio, DESIGN.md).
+   Values come only from tokens.css. Component styles live in CSS modules,
+   which are unlayered and so win over these layers. */
+@layer reset, tokens, base, enhance;
 
 @layer reset {
   *,
@@ -12,11 +14,13 @@
   h1,
   h2,
   h3,
+  h4,
   p,
   ol,
   ul,
   dl,
-  dd {
+  dd,
+  figure {
     margin: 0;
   }
 
@@ -25,40 +29,64 @@
     padding: 0;
     list-style: none;
   }
+
+  img,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+  }
 }
 
 @layer base {
   html {
     color-scheme: dark;
-    background: var(--color-ink);
-    color: var(--color-text-on-ink);
+    background: var(--bg);
+    color: var(--fg);
     font-family: var(--font-sans);
-    font-size: var(--font-size-body);
-    line-height: var(--line-height-body);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
     -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Focus is never hidden under the sticky header (WCAG 2.4.11). */
+    scroll-padding-block-start: calc(var(--header-height) + var(--space-4));
   }
 
   body {
-    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
+    overflow-x: clip;
+  }
+
+  /* A surface sets its own background and text colour; the semantic tokens
+     are redefined per surface in tokens.css. */
+  [data-surface] {
+    background: var(--bg);
+    color: var(--fg);
   }
 
   a {
     color: inherit;
-    text-decoration-color: var(--color-line);
-    text-underline-offset: 0.2em;
-    transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+    text-decoration-color: var(--line-strong);
+    text-decoration-thickness: var(--hairline);
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color var(--dur-micro-1) var(--ease-standard);
   }
 
   a:hover {
-    text-decoration-color: var(--color-accent);
+    text-decoration-color: var(--accent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-    border-radius: var(--radius-sm);
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--radius-1);
+  }
+
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--selection-fg);
   }
 
   h1,
@@ -66,31 +94,16 @@
   h3 {
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
+    text-wrap: balance;
   }
 
-  /* Calm reveal on scroll (P2-01 section 4): CSS only, opacity and transform
-     only (ADR-0008 R11). Content is fully visible where scroll-driven
-     animations are not supported, and whenever reduced motion is requested. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      [data-reveal] {
-        animation: reveal linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 40%;
-      }
-    }
+  p {
+    text-wrap: pretty;
   }
 
-  @keyframes reveal {
-    from {
-      opacity: 0.2;
-      transform: translateY(var(--space-4));
-    }
-
-    to {
-      opacity: 1;
-      transform: none;
-    }
+  /* The skip target and the back-to-top target receive focus without a ring. */
+  main:focus {
+    outline: none;
   }
 
   @media print {
@@ -100,19 +113,162 @@
     }
 
     html {
-      background: var(--color-print-paper);
-      color: var(--color-print-ink);
+      background: var(--print-paper);
+      color: var(--print-ink);
       color-scheme: light;
       font-size: 10.5pt;
     }
 
-    [data-reveal] {
-      animation: none;
+    [data-surface] {
+      background: none;
+      color: inherit;
     }
 
     a {
       color: inherit;
       text-decoration: none;
+    }
+
+    [data-print='hide'] {
+      display: none !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Page transitions (DESIGN.md §5.1): cross-document View Transitions in CSS.
+   Navigation is never delayed; reduced motion and the "off" level turn them
+   off. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-micro-3);
+  animation-timing-function: var(--ease-standard);
+}
+
+html[data-motion='off']::view-transition-old(root),
+html[data-motion='off']::view-transition-new(root),
+html[data-motion='off']::view-transition-group(*) {
+  animation: none;
+}
+
+/* ---------------------------------------------------------------------------
+   The enhancement layer's hooks (DESIGN.md §5.2). public/enhance/index.js
+   sets `data-enhanced` on <html> when it has loaded. Every rule that hides
+   or moves something requires that attribute, the effect in `data-effects`
+   (written by the server from the home global) and no reduced-motion
+   request, so the page is complete and still without the module. */
+@layer enhance {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Scroll reveal: opacity and a 16 px rise, once. */
+    html[data-enhanced][data-effects~='reveal'] [data-reveal] {
+      transition:
+        opacity var(--dur-reveal-2) var(--ease-emphasized),
+        transform var(--dur-reveal-2) var(--ease-emphasized);
+    }
+
+    html[data-enhanced][data-effects~='reveal'] [data-reveal]:not([data-revealed]) {
+      opacity: 0;
+      transform: translateY(var(--reveal-rise));
+    }
+
+    /* Magnetic pull: only the visual face moves; the hit area stays. */
+    html[data-enhanced][data-effects~='magnetic'] [data-magnetic-target] {
+      transform: translate3d(var(--pull-x, 0), var(--pull-y, 0), 0);
+      transition: transform var(--dur-reveal-1) var(--ease-emphasized);
+    }
+
+    /* Tilt: the flagship artwork plate only, never a text layer. */
+    html[data-enhanced][data-effects~='tilt'] [data-tilt] {
+      transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform var(--dur-reveal-1) var(--ease-emphasized);
+    }
+
+    /* Drift: a slow pan of the hero background, paused outside the viewport. */
+    html[data-enhanced][data-effects~='drift'] [data-drift] {
+      animation: drift 28s var(--ease-standard) infinite alternate;
+    }
+
+    html[data-enhanced][data-effects~='drift'] [data-drift][data-paused] {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: scale(1.06) translate3d(-1%, 0, 0);
+    }
+
+    to {
+      transform: scale(1.06) translate3d(1%, -1%, 0);
+    }
+  }
+
+  /* Cursor spotlight: a soft light under the pointer, opacity at most 0.12. */
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-spotlight]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      circle var(--space-12) at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--spot-colour, var(--paper-100)),
+      transparent
+    );
+    transition: opacity var(--dur-micro-3) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-enhanced][data-effects~='spotlight'] [data-spotlight][data-spot-active]::after {
+      opacity: 0.1;
+    }
+  }
+
+  /* Custom cursor: a brass ring beside the native cursor, fine pointers only. */
+  [data-cursor-ring] {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-cursor);
+    inline-size: var(--cursor-size);
+    block-size: var(--cursor-size);
+    margin: calc(var(--cursor-size) / -2) 0 0 calc(var(--cursor-size) / -2);
+    border: var(--hairline) solid var(--brass-400);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0) scale(var(--cursor-scale, 1));
+    transition: opacity var(--dur-micro-2) var(--ease-standard);
+  }
+
+  [data-cursor-ring][data-visible] {
+    opacity: 1;
+  }
+
+  /* Reduced motion always wins (DESIGN.md §5.3). */
+  @media (prefers-reduced-motion: reduce) {
+    [data-magnetic-target],
+    [data-tilt],
+    [data-drift],
+    [data-reveal] {
+      transform: none !important;
+      animation: none !important;
+    }
+
+    [data-cursor-ring] {
+      display: none;
     }
   }
 }

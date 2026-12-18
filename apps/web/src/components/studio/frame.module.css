@@ -1,0 +1,490 @@
+/* The frame: SkipLink, SiteHeader, NavMenu, MobileMenu and BackToTop
+   (DESIGN.md §4, §5.2 "Header" and "Back to top", §6). */
+
+.skip {
+  position: fixed;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: var(--z-skip);
+  padding: var(--space-3) var(--space-4);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  border-radius: var(--radius-1);
+  transform: translateY(calc(-100% - var(--space-4)));
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Header: frosted with a hairline; transparent at the top of the page once
+   the enhancement layer runs (it then frosts it after 24 px of scroll).
+   The frost lives on a pseudo-element, never on the header itself: an
+   element with a backdrop-filter becomes the containing block of its fixed
+   descendants, which shrank the mobile menu panel to the header's height
+   (S1-V finding 4). */
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  block-size: var(--header-height);
+  border-block-end: var(--hairline) solid var(--line);
+  transition: border-color var(--dur-micro-3) var(--ease-standard);
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--frost);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  transition: opacity var(--dur-micro-3) var(--ease-standard);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header::before {
+    background: var(--bg);
+  }
+}
+
+:global(html[data-enhanced]) .header:not([data-scrolled]):not(:has(details[open])) {
+  border-block-end-color: transparent;
+}
+
+:global(html[data-enhanced]) .header:not([data-scrolled]):not(:has(details[open]))::before {
+  opacity: 0;
+}
+
+/* The bar holds still across page transitions. The name sits here, not on
+   the header: an element with a view-transition-name is a backdrop root, so
+   on the header it left the frost nothing to blur (DESIGN.md §5.2). */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  block-size: 100%;
+  inline-size: 100%;
+  max-inline-size: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  view-transition-name: site-header;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  min-block-size: var(--control-min);
+  margin-inline-end: auto;
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  text-decoration: none;
+}
+
+.mark {
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+}
+
+/* DESIGN.md §3.3: the name never wraps. Below 420 px only the short name
+   shows; the full name stays in the document title and the footer. */
+.brandName,
+.brandShort {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.brandName {
+  display: none;
+}
+
+@media (width >= 26.25rem) {
+  .brandName {
+    display: inline;
+  }
+
+  .brandShort {
+    display: none;
+  }
+}
+
+/* Desktop navigation: from 960 px. */
+.nav {
+  display: none;
+}
+
+@media (width >= 60rem) {
+  .nav {
+    display: block;
+  }
+}
+
+.navList {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.navLink,
+.summary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--radius-1);
+  transition: color var(--dur-micro-1) var(--ease-standard);
+}
+
+.navLink:hover,
+.summary:hover,
+.drop[open] > .summary {
+  color: var(--fg);
+}
+
+/* The current section: full colour and a brass hairline beneath. */
+.navLink[aria-current],
+.summary[data-current] {
+  color: var(--fg);
+}
+
+.navLink[aria-current]::after,
+.summary[data-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-3);
+  inset-block-end: var(--space-1);
+  block-size: var(--hairline);
+  background: var(--accent);
+}
+
+.summary {
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.chevron {
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  transition: transform var(--dur-micro-2) var(--ease-standard);
+}
+
+.drop[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.drop {
+  position: relative;
+}
+
+.dropdown {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  min-inline-size: 15rem;
+  padding: var(--space-2);
+  background: var(--bg-overlay);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-overlay);
+}
+
+.dropLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg);
+  font-size: var(--text-md);
+  text-decoration: none;
+  border-radius: var(--radius-1);
+  transition: background-color var(--dur-micro-1) var(--ease-standard);
+}
+
+.dropLink:hover {
+  background: var(--bg-raised);
+}
+
+.dropLink[aria-current] {
+  color: var(--accent);
+}
+
+/* Search and Contact, on the right. */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search,
+.contact {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: var(--control-min);
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-1);
+  transition: border-color var(--dur-micro-1) var(--ease-standard);
+}
+
+.search:hover,
+.contact:hover {
+  border-color: var(--accent);
+}
+
+.search[aria-current],
+.contact[aria-current] {
+  border-color: var(--accent);
+}
+
+.icon {
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  flex: none;
+}
+
+/* Below 960 px the label is for assistive technology only (the same rules
+   as VisuallyHidden); the icon shows. */
+.searchLabel {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kbd {
+  display: none;
+  padding: 0 var(--space-1);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+@media (width >= 60rem) {
+  .searchLabel {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  /* The shortcut works only with the enhancement layer. */
+  :global(html[data-enhanced]) .kbd {
+    display: inline;
+  }
+}
+
+.contact {
+  display: none;
+}
+
+@media (width >= 60rem) {
+  .contact {
+    display: inline-flex;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile menu: below 960 px, a <details> disclosure with the whole map. */
+.mobile {
+  display: block;
+}
+
+@media (width >= 60rem) {
+  .mobile {
+    display: none;
+  }
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  list-style: none;
+  cursor: pointer;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+.menuButton::-webkit-details-marker {
+  display: none;
+}
+
+.mobile[open] > .menuButton {
+  border-color: var(--accent);
+}
+
+/* The whole viewport below the header, scrolling within itself (S1-V
+   finding 4, DESIGN.md §3 anti-patterns). The header's frost is on a
+   pseudo-element, so the viewport is this panel's containing block. */
+.mobilePanel {
+  position: fixed;
+  inset-block-start: var(--header-height);
+  inset-inline: 0;
+  z-index: var(--z-overlay);
+  block-size: calc(100vh - var(--header-height));
+  block-size: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6) var(--gutter) var(--space-9);
+  background: var(--bg);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.mobileGroup + .mobileGroup {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.mobileTitle {
+  margin-block-end: var(--space-2);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+.mobileLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--fg);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-tight);
+  text-decoration: none;
+}
+
+.mobileLink[aria-current] {
+  color: var(--accent);
+}
+
+.mobileProfiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.mobileProfiles a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* The progress line: brass, along the header's lower edge, on long pages. */
+.progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--hairline));
+  block-size: calc(2 * var(--hairline));
+  background: var(--accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  opacity: 0;
+}
+
+.header[data-long] .progress {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   Back to top: an anchor to the skip target. The enhancement layer shows it
+   after one viewport of scroll; without it, the footer's link serves. */
+.backToTop {
+  position: fixed;
+  inset-block-end: var(--space-5);
+  inset-inline-end: var(--space-5);
+  z-index: var(--z-floating);
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-lg);
+  block-size: var(--control-lg);
+  color: var(--fg);
+  background: var(--bg-overlay);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-micro-3) var(--ease-standard),
+    visibility var(--dur-micro-3) var(--ease-standard),
+    border-color var(--dur-micro-1) var(--ease-standard);
+}
+
+.backToTop[data-visible] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.backToTop:hover {
+  border-color: var(--accent);
+}
+
+/* The open mobile menu covers the page: nothing floats over its links. */
+:global(body:has(details[data-menu-modal][open])) .backToTop {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .header::before,
+  .chevron,
+  .backToTop {
+    transition: none;
+  }
+}
+
+@media print {
+  .header,
+  .backToTop,
+  .skip {
+    display: none;
+  }
+}
