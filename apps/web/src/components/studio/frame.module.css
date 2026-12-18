@@ -32,7 +32,6 @@
   z-index: var(--z-header);
   block-size: var(--header-height);
   border-block-end: var(--hairline) solid var(--line);
-  view-transition-name: site-header;
   transition: border-color var(--dur-micro-3) var(--ease-standard);
 }
 
@@ -61,6 +60,9 @@
   opacity: 0;
 }
 
+/* The bar holds still across page transitions. The name sits here, not on
+   the header: an element with a view-transition-name is a backdrop root, so
+   on the header it left the frost nothing to blur (DESIGN.md §5.2). */
 .bar {
   display: flex;
   align-items: center;
@@ -70,6 +72,7 @@
   max-inline-size: calc(var(--container) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
+  view-transition-name: site-header;
 }
 
 .brand {

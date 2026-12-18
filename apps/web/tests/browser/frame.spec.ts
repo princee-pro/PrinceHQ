@@ -51,6 +51,31 @@ test.describe('header', () => {
     })
   }
 
+  test('the frost has the page to blur: nothing between it and the page is a backdrop root', async ({ browser }) => {
+    const { page, close } = await openPage(browser, 1440)
+    await page.waitForSelector('html[data-enhanced]')
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight))
+    const frost = await page.locator('[data-header]').evaluate((header) => {
+      const roots: string[] = []
+      for (let element: Element | null = header; element && element !== document.documentElement; element = element.parentElement) {
+        const style = getComputedStyle(element)
+        const root =
+          style.viewTransitionName !== 'none' ||
+          style.filter !== 'none' ||
+          style.opacity !== '1' ||
+          style.backdropFilter !== 'none' ||
+          style.mixBlendMode !== 'normal' ||
+          style.clipPath !== 'none' ||
+          style.maskImage !== 'none'
+        if (root) roots.push(element.tagName.toLowerCase())
+      }
+      return { roots, blur: getComputedStyle(header, '::before').backdropFilter }
+    })
+    expect(frost.roots).toEqual([])
+    expect(frost.blur).toContain('blur(')
+    await close()
+  })
+
   test('desktop menus: one open at a time, Escape closes and returns focus', async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440)
     await page.waitForSelector('html[data-enhanced]')
