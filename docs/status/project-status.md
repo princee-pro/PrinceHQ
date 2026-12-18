@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-17 by the lead architect (wave 9 reviewed: D0 merged, S1 not verified; wave 10 planned; ADR-0016).
+**Last updated:** 2026-12-18 by the lead architect (wave 10 merged; owner rejected the S1 design as generic; ADR-0017 design by reference; S2 planned; owner-approved publication of all available content).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work
@@ -29,9 +29,10 @@
 | D0: design intelligence research (Codex, read-only) | Merged | `design/research/`; its shortlist is adopted in ADR-0016. |
 | S1: Strata / Studio foundation and homepage slice (Claude Code) | Implemented, not verified | Branch `task/S1-V` (S1 commits plus the review). The session stopped before its tests, report and push. |
 | S1-V: independent design, browser and privacy review (Codex) | Done: **Not verified** | `reports/reviews/S1-V-review.md`, seven findings (search freshness, media containment, missing tests, mobile menu, two accessibility issues, showcase composition) |
-| S1-C1: corrections to S1, and its missing tests, evidence and report (Claude Code) | Planned, wave 10 | `tasks/S1-C1-studio-corrections.md`; DESIGN.md §3.1 to §3.3; ADR-0016 |
-| M1: dependency advisories, and the P2-03-V publication fix (Codex) | Planned, wave 10 | `tasks/M1-maintenance.md`. Five transitive advisories (happy-dom, DOMPurify, esbuild); finding R1 of P2-03-V. |
-| P2-03-C1: plain Publish must not carry a draft's visibility (finding of P2-03-V) | Planned, in M1 | Touches publication: verified separately in wave 11 (ADR-0012). |
+| S1-C1: corrections to S1, and its missing tests, evidence and report (Claude Code) | Merged | Engineering accepted. The design fell short by its own rubric (composition and originality 3.0) and was rejected by the owner as generic. Replaced by the Studio II reference (ADR-0017). |
+| S2: Studio II homepage from the architect's reference, and certificates on the site (Claude Code) | Planned, wave 11 | `tasks/S2-studio-ii-homepage.md`; `design/reference/home.html` |
+| M1: dependency advisories, and the P2-03-V publication fix (Codex) | Merged | `reports/M1-report.md`. `pnpm audit`: no known vulnerabilities. Review queue: 12 of 12 integration tests. |
+| P2-03-C1: plain Publish must not carry a draft's visibility (finding of P2-03-V) | Merged in M1 | Separate verification folded into S2-V (ADR-0012). |
 | Owner: create the admin account | Planned | `engineering/local-development.md` §4 |
 | Owner: first inventory run on the real resources | Planned | `content/resource-pipeline.md` §2 |
 | P1-03: content import of the approved content packet (drafts only) | Planned | Architect writes the task |

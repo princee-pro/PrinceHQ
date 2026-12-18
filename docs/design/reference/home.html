@@ -1,0 +1,453 @@
+<!-- PrinceHQ binding visual reference, Studio II (ADR-0017). The portrait is replaced by a neutral placeholder in this public copy; the owner-approved portrait arrives through the admin. Implementations match this page section by section. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prince Gisubizo Mazimpaka: AI systems and software engineer</title>
+<style>
+@font-face { font-family: "Geist"; src: local("Geist"), url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-opsz-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+
+:root {
+  --obsidian: #0B0C0C;
+  --obsidian-2: #131514;
+  --bone: #ECE8E1;
+  --ivory: #F3EFE7;
+  --linen: #E7E1D6;
+  --ink: #151515;
+  --stone: #A29C92;
+  --stone-deep: #6B655C;
+  --brass: #C9A46A;
+  --brass-deep: #7A5C27;
+  --rule-dark: rgba(236, 232, 225, .14);
+  --rule-paper: #D3CCBF;
+
+  --axiis-bg: #0A0A0F;
+  --axiis-violet: #9F99FF;
+  --axiis-teal: #00D4AA;
+  --axiis-amber: #FFB454;
+  --fxil-bg: #171915;
+  --fxil-olive: #8E9378;
+  --fxil-brass: #D9A441;
+
+  --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Newsreader", ui-serif, Georgia, serif;
+  --gutter: clamp(20px, 4.4vw, 64px);
+  --max: 1312px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--obsidian); color: var(--bone); font: 400 17px/1.6 var(--sans); font-feature-settings: "ss01", "tnum" 0; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.wrap { max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ---------- header ---------- */
+.header { position: absolute; inset: 0 0 auto; z-index: 5; }
+.header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+.brand { font-weight: 600; font-size: 16px; letter-spacing: -.01em; text-decoration: none; }
+.nav { display: flex; align-items: center; gap: 26px; font-size: 15px; white-space: nowrap; flex-wrap: nowrap; }
+.nav a { text-decoration: none; color: rgba(236,232,225,.82); }
+.nav a:hover { color: var(--bone); }
+.search { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px 0 14px; border: 1px solid var(--rule-dark); border-radius: 2px; color: rgba(236,232,225,.82); background: rgba(11,12,12,.35); font: inherit; font-size: 15px; }
+.search kbd { font: 500 12px/1 var(--sans); color: var(--stone); border: 1px solid var(--rule-dark); border-radius: 2px; padding: 4px 6px; }
+.nav .nav__contact { color: var(--bone); border-bottom: 1px solid var(--brass); padding-bottom: 2px; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: max(760px, 100svh); overflow: hidden; background: var(--obsidian); isolation: isolate; }
+.hero__photo { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: min(64%, 1060px); background: linear-gradient(160deg, #2a2b2a, #111212 70%) 48% 12% / cover no-repeat; }
+.hero__photo::after { content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, var(--obsidian) 0%, rgba(11,12,12,.86) 14%, rgba(11,12,12,.25) 42%, rgba(11,12,12,0) 62%),
+    linear-gradient(0deg, var(--obsidian) 0%, rgba(11,12,12,.55) 22%, rgba(11,12,12,0) 48%); }
+.hero__inner { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: max(760px, 100svh); padding-top: 150px; padding-bottom: clamp(28px, 4vw, 52px); }
+.hero__copy { max-width: 33rem; }
+.hero__role { margin: 0 0 26px; font-size: 15px; color: var(--stone); }
+.hero__role b { font-weight: 500; color: var(--bone); }
+.hero__lede { margin: 0; font: 400 clamp(23px, 2.05vw, 29px)/1.32 var(--serif); letter-spacing: -.005em; color: var(--bone); font-variation-settings: "opsz" 36; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 2px; font: 500 15px/1 var(--sans); text-decoration: none; transition: background-color .16s, color .16s, border-color .16s; }
+.btn--solid { background: var(--bone); color: var(--obsidian); }
+.btn--solid:hover { background: #fff; }
+.btn--line { border: 1px solid rgba(236,232,225,.38); color: var(--bone); }
+.btn--line:hover { border-color: var(--bone); }
+.hero__name { margin: 0; font-weight: 640; font-size: clamp(58px, 10.6vw, 178px); line-height: .84; letter-spacing: -.052em; color: var(--bone); }
+.hero__name span { display: block; }
+.hero__name span + span { padding-left: .52em; }
+
+/* ---------- now building ---------- */
+.now { border-top: 1px solid var(--rule-dark); }
+.now .wrap { display: grid; grid-template-columns: 170px repeat(3, 1fr); }
+.now__label { padding: 26px 0; font-size: 14px; color: var(--stone); }
+.now__item { padding: 24px 28px 28px; border-left: 1px solid var(--rule-dark); text-decoration: none; }
+.now__item h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.now__item p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--stone); }
+.now__item .state { display: block; margin-top: 12px; font-size: 14px; color: var(--bone); }
+.now__item:hover h3 { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+
+/* ---------- shared section type ---------- */
+.kicker { margin: 0 0 18px; font-size: 15px; color: var(--stone); }
+.h2 { margin: 0; font-weight: 620; font-size: clamp(40px, 5.2vw, 76px); line-height: .98; letter-spacing: -.04em; }
+.lede { font: 400 clamp(20px, 1.6vw, 23px)/1.45 var(--serif); font-variation-settings: "opsz" 24; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 28px; margin: 34px 0 0; font-size: 15px; }
+.facts dt { color: var(--stone); }
+.facts dd { margin: 0; }
+.textlink { display: inline-block; margin-top: 34px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+
+/* ---------- AXIIS ---------- */
+.axiis { background: var(--axiis-bg); padding: clamp(96px, 10vw, 150px) 0; }
+.axiis .grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+.axiis .kicker, .axiis .facts dt { color: #8E8BA8; }
+.axiis .lede { color: #DAD8EC; margin: 30px 0 0; }
+.axiis .textlink { text-decoration-color: var(--axiis-violet); }
+.refusals { margin: 56px 0 0; padding: 26px 0 0; border-top: 1px solid rgba(159,153,255,.22); }
+.refusals h3 { margin: 0 0 14px; font-size: 15px; font-weight: 500; color: var(--axiis-amber); }
+.refusals ul { margin: 0; padding: 0; list-style: none; }
+.refusals li { padding: 9px 0; border-bottom: 1px solid rgba(159,153,255,.12); font-size: 16px; color: #DAD8EC; }
+
+.arch { position: relative; border: 1px solid rgba(159,153,255,.22); padding: 30px 32px 26px; background: linear-gradient(180deg, rgba(159,153,255,.05), rgba(159,153,255,0) 60%); }
+.arch__cap { display: flex; justify-content: space-between; margin-bottom: 22px; font-size: 13px; color: #8E8BA8; }
+.layer { display: grid; grid-template-columns: 118px 1fr; border-top: 1px solid rgba(159,153,255,.18); }
+.layer > b { padding: 18px 0; font-weight: 500; font-size: 14px; color: #8E8BA8; }
+.layer ul { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; }
+.layer li { padding: 16px 0 18px 16px; border-left: 1px solid rgba(159,153,255,.14); font-size: 15px; line-height: 1.35; color: #EDEBFA; }
+.layer li small { display: block; margin-top: 3px; font-size: 13px; color: #8E8BA8; }
+.layer--reason li { color: var(--axiis-violet); }
+.layer--control li { color: var(--axiis-teal); }
+.gate { position: relative; margin: 0 -32px; padding: 14px 32px; border-top: 1px dashed rgba(255,180,84,.7); border-bottom: 1px dashed rgba(255,180,84,.7); background: rgba(255,180,84,.06); display: grid; grid-template-columns: 118px 1fr; font-size: 15px; }
+.gate b { font-weight: 600; color: var(--axiis-amber); }
+.gate span { color: #F3E3CB; }
+.arch__note { margin: 20px 0 0; font-size: 13px; color: #8E8BA8; }
+
+/* ---------- FXIL ---------- */
+.fxil { background: var(--fxil-bg); padding: clamp(96px, 10vw, 150px) 0; }
+.fxil .grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(40px, 6vw, 96px); align-items: start; margin-top: clamp(48px, 5vw, 72px); }
+.fxil__title { max-width: 21ch; font-size: clamp(44px, 6.4vw, 100px); }
+.fxil .lede { margin-top: 38px; }
+.fxil .kicker, .fxil .facts dt { color: var(--fxil-olive); }
+.fxil .lede { color: #E4E1D3; }
+.fxil .textlink { text-decoration-color: var(--fxil-brass); }
+.stages { margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.stages li { position: relative; display: grid; grid-template-columns: 44px 1fr auto; gap: 0 18px; padding: 15px 0; border-top: 1px solid rgba(142,147,120,.22); align-items: baseline; }
+.stages li:last-child { border-bottom: 1px solid rgba(142,147,120,.22); }
+.stages .letter { font-weight: 600; font-size: 22px; color: var(--fxil-olive); font-variant-numeric: tabular-nums; }
+.stages .name { font-size: 17px; color: #E4E1D3; }
+.stages .name small { display: block; font-size: 14px; color: var(--fxil-olive); margin-top: 2px; }
+.stages .st { font-size: 14px; color: var(--fxil-olive); text-align: right; }
+.stages li.on .letter, .stages li.on .st { color: var(--fxil-brass); }
+.stages li.gate-stage .st { color: #E4E1D3; }
+.fxil__rule { margin: 48px 0 0; padding: 22px 0 0 22px; border-left: 2px solid var(--fxil-brass); font: italic 400 clamp(21px, 1.7vw, 25px)/1.4 var(--serif); color: #E4E1D3; }
+
+/* ---------- paper: bench ---------- */
+.paper { background: var(--ivory); color: var(--ink); }
+.paper .kicker { color: var(--stone-deep); }
+.bench { padding: clamp(96px, 10vw, 150px) 0 clamp(72px, 8vw, 110px); }
+.bench__head { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: end; margin-bottom: 56px; }
+.bench__head p { margin: 0; color: #3C3934; }
+.row { display: grid; grid-template-columns: 4fr 6fr 3fr; gap: 32px; padding: 30px 0 32px; border-top: 1px solid var(--rule-paper); }
+.row:last-child { border-bottom: 1px solid var(--rule-paper); }
+.row h3 { margin: 0; font-weight: 600; font-size: clamp(24px, 2.1vw, 30px); letter-spacing: -.025em; line-height: 1.1; }
+.row h3 small { display: block; margin-top: 8px; font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--stone-deep); }
+.row p { margin: 0; font: 400 19px/1.5 var(--serif); color: #2A2824; max-width: 36em; }
+.row .meta { font-size: 15px; color: #3C3934; }
+.row .meta span { display: block; }
+.row .meta a { display: inline-block; margin-top: 10px; font-weight: 500; text-decoration-color: var(--brass-deep); text-underline-offset: 5px; }
+
+/* ---------- paper: method ---------- */
+.method { background: var(--linen); padding: clamp(88px, 9vw, 130px) 0; color: var(--ink); }
+.method .h2 { max-width: 15ch; }
+.method__lede { max-width: 38rem; margin: 26px 0 0; color: #2A2824; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 64px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.steps li { position: relative; padding: 22px 22px 0 0; }
+.steps li::before { content: ""; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--linen); border: 2px solid var(--ink); }
+.steps li:last-child::before { background: var(--brass-deep); border-color: var(--brass-deep); }
+.steps b { display: block; font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+.steps span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.5; color: #3C3934; }
+.method .textlink { text-decoration-color: var(--brass-deep); }
+
+/* ---------- record ---------- */
+.record { padding: clamp(96px, 10vw, 150px) 0; background: var(--obsidian-2); }
+.record__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 56px; border-top: 1px solid var(--rule-dark); }
+.record__col { padding: 26px 32px 0 0; }
+.record__col + .record__col { padding-left: 32px; border-left: 1px solid var(--rule-dark); }
+.record__col h3 { margin: 0 0 18px; font-size: 15px; font-weight: 500; color: var(--stone); }
+.entry { padding: 0 0 18px; margin: 0 0 18px; border-bottom: 1px solid var(--rule-dark); }
+.entry:last-child { border-bottom: 0; }
+.entry b { display: block; font-weight: 600; font-size: 17px; letter-spacing: -.01em; line-height: 1.3; }
+.entry span { display: block; margin-top: 4px; font-size: 15px; color: var(--stone); line-height: 1.45; }
+.entry a { color: var(--bone); text-decoration-color: var(--brass); text-underline-offset: 4px; }
+.record__note { margin: 26px 0 0; font-size: 14px; color: var(--stone); max-width: 40rem; }
+
+/* ---------- contact ---------- */
+.contact { padding: clamp(110px, 12vw, 180px) 0 clamp(80px, 8vw, 120px); }
+.contact .h2 { font-size: clamp(48px, 7.4vw, 116px); max-width: 12ch; }
+.contact .actions { margin-top: 44px; }
+.contact .btn--solid { background: var(--ink); color: var(--ivory); }
+.contact .btn--solid:hover { background: #000; }
+.contact .btn--line { border-color: rgba(21,21,21,.4); color: var(--ink); }
+.contact .btn--line:hover { border-color: var(--ink); }
+.socials { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 72px 0 0; padding: 22px 0 0; border-top: 1px solid var(--rule-paper); font-size: 15px; }
+.socials a { color: #3C3934; text-decoration: none; }
+.socials a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+.footer { padding: 34px 0 40px; font-size: 14px; color: var(--stone); }
+.footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.footer a { color: var(--bone); text-decoration-color: var(--rule-dark); text-underline-offset: 4px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  .nav a:not(.nav__contact) { display: none; }
+  .now .wrap { grid-template-columns: 1fr; }
+  .now__label { padding-bottom: 6px; }
+  .now__item { border-left: 0; border-top: 1px solid var(--rule-dark); padding: 20px 0 22px; }
+  .axiis .grid, .fxil .grid, .bench__head { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; gap: 14px; }
+  .steps { grid-template-columns: 1fr; border-top: 0; border-left: 2px solid var(--ink); margin-left: 6px; }
+  .steps li { padding: 0 0 26px 26px; }
+  .steps li::before { top: 4px; left: -8px; }
+  .record__cols { grid-template-columns: 1fr; }
+  .record__col, .record__col + .record__col { padding: 26px 0 0; border-left: 0; }
+  .record__col + .record__col { border-top: 1px solid var(--rule-dark); margin-top: 8px; }
+}
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .header .wrap { height: 64px; }
+  .search span { display: none; }
+  .search kbd { display: none; }
+  .search { width: 44px; height: 44px; justify-content: center; padding: 0; }
+  .search::before { content: ""; width: 15px; height: 15px; border: 1.5px solid var(--bone); border-radius: 50%; box-shadow: 5px 5px 0 -4px var(--bone); }
+  .hero { min-height: auto; }
+  .hero__photo { position: relative; width: 100%; height: 68svh; min-height: 440px; background-position: 50% 14%; }
+  .hero__photo::after { background: linear-gradient(0deg, var(--obsidian) 0%, rgba(11,12,12,.7) 24%, rgba(11,12,12,0) 55%), linear-gradient(180deg, rgba(11,12,12,.7), rgba(11,12,12,0) 22%); }
+  .hero__inner { min-height: auto; padding-top: 0; display: flex; flex-direction: column-reverse; margin-top: -132px; gap: 34px; }
+  .hero__name { font-size: 15.4vw; line-height: .86; }
+  .hero__name span + span { padding-left: 0; }
+  .layer { grid-template-columns: 1fr; }
+  .layer > b { padding: 14px 0 0; }
+  .layer ul { grid-template-columns: 1fr 1fr; }
+  .layer li { padding: 10px 0 12px 12px; }
+  .gate { grid-template-columns: 1fr; gap: 4px; margin: 0 -20px; padding: 14px 20px; }
+  .arch { padding: 22px 20px 20px; }
+  .stages li { grid-template-columns: 34px 1fr; }
+  .stages .st { grid-column: 2; text-align: left; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="wrap">
+    <a class="brand" href="#">PrinceHQ</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#fxil">Research</a>
+      <a href="#">Writing</a>
+      <a href="#record">Record</a>
+      <a href="#">About</a>
+      <button class="search" type="button" aria-keyshortcuts="Control+K Meta+K"><span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+      <a class="nav__contact" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="name">
+  <div class="hero__photo" role="img" aria-label="Portrait of Prince Gisubizo Mazimpaka"></div>
+  <div class="wrap hero__inner">
+    <div class="hero__copy">
+      <p class="hero__role"><b>AI systems and software engineer</b> in Kigali, Rwanda</p>
+      <p class="hero__lede">I build AI systems that act on a person&rsquo;s behalf without escaping their control, and the software, data and research pipelines that surround them.</p>
+      <div class="actions">
+        <a class="btn btn--solid" href="#work">See the systems</a>
+        <a class="btn btn--line" href="#record">Read my record</a>
+      </div>
+    </div>
+    <h1 class="hero__name" id="name"><span>Prince Gisubizo</span><span>Mazimpaka</span></h1>
+  </div>
+</section>
+
+<section class="now" aria-label="Currently building">
+  <div class="wrap">
+    <p class="now__label">On my desk now</p>
+    <a class="now__item" href="#work"><h3>AXIIS</h3><p>A sovereign personal AI system that runs on my own machine.</p><span class="state">In active development</span></a>
+    <a class="now__item" href="#fxil"><h3>FX Intelligence Lab</h3><p>A forex research laboratory that has to earn its conclusions.</p><span class="state">Paused for a hardware upgrade</span></a>
+    <a class="now__item" href="#bench"><h3>PrinceHQ</h3><p>This site and its control room, built in the open.</p><span class="state">In development</span></a>
+  </div>
+</section>
+
+<section class="axiis" id="work" aria-labelledby="axiis-title">
+  <div class="wrap grid">
+    <div>
+      <p class="kicker">Flagship system</p>
+      <h2 class="h2" id="axiis-title">AXIIS asks before it acts.</h2>
+      <p class="lede">A personal AI operating system that runs on my own computer. It converses, remembers, plans and works across my devices &mdash; triaging email, drafting, tracking deadlines &mdash; while every consequential action stops at a gate and waits for me.</p>
+      <dl class="facts">
+        <dt>Role</dt><dd>Founder and architect</dd>
+        <dt>Built with</dt><dd>Python, FastAPI, PostgreSQL, JavaScript</dd>
+        <dt>State</dt><dd>In active development, private repository</dd>
+      </dl>
+      <div class="refusals">
+        <h3>What it is never allowed to do</h3>
+        <ul>
+          <li>Execute a payment</li>
+          <li>Type a password or any other credential</li>
+          <li>Take an action that cannot be undone</li>
+          <li>Solve a CAPTCHA or slip past an applicant-tracking system</li>
+          <li>Act on anything risky without an explicit approval</li>
+        </ul>
+      </div>
+      <a class="textlink" href="#">Explore the architecture</a>
+    </div>
+
+    <figure class="arch" aria-label="AXIIS architecture, simplified">
+      <figcaption class="arch__cap"><span>How the parts fit</span><span>Illustration, simplified</span></figcaption>
+      <div class="layer"><b>Interfaces</b><ul><li>Signal Console<small>Dashboard on every device</small></li><li>Mobile server<small>Phone and tablet</small></li><li>Integration layer<small>Mail, calendar, files</small></li></ul></div>
+      <div class="layer layer--reason"><b>Reasoning</b><ul><li>Brain<small>Plans and decides</small></li><li>LLM advisory<small>Model chain with fallbacks</small></li><li>Adaptive intelligence<small>Learns my patterns</small></li></ul></div>
+      <div class="gate"><b>Approval gate</b><span>Anything consequential stops here until I approve it.</span></div>
+      <div class="layer layer--control"><b>Control</b><ul><li>Governance engine<small>Rules and limits</small></li><li>Security engine<small>Permissions and audit</small></li><li>Stabilisation engine<small>Recovery and health</small></li></ul></div>
+      <div class="layer"><b>Memory</b><ul><li>Persistence layer<small>Every action logged</small></li></ul></div>
+      <p class="arch__note">Drawn from the AXIIS specification. Not a live view of the system.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="fxil" id="fxil" aria-labelledby="fxil-title">
+  <div class="wrap">
+    <p class="kicker">Research system</p>
+    <h2 class="h2 fxil__title" id="fxil-title">A forex lab built to distrust attractive numbers.</h2>
+    <div class="grid">
+      <div>
+        <p class="kicker">The road to a second launch</p>
+        <ol class="stages">
+        <li class="on"><span class="letter">A</span><span class="name">Research workspace<small>Run, revisit and reproduce experiments</small></span><span class="st">Partly built</span></li>
+        <li><span class="letter">B</span><span class="name">Verified historical data<small>Provenance, bid and ask quality, rights</small></span><span class="st">Open</span></li>
+        <li><span class="letter">C</span><span class="name">Defensible evaluation<small>Costs, fills and protected test periods</small></span><span class="st">Open</span></li>
+        <li class="on"><span class="letter">D</span><span class="name">AI research agents<small>Forecasting, regimes, critical review</small></span><span class="st">Foundations exist</span></li>
+        <li><span class="letter">E</span><span class="name">Continuous research<small>Scheduled runs and forward shadow decisions</small></span><span class="st">Planned</span></li>
+        <li><span class="letter">F</span><span class="name">Release readiness<small>Recovery, monitoring, independent acceptance</small></span><span class="st">Planned</span></li>
+        <li class="gate-stage"><span class="letter">G</span><span class="name">Paper, demo and real trading<small>Each behind a separate approval</small></span><span class="st">Not authorised</span></li>
+      </ol>
+      </div>
+      <div>
+        <p class="lede">Most trading research ends at a flattering backtest. The FX Intelligence Lab is designed the other way round: verified historical data first, a defensible evaluation second, and AI research agents that must challenge their own conclusions. Every step towards real money sits behind its own approval.</p>
+        <dl class="facts">
+          <dt>Role</dt><dd>Founder and researcher</dd>
+          <dt>Built with</dt><dd>Python, on a single laptop by design</dd>
+          <dt>State</dt><dd>Paused until a hardware upgrade</dd>
+        </dl>
+        <p class="fxil__rule">No result is published here until it has been qualified.</p>
+        <a class="textlink" href="#">Read the research method</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="paper">
+<section class="bench" id="bench" aria-labelledby="bench-title"><div class="wrap">
+  <div class="bench__head">
+    <div><p class="kicker">Also on the bench</p><h2 class="h2" id="bench-title">Platforms, products and an initiative.</h2></div>
+    <p class="lede">Client work with real users in mind, the platform you are reading, and the company I am setting up to offer this kind of engineering to others.</p>
+  </div>
+  <article class="row">
+    <h3>RENZ Construction platform<small>Client work, Next.js and Supabase</small></h3>
+    <p>A construction-services platform with a public website and a private control room for clients, projects, invoices, procurement and staff access &mdash; mandatory two-factor sign-in, row-level security and fifty ordered database migrations.</p>
+    <div class="meta"><span>Release candidate, not yet live</span><a href="https://github.com/princee-pro/renz-construction-platform">View the source</a></div>
+  </article>
+  <article class="row">
+    <h3>PrinceHQ<small>Next.js, Payload CMS, PostgreSQL</small></h3>
+    <p>My digital headquarters: this public site, a private control room where every word is reviewed before it appears, and a public record of every decision behind them.</p>
+    <div class="meta"><span>In development, public repository</span><a href="https://github.com/princee-pro/PrinceHQ">View the source</a></div>
+  </article>
+  <article class="row">
+    <h3>RealMall<small>TypeScript and React</small></h3>
+    <p>A premium storefront for watches, art and sunglasses, with refined product presentation and interactive shopping, tested end to end in the browser.</p>
+    <div class="meta"><span>In progress</span></div>
+  </article>
+  <article class="row">
+    <h3>Alignvate<small>Technology services</small></h3>
+    <p>The initiative through which I intend to offer AI automation, software engineering, web applications and data analytics to organisations that need them.</p>
+    <div class="meta"><span>Being set up</span></div>
+  </article>
+</div></section>
+
+<section class="method" aria-labelledby="method-title">
+  <div class="wrap">
+    <p class="kicker">How I work</p>
+    <h2 class="h2" id="method-title">One engineer, a team of AI agents, and rules that keep them honest.</h2>
+    <p class="lede method__lede">I set the direction and the architecture; AI agents design, build and verify under written rules. No agent ever approves its own work, and nothing reaches the main line without my merge.</p>
+    <ol class="steps">
+      <li><b>Direction</b><span>I decide what gets built and why.</span></li>
+      <li><b>Brief</b><span>An architect agent turns it into a task with tests.</span></li>
+      <li><b>Build</b><span>An implementer works on its own branch.</span></li>
+      <li><b>Verify</b><span>A different agent checks it. Never the author.</span></li>
+      <li><b>Merge</b><span>I merge, and the record stays public.</span></li>
+    </ol>
+    <a class="textlink" href="https://github.com/princee-pro/PrinceHQ/tree/main/docs/decisions">Read the decisions behind this site</a>
+  </div>
+</section>
+</div>
+
+<section class="record" id="record" aria-labelledby="record-title">
+  <div class="wrap">
+    <p class="kicker">Record</p>
+    <h2 class="h2" id="record-title">Education, experience and credentials.</h2>
+    <div class="record__cols">
+      <div class="record__col">
+        <h3>Education</h3>
+        <div class="entry"><b>Software Engineering</b><span>University of Lay Adventists of Kigali, final year</span></div>
+        <div class="entry"><b>Business Administration, Business Analytics</b><span>Nexford University, completed</span></div>
+        <div class="entry"><b>Software Development</b><span>Mount Kigali APACE, technical secondary</span></div>
+      </div>
+      <div class="record__col">
+        <h3>Experience</h3>
+        <div class="entry"><b>Cohere</b><span>Machine learning and LLM engineering, contract</span></div>
+        <div class="entry"><b>Amplitude</b><span>Data science, machine learning and analytics engineering</span></div>
+        <div class="entry"><b>Andela</b><span>AI systems, distributed back ends, full stack and platform</span></div>
+        <div class="entry"><b>Mozilla</b><span>Machine learning and full-stack engineering</span></div>
+        <div class="entry"><b>Canonical</b><span>AI and software engineering internship</span></div>
+      </div>
+      <div class="record__col">
+        <h3>Credentials</h3>
+        <div class="entry"><b>IBM Full Stack Software Developer</b><span>Professional certificate and its fifteen courses, <a href="#">verify on Coursera</a></span></div>
+        <div class="entry"><b>IBM Data Science</b><span>Professional certificate</span></div>
+        <div class="entry"><b>ALX Data Science</b><span>Programme</span></div>
+      </div>
+    </div>
+    <p class="record__note">Every role was remote. Their details stay confidential under my agreements; references confirm them on request.</p>
+    <a class="textlink" href="#">Read the full record</a>
+  </div>
+</section>
+
+<section class="paper contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <p class="kicker">Contact</p>
+    <h2 class="h2" id="contact-title">Tell me what you are building.</h2>
+    <div class="actions">
+      <a class="btn btn--solid" href="#">Email me</a>
+      <a class="btn btn--line" href="#">Message me on WhatsApp</a>
+      <a class="btn btn--line" href="#">Book thirty minutes</a>
+    </div>
+    <nav class="socials" aria-label="Elsewhere">
+      <a href="https://github.com/princee-pro">GitHub</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Kaggle</a>
+      <a href="#">Hugging Face</a>
+      <a href="#">Credly</a>
+      <a href="#">X</a>
+    </nav>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Prince Gisubizo Mazimpaka, Kigali</span>
+    <span>This site&rsquo;s source is public on <a href="https://github.com/princee-pro/PrinceHQ">GitHub</a></span>
+  </div>
+</footer>
+</body>
+</html>
