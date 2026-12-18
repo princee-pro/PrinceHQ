@@ -774,21 +774,22 @@ async function seedGlobals(payload: Payload): Promise<void> {
 
 // S1: the homepage's portrait slot gets a generated abstract texture, never
 // a photograph of a person. It is drawn here, so no image file enters Git.
-// S1-C1: light enough, with clear contours around the focal point, to judge
-// the hero's composition. Any brightness is safe: the contrast test checks
-// a white pixel behind the text at every scrim strength (DESIGN.md §2.2).
+// S1-C1: a light field over the whole frame, with dark contour lines round
+// the focal point, so the hero's composition can be judged. Any brightness
+// is safe: the contrast test checks a white pixel behind the text at every
+// scrim strength (DESIGN.md §2.2).
 const TEXTURE_ALT = 'Abstract generated texture (synthetic seed image, not a photograph)'
-const TEXTURE_NAME = 'seed-texture-synthetic-contours.webp'
+const TEXTURE_NAME = 'seed-texture-synthetic-topography.webp'
 const TEXTURE_CONTOURS = Array.from(
-  { length: 16 },
-  (_, ring) => `<ellipse cx="1560" cy="560" rx="${140 + ring * 120}" ry="${90 + ring * 80}"/>`,
+  { length: 18 },
+  (_, ring) => `<ellipse cx="1560" cy="560" rx="${120 + ring * 115}" ry="${80 + ring * 78}"/>`,
 ).join('')
 const TEXTURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
   <defs>
-    <radialGradient id="glow" cx="65%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#ece8e1"/>
-      <stop offset="0.38" stop-color="#7d776d"/>
-      <stop offset="1" stop-color="#151716"/>
+    <radialGradient id="glow" cx="65%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#f3efe7"/>
+      <stop offset="0.5" stop-color="#b5afa4"/>
+      <stop offset="1" stop-color="#6f6a62"/>
     </radialGradient>
     <filter id="grain" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.012" numOctaves="4" seed="11"/>
@@ -796,8 +797,8 @@ const TEXTURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height
     </filter>
   </defs>
   <rect width="2400" height="1600" fill="url(#glow)"/>
-  <g fill="none" stroke="#f3efe7" stroke-opacity="0.55" stroke-width="4" transform="rotate(-10 1560 560)">${TEXTURE_CONTOURS}</g>
-  <rect width="2400" height="1600" filter="url(#grain)" opacity="0.22"/>
+  <g fill="none" stroke="#151716" stroke-opacity="0.75" stroke-width="6" transform="rotate(-10 1560 560)">${TEXTURE_CONTOURS}</g>
+  <rect width="2400" height="1600" filter="url(#grain)" opacity="0.18"/>
 </svg>`
 
 async function seedTexture(payload: Payload): Promise<number> {

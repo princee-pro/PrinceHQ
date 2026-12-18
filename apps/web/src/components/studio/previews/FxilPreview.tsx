@@ -3,7 +3,7 @@ import { stages } from '@/exhibits/fxil-pipeline/data'
 import { VisuallyHidden } from '../Section'
 import styles from './previews.module.css'
 
-/** How far a stage has come, for its marker; the status itself is always written out. */
+/** How far a stage has come, for its marker; the status itself is always in the text. */
 const PROGRESS: Record<string, 'started' | 'open' | 'gated'> = {
   partial: 'started',
   'foundations exist': 'started',
@@ -35,7 +35,7 @@ export function FxilPreview() {
               <VisuallyHidden>: </VisuallyHidden>
               {stage.title}
             </span>
-            <span className={styles.status}>
+            <span className={`${styles.status} ${styles.compactHidden}`}>
               <VisuallyHidden>. Status: </VisuallyHidden>
               {stage.status}
             </span>

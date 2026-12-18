@@ -23,7 +23,7 @@ export function AxiisPreview() {
         {layers.map((layer) => (
           <li key={layer.name} className={styles.band}>
             <span className={styles.bandName}>{layer.name}</span>
-            <ul className={styles.modules}>
+            <ul className={`${styles.modules} ${styles.compactHidden}`}>
               {layer.members
                 .filter((member) => member !== GATE)
                 .slice(0, MODULES_PER_BAND)
