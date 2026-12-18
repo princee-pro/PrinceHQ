@@ -99,18 +99,19 @@ test.describe('flagship showcases', () => {
   })
 
   for (const width of WIDTHS) {
-    test(`at ${width} px: every preview keeps its proportion (3:4 on a phone, 5:4 from 640 px), at most 560 px high`, async ({
+    test(`at ${width} px: every homepage preview keeps its proportion (3:4 on a phone, 5:4 from 640 px), at most 560 px high`, async ({
       browser,
     }) => {
       const { page, close } = await openPage(browser, width)
       const expected = width >= 640 ? 5 / 4 : 3 / 4
-      const sizes = await page.locator('section[aria-labelledby="flagships-title"] figure').evaluateAll((figures) =>
+      const sizes = await page.locator('main figure').evaluateAll((figures) =>
         figures.map((figure) => {
           const box = figure.getBoundingClientRect()
           return { ratio: box.width / box.height, height: box.height, scrolls: figure.scrollHeight > figure.clientHeight + 1 }
         }),
       )
-      expect(sizes.length).toBeGreaterThan(0)
+      // The two flagships and the PrinceHQ feature.
+      expect(sizes.length).toBe(3)
       for (const size of sizes) {
         expect(Math.abs(size.ratio - expected)).toBeLessThanOrEqual(0.02)
         expect(size.height).toBeLessThanOrEqual(560)
@@ -119,6 +120,18 @@ test.describe('flagship showcases', () => {
       await close()
     })
   }
+
+  test('no homepage band holds a full exhibit: each shows a labelled preview', async ({ browser }) => {
+    const { page, close } = await openPage(browser, 1440)
+    for (const id of ['flagships-title', 'feature-title']) {
+      const band = page.locator(`section[aria-labelledby="${id}"]`)
+      // Every exhibit is a <section> of its own (src/exhibits), some with a scroll region.
+      expect(await band.locator('section, [role="region"]').count(), id).toBe(0)
+      for (const caption of await band.locator('figure figcaption').all()) await expect(caption).toContainText('Illustration')
+    }
+    await expect(page.locator('section[aria-labelledby="feature-title"] figure')).toHaveCount(1)
+    await close()
+  })
 
   test('at 390 px: the copy and its action come before the preview', async ({ browser }) => {
     const { page, close } = await openPage(browser, 390)

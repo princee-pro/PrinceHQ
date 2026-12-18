@@ -138,7 +138,7 @@ export default async function HomePage() {
     feature: () =>
       feature ? (
         <Section surface="paper" labelledBy="feature-title" reveal={false}>
-          <FeatureEntry project={feature.project} exhibitKey={feature.exhibitKey} titleId="feature-title" />
+          <FeatureEntry project={feature.project} identity={feature.identity} titleId="feature-title" />
         </Section>
       ) : null,
     capabilities: () =>

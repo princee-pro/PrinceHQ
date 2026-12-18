@@ -1,12 +1,14 @@
 /* Homepage previews (DESIGN.md §3.1): compact drawings of a project's real
-   structure, in the panel's identity tokens (showcase.module.css). A fixed
+   structure, in the surface's tokens (the identity panels' own, from
+   showcase.module.css, or paper for the PrinceHQ feature). A fixed
    proportion, 3:4 on a phone and 5:4 from 640 px, never more than 560 px
    high. Nothing in them scrolls or clips: the content is drawn to fit the
    box (tests/browser/homepage.spec.ts measures the proportion). */
 
 .preview {
-  /* DESIGN.md §3.1: at most 560 px high; the width cap keeps the ratio within it. */
-  --preview-max-block: 35rem;
+  /* DESIGN.md §3.1: at most 560 px high; the width cap keeps the ratio within
+     it. In CSS pixels, not rem: the root font size is fluid (17 to 19 px). */
+  --preview-max-block: 560px;
 
   display: flex;
   flex-direction: column;
@@ -120,10 +122,36 @@
   border-block-start: var(--hairline) dashed var(--axiis-amber);
 }
 
-/* FXIL: one rail through the seven stages. Each marker shows how far its
-   stage has come by shape as well as colour: filled when begun, dashed when
-   gated, an outline when open. From 640 px the status is written beside
-   it; on a phone it is read, not drawn. */
+/* PrinceHQ: the workflow's rail, and from 640 px its rule beside it, set
+   at the foot of the second column. */
+.workflow {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+@media (width >= 40rem) {
+  .workflow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+  }
+
+  .rule {
+    align-self: end;
+    padding-block-start: var(--space-3);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    border-block-start: var(--hairline) solid var(--line-strong);
+  }
+}
+
+/* One rail of steps: FXIL's seven research stages, and the PrinceHQ
+   workflow. In FXIL, each marker shows how far its stage has come by shape
+   as well as colour: filled when begun, dashed when gated, an outline when
+   open. From 640 px the status is written beside it; on a phone it is
+   read, not drawn. In PrinceHQ, the owner's own steps are filled. */
 .rail {
   --marker: var(--space-5);
 
@@ -200,8 +228,10 @@
   text-align: end;
 }
 
-/* Begun (partial, or foundations in place): filled in the identity accent. */
-.stage[data-progress='started'] .code {
+/* Begun (partial, or foundations in place), or one of the owner's own
+   steps in the PrinceHQ workflow: filled in the accent. */
+.stage[data-progress='started'] .code,
+.stage[data-filled] .code {
   color: var(--bg);
   background: var(--accent);
   border-color: var(--accent);

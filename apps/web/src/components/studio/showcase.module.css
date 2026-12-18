@@ -174,12 +174,7 @@
   pointer-events: none;
 }
 
-.exhibit {
-  position: relative;
-  min-inline-size: 0;
-}
-
-/* The featured entry: the site's own palette, copy narrow, exhibit wide. */
+/* The featured entry: on paper, copy narrow, preview wide. */
 .feature {
   display: grid;
   gap: var(--space-7);
@@ -197,21 +192,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-/* On the paper band, the exhibit keeps the dark plate its styles were made for. */
-.featureArt {
-  min-inline-size: 0;
-  padding: var(--space-6) var(--space-5);
-  color: var(--fg);
-  background: var(--bg);
-  border-radius: var(--radius-2);
-}
-
-@media (width >= 60rem) {
-  .featureArt {
-    padding: var(--space-7);
-  }
 }
 
 @media (width >= 60rem) {

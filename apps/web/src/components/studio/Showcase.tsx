@@ -1,14 +1,14 @@
-import { createElement, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import type { Identity } from '@/content/home'
 import { DISCIPLINES, labelFor, PROJECT_STATUSES } from '@/content/options'
-import { resolveExhibit } from '@/server/exhibit-registry'
 import type { PublicShowcaseProject } from '@/server/public-data'
 
 import { ArrowLink } from './ArrowLink'
 import { Button } from './Button'
 import { AxiisPreview } from './previews/AxiisPreview'
 import { FxilPreview } from './previews/FxilPreview'
+import { PrinceHqPreview } from './previews/PrinceHqPreview'
 import { VisuallyHidden } from './Section'
 import styles from './showcase.module.css'
 
@@ -26,17 +26,11 @@ function meta(project: PublicShowcaseProject): string {
   return [status, ...disciplines].filter(Boolean).join(' · ')
 }
 
-/** The project's exhibit, rendered as itself: its own title and its "reconstruction" label stay. */
-function ExhibitArt({ exhibitKey }: { exhibitKey: string | null }) {
-  const Exhibit = exhibitKey ? resolveExhibit(exhibitKey) : null
-  if (!Exhibit) return null
-  return <div className={styles.exhibit}>{createElement(Exhibit, { headingLevel: 3 })}</div>
-}
-
 /** The compact homepage preview of each identity (DESIGN.md §3.1); the full exhibits stay on /work/[slug]. */
 const PREVIEWS: Partial<Record<Identity, () => ReactNode>> = {
   axiis: AxiisPreview,
   fxil: FxilPreview,
+  princehq: PrinceHqPreview,
 }
 
 const MAIN_STACK = 3
@@ -118,19 +112,20 @@ export function Showcase({
 
 /**
  * The featured entry (PrinceHQ, S1 section 7): a wide band on paper
- * (DESIGN.md §3.2), the copy narrow and the exhibit wide. The exhibit keeps
- * its own dark plate: its styles are made for the dark surface.
+ * (DESIGN.md §3.2), the copy narrow and its compact preview wide. Like the
+ * flagships, it shows a preview, never the full exhibit (DESIGN.md §3.1).
  */
 export function FeatureEntry({
   project,
-  exhibitKey,
+  identity,
   titleId,
 }: {
   project: PublicShowcaseProject
-  exhibitKey: string | null
+  identity: Identity
   /** The band's heading: the project's title is the section's h2. */
   titleId: string
 }) {
+  const Preview = PREVIEWS[identity]
   return (
     <div className={styles.feature} data-reveal="">
       <div className={styles.featureCopy}>
@@ -145,11 +140,7 @@ export function FeatureEntry({
           </ArrowLink>
         </p>
       </div>
-      {exhibitKey ? (
-        <div className={styles.featureArt} data-surface="dark">
-          <ExhibitArt exhibitKey={exhibitKey} />
-        </div>
-      ) : null}
+      {Preview ? <Preview /> : null}
     </div>
   )
 }
