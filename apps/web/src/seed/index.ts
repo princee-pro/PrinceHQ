@@ -774,13 +774,21 @@ async function seedGlobals(payload: Payload): Promise<void> {
 
 // S1: the homepage's portrait slot gets a generated abstract texture, never
 // a photograph of a person. It is drawn here, so no image file enters Git.
+// S1-C1: light enough, with clear contours around the focal point, to judge
+// the hero's composition. Any brightness is safe: the contrast test checks
+// a white pixel behind the text at every scrim strength (DESIGN.md §2.2).
 const TEXTURE_ALT = 'Abstract generated texture (synthetic seed image, not a photograph)'
+const TEXTURE_NAME = 'seed-texture-synthetic-contours.webp'
+const TEXTURE_CONTOURS = Array.from(
+  { length: 16 },
+  (_, ring) => `<ellipse cx="1560" cy="560" rx="${140 + ring * 120}" ry="${90 + ring * 80}"/>`,
+).join('')
 const TEXTURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
   <defs>
-    <radialGradient id="glow" cx="68%" cy="36%" r="72%">
-      <stop offset="0" stop-color="#6b5530"/>
-      <stop offset="0.42" stop-color="#2a2c2b"/>
-      <stop offset="1" stop-color="#0b0c0c"/>
+    <radialGradient id="glow" cx="65%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ece8e1"/>
+      <stop offset="0.38" stop-color="#7d776d"/>
+      <stop offset="1" stop-color="#151716"/>
     </radialGradient>
     <filter id="grain" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.012" numOctaves="4" seed="11"/>
@@ -788,12 +796,13 @@ const TEXTURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height
     </filter>
   </defs>
   <rect width="2400" height="1600" fill="url(#glow)"/>
-  <rect width="2400" height="1600" filter="url(#grain)" opacity="0.32"/>
+  <g fill="none" stroke="#f3efe7" stroke-opacity="0.55" stroke-width="4" transform="rotate(-10 1560 560)">${TEXTURE_CONTOURS}</g>
+  <rect width="2400" height="1600" filter="url(#grain)" opacity="0.22"/>
 </svg>`
 
 async function seedTexture(payload: Payload): Promise<number> {
   const data = await sharp(Buffer.from(TEXTURE_SVG)).webp({ quality: 80 }).toBuffer()
-  const file = { data, mimetype: 'image/webp', name: 'seed-texture-synthetic.webp', size: data.length }
+  const file = { data, mimetype: 'image/webp', name: TEXTURE_NAME, size: data.length }
   const existing = await payload.find({
     collection: 'media',
     where: { alt: { equals: TEXTURE_ALT } },
@@ -803,8 +812,9 @@ async function seedTexture(payload: Payload): Promise<number> {
   })
   const found = existing.docs[0]
   // The database is shared between worktrees, the files are not: upload again
-  // when this worktree's media folder lacks the file.
-  if (found?.filename && existsSync(path.resolve(MEDIA_STATIC_DIR, found.filename))) return found.id
+  // when this worktree's media folder lacks the file, or holds an older drawing.
+  const current = found?.filename?.startsWith(TEXTURE_NAME.replace(/\.webp$/, '')) === true
+  if (found?.filename && current && existsSync(path.resolve(MEDIA_STATIC_DIR, found.filename))) return found.id
   const write = found
     ? payload.update({ collection: 'media', id: found.id, data: { alt: TEXTURE_ALT, visibility: 'public' }, file, ...quiet })
     : payload.create({ collection: 'media', data: { alt: TEXTURE_ALT, visibility: 'public' }, file, ...quiet })
@@ -836,7 +846,9 @@ async function seedHome(payload: Payload): Promise<void> {
       portraitFocusX: 65,
       portraitFocusY: 35,
       showPortrait: true,
-      scrim: 'strong',
+      // The lightest scrim, so the stand-in can be judged; the contrast test
+      // covers every strength.
+      scrim: 'soft',
       focusItems: [
         { label: 'Building (synthetic)', line: 'A synthetic line about the current build.', target: 'work' },
         { label: 'Writing (synthetic)', line: 'A synthetic line about the notes.', target: 'writing' },

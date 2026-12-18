@@ -124,7 +124,6 @@ export default async function HomePage() {
               <Showcase
                 key={entry.project.slug}
                 project={entry.project}
-                exhibitKey={entry.exhibitKey}
                 identity={entry.identity}
                 index={index + 1}
                 mirrored={index % 2 === 1}
@@ -138,13 +137,13 @@ export default async function HomePage() {
       ) : null,
     feature: () =>
       feature ? (
-        <Section labelledBy="feature-title" raised ruled reveal={false}>
+        <Section surface="paper" labelledBy="feature-title" reveal={false}>
           <FeatureEntry project={feature.project} exhibitKey={feature.exhibitKey} titleId="feature-title" />
         </Section>
       ) : null,
     capabilities: () =>
       capabilities.length > 0 ? (
-        <Section surface="paper" labelledBy="capabilities-title">
+        <Section surface="paper" labelledBy="capabilities-title" ruled>
           <SectionHead
             id="capabilities-title"
             eyebrow="Disciplines"
@@ -166,7 +165,7 @@ export default async function HomePage() {
       ) : null,
     credentials: () =>
       credentialRows.length > 0 ? (
-        <Section surface="paper" labelledBy="credentials-title">
+        <Section labelledBy="credentials-title" ruled>
           <SectionHead id="credentials-title" eyebrow="Programmes" title="Credentials" lede={wings.archive.intro} />
           <RecordPreview rows={credentialRows} />
           <p className={styles.more}>
@@ -175,7 +174,7 @@ export default async function HomePage() {
         </Section>
       ) : null,
     contact: () => (
-      <Section labelledBy="contact-title" ruled>
+      <Section surface="paper" labelledBy="contact-title">
         <ContactBlock
           titleId="contact-title"
           intro={wings.correspondence.intro}

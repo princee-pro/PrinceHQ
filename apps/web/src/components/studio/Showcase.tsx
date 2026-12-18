@@ -1,4 +1,4 @@
-import { createElement } from 'react'
+import { createElement, type ReactNode } from 'react'
 
 import type { Identity } from '@/content/home'
 import { DISCIPLINES, labelFor, PROJECT_STATUSES } from '@/content/options'
@@ -7,6 +7,8 @@ import type { PublicShowcaseProject } from '@/server/public-data'
 
 import { ArrowLink } from './ArrowLink'
 import { Button } from './Button'
+import { AxiisPreview } from './previews/AxiisPreview'
+import { FxilPreview } from './previews/FxilPreview'
 import { VisuallyHidden } from './Section'
 import styles from './showcase.module.css'
 
@@ -31,50 +33,83 @@ function ExhibitArt({ exhibitKey }: { exhibitKey: string | null }) {
   return <div className={styles.exhibit}>{createElement(Exhibit, { headingLevel: 3 })}</div>
 }
 
+/** The compact homepage preview of each identity (DESIGN.md §3.1); the full exhibits stay on /work/[slug]. */
+const PREVIEWS: Partial<Record<Identity, () => ReactNode>> = {
+  axiis: AxiisPreview,
+  fxil: FxilPreview,
+}
+
+const MAIN_STACK = 3
+
+type Fact = { term: string; value: string }
+
+/** Two or three facts from the record (DESIGN.md §3.1): role, status, main stack. */
+function facts(project: PublicShowcaseProject): Fact[] {
+  const stack = (project.stack.length > 0 ? project.stack : project.skills).slice(0, MAIN_STACK).map((skill) => skill.name)
+  const status = labelFor(PROJECT_STATUSES, project.status)
+  return [
+    project.role ? { term: 'Role', value: project.role } : null,
+    status ? { term: 'Status', value: status } : null,
+    stack.length > 0 ? { term: 'Main stack', value: stack.join(', ') } : null,
+  ].filter((fact): fact is Fact => fact !== null)
+}
+
 /**
- * A flagship showcase (S1 section 7): a large panel in the project's own
- * palette, copy on one side and the project's exhibit on the other. The
- * panel carries the spotlight; only the decorative plate behind the exhibit
+ * A flagship showcase (S1 section 7, DESIGN.md §3.1): a large panel in the
+ * project's own palette. The copy comes first, at the top of its column:
+ * number and disciplines, title, summary, facts and the action. Beside it
+ * (below it on mobile) a compact preview made for the homepage. The panel
+ * carries the spotlight; only the decorative plate behind the preview
  * tilts, never a text layer.
  */
 export function Showcase({
   project,
-  exhibitKey,
   identity,
   index,
   mirrored = false,
 }: {
   project: PublicShowcaseProject
-  exhibitKey: string | null
   identity: Identity
   index: number
   mirrored?: boolean
 }) {
   const titleId = `showcase-${project.slug}`
-  const classes = [styles.panel, IDENTITY_CLASS[identity] ?? '', mirrored ? styles.mirrored : '', exhibitKey ? '' : styles.textOnly]
+  const Preview = PREVIEWS[identity]
+  const disciplines = project.discipline.map((value) => labelFor(DISCIPLINES, value)).filter(Boolean)
+  const classes = [styles.panel, IDENTITY_CLASS[identity] ?? '', mirrored ? styles.mirrored : '', Preview ? '' : styles.textOnly]
     .filter(Boolean)
     .join(' ')
   return (
     <article className={classes} data-spotlight="" data-reveal="" aria-labelledby={titleId}>
       <div className={styles.copy}>
-        <p className={styles.index} aria-hidden="true">
-          {String(index).padStart(2, '0')}
+        <p className={styles.meta}>
+          <span className={styles.index} aria-hidden="true">
+            {String(index).padStart(2, '0')}
+          </span>
+          {disciplines.join(' · ')}
         </p>
-        <p className={styles.meta}>{meta(project)}</p>
         <h3 id={titleId} className={styles.title}>
           {project.title}
         </h3>
         {project.summary ? <p className={styles.summary}>{project.summary}</p> : null}
+        <dl className={styles.facts}>
+          {facts(project).map((fact) => (
+            <div key={fact.term} className={styles.fact}>
+              <dt>{fact.term}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
         <p className={styles.action}>
           <Button href={`/work/${project.slug}`} variant="secondary" magnetic arrow>
             Open the project<VisuallyHidden>: {project.title}</VisuallyHidden>
           </Button>
         </p>
       </div>
-      {exhibitKey ? (
+      {Preview ? (
         <div className={styles.art}>
           <div className={styles.plate} data-tilt="" aria-hidden="true" />
-          <ExhibitArt exhibitKey={exhibitKey} />
+          <Preview />
         </div>
       ) : null}
     </article>
@@ -82,8 +117,9 @@ export function Showcase({
 }
 
 /**
- * The featured entry (PrinceHQ, S1 section 7): a wide band in the site's
- * own palette, the copy narrow and the exhibit wide.
+ * The featured entry (PrinceHQ, S1 section 7): a wide band on paper
+ * (DESIGN.md §3.2), the copy narrow and the exhibit wide. The exhibit keeps
+ * its own dark plate: its styles are made for the dark surface.
  */
 export function FeatureEntry({
   project,
@@ -109,7 +145,11 @@ export function FeatureEntry({
           </ArrowLink>
         </p>
       </div>
-      <ExhibitArt exhibitKey={exhibitKey} />
+      {exhibitKey ? (
+        <div className={styles.featureArt} data-surface="dark">
+          <ExhibitArt exhibitKey={exhibitKey} />
+        </div>
+      ) : null}
     </div>
   )
 }

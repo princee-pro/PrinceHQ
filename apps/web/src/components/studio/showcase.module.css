@@ -42,10 +42,11 @@
   --focus: var(--fxil-brass);
 }
 
+/* DESIGN.md §3.1: the panel is as tall as its preview (at most 560 px) or
+   its copy, whichever is taller; no fixed height leaves the copy low. */
 @media (width >= 60rem) {
   .panel {
     grid-template-columns: 5fr 7fr;
-    min-block-size: 36rem;
   }
 
   .mirrored {
@@ -58,30 +59,28 @@
 
   .textOnly {
     grid-template-columns: 1fr;
-    min-block-size: 0;
   }
 }
 
+/* Copy first, at the top of its column: number and disciplines, title,
+   summary, facts, action (DESIGN.md §3.1). */
 .copy {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-4);
   padding: var(--space-6);
 }
 
 @media (width >= 60rem) {
   .copy {
-    padding: var(--space-8) var(--space-7);
+    padding: var(--space-7);
   }
 }
 
 .index {
-  margin-block-end: auto;
-  padding-block-end: var(--space-6);
+  margin-inline-end: var(--space-3);
   color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  letter-spacing: var(--tracking-mono);
 }
 
 .meta {
@@ -105,16 +104,41 @@
   color: var(--fg-muted);
 }
 
-.action {
-  margin-block-start: var(--space-4);
+/* Two or three facts from the record: role, status, main stack. */
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding-block-start: var(--space-4);
+  border-block-start: var(--hairline) solid var(--line);
 }
 
-/* The artwork: the exhibit on a raised field, over a decorative plate of
-   strata lines. Only the plate tilts. */
+.fact {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) 2fr;
+  gap: var(--space-3);
+  font-size: var(--text-md);
+}
+
+.fact dt {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  line-height: var(--leading-body);
+}
+
+.action {
+  margin-block-start: var(--space-2);
+}
+
+/* The artwork: the compact preview on a raised field, over a decorative
+   plate of strata lines. Only the plate tilts. */
 .art {
   position: relative;
   display: grid;
-  align-items: center;
+  place-items: center;
   min-inline-size: 0;
   padding: var(--space-6) var(--space-5);
   background: var(--bg-raised);
@@ -173,6 +197,21 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+/* On the paper band, the exhibit keeps the dark plate its styles were made for. */
+.featureArt {
+  min-inline-size: 0;
+  padding: var(--space-6) var(--space-5);
+  color: var(--fg);
+  background: var(--bg);
+  border-radius: var(--radius-2);
+}
+
+@media (width >= 60rem) {
+  .featureArt {
+    padding: var(--space-7);
+  }
 }
 
 @media (width >= 60rem) {

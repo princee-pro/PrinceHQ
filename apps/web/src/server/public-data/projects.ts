@@ -166,10 +166,14 @@ export async function listProjectsInFull(): Promise<PublicProject[]> {
   return result.docs.map((doc) => toProject(assertPublic(doc, 'project')))
 }
 
-/** A homepage showcase (S1 section 7): a project card and the exhibits it shows, in block order. */
-export type PublicShowcaseProject = PublicProjectCard & { exhibits: string[] }
+/**
+ * A homepage showcase (S1 section 7): a project card, the facts the panel
+ * lists (role and main stack, DESIGN.md §3.1) and the exhibits it shows, in
+ * block order.
+ */
+export type PublicShowcaseProject = PublicProjectCard & { role: string | null; stack: PublicSkill[]; exhibits: string[] }
 
-const SHOWCASE_SELECT = { ...CARD_SELECT, blocks: true } as const
+const SHOWCASE_SELECT = { ...CARD_SELECT, role: true, stack: true, blocks: true } as const
 
 /**
  * The homepage's projects: the owner's featured projects in their order, or,
@@ -193,7 +197,7 @@ export async function listShowcaseProjects(featuredSlugs: readonly string[]): Pr
   const projects = result.docs.map((doc) => {
     const record = assertPublic(doc, 'project')
     const exhibits = toPublicBlocks(record.blocks).flatMap((block) => (block.type === 'interfaceStudy' ? [block.exhibitKey] : []))
-    return { ...toProjectCard(record), exhibits }
+    return { ...toProjectCard(record), role: text(record.role), stack: toSkills(record.stack), exhibits }
   })
   if (slugs.length === 0) return projects
   const bySlug = new Map(projects.map((project) => [project.slug, project]))

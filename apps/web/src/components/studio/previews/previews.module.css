@@ -1,0 +1,166 @@
+/* Homepage previews (DESIGN.md §3.1): compact drawings of a project's real
+   structure, in the panel's identity tokens (showcase.module.css). Fixed in
+   proportion and at most 560 px high on desktop. Nothing in them scrolls:
+   the aspect ratio is a minimum, so at a narrow width where the text needs
+   more room the box grows instead of clipping or scrolling. */
+
+.preview {
+  /* DESIGN.md §3.1: at most 560 px high; the width cap keeps 5:4 within it. */
+  --preview-max-block: 35rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: calc(var(--preview-max-block) * 5 / 4);
+  aspect-ratio: 5 / 4;
+  margin-inline: auto;
+  padding: var(--space-5);
+  color: var(--fg);
+  background: var(--bg);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+}
+
+.label {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+/* AXIIS: four stacked bands, interfaces at the top, substrate at the foot. */
+.bands {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: var(--space-2);
+}
+
+.band {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+.bandName,
+.status {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+.modules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.module {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  border: var(--hairline) solid var(--line-strong);
+  border-radius: var(--radius-1);
+}
+
+/* The approval gate: every external action passes it on the way down. */
+.gate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--axiis-amber);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+.gate::before,
+.gate::after {
+  content: '';
+  flex: 1;
+  border-block-start: var(--hairline) dashed var(--axiis-amber);
+}
+
+/* FXIL: one rail through the seven stages, each with its status written out. */
+.rail {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: var(--space-1);
+}
+
+.rail::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-4);
+  inset-inline-start: calc(var(--space-6) / 2);
+  border-inline-start: var(--hairline) solid var(--line-strong);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--space-6) minmax(0, 1fr);
+  grid-template-areas:
+    'code name'
+    'code status';
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+@media (width >= 40rem) {
+  .stage {
+    grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+    grid-template-areas: 'code name status';
+  }
+}
+
+.code {
+  display: grid;
+  grid-area: code;
+  place-items: center;
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background: var(--bg);
+  border: var(--hairline) solid var(--line-strong);
+  border-radius: var(--radius-1);
+}
+
+.stageName {
+  grid-area: name;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.status {
+  grid-area: status;
+}
+
+@media (width >= 40rem) {
+  .status {
+    text-align: end;
+  }
+}
+
+/* Begun (partial, or foundations in place): the identity accent. */
+.stage[data-progress='started'] .code,
+.stage[data-progress='started'] .status {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Gated: a separate approval is required before it can begin. */
+.stage[data-progress='gated'] .code {
+  border-style: dashed;
+}
