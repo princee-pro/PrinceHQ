@@ -108,6 +108,8 @@ export type PublicImage = {
   height: number
   /** Narrowest first. */
   sources: PublicImageSource[]
+  /** The image at full size: the original when it is a type the route serves, else the widest source (S2). */
+  full: PublicImageSource
 }
 
 /** A public media item as its WebP sizes (or the original when none was made), or null. */
@@ -123,12 +125,14 @@ export function toImage(value: unknown): PublicImage | null {
     const height = number(sizes[size.name]?.height)
     return width && height ? [{ variant: size.name, url: mediaPath(id, size.name), width, height }] : []
   })
+  const width = number(media.width)
+  const height = number(media.height)
+  const original: PublicImageSource | null =
+    width && height && SERVABLE_TYPES.has(String(media.mimeType)) ? { variant: 'original', url: mediaPath(id, 'original'), width, height } : null
   if (sources.length === 0) {
-    const width = number(media.width)
-    const height = number(media.height)
-    if (!width || !height || !SERVABLE_TYPES.has(String(media.mimeType))) return null
-    sources = [{ variant: 'original', url: mediaPath(id, 'original'), width, height }]
+    if (!original) return null
+    sources = [original]
   }
   const widest = sources[sources.length - 1]
-  return { alt, width: widest.width, height: widest.height, sources }
+  return { alt, width: widest.width, height: widest.height, sources, full: original ?? widest }
 }

@@ -10,6 +10,8 @@ import { wing } from '@/content/wings'
 import { getCredentialBySlug, listCredentialExhibitSlugs } from '@/server/public-data'
 
 import pages from '../../_components/pages.module.css'
+import { Certificate, CertificateThumbnail } from './Certificate'
+import styles from './certificate.module.css'
 
 export const revalidate = 60
 
@@ -52,6 +54,10 @@ export default async function CredentialExhibitPage({ params }: Props) {
 
       <div className={pages.columns}>
         <div className={pages.stack}>
+          {credential.certificate ? (
+            <Certificate image={credential.certificate} title={credential.title} />
+          ) : null}
+
           {credential.syllabus.length > 0 ? (
             <Section id="syllabus-title" title="Syllabus">
               <ol className={pages.list}>
@@ -64,11 +70,14 @@ export default async function CredentialExhibitPage({ params }: Props) {
 
           {credential.courses.length > 0 ? (
             <Section id="courses-title" title="Courses">
-              <ul className={pages.list}>
+              <ul className={`${styles.courses} ${credential.courses.some((course) => course.certificate) ? styles.withThumbnails : ''}`}>
                 {credential.courses.map((course) => (
-                  <li key={course.id}>
-                    {course.exhibit && course.slug ? <Link href={`/archive/${course.slug}`}>{course.title}</Link> : course.title}
-                    {course.completedOn ? <span className={pages.muted}> · {formatDay(course.completedOn)}</span> : null}
+                  <li key={course.id} className={styles.course}>
+                    {course.certificate ? <CertificateThumbnail image={course.certificate} /> : null}
+                    <p>
+                      {course.exhibit && course.slug ? <Link href={`/archive/${course.slug}`}>{course.title}</Link> : course.title}
+                      {course.completedOn ? <span className={pages.muted}>, completed {formatDay(course.completedOn)}</span> : null}
+                    </p>
                   </li>
                 ))}
               </ul>

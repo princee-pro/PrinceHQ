@@ -136,7 +136,13 @@
 .navLink {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-block-size: var(--control-min);
+  /* At least 44 × 44 to point at (DESIGN.md §8), with the text where the
+     reference puts it: the extra width is padding, taken back by the margin. */
+  min-inline-size: var(--control-min);
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
   color: var(--bone-dim);
   font-size: var(--text-md);
   white-space: nowrap;

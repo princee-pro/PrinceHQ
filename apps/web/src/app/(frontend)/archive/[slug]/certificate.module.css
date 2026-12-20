@@ -1,0 +1,102 @@
+/* A credential's certificate and its full-size view (S2 part C). */
+
+.certificate {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 720px;
+}
+
+.open {
+  display: block;
+  border: var(--hairline) solid var(--line);
+  cursor: zoom-in;
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.caption {
+  color: var(--fg-muted);
+  font-size: var(--text-label);
+}
+
+.dialog {
+  /* As wide as the certificate allows: the whole of it fits in the window. */
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 2 * var(--gutter));
+  max-block-size: calc(100svh - 2 * var(--space-5));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--fg);
+  background: var(--bg-overlay);
+  border: var(--hairline) solid var(--line);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--ink-950) 82%, transparent);
+}
+
+.bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-2);
+  background: var(--bg-overlay);
+}
+
+.close {
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  color: var(--fg);
+  background: transparent;
+  border: var(--hairline) solid var(--control-line-dark);
+  font: inherit;
+  font-size: var(--text-label);
+  cursor: pointer;
+}
+
+.close:hover {
+  border-color: var(--fg);
+}
+
+.full {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: calc(100vw - 2 * var(--gutter));
+  /* The window, less the dialog's margins and the bar with the Close button. */
+  max-block-size: calc(100svh - 2 * var(--space-5) - 44px - 2 * var(--space-2));
+}
+
+.thumbnail {
+  display: block;
+  inline-size: 96px;
+  block-size: auto;
+  border: var(--hairline) solid var(--line);
+}
+
+/* A programme's courses, each with its certificate when there is one. */
+.courses {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.course {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+/* When any course has its certificate, the names line up beside a column of them. */
+.withThumbnails .course {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+
+.withThumbnails .course > p:first-child {
+  grid-column: 2;
+}

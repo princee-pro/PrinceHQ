@@ -3,10 +3,11 @@ import { expect, test } from '@playwright/test'
 
 import { openPage, revealAll } from './support'
 
-// axe on the homepage and the work index (ADR-0016): no serious or critical
-// violation. And the AXIIS architecture's scroll region (S1-V finding 5).
+// axe on the homepage, the work index and a credential page with its
+// certificate (ADR-0016, S2): no serious or critical violation. And the AXIIS
+// architecture's scroll region (S1-V finding 5).
 
-for (const path of ['/', '/work']) {
+for (const path of ['/', '/work', '/archive/demo-course-one']) {
   for (const width of [390, 1440] as const) {
     test(`axe: ${path} at ${width} px has no serious or critical violation`, async ({ browser }) => {
       const { page, close } = await openPage(browser, width, path)
@@ -29,10 +30,8 @@ for (const path of ['/', '/work']) {
 test('the AXIIS architecture scrolls by keyboard: a named, focusable region with a visible focus ring', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440)
   const href = await page
-    .locator('section[aria-labelledby="flagships-title"] article')
-    .filter({ has: page.locator('figure figcaption', { hasText: 'AXIIS' }) })
-    .locator('a[href^="/work/"]')
-    .first()
+    .locator('section[aria-labelledby="axiis-title"]')
+    .getByRole('link', { name: 'Explore the architecture' })
     .getAttribute('href')
   expect(href).not.toBeNull()
   await page.goto(href ?? '/work')
