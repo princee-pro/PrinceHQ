@@ -147,8 +147,8 @@ export async function listReviewQueue(payload: Payload, user: TypedUser): Promis
  * Publishes the selected queue items as the user the headers authenticate.
  * Accepts only keys of items that are in that user's review queue right
  * now, which also rules out Users, Media, Inquiries and any id not shown.
- * "publish" keeps each record's visibility; "publish-public" sets it to
- * public, then publishes. A global has no visibility, so it takes only
+ * "publish" keeps the live visibility (or the draft's on first publication);
+ * "publish-public" sets it to public. A global has no visibility, so it takes only
  * "publish". Reports exactly which items succeeded and which failed.
  */
 export async function publishFromQueue(
@@ -184,11 +184,29 @@ export async function publishFromQueue(
         }
         await payload.updateGlobal({ ...asUser, slug: item.slug as ReviewGlobal, data: { _status: 'published' } })
       } else {
+        const collection = item.slug as ReviewCollection
+        const id = item.id as number
+        let visibility: 'public' | 'private' | undefined = mode === 'publish-public' ? 'public' : undefined
+        if (mode === 'publish') {
+          try {
+            const live = await payload.findByID({ ...asUser, collection, id, draft: false })
+            // A never-published record has a draft in the main collection.
+            // A published record must retain its current live visibility.
+            if (live._status === 'published' && (live.visibility === 'public' || live.visibility === 'private')) {
+              visibility = live.visibility
+            } else if (live._status !== 'draft') {
+              throw new Error('Invalid live visibility or status')
+            }
+          } catch {
+            failed.push({ key, title: item.title, reason: 'live-visibility-unavailable' })
+            continue
+          }
+        }
         await payload.update({
           ...asUser,
-          collection: item.slug as ReviewCollection,
-          id: item.id as number,
-          data: { _status: 'published', ...(mode === 'publish-public' ? { visibility: 'public' as const } : {}) },
+          collection,
+          id,
+          data: { _status: 'published', ...(visibility === undefined ? {} : { visibility }) },
         })
       }
       succeeded.push({ key, title: item.title })

@@ -13,6 +13,12 @@ allowBuilds:
 # pnpm's default minimumReleaseAge (cooling period for new releases) stays in
 # force: no minimumReleaseAgeExclude entries. Versions are chosen to pass it.
 
+# M1: patch vulnerable transitive dependencies until their parents update.
+overrides:
+  '@lexical/headless>happy-dom': 21.0.4
+  'monaco-editor>dompurify': 3.5.0
+  '@esbuild-kit/core-utils>esbuild': 0.25.0
+
 # Run package.json scripts through pnpm's cross-platform shell, so that
 # "NAME=value command" works the same in PowerShell and in Git Bash.
 shellEmulator: true
