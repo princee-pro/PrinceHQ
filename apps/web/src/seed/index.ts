@@ -28,6 +28,12 @@ import { refuseNonSyntheticDatabase, SEED_OWNER_NAME, SEED_SITE_NAME, SeedRefuse
 // entries and projects keep their dates, so tests can prove that no date of
 // education, work or projects is ever rendered (ADR-0013).
 //
+// S2 cases: the Studio II homepage's fields (a profile title, each
+// project's tagline, state note and headline, the homepage's band copy), a
+// neutral placeholder in the portrait slot, and two synthetic certificate
+// images: one on a public course, one on a private course whose image must
+// never be served.
+//
 // ADR-0013: before writing anything, the seed refuses a database that holds
 // non-synthetic content (src/seed/guard.ts).
 
@@ -274,6 +280,9 @@ async function seedCollections(payload: Payload): Promise<void> {
     startDate: on('2024-03'),
     periodPrecision: 'month',
     summary: 'A synthetic flagship project for local development. Not real content.',
+    tagline: 'A synthetic research system, seeded for the homepage (synthetic).',
+    stateNote: 'Paused for a synthetic reason',
+    headline: 'A synthetic laboratory that distrusts its own numbers.',
     body: richText(
       'This record is seed data. It exists so the public pages have something to render.',
       'It is published and public, so anonymous visitors may see it.',
@@ -303,6 +312,11 @@ async function seedCollections(payload: Payload): Promise<void> {
     endDate: on('2024-01'),
     periodPrecision: 'month',
     summary: 'A second synthetic flagship, so the Work wing shows more than one entrance.',
+    role: 'Founder and architect (synthetic)',
+    tagline: 'A synthetic personal system that asks before it acts.',
+    stateNote: 'In active synthetic development',
+    headline: 'The synthetic system asks before it acts.',
+    stack: [skillA, skillB, skillC],
     blocks: [
       {
         blockType: 'narrative',
@@ -331,6 +345,10 @@ async function seedCollections(payload: Payload): Promise<void> {
     startDate: on('2025'),
     periodPrecision: 'year',
     summary: 'A third synthetic flagship, with a year-precision period.',
+    tagline: 'A synthetic site and control room, built in the open.',
+    stateNote: 'In synthetic development',
+    stack: [skillA],
+    links: [{ label: 'Demo source (synthetic)', url: 'https://example.com/source', kind: 'repository' }],
     blocks: [
       {
         blockType: 'interfaceStudy',
@@ -384,6 +402,8 @@ async function seedCollections(payload: Payload): Promise<void> {
     endDate: on('2022-11'),
     periodPrecision: 'month',
     summary: 'Public, and linked to a private skill and a private organization that must not be shown.',
+    stateNote: 'In use (synthetic)',
+    stack: [skillA, privateSkill],
     skills: [skillA, privateSkill],
     organizations: [publicOrg, privateOrg],
     visibility: 'public',
@@ -401,7 +421,11 @@ async function seedCollections(payload: Payload): Promise<void> {
     endDate: on('2021'),
     periodPrecision: 'year',
     summary: 'A synthetic cabinet for the discipline and status filters.',
+    stateNote: 'Delivered (synthetic)',
     skills: [skillC],
+    stack: [skillC],
+    organizations: [publicOrg],
+    links: [{ label: 'Demo cabinet source (synthetic)', url: 'https://example.com/cabinet-source', kind: 'repository' }],
     visibility: 'public',
     ...published,
   })
@@ -437,7 +461,10 @@ async function seedCollections(payload: Payload): Promise<void> {
   })
 
   // Wing D: the archive. A programme with three public courses, one private
-  // course, and a single credential whose ID stays hidden.
+  // course, and a single credential whose ID stays hidden. S2: a certificate
+  // image on a public course and one on the private course.
+  const publicCertificate = await seedImage(payload, CERTIFICATE_ONE)
+  const privateCertificate = await seedImage(payload, CERTIFICATE_PRIVATE)
   const program = await upsert(payload, 'credentials', byTitle('Demo Program (synthetic)'), {
     title: 'Demo Program (synthetic)',
     slug: 'demo-program',
@@ -470,6 +497,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     credentialId: 'DEMO-0001',
     publishCredentialId: true,
     verificationUrl: 'https://example.com/verify/demo-0001',
+    certificateImage: publicCertificate,
     visibility: 'public',
     ...published,
   })
@@ -478,6 +506,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     kind: 'course',
     parent: program,
     status: 'in-progress',
+    certificateImage: privateCertificate,
     visibility: 'private',
     ...published,
   })
@@ -674,6 +703,8 @@ async function seedGlobals(payload: Payload): Promise<void> {
     slug: 'profile',
     data: {
       name: SEED_OWNER_NAME,
+      title: 'Demo systems engineer (synthetic)',
+      location: 'Demo City (synthetic)',
       positioningLine: 'Synthetic profile for local development. Replace through the admin.',
       nowLine: 'seeded by pnpm seed',
       ...published,
@@ -772,58 +803,76 @@ async function seedGlobals(payload: Payload): Promise<void> {
   })
 }
 
-// S1: the homepage's portrait slot gets a generated abstract texture, never
-// a photograph of a person. It is drawn here, so no image file enters Git.
-// S1-C1: a light field over the whole frame, with dark contour lines round
-// the focal point, so the hero's composition can be judged. Any brightness
-// is safe: the contrast test checks a white pixel behind the text at every
-// scrim strength (DESIGN.md §2.2).
-const TEXTURE_ALT = 'Abstract generated texture (synthetic seed image, not a photograph)'
-const TEXTURE_NAME = 'seed-texture-synthetic-topography.webp'
-const TEXTURE_CONTOURS = Array.from(
-  { length: 18 },
-  (_, ring) => `<ellipse cx="1560" cy="560" rx="${120 + ring * 115}" ry="${80 + ring * 78}"/>`,
-).join('')
-const TEXTURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
-  <defs>
-    <radialGradient id="glow" cx="65%" cy="35%" r="75%">
-      <stop offset="0" stop-color="#f3efe7"/>
-      <stop offset="0.5" stop-color="#b5afa4"/>
-      <stop offset="1" stop-color="#6f6a62"/>
-    </radialGradient>
-    <filter id="grain" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.012" numOctaves="4" seed="11"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>
-  </defs>
-  <rect width="2400" height="1600" fill="url(#glow)"/>
-  <g fill="none" stroke="#151716" stroke-opacity="0.75" stroke-width="6" transform="rotate(-10 1560 560)">${TEXTURE_CONTOURS}</g>
-  <rect width="2400" height="1600" filter="url(#grain)" opacity="0.18"/>
-</svg>`
+// Seed images are drawn here, so no image file enters Git, and none shows a
+// person. S2: the portrait slot holds the reference's neutral placeholder
+// (docs/design/reference/home.html, .hero__photo without its photograph),
+// which replaces S1's concentric-ring texture; and two synthetic
+// certificates. The contrast test checks a white pixel behind the hero's
+// text, so any image is safe (DESIGN.md §2.2).
+type SeedImage = { alt: string; name: string; svg: string }
 
-async function seedTexture(payload: Payload): Promise<number> {
-  const data = await sharp(Buffer.from(TEXTURE_SVG)).webp({ quality: 80 }).toBuffer()
-  const file = { data, mimetype: 'image/webp', name: TEXTURE_NAME, size: data.length }
+const PLACEHOLDER: SeedImage = {
+  alt: 'Neutral placeholder in the portrait slot (synthetic seed image, not a photograph)',
+  name: 'seed-portrait-placeholder.webp',
+  svg: `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
+  <defs>
+    <linearGradient id="g" x1="0.33" y1="0" x2="0.67" y2="1">
+      <stop offset="0" stop-color="#2a2b2a"/>
+      <stop offset="0.7" stop-color="#111212"/>
+    </linearGradient>
+  </defs>
+  <rect width="2400" height="1600" fill="url(#g)"/>
+</svg>`,
+}
+
+function certificateSvg(title: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1131" viewBox="0 0 1600 1131">
+  <rect width="1600" height="1131" fill="#f3efe7"/>
+  <rect x="48" y="48" width="1504" height="1035" fill="none" stroke="#7a5c27" stroke-width="6"/>
+  <rect x="72" y="72" width="1456" height="987" fill="none" stroke="#d3ccbf" stroke-width="2"/>
+  <g fill="#151716" font-family="Georgia, serif" text-anchor="middle">
+    <text x="800" y="330" font-size="44" fill="#6b655c">Synthetic certificate of completion</text>
+    <text x="800" y="520" font-size="84">${title}</text>
+    <text x="800" y="660" font-size="36" fill="#3c3934">Seed data for local development. Not a real certificate.</text>
+    <text x="800" y="900" font-size="32" fill="#6b655c">Example Lab (synthetic)</text>
+  </g>
+</svg>`
+}
+
+const CERTIFICATE_ONE: SeedImage = {
+  alt: 'Synthetic certificate for Demo Course One (seed image, not a real certificate)',
+  name: 'seed-certificate-demo-course-one.webp',
+  svg: certificateSvg('Demo Course One'),
+}
+const CERTIFICATE_PRIVATE: SeedImage = {
+  alt: 'Synthetic certificate for a private course (seed image, must never be served)',
+  name: 'seed-certificate-private-course.webp',
+  svg: certificateSvg('Demo Course Two'),
+}
+
+async function seedImage(payload: Payload, image: SeedImage): Promise<number> {
+  const data = await sharp(Buffer.from(image.svg)).webp({ quality: 80 }).toBuffer()
+  const file = { data, mimetype: 'image/webp', name: image.name, size: data.length }
   const existing = await payload.find({
     collection: 'media',
-    where: { alt: { equals: TEXTURE_ALT } },
+    where: { alt: { equals: image.alt } },
     limit: 1,
     depth: 0,
     pagination: false,
   })
   const found = existing.docs[0]
   // The database is shared between worktrees, the files are not: upload again
-  // when this worktree's media folder lacks the file, or holds an older drawing.
-  const current = found?.filename?.startsWith(TEXTURE_NAME.replace(/\.webp$/, '')) === true
+  // when this worktree's media folder lacks the file.
+  const current = found?.filename?.startsWith(image.name.replace(/\.webp$/, '')) === true
   if (found?.filename && current && existsSync(path.resolve(MEDIA_STATIC_DIR, found.filename))) return found.id
   const write = found
-    ? payload.update({ collection: 'media', id: found.id, data: { alt: TEXTURE_ALT, visibility: 'public' }, file, ...quiet })
-    : payload.create({ collection: 'media', data: { alt: TEXTURE_ALT, visibility: 'public' }, file, ...quiet })
+    ? payload.update({ collection: 'media', id: found.id, data: { alt: image.alt, visibility: 'public' }, file, ...quiet })
+    : payload.create({ collection: 'media', data: { alt: image.alt, visibility: 'public' }, file, ...quiet })
   return (await write).id
 }
 
 async function seedHome(payload: Payload): Promise<void> {
-  const texture = await seedTexture(payload)
+  const placeholder = await seedImage(payload, PLACEHOLDER)
   const projects = await payload.find({
     collection: 'projects',
     where: { slug: { in: ['demo-public-flagship', 'demo-flagship-two', 'demo-flagship-three'] } },
@@ -833,28 +882,41 @@ async function seedHome(payload: Payload): Promise<void> {
     select: { slug: true },
   })
   const idOf = (slug: string) => projects.docs.find((doc) => doc.slug === slug)?.id
-  // Showcases in this order: the AXIIS-style exhibit, the FXIL-style
-  // exhibit, then the PrinceHQ ledger as the featured entry.
+  // "On my desk now" in the reference's order: the AXIIS-style project, the
+  // FXIL-style project, then the PrinceHQ-style one.
   const featured = ['demo-flagship-two', 'demo-public-flagship', 'demo-flagship-three'].flatMap((slug) => idOf(slug) ?? [])
   await payload.updateGlobal({
     slug: 'home',
     data: {
+      heroLede:
+        'A synthetic hero paragraph for local development: the owner replaces it through the admin. It is long enough to wrap like the reference.',
       positioning: 'A synthetic positioning line for local development: systems, data and interfaces.',
       description: 'Seed data. The homepage shows invented content only; the owner replaces it through the admin.',
-      primaryAction: { label: 'Explore the work', target: 'work' },
-      secondaryAction: { label: 'Read the record', target: 'record' },
-      portrait: texture,
-      portraitFocusX: 65,
-      portraitFocusY: 35,
+      primaryAction: { label: 'See the systems', target: 'work' },
+      secondaryAction: { label: 'Read my record', target: 'record' },
+      portrait: placeholder,
+      portraitFocusX: 50,
+      portraitFocusY: 15,
       showPortrait: true,
-      // The lightest scrim, so the stand-in can be judged; the contrast test
-      // covers every strength.
-      scrim: 'soft',
-      focusItems: [
-        { label: 'Building (synthetic)', line: 'A synthetic line about the current build.', target: 'work' },
-        { label: 'Writing (synthetic)', line: 'A synthetic line about the notes.', target: 'writing' },
-        { label: 'Record (synthetic)', line: 'A synthetic line pointing at the record.', target: 'record' },
-      ],
+      // The reference's fade.
+      scrim: 'strong',
+      bench: {
+        heading: 'Synthetic platforms and products.',
+        lede: 'A synthetic paragraph above the other projects. The rows come from the projects themselves.',
+      },
+      method: {
+        heading: 'A synthetic method heading, kept honest by rules.',
+        lede: 'A synthetic paragraph about the working method. The owner replaces it through the admin.',
+        steps: [
+          { title: 'Direction', detail: 'A synthetic first step.' },
+          { title: 'Brief', detail: 'A synthetic second step.' },
+          { title: 'Build', detail: 'A synthetic third step.' },
+          { title: 'Verify', detail: 'A synthetic fourth step.' },
+          { title: 'Merge', detail: 'A synthetic fifth step.' },
+        ],
+      },
+      recordNote: 'A synthetic note under the record: details stay confidential (synthetic).',
+      contactHeading: 'Tell me what you are building (synthetic).',
       featuredProjects: featured,
       sections: DEFAULT_SECTIONS.map((section) => ({ section, visible: true })),
       // Full, so every controller can be checked in development.

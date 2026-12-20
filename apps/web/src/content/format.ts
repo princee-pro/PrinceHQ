@@ -57,3 +57,36 @@ export function paragraphs(value: string | null | undefined): string[] {
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
 }
+
+// ---------------------------------------------------------------------------
+// Studio II (S2): lists and counts in plain words.
+
+const PLAIN_LIST = new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' })
+
+/** "A, B and C". */
+export const plainList = (items: readonly string[]): string => PLAIN_LIST.format(items)
+
+/**
+ * Phrases joined in plain words, as one sentence: "Machine learning, data
+ * pipelines and LLM engineering". A phrase after the first loses its capital
+ * unless it starts with an acronym.
+ */
+export function plainPhrase(items: readonly string[]): string {
+  return plainList(items.map((item, index) => (index > 0 && /^[A-Z][a-z]/.test(item) ? item[0].toLowerCase() + item.slice(1) : item)))
+}
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
+
+/** "fifteen" up to twenty, then digits. */
+export const numberInWords = (value: number): string => NUMBER_WORDS[value] ?? String(value)
+
+/** The name of the site a URL points at: "https://www.coursera.org/verify/x" -> "Coursera". */
+export function siteNameOf(url: string): string | null {
+  try {
+    const parts = new URL(url).hostname.split('.').filter((part) => part !== 'www')
+    const name = parts.length >= 2 ? parts[parts.length - 2] : parts[0]
+    return name ? name[0].toUpperCase() + name.slice(1) : null
+  } catch {
+    return null
+  }
+}

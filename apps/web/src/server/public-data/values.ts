@@ -3,7 +3,9 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { type PublicRecord, publicRelations } from './eligibility'
+import { HERO_SIZES, type MediaVariant, mediaPath, SERVABLE_TYPES } from '@/content/media'
+
+import { type PublicRecord, publicRelation, publicRelations } from './eligibility'
 
 // Shared pieces of the public-data module (ADR-0008 R2): the anonymous read
 // options, the explicit field lists for populated relations, and the value
@@ -88,4 +90,45 @@ export function toMedia(record: PublicRecord): PublicMedia {
 
 export function toRef(record: PublicRecord): PublicRef {
   return { slug: String(record.slug), title: String(record.title) }
+}
+
+// ---------------------------------------------------------------------------
+// Images through the public media route (S1 section 5, ADR-0010 D9): the hero
+// portrait and, since S2, certificates. Only the route's URLs leave this
+// module; storage file names and Payload's /api URLs never do.
+
+/** The media fields a responsive image needs. The file names stay on the server. */
+export const IMAGE_SELECT = { alt: true, width: true, height: true, mimeType: true, sizes: true, visibility: true } as const
+
+export type PublicImageSource = { variant: MediaVariant; url: string; width: number; height: number }
+export type PublicImage = {
+  alt: string
+  /** The widest source's size, for the img element's width and height. */
+  width: number
+  height: number
+  /** Narrowest first. */
+  sources: PublicImageSource[]
+}
+
+/** A public media item as its WebP sizes (or the original when none was made), or null. */
+export function toImage(value: unknown): PublicImage | null {
+  const media = publicRelation(value, 'unversioned')
+  const id = number(media?.id)
+  const alt = text(media?.alt)
+  if (!media || id === null || !alt) return null
+  const sizes = typeof media.sizes === 'object' && media.sizes !== null ? (media.sizes as Record<string, PublicRecord | undefined>) : {}
+  // A size wider than the original is not made.
+  let sources: PublicImageSource[] = HERO_SIZES.flatMap((size) => {
+    const width = number(sizes[size.name]?.width)
+    const height = number(sizes[size.name]?.height)
+    return width && height ? [{ variant: size.name, url: mediaPath(id, size.name), width, height }] : []
+  })
+  if (sources.length === 0) {
+    const width = number(media.width)
+    const height = number(media.height)
+    if (!width || !height || !SERVABLE_TYPES.has(String(media.mimeType))) return null
+    sources = [{ variant: 'original', url: mediaPath(id, 'original'), width, height }]
+  }
+  const widest = sources[sources.length - 1]
+  return { alt, width: widest.width, height: widest.height, sources }
 }

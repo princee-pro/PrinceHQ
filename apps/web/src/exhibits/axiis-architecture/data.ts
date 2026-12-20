@@ -55,3 +55,74 @@ export const edges: readonly { from: NodeId; to: NodeId; path: string }[] = [
   { from: 'approval', to: 'integration', path: 'M400 458 V546' },
   { from: 'integration', to: 'external', path: 'M400 594 V632' },
 ]
+
+// ---------------------------------------------------------------------------
+// The homepage band (S2, docs/design/reference/home.html): what AXIIS is never
+// allowed to do, and a simplified line drawing of the modules above, in the
+// reference's wording and grouping. Every module names its node, so the
+// drawing cannot list a part the exhibit does not have.
+
+export const constraintsTitle = 'What it is never allowed to do'
+
+export const constraints: readonly string[] = [
+  'Execute a payment',
+  'Type a password or any other credential',
+  'Take an action that cannot be undone',
+  'Solve a CAPTCHA or slip past an applicant-tracking system',
+  'Act on anything risky without an explicit approval',
+]
+
+export type OverviewModule = { node: NodeId; name: string; detail: string }
+export type OverviewRow =
+  | { kind: 'layer'; name: string; tone: 'plain' | 'reasoning' | 'control'; modules: readonly OverviewModule[] }
+  | { kind: 'gate'; node: NodeId; name: string; detail: string }
+
+export const overview: {
+  caption: string
+  label: string
+  note: string
+  rows: readonly OverviewRow[]
+} = {
+  caption: 'How the parts fit',
+  label: 'Illustration, simplified',
+  note: 'Drawn from the AXIIS specification. Not a live view of the system.',
+  rows: [
+    {
+      kind: 'layer',
+      name: 'Interfaces',
+      tone: 'plain',
+      modules: [
+        { node: 'dashboard', name: 'Signal Console', detail: 'Dashboard on every device' },
+        { node: 'mobile', name: 'Mobile server', detail: 'Phone and tablet' },
+        { node: 'integration', name: 'Integration layer', detail: 'Mail, calendar, files' },
+      ],
+    },
+    {
+      kind: 'layer',
+      name: 'Reasoning',
+      tone: 'reasoning',
+      modules: [
+        { node: 'brain', name: 'Brain', detail: 'Plans and decides' },
+        { node: 'advisory', name: 'LLM advisory', detail: 'Model chain with fallbacks' },
+        { node: 'adaptive', name: 'Adaptive intelligence', detail: 'Learns my patterns' },
+      ],
+    },
+    { kind: 'gate', node: 'approval', name: 'Approval gate', detail: 'Anything consequential stops here until I approve it.' },
+    {
+      kind: 'layer',
+      name: 'Control',
+      tone: 'control',
+      modules: [
+        { node: 'governance', name: 'Governance engine', detail: 'Rules and limits' },
+        { node: 'security', name: 'Security engine', detail: 'Permissions and audit' },
+        { node: 'stabilization', name: 'Stabilisation engine', detail: 'Recovery and health' },
+      ],
+    },
+    {
+      kind: 'layer',
+      name: 'Memory',
+      tone: 'plain',
+      modules: [{ node: 'persistence', name: 'Persistence layer', detail: 'Every action logged' }],
+    },
+  ],
+}

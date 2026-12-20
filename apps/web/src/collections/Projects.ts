@@ -58,6 +58,23 @@ export const Projects: CollectionConfig = {
     { name: 'role', type: 'text', admin: { description: "The owner's role in the project." } },
     periodField(),
     { name: 'summary', type: 'textarea' },
+    // S2: the homepage's words for the project.
+    {
+      name: 'tagline',
+      type: 'text',
+      maxLength: 90,
+      admin: { description: 'One line for "On my desk now" on the homepage, at most 90 characters.' },
+    },
+    {
+      name: 'stateNote',
+      type: 'text',
+      admin: { description: 'Where the project stands, in plain words: for example "Paused for a hardware upgrade".' },
+    },
+    {
+      name: 'headline',
+      type: 'text',
+      admin: { description: 'The headline of its band on the homepage (AXIIS and FXIL): for example "AXIIS asks before it acts."' },
+    },
     { name: 'body', type: 'richText' },
     { name: 'cover', type: 'upload', relationTo: 'media' },
     { name: 'skills', type: 'relationship', relationTo: 'skills', hasMany: true },

@@ -179,10 +179,12 @@ describe('Strata / Studio tokens: legacy aliases', () => {
 })
 
 // §2.2: text over the portrait is measured against the lightest pixel behind
-// it after the scrim. The worst case is a white pixel: dimmed by
-// --portrait-brightness, laid at --portrait-opacity over --ink-950, then
-// covered by --ink-950 at the scrim's opacity over the text column.
-describe('Strata / Studio tokens: the hero scrim (DESIGN.md §2.2)', () => {
+// it after the scrim. Studio II (S2): the portrait is shown graded, not
+// dimmed, and the hero's copy column never reaches past the point where the
+// side fade covers it with --ink-950 at --hero-fade-copy. The worst case is a
+// white pixel under that fade. The name sits over the portrait's dark garment
+// (DESIGN.md §0), and the scrim strength sets the fade under it.
+describe('Strata / Studio tokens: the hero fade (DESIGN.md §2.2, S2)', () => {
   const unit = (name: string) => {
     const value = Number.parseFloat(resolveValue(ROOT, name))
     if (!(value >= 0 && value <= 1)) throw new Error(`${name} is not a 0–1 number`)
@@ -190,18 +192,69 @@ describe('Strata / Studio tokens: the hero scrim (DESIGN.md §2.2)', () => {
   }
   const ink = rgb(hex('--ink-950'))
   const over = (top: Rgb, alpha: number, bottom: Rgb) => top.map((value, index) => alpha * value + (1 - alpha) * bottom[index]) as Rgb
-  const dimmedWhite = [255, 255, 255].map((value) => value * unit('--portrait-brightness')) as Rgb
-  const brightest = over(dimmedWhite, unit('--portrait-opacity'), ink)
+  const white: Rgb = [255, 255, 255]
 
-  it.each(['--scrim-soft', '--scrim-standard', '--scrim-strong'])('%s keeps --paper-100 at 7:1 and stone and brass at 4.5:1', (scrim) => {
-    const behind = over(ink, unit(scrim), brightest)
+  it('the copy column keeps --paper-100 at 7:1 and stone, the nav colour and brass at 4.5:1 over a white pixel', () => {
+    const behind = over(ink, unit('--hero-fade-copy'), white)
     expect(contrastOf(rgb(hex('--paper-100')), behind)).toBeGreaterThanOrEqual(7)
     expect(contrastOf(rgb(hex('--stone-400')), behind)).toBeGreaterThanOrEqual(TEXT)
+    expect(contrastOf(rgb(hex('--bone-dim')), behind)).toBeGreaterThanOrEqual(TEXT)
     expect(contrastOf(rgb(hex('--brass-400')), behind)).toBeGreaterThanOrEqual(TEXT)
+  })
+
+  it('the outlined button keeps its 3:1 boundary over the same pixel', () => {
+    const behind = over(ink, unit('--hero-fade-copy'), white)
+    expect(contrastOf(rgb(hex('--control-line-dark')), behind)).toBeLessThan(contrastOf(rgb(hex('--paper-100')), behind))
+    expect(contrast(hex('--control-line-dark'), hex('--ink-950'))).toBeGreaterThanOrEqual(NON_TEXT)
   })
 
   it('the scrims get stronger in order', () => {
     expect(unit('--scrim-soft')).toBeLessThan(unit('--scrim-standard'))
     expect(unit('--scrim-standard')).toBeLessThan(unit('--scrim-strong'))
+  })
+})
+
+// Studio II (S2): every new text pair of the reference, as opaque tokens on
+// the band it is used on, and the boundaries of its controls.
+const STUDIO_TEXT: { text: string; background: string }[] = [
+  ...['--paper-100', '--bone-dim', '--stone-400'].map((text) => ({ text, background: '--ink-950' })),
+  ...['--paper-100', '--stone-400'].map((text) => ({ text, background: '--ink-925' })),
+  ...['--axiis-quiet', '--axiis-text', '--axiis-strong', '--axiis-fg', '--axiis-violet', '--axiis-teal', '--axiis-amber'].map((text) => ({
+    text,
+    background: '--axiis-bg',
+  })),
+  ...['--axiis-gate-text', '--axiis-amber'].map((text) => ({ text, background: '--axiis-gate-bg' })),
+  ...['--fxil-olive', '--fxil-text', '--fxil-brass', '--paper-100'].map((text) => ({ text, background: '--fxil-bg' })),
+  ...['--ink-text', '--ink-text-2', '--ink-text-3', '--stone-600', '--brass-700'].map((text) => ({ text, background: '--paper-50' })),
+  ...['--ink-text', '--ink-text-2', '--ink-text-3', '--stone-650', '--brass-700'].map((text) => ({ text, background: '--paper-200' })),
+  { text: '--ink-950', background: '--paper-100' },
+  { text: '--ink-950', background: '--button-hover-light' },
+  { text: '--paper-50', background: '--ink-text' },
+  { text: '--paper-50', background: '--ink-text-3' },
+]
+
+const STUDIO_BOUNDARIES: { line: string; background: string }[] = [
+  { line: '--control-line-dark', background: '--ink-950' },
+  { line: '--control-line-paper', background: '--paper-50' },
+  { line: '--brass-400', background: '--ink-950' },
+  { line: '--brass-700', background: '--paper-50' },
+  { line: '--brass-700', background: '--paper-200' },
+  { line: '--axiis-violet', background: '--axiis-bg' },
+  { line: '--fxil-brass', background: '--fxil-bg' },
+]
+
+describe('Studio II tokens: text and controls (S2)', () => {
+  it.each(STUDIO_TEXT)('$text on $background is at least 4.5:1', ({ text, background }) => {
+    const measured = contrast(hex(text), hex(background))
+    expect(measured, `${measured.toFixed(2)}:1`).toBeGreaterThanOrEqual(TEXT)
+  })
+
+  it.each(STUDIO_BOUNDARIES)('$line on $background is at least 3:1 (a boundary or the focus ring)', ({ line, background }) => {
+    const measured = contrast(hex(line), hex(background))
+    expect(measured, `${measured.toFixed(2)}:1`).toBeGreaterThanOrEqual(NON_TEXT)
+  })
+
+  it('the muted paper text is darker on linen, where --stone-600 falls short', () => {
+    expect(contrast(hex('--stone-600'), hex('--paper-200'))).toBeLessThan(TEXT)
   })
 })

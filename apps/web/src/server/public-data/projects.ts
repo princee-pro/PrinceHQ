@@ -167,21 +167,36 @@ export async function listProjectsInFull(): Promise<PublicProject[]> {
 }
 
 /**
- * A homepage showcase (S1 section 7): a project card, the facts the panel
- * lists (role and main stack, DESIGN.md §3.1) and the exhibits it shows, in
- * block order.
+ * A project as the Studio II homepage shows it (S2): a card, its homepage
+ * words (tagline, state note, headline), the facts its band lists, the
+ * organisations and source link of its bench row, and the exhibits it shows,
+ * in block order (to find the AXIIS and FXIL projects by their exhibit).
  */
-export type PublicShowcaseProject = PublicProjectCard & { role: string | null; stack: PublicSkill[]; exhibits: string[] }
+export type PublicHomeProject = PublicProjectCard & {
+  role: string | null
+  tagline: string | null
+  stateNote: string | null
+  headline: string | null
+  stack: PublicSkill[]
+  organizations: PublicOrganization[]
+  links: PublicLink[]
+  exhibits: string[]
+}
 
-const SHOWCASE_SELECT = { ...CARD_SELECT, role: true, stack: true, blocks: true } as const
+const HOME_PROJECT_SELECT = {
+  ...CARD_SELECT,
+  role: true,
+  tagline: true,
+  stateNote: true,
+  headline: true,
+  stack: true,
+  organizations: true,
+  links: true,
+  blocks: true,
+} as const
 
-/**
- * The homepage's projects: the owner's featured projects in their order, or,
- * when there are none, the flagship tier by the owner's order. Only
- * published, public projects; a featured slug that is not eligible is dropped.
- */
-export async function listShowcaseProjects(featuredSlugs: readonly string[]): Promise<PublicShowcaseProject[]> {
-  const slugs = featuredSlugs.filter((slug) => SLUG_PATTERN.test(slug))
+/** Every published, public project, by the owner's order, then title: the homepage picks from these. */
+export async function listHomeProjects(): Promise<PublicHomeProject[]> {
   const payload = await payloadClient()
   const result = await payload.find({
     collection: 'projects',
@@ -190,18 +205,24 @@ export async function listShowcaseProjects(featuredSlugs: readonly string[]): Pr
     limit: LIST_LIMIT,
     pagination: false,
     sort: [RECORD_ORDER, 'title'],
-    where: slugs.length > 0 ? { slug: { in: slugs } } : { tier: { equals: 'flagship' } },
-    select: SHOWCASE_SELECT,
-    populate: { skills: SKILL_SELECT, media: MEDIA_SELECT },
+    select: HOME_PROJECT_SELECT,
+    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT },
   })
-  const projects = result.docs.map((doc) => {
+  return result.docs.map((doc) => {
     const record = assertPublic(doc, 'project')
     const exhibits = toPublicBlocks(record.blocks).flatMap((block) => (block.type === 'interfaceStudy' ? [block.exhibitKey] : []))
-    return { ...toProjectCard(record), role: text(record.role), stack: toSkills(record.stack), exhibits }
+    return {
+      ...toProjectCard(record),
+      role: text(record.role),
+      tagline: text(record.tagline),
+      stateNote: text(record.stateNote),
+      headline: text(record.headline),
+      stack: toSkills(record.stack),
+      organizations: publicRelations(record.organizations).map(toOrganization),
+      links: toLinks(record.links),
+      exhibits,
+    }
   })
-  if (slugs.length === 0) return projects
-  const bySlug = new Map(projects.map((project) => [project.slug, project]))
-  return slugs.flatMap((slug) => bySlug.get(slug) ?? [])
 }
 
 export async function listProjectSlugs(): Promise<string[]> {

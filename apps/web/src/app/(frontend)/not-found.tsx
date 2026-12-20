@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
-import { ArrowLink, EmptyState } from '@/components/studio'
+import { EmptyState } from '@/components/studio'
 
 import { Frame } from './_components/frame'
 import styles from './not-found.module.css'
@@ -18,7 +19,7 @@ export default function NotFound() {
         <h1 className={styles.title}>Not found</h1>
         <EmptyState
           title="There is no public page at this address."
-          action={<ArrowLink href="/">Go to the homepage</ArrowLink>}
+          action={<Link href="/">Go to the homepage</Link>}
         >
           <p>
             The search may find what you were looking for: <a href="/ask">search everything</a>.

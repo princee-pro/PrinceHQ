@@ -1,84 +1,38 @@
-import Link from 'next/link'
-
-import { FOOTER_NAV } from '@/content/navigation'
-
-import { ArrowLink } from './ArrowLink'
 import styles from './footer.module.css'
 
-type ProfileLink = { network: string; url: string }
+/** "GitHub" for a github.com address; otherwise the link's own label. */
+function hostName(url: string, label: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '') === 'github.com' ? 'GitHub' : label
+  } catch {
+    return label
+  }
+}
 
 /**
- * The footer: the site's map, the owner's approved profile links, a
- * back-to-top anchor (it works without JavaScript) and the colophon line.
+ * The footer (Studio II, S2): the reference's two lines. The owner's name
+ * and location come from the site settings and the profile; the source link
+ * is the PrinceHQ project's repository link, and the line is left out while
+ * there is none.
  */
 export function SiteFooter({
-  siteName,
   ownerName,
-  year,
-  timezoneLabel,
-  footerNote,
-  profiles,
+  location,
+  source,
 }: {
-  siteName: string
   ownerName: string
-  year: number
-  timezoneLabel: string | null
-  footerNote: string | null
-  profiles: ProfileLink[]
+  location: string | null
+  source: { url: string; label: string } | null
 }) {
   return (
     <footer className={styles.footer} data-surface="dark">
       <div className={styles.inner}>
-        <div className={styles.top}>
-          <div className={styles.brand}>
-            <p className={styles.name}>{siteName}</p>
-            {footerNote ? <p>{footerNote}</p> : null}
-            <p>
-              <ArrowLink href="#main">Back to top</ArrowLink>
-            </p>
-          </div>
-          <div className={styles.columns}>
-            {FOOTER_NAV.map((column) => (
-              <nav key={column.title} aria-label={`Footer: ${column.title}`}>
-                <p className={styles.columnTitle}>{column.title}</p>
-                <ul>
-                  {column.links.map((link) => (
-                    <li key={link.href}>
-                      <Link className={styles.link} href={link.href}>
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-            {profiles.length > 0 ? (
-              <div>
-                <p className={styles.columnTitle}>Elsewhere</p>
-                <ul aria-label="Profiles">
-                  {profiles.map((profile) => (
-                    <li key={`${profile.network}-${profile.url}`}>
-                      <a className={styles.link} href={profile.url} rel="me noopener noreferrer">
-                        {profile.network}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        </div>
-        <div className={styles.bottom}>
+        <p>{location ? `${ownerName}, ${location}` : ownerName}</p>
+        {source ? (
           <p>
-            © {year} {ownerName}. All rights reserved.
+            This site’s source is public on <a href={source.url}>{hostName(source.url, source.label)}</a>
           </p>
-          <div className={styles.meta}>
-            {timezoneLabel ? <p className={styles.mono}>{timezoneLabel}</p> : null}
-            <Link className={styles.link} href="/colophon">
-              Colophon
-            </Link>
-          </div>
-        </div>
+        ) : null}
       </div>
     </footer>
   )

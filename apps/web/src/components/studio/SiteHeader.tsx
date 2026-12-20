@@ -2,9 +2,9 @@ import Link from 'next/link'
 
 import {
   CONTACT_HREF,
+  HEADER_NAV,
   isNavGroup,
   linkPath,
-  type NavGroup,
   type NavLink,
   type NavSection,
   PRIMARY_NAV,
@@ -12,7 +12,7 @@ import {
 } from '@/content/navigation'
 
 import styles from './frame.module.css'
-import { ArrowUpIcon, ChevronIcon, MenuIcon, SearchIcon } from './icons'
+import { ArrowUpIcon, MenuIcon, SearchIcon } from './icons'
 
 /** The header's name below 420 px (DESIGN.md §3.3); the full name stays in the title and the footer. */
 export const SHORT_SITE_NAME = 'PrinceHQ'
@@ -36,61 +36,30 @@ export function SkipLink() {
   )
 }
 
-/** The desktop navigation: groups open a menu (<details>, upgraded by the enhancement layer). */
+/** The header's links (Studio II, S2): plain links from 1080 px. */
 export function NavMenu({ place }: { place: CurrentPlace }) {
   return (
     <nav className={styles.nav} aria-label="Main">
       <ul className={styles.navList}>
-        {PRIMARY_NAV.map((entry) =>
-          isNavGroup(entry) ? (
-            <li key={entry.label}>
-              <NavDropdown group={entry} place={place} />
-            </li>
-          ) : (
-            <li key={entry.label}>
-              <Link
-                className={styles.navLink}
-                href={entry.href}
-                aria-current={place.section === entry.section ? 'true' : undefined}
-              >
-                {entry.label}
-              </Link>
-            </li>
-          ),
-        )}
+        {HEADER_NAV.map((item) => (
+          <li key={item.label}>
+            <Link className={styles.navLink} href={item.href} aria-current={place.section === item.section ? 'true' : undefined}>
+              {item.label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   )
 }
 
-function NavDropdown({ group, place }: { group: NavGroup; place: CurrentPlace }) {
-  const inGroup = place.section === group.section
-  return (
-    <details className={styles.drop} data-menu="">
-      <summary className={styles.summary} data-current={inGroup ? '' : undefined}>
-        {group.label}
-        <ChevronIcon className={styles.chevron} />
-      </summary>
-      <ul className={styles.dropdown}>
-        {group.links.map((link) => (
-          <li key={link.href}>
-            <Link className={styles.dropLink} href={link.href} aria-current={currentFor(link, place)}>
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </details>
-  )
-}
-
-/** Below 960 px: one disclosure with the whole map of the site. */
+/** Below 1080 px: one disclosure with the whole map of the site. */
 export function MobileMenu({ place, profiles }: { place: CurrentPlace; profiles: ProfileLink[] }) {
   return (
     <details className={styles.mobile} data-menu="" data-menu-modal="">
       <summary className={styles.menuButton}>
         <MenuIcon className={styles.icon} />
-        Menu
+        <span className={styles.menuLabel}>Menu</span>
       </summary>
       <div className={styles.mobilePanel}>
         <nav aria-label="Menu">
@@ -157,9 +126,9 @@ export function MobileMenu({ place, profiles }: { place: CurrentPlace; profiles:
 }
 
 /**
- * The site header (DESIGN.md §5.2): brand, navigation, search and contact.
- * Without JavaScript every part works: menus are <details>, Search is a link
- * to /ask. The enhancement layer opens the search palette instead, marks the
+ * The site header (DESIGN.md §5.2, Studio II reference): brand, the five
+ * links, search and contact. Without JavaScript every part works: the menu
+ * is a <details>, Search is a link to /ask. The enhancement layer opens the search palette instead, marks the
  * header as scrolled after 24 px and draws the progress line.
  */
 export function SiteHeader({ siteName, place, profiles }: { siteName: string; place: CurrentPlace; profiles: ProfileLink[] }) {
@@ -167,9 +136,6 @@ export function SiteHeader({ siteName, place, profiles }: { siteName: string; pl
     <header className={styles.header} data-header="">
       <div className={styles.bar}>
         <Link className={styles.brand} href="/" aria-current={place.section === 'home' ? 'page' : undefined}>
-          {/* The PrinceHQ mark (P2-03); the name beside it is the accessible label. */}
-          {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG from public/, no optimisation needed */}
-          <img className={styles.mark} src="/favicon.svg" alt="" width={24} height={24} />
           {/* DESIGN.md §3.3: the name never wraps; below 420 px only the short name shows. */}
           <span className={styles.brandName}>{siteName}</span>
           <span className={styles.brandShort}>{SHORT_SITE_NAME}</span>
@@ -178,7 +144,7 @@ export function SiteHeader({ siteName, place, profiles }: { siteName: string; pl
         <div className={styles.tools}>
           {/* The visible label is the accessible name (WCAG 2.5.3): the shortcut hint
               is aria-hidden, and the enhancement layer, which makes the shortcut work,
-              announces it with aria-keyshortcuts. Below 960 px the label is for
+              announces it with aria-keyshortcuts. Below 720 px the label is for
               assistive technology only and the icon shows. */}
           <Link
             className={styles.search}

@@ -5,14 +5,15 @@
 
 import type { Option } from './options'
 
+// Studio II (S2, docs/design/reference/home.html), in the reference's order.
 export const HOME_SECTIONS = [
   { value: 'hero', label: 'Hero' },
-  { value: 'focus', label: 'Focus strip' },
-  { value: 'flagships', label: 'Flagship showcases' },
-  { value: 'feature', label: 'Featured entry (PrinceHQ)' },
-  { value: 'capabilities', label: 'Capabilities' },
-  { value: 'record', label: 'Record preview' },
-  { value: 'credentials', label: 'Credentials preview' },
+  { value: 'desk', label: 'On my desk now' },
+  { value: 'axiis', label: 'AXIIS band' },
+  { value: 'fxil', label: 'FXIL band' },
+  { value: 'bench', label: 'Also on the bench' },
+  { value: 'method', label: 'How I work' },
+  { value: 'record', label: 'Record' },
   { value: 'contact', label: 'Contact' },
 ] as const satisfies readonly Option[]
 
@@ -20,6 +21,40 @@ export type HomeSection = (typeof HOME_SECTIONS)[number]['value']
 
 /** The page's order when the owner has not chosen one: every section, shown. */
 export const DEFAULT_SECTIONS: readonly HomeSection[] = HOME_SECTIONS.map((section) => section.value)
+
+/**
+ * S1's sections. They stay in the field's options, so rows already stored
+ * remain valid and no schema change deletes data, but the admin no longer
+ * offers them. A stored row reads as its Studio II successors: an S1 order
+ * becomes the reference's order.
+ */
+export const RETIRED_SECTIONS = [
+  { value: 'focus', label: 'Focus strip (retired: On my desk now)', successors: ['desk'] },
+  { value: 'flagships', label: 'Flagship showcases (retired: the AXIIS and FXIL bands)', successors: ['axiis', 'fxil'] },
+  { value: 'feature', label: 'Featured entry (retired: Also on the bench)', successors: ['bench'] },
+  { value: 'capabilities', label: 'Capabilities (retired: How I work)', successors: ['method'] },
+  { value: 'credentials', label: 'Credentials preview (retired: part of Record)', successors: [] },
+] as const satisfies readonly (Option & { successors: readonly HomeSection[] })[]
+
+/**
+ * The select's options, which are also the database enum's values. The S1
+ * values keep their stored order and the new ones follow, so the schema
+ * change only adds enum values and never rebuilds the type.
+ */
+const S1_ORDER = ['hero', 'focus', 'flagships', 'feature', 'capabilities', 'record', 'credentials', 'contact'] as const
+const ALL_SECTIONS: readonly Option[] = [...HOME_SECTIONS, ...RETIRED_SECTIONS]
+export const SECTION_OPTIONS: Option[] = [
+  ...S1_ORDER,
+  ...HOME_SECTIONS.map((section) => section.value).filter((value) => !(S1_ORDER as readonly string[]).includes(value)),
+].flatMap((value) => ALL_SECTIONS.filter((section) => section.value === value).map(({ label }) => ({ value, label })))
+
+/** The Studio II sections a stored value stands for: itself, a retired value's successors, or none. */
+export function sectionsFor(value: unknown): HomeSection[] {
+  if (isHomeSection(value)) return [value]
+  return [...(RETIRED_SECTIONS.find((section) => section.value === value)?.successors ?? [])]
+}
+
+export const isRetiredSection = (value: unknown): boolean => RETIRED_SECTIONS.some((section) => section.value === value)
 
 /**
  * The internal routes an action or a focus item may point at. A fixed list,
@@ -51,9 +86,32 @@ export function targetPath(value: unknown): string | null {
 }
 
 export const DEFAULT_ACTIONS = {
-  primary: { label: 'Explore the work', target: 'work' },
-  secondary: { label: 'Read the record', target: 'record' },
+  primary: { label: 'See the systems', target: 'work' },
+  secondary: { label: 'Read my record', target: 'record' },
 } as const satisfies Record<string, { label: string; target: HomeTarget }>
+
+/**
+ * "How I work": the reference's owner-approved copy (ADR-0017), offered as
+ * the field's default in the Control Room. The page reads only what is
+ * published; it never falls back to this.
+ */
+export const DEFAULT_METHOD = {
+  heading: 'One engineer, a team of AI agents, and rules that keep them honest.',
+  lede: 'I set the direction and the architecture; AI agents design, build and verify under written rules. No agent ever approves its own work, and nothing reaches the main line without my merge.',
+  steps: [
+    { title: 'Direction', detail: 'I decide what gets built and why.' },
+    { title: 'Brief', detail: 'An architect agent turns it into a task with tests.' },
+    { title: 'Build', detail: 'An implementer works on its own branch.' },
+    { title: 'Verify', detail: 'A different agent checks it. Never the author.' },
+    { title: 'Merge', detail: 'I merge, and the record stays public.' },
+  ],
+} as const
+
+/**
+ * The flagship bands and the PrinceHQ row (S2): each finds its project by
+ * this slug, or else by the exhibit the project shows (its identity).
+ */
+export const BAND_SLUGS = { axiis: 'axiis', fxil: 'fxil', princehq: 'princehq' } as const
 
 // Motion (DESIGN.md §5.3). `calm` keeps reveals and transitions only.
 export const MOTION_LEVELS = [
@@ -117,4 +175,19 @@ const SHOWCASE_EXHIBITS: readonly string[] = ['axiis-architecture', 'fxil-pipeli
  */
 export function showcaseExhibit(keys: readonly string[]): string | null {
   return keys.find((key) => SHOWCASE_EXHIBITS.includes(key)) ?? keys[0] ?? null
+}
+
+type BandCandidate = { slug: string; exhibits: readonly string[] }
+
+/**
+ * The project a homepage band (or the PrinceHQ bench row) shows: the one with
+ * the band's slug, else the first, in the owner's order, whose showcase
+ * exhibit belongs to the band's identity.
+ */
+export function bandProject<T extends BandCandidate>(projects: readonly T[], band: keyof typeof BAND_SLUGS): T | null {
+  return (
+    projects.find((project) => project.slug === BAND_SLUGS[band]) ??
+    projects.find((project) => identityOf(showcaseExhibit(project.exhibits)) === band) ??
+    null
+  )
 }

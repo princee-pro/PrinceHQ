@@ -7,6 +7,8 @@ import { DEFAULT_HOME, getHome } from '@/server/public-data/globals'
 // asks for published fields only, and getHome() rebuilds its output from
 // them: private and unknown fields never pass, the portrait appears only
 // while it is shown and public, and storage file names never leave.
+// S2: the Studio II fields (lede, band copy, method, record note, contact
+// heading) and the retired S1 sections, which read as their successors.
 
 vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('payload', () => ({ getPayload: vi.fn() }))
@@ -31,8 +33,9 @@ const publicImage = {
 
 const published = {
   _status: 'published',
+  heroLede: 'Synthetic hero lede',
   positioning: 'Synthetic positioning line',
-  description: 'Synthetic description',
+  description: 'DESCRIPTION-RETIRED-MARKER',
   primaryAction: { label: 'See the work', target: 'work' },
   secondaryAction: { label: 'Off the list', target: 'https://example.invalid' },
   portrait: publicImage,
@@ -40,11 +43,19 @@ const published = {
   portraitFocusX: 33,
   portraitFocusY: 101,
   scrim: 'soft',
-  focusItems: [
-    { label: 'Building', line: 'A synthetic line', target: 'work' },
-    { label: 'Reading', line: null, target: 'nowhere' },
-    { label: '', line: 'No label, so dropped', target: 'work' },
-  ],
+  focusItems: [{ label: 'FOCUS-RETIRED-MARKER', line: 'A synthetic line', target: 'work' }],
+  bench: { heading: 'Synthetic bench heading', lede: null, internal: 'BENCH-PRIVATE-MARKER' },
+  method: {
+    heading: 'Synthetic method heading',
+    lede: 'Synthetic method lede',
+    steps: [
+      { id: 'a', title: 'Direction', detail: 'Synthetic detail' },
+      { id: 'b', title: '', detail: 'No title, so dropped' },
+      { id: 'c', title: 'Merge', detail: null },
+    ],
+  },
+  recordNote: 'Synthetic record note',
+  contactHeading: 'Synthetic contact heading',
   featuredProjects: [
     { id: 1, slug: 'public-one', title: 'Public one', _status: 'published', visibility: 'public', internalNotes: 'NOTE-MARKER' },
     { id: 2, slug: 'draft-two', title: 'Draft two', _status: 'draft', visibility: 'public' },
@@ -57,6 +68,9 @@ const published = {
     { section: 'flagships', visible: true },
     { section: 'hero', visible: true },
     { section: 'unknown', visible: true },
+    { section: 'credentials', visible: true },
+    { section: 'record', visible: true },
+    { section: 'axiis', visible: true },
   ],
   motionLevel: 'calm',
   effects: { magnetic: true, reveal: true, tilt: true },
@@ -78,16 +92,19 @@ describe('getHome()', () => {
     expect(Object.keys(options.select).sort()).toEqual(
       [
         '_status',
-        'description',
+        'bench',
+        'contactHeading',
         'effects',
         'featuredProjects',
-        'focusItems',
+        'heroLede',
+        'method',
         'motionLevel',
         'portrait',
         'portraitFocusX',
         'portraitFocusY',
         'positioning',
         'primaryAction',
+        'recordNote',
         'scrim',
         'secondaryAction',
         'sections',
@@ -108,9 +125,30 @@ describe('getHome()', () => {
     const home = await getHome()
     const serialized = JSON.stringify(home)
     expect(Object.keys(home).sort()).toEqual(
-      ['description', 'featuredProjects', 'focusItems', 'motion', 'portrait', 'positioning', 'primaryAction', 'secondaryAction', 'sections'].sort(),
+      [
+        'bench',
+        'contactHeading',
+        'featuredProjects',
+        'heroLede',
+        'method',
+        'motion',
+        'portrait',
+        'positioning',
+        'primaryAction',
+        'recordNote',
+        'secondaryAction',
+        'sections',
+      ].sort(),
     )
-    for (const marker of ['HOME-PRIVATE-MARKER', 'NOTE-MARKER', 'STORAGE-FILENAME-MARKER', '/api/']) {
+    for (const marker of [
+      'HOME-PRIVATE-MARKER',
+      'NOTE-MARKER',
+      'STORAGE-FILENAME-MARKER',
+      '/api/',
+      'BENCH-PRIVATE-MARKER',
+      'DESCRIPTION-RETIRED-MARKER',
+      'FOCUS-RETIRED-MARKER',
+    ]) {
       expect(serialized).not.toContain(marker)
     }
   })
@@ -153,15 +191,37 @@ describe('getHome()', () => {
     const home = await getHome()
     expect(home.primaryAction).toEqual({ label: 'See the work', href: '/work' })
     expect(home.secondaryAction).toBeNull()
-    expect(home.focusItems).toEqual([
-      { label: 'Building', line: 'A synthetic line', href: '/work' },
-      { label: 'Reading', line: null, href: null },
-    ])
   })
 
-  it('keeps the visible, known sections once each, in the owner’s order', async () => {
+  it('keeps the visible, known sections once each, in the owner’s order; a retired S1 section reads as its successors', async () => {
     findGlobal.mockResolvedValue(published)
-    expect((await getHome()).sections).toEqual(['hero', 'flagships'])
+    // flagships -> axiis, fxil; credentials -> nothing (part of the record); the later axiis is a repeat.
+    expect((await getHome()).sections).toEqual(['hero', 'axiis', 'fxil', 'record'])
+  })
+
+  it('maps an S1 default order to the Studio II order', async () => {
+    const s1 = ['hero', 'focus', 'flagships', 'feature', 'capabilities', 'record', 'credentials', 'contact']
+    findGlobal.mockResolvedValue({ ...published, sections: s1.map((section) => ({ section, visible: true })) })
+    expect((await getHome()).sections).toEqual(['hero', 'desk', 'axiis', 'fxil', 'bench', 'method', 'record', 'contact'])
+  })
+
+  it('returns the Studio II copy, the method without untitled steps, and no method without a heading', async () => {
+    findGlobal.mockResolvedValue(published)
+    const home = await getHome()
+    expect(home.heroLede).toBe('Synthetic hero lede')
+    expect(home.bench).toEqual({ heading: 'Synthetic bench heading', lede: null })
+    expect(home.method).toEqual({
+      heading: 'Synthetic method heading',
+      lede: 'Synthetic method lede',
+      steps: [
+        { title: 'Direction', detail: 'Synthetic detail' },
+        { title: 'Merge', detail: null },
+      ],
+    })
+    expect(home.recordNote).toBe('Synthetic record note')
+    expect(home.contactHeading).toBe('Synthetic contact heading')
+    findGlobal.mockResolvedValue({ ...published, method: { heading: ' ', lede: 'x', steps: [] } })
+    expect((await getHome()).method).toBeNull()
   })
 
   it('limits the effects to the motion level', async () => {
