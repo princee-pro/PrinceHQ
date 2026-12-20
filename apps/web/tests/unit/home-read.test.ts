@@ -167,6 +167,8 @@ describe('getHome()', () => {
         { variant: 'hero-390', url: '/media/9/hero-390', width: 390, height: 260 },
         { variant: 'hero-1440', url: '/media/9/hero-1440', width: 1440, height: 960 },
       ],
+      // The original, through the same route (S2: a certificate opens at full size).
+      full: { variant: 'original', url: '/media/9/original', width: 2400, height: 1600 },
     })
   })
 
