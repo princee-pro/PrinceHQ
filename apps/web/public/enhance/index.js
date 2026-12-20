@@ -634,10 +634,6 @@ function drift() {
 }
 
 // ---------------------------------------------------------------------------
-// Start, and start again when the motion or pointer preferences change.
-
-/** @type {Record<string, () => Cleanup | undefined>} */
-// ---------------------------------------------------------------------------
 // lightbox (S2): a link to a full-size image opens the <dialog> it names
 // instead. Without this module the link opens the image itself. Escape, the
 // Close button and a click outside the image close it; focus returns to the
@@ -664,6 +660,10 @@ function lightbox() {
   return all(cleanups)
 }
 
+// ---------------------------------------------------------------------------
+// Start, and start again when the motion or pointer preferences change.
+
+/** @type {Record<string, () => Cleanup | undefined>} */
 const CONTROLLERS = { header, menus, palette, backToTop, lightbox, reveal, magnetic, spotlight, tilt, cursor, drift }
 
 /** @type {Cleanup[]} */
