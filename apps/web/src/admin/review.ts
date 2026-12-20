@@ -19,7 +19,7 @@ export const REVIEW_COLLECTIONS = [
   'skills',
   'decision-records',
 ] as const
-export const REVIEW_GLOBALS = ['site-settings', 'profile', 'about', 'wings', 'contact', 'profiles'] as const
+export const REVIEW_GLOBALS = ['site-settings', 'home', 'profile', 'about', 'wings', 'contact', 'profiles'] as const
 
 export type ReviewCollection = (typeof REVIEW_COLLECTIONS)[number]
 export type ReviewGlobal = (typeof REVIEW_GLOBALS)[number]
@@ -37,6 +37,7 @@ export const COLLECTION_LABEL: Record<ReviewCollection, string> = {
 }
 export const GLOBAL_LABEL: Record<ReviewGlobal, string> = {
   'site-settings': 'Site settings',
+  home: 'Homepage',
   profile: 'Profile',
   about: 'About',
   wings: 'Wings',

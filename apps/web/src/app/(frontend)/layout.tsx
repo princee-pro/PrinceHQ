@@ -1,17 +1,13 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { ProfileLinks } from '@/components/museum'
-import { FOOTER_WINGS, HEADER_WINGS, wing } from '@/content/wings'
-import { getContactPublic, getProfiles, getSiteSettings } from '@/server/public-data'
+import { BackToTop, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
+import { getContactPublic, getHome, getProfiles, getSiteSettings } from '@/server/public-data'
 
+import { FALLBACK_SITE_NAME } from './_components/frame'
 import { GeistMono, GeistSans, NewsreaderItalic } from './fonts'
 import '@/styles/tokens.css'
 import './global.css'
-import styles from './layout.module.css'
-
-const FALLBACK_SITE_NAME = 'PrinceHQ'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
@@ -23,63 +19,47 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+/**
+ * The public frame's outer shell (S1). Every section renders its own header
+ * and <main> through _components/frame.tsx. The motion level and the
+ * effects the owner allows are written on <html> for the CSS and the
+ * enhancement layer; a reduced-motion request always wins over them.
+ */
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [settings, profiles, contact] = await Promise.all([getSiteSettings(), getProfiles(), getContactPublic()])
+  const [settings, profiles, contact, home] = await Promise.all([
+    getSiteSettings(),
+    getProfiles(),
+    getContactPublic(),
+    getHome(),
+  ])
   const siteName = settings?.siteName ?? FALLBACK_SITE_NAME
   const ownerName = settings?.ownerName ?? siteName
   const year = new Date().getUTCFullYear()
 
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${NewsreaderItalic.variable}`}>
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable} ${NewsreaderItalic.variable}`}
+      data-motion={home.motion.level}
+      data-effects={home.motion.effects.join(' ')}
+    >
       <body>
-        <a className={styles.skipLink} href="#main">
-          Skip to content
-        </a>
-        <header className={styles.header}>
-          <Link className={styles.siteName} href="/">
-            {siteName}
-          </Link>
-          <nav aria-label="Wings" className={styles.navWrap}>
-            <ul className={styles.nav}>
-              {HEADER_WINGS.map((key) => (
-                <li key={key}>
-                  <Link href={wing(key).path}>{wing(key).nav}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <ProfileLinks
-            label="Profiles"
-            links={profiles.filter((profile) => profile.placements.includes('header'))}
-          />
-        </header>
-        <main id="main" className={styles.main}>
-          {children}
-        </main>
-        <footer className={styles.footer}>
-          <div className={styles.footerRow}>
-            <p>
-              © {year} {ownerName}. All rights reserved.
-              {contact.timezoneLabel ? <span className={styles.timezone}>{contact.timezoneLabel}</span> : null}
-            </p>
-            <nav aria-label="More rooms">
-              <ul className={styles.nav}>
-                {FOOTER_WINGS.map((key) => (
-                  <li key={key}>
-                    <Link href={wing(key).path}>{wing(key).nav}</Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-          <div className={styles.footerRow}>
-            <ProfileLinks
-              label="Profiles"
-              links={profiles.filter((profile) => profile.placements.includes('footer'))}
-            />
-            {settings?.footerNote ? <p>{settings.footerNote}</p> : null}
-          </div>
-        </footer>
+        <SkipLink />
+        {children}
+        <SiteFooter
+          siteName={siteName}
+          ownerName={ownerName}
+          year={year}
+          timezoneLabel={contact.timezoneLabel}
+          footerNote={settings?.footerNote ?? null}
+          profiles={profiles.filter((profile) => profile.placements.includes('footer'))}
+        />
+        <BackToTop />
+        <SearchPalette />
+        {/* The one enhancement module (DESIGN.md §5.1): external, so the CSP stays
+            script-src 'self'. A module script is deferred by definition; `defer`
+            states it. Every feature works without it. */}
+        <script type="module" src="/enhance/index.js" defer />
       </body>
     </html>
   )

@@ -1,5 +1,12 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+
 import config from '@payload-config'
 import { getPayload, type CollectionSlug, type Payload, type RequiredDataFromCollectionSlug, type Where } from 'payload'
+import sharp from 'sharp'
+
+import { DEFAULT_SECTIONS } from '@/content/home'
+import { MEDIA_STATIC_DIR } from '@/content/media'
 
 import { endpointId, PRODUCTION_ENDPOINT_ID } from '../../scripts/check-env.mjs'
 import { refuseNonSyntheticDatabase, SEED_OWNER_NAME, SEED_SITE_NAME, SeedRefused } from './guard'
@@ -302,6 +309,13 @@ async function seedCollections(payload: Payload): Promise<void> {
         heading: 'Overview (synthetic)',
         body: richText('A short synthetic narrative for the second flagship.'),
       },
+      // S1: the homepage showcases take their visual from these exhibits.
+      {
+        blockType: 'interfaceStudy',
+        heading: 'Interface study: architecture (seed)',
+        exhibitKey: 'axiis-architecture',
+        caption: 'Seed data: an interfaceStudy block showing the axiis-architecture exhibit.',
+      },
     ],
     visibility: 'public',
     ...published,
@@ -317,6 +331,14 @@ async function seedCollections(payload: Payload): Promise<void> {
     startDate: on('2025'),
     periodPrecision: 'year',
     summary: 'A third synthetic flagship, with a year-precision period.',
+    blocks: [
+      {
+        blockType: 'interfaceStudy',
+        heading: 'Interface study: ledger (seed)',
+        exhibitKey: 'princehq-ledger',
+        caption: 'Seed data: an interfaceStudy block showing the princehq-ledger exhibit.',
+      },
+    ],
     visibility: 'public',
     ...published,
   })
@@ -750,12 +772,107 @@ async function seedGlobals(payload: Payload): Promise<void> {
   })
 }
 
+// S1: the homepage's portrait slot gets a generated abstract texture, never
+// a photograph of a person. It is drawn here, so no image file enters Git.
+// S1-C1: a light field over the whole frame, with dark contour lines round
+// the focal point, so the hero's composition can be judged. Any brightness
+// is safe: the contrast test checks a white pixel behind the text at every
+// scrim strength (DESIGN.md §2.2).
+const TEXTURE_ALT = 'Abstract generated texture (synthetic seed image, not a photograph)'
+const TEXTURE_NAME = 'seed-texture-synthetic-topography.webp'
+const TEXTURE_CONTOURS = Array.from(
+  { length: 18 },
+  (_, ring) => `<ellipse cx="1560" cy="560" rx="${120 + ring * 115}" ry="${80 + ring * 78}"/>`,
+).join('')
+const TEXTURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
+  <defs>
+    <radialGradient id="glow" cx="65%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#f3efe7"/>
+      <stop offset="0.5" stop-color="#b5afa4"/>
+      <stop offset="1" stop-color="#6f6a62"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.012" numOctaves="4" seed="11"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="2400" height="1600" fill="url(#glow)"/>
+  <g fill="none" stroke="#151716" stroke-opacity="0.75" stroke-width="6" transform="rotate(-10 1560 560)">${TEXTURE_CONTOURS}</g>
+  <rect width="2400" height="1600" filter="url(#grain)" opacity="0.18"/>
+</svg>`
+
+async function seedTexture(payload: Payload): Promise<number> {
+  const data = await sharp(Buffer.from(TEXTURE_SVG)).webp({ quality: 80 }).toBuffer()
+  const file = { data, mimetype: 'image/webp', name: TEXTURE_NAME, size: data.length }
+  const existing = await payload.find({
+    collection: 'media',
+    where: { alt: { equals: TEXTURE_ALT } },
+    limit: 1,
+    depth: 0,
+    pagination: false,
+  })
+  const found = existing.docs[0]
+  // The database is shared between worktrees, the files are not: upload again
+  // when this worktree's media folder lacks the file, or holds an older drawing.
+  const current = found?.filename?.startsWith(TEXTURE_NAME.replace(/\.webp$/, '')) === true
+  if (found?.filename && current && existsSync(path.resolve(MEDIA_STATIC_DIR, found.filename))) return found.id
+  const write = found
+    ? payload.update({ collection: 'media', id: found.id, data: { alt: TEXTURE_ALT, visibility: 'public' }, file, ...quiet })
+    : payload.create({ collection: 'media', data: { alt: TEXTURE_ALT, visibility: 'public' }, file, ...quiet })
+  return (await write).id
+}
+
+async function seedHome(payload: Payload): Promise<void> {
+  const texture = await seedTexture(payload)
+  const projects = await payload.find({
+    collection: 'projects',
+    where: { slug: { in: ['demo-public-flagship', 'demo-flagship-two', 'demo-flagship-three'] } },
+    limit: 3,
+    depth: 0,
+    pagination: false,
+    select: { slug: true },
+  })
+  const idOf = (slug: string) => projects.docs.find((doc) => doc.slug === slug)?.id
+  // Showcases in this order: the AXIIS-style exhibit, the FXIL-style
+  // exhibit, then the PrinceHQ ledger as the featured entry.
+  const featured = ['demo-flagship-two', 'demo-public-flagship', 'demo-flagship-three'].flatMap((slug) => idOf(slug) ?? [])
+  await payload.updateGlobal({
+    slug: 'home',
+    data: {
+      positioning: 'A synthetic positioning line for local development: systems, data and interfaces.',
+      description: 'Seed data. The homepage shows invented content only; the owner replaces it through the admin.',
+      primaryAction: { label: 'Explore the work', target: 'work' },
+      secondaryAction: { label: 'Read the record', target: 'record' },
+      portrait: texture,
+      portraitFocusX: 65,
+      portraitFocusY: 35,
+      showPortrait: true,
+      // The lightest scrim, so the stand-in can be judged; the contrast test
+      // covers every strength.
+      scrim: 'soft',
+      focusItems: [
+        { label: 'Building (synthetic)', line: 'A synthetic line about the current build.', target: 'work' },
+        { label: 'Writing (synthetic)', line: 'A synthetic line about the notes.', target: 'writing' },
+        { label: 'Record (synthetic)', line: 'A synthetic line pointing at the record.', target: 'record' },
+      ],
+      featuredProjects: featured,
+      sections: DEFAULT_SECTIONS.map((section) => ({ section, visible: true })),
+      // Full, so every controller can be checked in development.
+      motionLevel: 'full',
+      effects: { magnetic: true, spotlight: true, tilt: true, cursor: true, drift: true, reveal: true },
+      _status: 'published',
+    },
+    ...quiet,
+  })
+}
+
 refuseProduction()
 const payload = await getPayload({ config })
 try {
   await refuseNonSyntheticDatabase(payload)
   await seedCollections(payload)
   await seedGlobals(payload)
+  await seedHome(payload)
   // Totals let a second run show that nothing was duplicated.
   const slugs = [
     'organizations',

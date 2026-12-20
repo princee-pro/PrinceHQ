@@ -8,10 +8,13 @@ import 'server-only'
 // P2-01 split the module by wing; this file is its single entry point.
 
 export type { PublicBlock, RichTextData } from './blocks'
+export * from './capabilities'
 export * from './credentials'
 export * from './globals'
+export { readPublicMediaFile } from './media'
 export * from './projects'
 export * from './record'
 export * from './search'
+export * from './search-index'
 export type { PublicMedia, PublicOrganization, PublicRef, PublicSkill } from './values'
 export * from './writing'

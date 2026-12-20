@@ -1,0 +1,102 @@
+/* SiteFooter (DESIGN.md §4): meaningful navigation, approved links,
+   back-to-top and the colophon. */
+
+.footer {
+  margin-block-start: auto;
+  padding-block: var(--space-9) var(--space-7);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-8);
+  inline-size: 100%;
+  max-inline-size: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.top {
+  display: grid;
+  gap: var(--space-7);
+}
+
+@media (width >= 60rem) {
+  .top {
+    grid-template-columns: 4fr 8fr;
+    column-gap: var(--space-8);
+  }
+}
+
+.brand {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.name {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-6);
+}
+
+.columnTitle {
+  margin-block-end: var(--space-3);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--fg);
+  font-size: var(--text-md);
+  text-decoration: none;
+  transition: color var(--dur-micro-1) var(--ease-standard);
+}
+
+.link:hover {
+  color: var(--accent);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-block-start: var(--space-5);
+  border-block-start: var(--hairline) solid var(--line);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+@media print {
+  .footer {
+    display: none;
+  }
+}

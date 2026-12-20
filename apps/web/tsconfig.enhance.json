@@ -1,0 +1,19 @@
+{
+  "//": "Type-checks the enhancement layer (public/enhance, plain ES modules with JSDoc). Run by `pnpm typecheck`. S1 section 3.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": false,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["public/enhance/**/*.js"]
+}

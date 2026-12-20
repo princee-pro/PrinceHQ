@@ -1,0 +1,202 @@
+/* Showcase and FeatureEntry (DESIGN.md §2.4, §3 "Art direction by
+   project", §5.2 spotlight and tilt). A project's palette is set on its
+   own panel only: the semantic tokens are redefined inside it. */
+
+.list {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.panel {
+  --spot-colour: var(--accent);
+
+  display: grid;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+}
+
+/* AXIIS: architecture-led, in its own violet and teal. */
+.axiis {
+  --bg: var(--axiis-bg);
+  --bg-raised: var(--axiis-surface);
+  --fg: var(--axiis-fg);
+  --fg-muted: var(--axiis-muted);
+  --line: var(--axiis-line);
+  --line-strong: var(--axiis-muted);
+  --accent: var(--axiis-violet);
+  --focus: var(--axiis-violet);
+}
+
+/* FXIL: a research pipeline, in brass and olive. Never a returns-like curve. */
+.fxil {
+  --bg: var(--fxil-bg);
+  --bg-raised: var(--fxil-surface);
+  --fg: var(--fxil-fg);
+  --fg-muted: var(--fxil-olive-300);
+  --line: var(--fxil-olive-700);
+  --line-strong: var(--fxil-olive-300);
+  --accent: var(--fxil-brass);
+  --focus: var(--fxil-brass);
+}
+
+/* DESIGN.md §3.1: the panel is as tall as its preview (at most 560 px) or
+   its copy, whichever is taller; no fixed height leaves the copy low. */
+@media (width >= 60rem) {
+  .panel {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .mirrored {
+    grid-template-columns: 7fr 5fr;
+  }
+
+  .mirrored .copy {
+    order: 2;
+  }
+
+  .textOnly {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Copy first, at the top of its column: number and disciplines, title,
+   summary, facts, action (DESIGN.md §3.1). */
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+@media (width >= 60rem) {
+  .copy {
+    padding: var(--space-7);
+  }
+}
+
+.index {
+  margin-inline-end: var(--space-3);
+  color: var(--accent);
+}
+
+.meta {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.summary {
+  max-inline-size: 44ch;
+  color: var(--fg-muted);
+}
+
+/* Two or three facts from the record: role, status, main stack. */
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding-block-start: var(--space-4);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) 2fr;
+  gap: var(--space-3);
+  font-size: var(--text-md);
+}
+
+.fact dt {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  line-height: var(--leading-body);
+}
+
+.action {
+  margin-block-start: var(--space-2);
+}
+
+/* The artwork: the compact preview on a raised field, over a decorative
+   plate of strata lines. Only the plate tilts. */
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  padding: var(--space-6) var(--space-5);
+  background: var(--bg-raised);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+@media (width >= 60rem) {
+  .art {
+    padding: var(--space-7);
+    border-block-start: 0;
+    border-inline-start: var(--hairline) solid var(--line);
+  }
+
+  .mirrored .art {
+    border-inline-start: 0;
+    border-inline-end: var(--hairline) solid var(--line);
+  }
+}
+
+.plate {
+  position: absolute;
+  inset: var(--space-4);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--space-6) - var(--hairline)),
+    var(--line) calc(var(--space-6) - var(--hairline)),
+    var(--line) var(--space-6)
+  );
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* The featured entry: on paper, copy narrow, preview wide. */
+.feature {
+  display: grid;
+  gap: var(--space-7);
+}
+
+@media (width >= 60rem) {
+  .feature {
+    grid-template-columns: 4fr 8fr;
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+}
+
+.featureCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (width >= 60rem) {
+  .featureCopy {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-6));
+  }
+}
