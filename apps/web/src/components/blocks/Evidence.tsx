@@ -16,7 +16,6 @@ export function Evidence({ block }: { block: Block }) {
             <span className={styles.kind}>{labelFor(EVIDENCE_KINDS, item.kind) || item.kind}</span>
             <a href={item.url} rel={external ? 'noopener noreferrer' : undefined}>
               {item.label}
-              {external ? <span aria-hidden="true"> ↗</span> : null}
             </a>
           </li>
         )

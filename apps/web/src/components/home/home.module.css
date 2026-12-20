@@ -193,7 +193,7 @@
   padding-block: var(--hero-top) var(--hero-end);
 }
 
-/* At most 33rem, and never past the photo's 14% line. */
+/* At most 528 px (33rem in the reference), and never past the photo's 14% line. */
 .heroCopy {
   max-inline-size: min(
     var(--hero-copy),
@@ -421,8 +421,9 @@
 }
 
 .nowLabel {
+  /* The reference's label keeps a paragraph's margin above and below. */
   margin: 0;
-  padding-block: var(--space-5);
+  padding-block: calc(var(--space-5) + 1em);
   color: var(--stone-400);
   font-size: var(--text-label);
   font-weight: var(--weight-regular);
@@ -808,7 +809,7 @@
 }
 
 .methodLede {
-  max-inline-size: 38rem;
+  max-inline-size: var(--method-measure);
   margin-block-start: var(--space-5);
   color: var(--ink-text-2);
 }
@@ -929,7 +930,7 @@
 }
 
 .recordNote {
-  max-inline-size: 40rem;
+  max-inline-size: var(--note-measure);
   margin: var(--space-5) 0 0;
   color: var(--stone-400);
   font-size: var(--text-label);
@@ -976,7 +977,7 @@
 /* ---------------------------------------------------------------------------
    Below 1080 px: one column wherever the reference has two or more. */
 
-@media (width < 67.5rem) {
+@media (width <= 67.5rem) {
   .nowGrid {
     grid-template-columns: 1fr;
   }
@@ -1034,7 +1035,7 @@
    Below 720 px: the portrait first, the name over its lower edge, then the
    copy (reference-390.png). */
 
-@media (width < 45rem) {
+@media (width <= 45rem) {
   .hero {
     min-block-size: auto;
   }

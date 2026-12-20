@@ -18,9 +18,6 @@ export function Pipeline({ block }: { block: Block }) {
     <ol className={styles.pipeline}>
       {block.stages.map((stage, index) => (
         <li key={`${index}-${stage.name}`} className={styles.stage}>
-          <span className={styles.index} aria-hidden="true">
-            {String(index + 1).padStart(2, '0')}
-          </span>
           <p className={styles.name}>{stage.name}</p>
           <p className={`${styles.status} ${STATUS_CLASS[stage.status] ?? ''}`}>
             {labelFor(STAGE_STATUSES, stage.status) || stage.status}

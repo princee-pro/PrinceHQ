@@ -31,9 +31,6 @@ export function DepthRuler({ trail }: { trail: Crumb[] }) {
           const current = depth === crumbs.length - 1
           return (
             <li key={`${depth}-${crumb.label}`} className={cx(styles.rulerStep, current && styles.rulerCurrent)}>
-              <span className={styles.rulerDepth} aria-hidden="true">
-                {String(depth).padStart(2, '0')}
-              </span>
               {current || !crumb.href ? (
                 <span aria-current={current ? 'page' : undefined}>{crumb.label}</span>
               ) : (
@@ -140,7 +137,6 @@ export function VerifyLink({ href, subject }: { href: string; subject: string })
   return (
     <a className={styles.verify} href={href} rel="noopener noreferrer">
       Verify<span className={styles.srOnly}> {subject} on the issuer&apos;s site</span>
-      <span aria-hidden="true"> ↗</span>
     </a>
   )
 }

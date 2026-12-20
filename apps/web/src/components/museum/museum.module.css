@@ -25,19 +25,15 @@
   padding-block: var(--space-1);
   border-block: var(--rule-width) solid var(--color-line);
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 /* Depth ruler */
 .ruler {
   margin-bottom: var(--space-6);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .ruler ol {
@@ -60,19 +56,8 @@
   border-top: var(--rule-width) solid var(--color-line);
 }
 
-.rulerDepth {
-  padding-inline: var(--space-1);
-  border: var(--rule-width) solid var(--color-line);
-  border-radius: var(--radius-sm);
-}
-
 .rulerCurrent {
   color: var(--color-text-on-ink);
-}
-
-.rulerCurrent .rulerDepth {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
 }
 
 /* Exhibit header */
@@ -152,10 +137,8 @@
 
 .entranceCount {
   color: var(--color-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .tags {
@@ -169,16 +152,14 @@
   border: var(--rule-width) solid var(--color-line);
   border-radius: var(--radius-sm);
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
 }
 
 .verify {
   color: var(--color-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -191,7 +172,7 @@
   border: var(--rule-width) solid var(--color-paper);
   border-radius: var(--radius-sm);
   color: var(--color-paper);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-small);
   letter-spacing: var(--letter-spacing-label);
 }
@@ -205,10 +186,8 @@
 
 .plateLabel {
   color: var(--color-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .plateFrame {
@@ -231,20 +210,16 @@
 }
 
 .plateCredit {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 /* Table of contents */
 .toc {
   display: grid;
   gap: var(--space-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .tocTitle {

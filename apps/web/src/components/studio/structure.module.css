@@ -40,11 +40,9 @@
   gap: var(--space-3);
   margin-block-end: var(--space-4);
   color: var(--fg-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-mono);
-  text-transform: uppercase;
 }
 
 .eyebrow::before {

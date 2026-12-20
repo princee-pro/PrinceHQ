@@ -55,16 +55,14 @@ a:focus-visible {
 
 .label {
   color: var(--color-muted);
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-sans, system-ui, sans-serif);
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .value {
   padding-block: 1rem;
   border-block: 1px solid var(--color-line);
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-sans, system-ui, sans-serif);
   font-size: 1.25rem;
   overflow-wrap: anywhere;
 }

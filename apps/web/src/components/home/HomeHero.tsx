@@ -44,7 +44,7 @@ export function HomeHero({
             className={styles.portrait}
             src={widest.url}
             srcSet={portrait.sources.map((source) => `${source.url} ${source.width}w`).join(', ')}
-            sizes="(width < 45rem) 100vw, min(64vw, 1060px)"
+            sizes="(width <= 45rem) 100vw, min(64vw, 1060px)"
             width={portrait.width}
             height={portrait.height}
             alt={portrait.alt}

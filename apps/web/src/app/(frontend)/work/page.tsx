@@ -20,11 +20,11 @@ export default async function WorkPage() {
         <EmptyState>No flagship exhibit is open yet.</EmptyState>
       ) : (
         <div className={pages.flagships}>
-          {flagships.map((project, index) => (
+          {flagships.map((project) => (
             <WingEntrance
               key={project.slug}
               href={`/work/${project.slug}`}
-              label={`Gallery ${String(index + 1).padStart(2, '0')} · ${labelFor(PROJECT_STATUSES, project.status)}`}
+              label={labelFor(PROJECT_STATUSES, project.status)}
               name={project.title}
               intro={project.summary}
               size="large"

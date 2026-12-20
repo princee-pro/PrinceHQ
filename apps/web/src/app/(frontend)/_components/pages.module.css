@@ -39,10 +39,8 @@
 
 .fieldLabel {
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .input,
@@ -69,10 +67,8 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -83,10 +79,8 @@
 
 .quietLink {
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .chips {
@@ -100,11 +94,9 @@
   padding: 0 var(--space-2);
   border: var(--rule-width) solid var(--color-line);
   border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
   text-decoration: none;
-  text-transform: uppercase;
 }
 
 .chips [aria-current='true'] {
@@ -150,10 +142,8 @@
 
 .meta {
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .nested {
@@ -205,10 +195,8 @@
 
 .facts dt {
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .facts dd {

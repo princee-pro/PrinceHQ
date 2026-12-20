@@ -50,7 +50,7 @@
 
 .phase .taskRange {
   color: var(--color-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
 }
 
@@ -74,7 +74,7 @@
   place-items: center;
   padding: var(--space-2);
   border-block: var(--rule-width) solid var(--color-line);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
   text-align: center;
 }

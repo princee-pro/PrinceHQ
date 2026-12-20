@@ -172,7 +172,11 @@
     --hero-min: max(760px, 100svh);
     --hero-top: 150px;
     --hero-end: clamp(28px, 4vw, 52px);
-    --hero-copy: 33rem;
+    /* The reference's rem is 16 px; the site's root size is larger, so its
+       rem measures are given here in pixels. */
+    --hero-copy: 528px;
+    --method-measure: 608px;
+    --note-measure: 640px;
     --hero-photo: min(64cqw, 1060px);
     --hero-photo-narrow: 68svh;
     --hero-photo-floor: 440px;
@@ -244,7 +248,7 @@
   }
 
   /* Studio II (S2): the header is 64 px tall below 720 px, as the reference. */
-  @media (width < 45rem) {
+  @media (width <= 45rem) {
     :root {
       --header-height: var(--studio-header-narrow);
     }

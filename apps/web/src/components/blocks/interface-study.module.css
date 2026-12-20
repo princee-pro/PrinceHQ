@@ -21,7 +21,7 @@
 }
 
 .key {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-title);
 }
 
