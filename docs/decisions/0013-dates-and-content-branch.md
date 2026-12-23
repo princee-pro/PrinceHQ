@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Accepted |
+| Status | Accepted; decision 1 (no dates) is superseded by ADR-0018 |
 | Date | 2026-12-13 |
 | Decider | Lead architect, on the owner's instructions of 13 December 2026 (owner form 2 and chat) |
 

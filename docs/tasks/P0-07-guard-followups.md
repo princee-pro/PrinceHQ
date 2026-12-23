@@ -49,7 +49,7 @@ Commands run in PowerShell from the worktree root unless marked **(Git Bash)**.
      ```
      `docs/vision/03-stage-1-strategic-assessment.md`, line 61:
      ```text
-     **Your path is an asset.** Your route runs from software engineering at UNILAK, through business analytics at Nexford University, to AI systems now. The About story should lead with that arc, showing how each step built the next, not hide it behind a skills list.
+     **Your path is an asset.** Your route runs from software engineering at UNILAK, to AI systems now. [An earlier education entry stood here. The owner withdrew it on 2026-12-23; see ADR-0018.] The About story should lead with that arc, showing how each step built the next, not hide it behind a skills list.
      ```
      The same file, line 134:
      ```text

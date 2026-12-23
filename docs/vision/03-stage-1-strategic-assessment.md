@@ -58,7 +58,7 @@ The platform presents an engineer-researcher who builds. It should feel closer t
 
 **Voice.** Declarative, specific and understated. "Built a retrieval layer that answers from cited sources" convinces where "passionate AI innovator" does not. No superlatives and no self-assigned titles. Claims are dated and linked.
 
-**Your path is an asset.** Your route runs from software engineering at UNILAK, through business analytics at Nexford University, to AI systems now. The About story should lead with that arc, showing how each step built the next, not hide it behind a skills list.
+**Your path is an asset.** Your route runs from software engineering at UNILAK, to AI systems now. [An earlier education entry stood here. The owner withdrew it on 2026-12-23; see ADR-0018.] The About story should lead with that arc, showing how each step built the next, not hide it behind a skills list.
 
 **A centre of gravity.** Fifteen disciplines listed side by side read as a keyword list. The site needs one primary line, such as "AI systems engineer", with data and full-stack work as supporting evidence. The breadth stays, but it sits underneath. Choosing the line is your decision (section 15).
 
