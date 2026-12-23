@@ -25,8 +25,11 @@ import { refuseNonSyntheticDatabase, SEED_OWNER_NAME, SEED_SITE_NAME, SeedRefuse
 // (Contact with the test values the smoke test looks for, Profiles, About).
 // P2-03 cases: an `order` on every record entry and project, a tool beside
 // the skills, and an education entry with the status "attended". The record
-// entries and projects keep their dates, so tests can prove that no date of
-// education, work or projects is ever rendered (ADR-0013).
+// entries show their dates (ADR-0018); projects keep theirs, so tests can
+// prove that no project's date is ever rendered.
+// S4 cases (ADR-0019): projects in two categories, of three kinds, with a
+// drawing and a question; one without a status; a skill in two CV groups; a
+// programme also listed under Education; every contact channel turned on.
 //
 // S2 cases: the Studio II homepage's fields (a profile title, each
 // project's tagline, state note and headline, the homepage's band copy), a
@@ -234,6 +237,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     name: 'Demo Skill: Systems (synthetic)',
     slug: 'demo-skill-systems',
     discipline: 'software-engineering',
+    groups: ['software', 'cloud-devops'],
     visibility: 'public',
     ...published,
   })
@@ -241,6 +245,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     name: 'Demo Skill: Models (synthetic)',
     slug: 'demo-skill-models',
     discipline: 'ai-systems',
+    groups: ['ai-ml'],
     visibility: 'public',
     ...published,
   })
@@ -275,6 +280,10 @@ async function seedCollections(payload: Payload): Promise<void> {
     gallery: 'flagship',
     tier: 'flagship',
     status: 'prototype',
+    category: 'software-engineering',
+    nature: 'independent-engineering',
+    figure: 'strata',
+    question: 'What does a synthetic flagship look like when every block is used?',
     discipline: ['software-engineering', 'ai-systems'],
     role: 'Designer and builder (synthetic)',
     startDate: on('2024-03'),
@@ -306,7 +315,10 @@ async function seedCollections(payload: Payload): Promise<void> {
     slug: 'demo-flagship-two',
     gallery: 'flagship',
     tier: 'flagship',
-    status: 'alpha',
+    status: 'in-development',
+    category: 'ai-ml',
+    nature: 'independent-engineering',
+    figure: 'gate',
     discipline: ['data-engineering'],
     startDate: on('2023-05'),
     endDate: on('2024-01'),
@@ -396,7 +408,10 @@ async function seedCollections(payload: Payload): Promise<void> {
     slug: 'demo-linked-private-skill',
     gallery: 'collection',
     tier: 'standard',
-    status: 'in-use',
+    category: 'software-engineering',
+    nature: 'design-study',
+    figure: 'state-machine',
+    question: 'Which synthetic moves are allowed?',
     discipline: ['software-engineering'],
     startDate: on('2022-02'),
     endDate: on('2022-11'),
@@ -416,6 +431,10 @@ async function seedCollections(payload: Payload): Promise<void> {
     gallery: 'collection',
     tier: 'standard',
     status: 'completed',
+    category: 'data-science',
+    nature: 'research',
+    figure: 'price-gaps',
+    question: 'What do the missing synthetic weeks say?',
     discipline: ['data-engineering', 'ml-data-science'],
     startDate: on('2021'),
     endDate: on('2021'),
@@ -471,6 +490,9 @@ async function seedCollections(payload: Payload): Promise<void> {
     kind: 'program',
     issuer: publicOrg,
     status: 'in-progress',
+    startedOn: on('2024-01'),
+    listInEducation: true,
+    narrative: 'A synthetic programme that ran over several months.',
     exhibit: true,
     syllabus: [
       { topic: 'Demo topic one: foundations (synthetic)' },
@@ -589,7 +611,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     role: 'Demo Engineer (synthetic)',
     order: 1,
     slug: 'demo-engineer',
-    engagementType: 'contract-freelance',
+    engagementType: 'contract',
     organization: studioOrg,
     orgUrl: 'https://example.com/studio',
     startDate: on('2023-01'),
@@ -619,6 +641,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     ],
     confidentiality: 'Some details are left out at the client’s request (synthetic note).',
     referencesOnRequest: true,
+    relatedProjects: [flagship],
     visibility: 'public',
     ...published,
   })
@@ -759,6 +782,9 @@ async function seedGlobals(payload: Payload): Promise<void> {
   await payload.updateGlobal({
     slug: 'contact',
     data: {
+      showEmail: true,
+      showWhatsapp: true,
+      showBooking: true,
       ...SEED_CONTACT,
       bookingUrl: 'https://example.com/book',
       bookingLabel: 'Book a 30-minute conversation',

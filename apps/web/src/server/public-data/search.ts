@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { labelFor, PROJECT_CATEGORIES, PROJECT_NATURES } from '@/content/options'
 import { makeExcerpt, matchScore, queryTerms, richTextToPlain } from '@/content/text-search'
 
 import type { PublicBlock } from './blocks'
@@ -57,11 +58,11 @@ export async function searchPublicRecords(query: string): Promise<SearchResult[]
 
   const candidates: Candidate[] = [
     ...projects.map((project) => ({
-      kind: 'Exhibit',
+      kind: project.gallery === 'flagship' ? 'Flagship' : labelFor(PROJECT_NATURES, project.nature) || 'Project',
       title: project.title,
-      href: `/work/${project.slug}`,
+      href: `/projects/${project.slug}`,
       summary: project.summary,
-      body: `${richTextToPlain(project.body)} ${blocksText(project.blocks)} ${names([...project.skills, ...project.stack])}`,
+      body: `${project.question ?? ''} ${labelFor(PROJECT_CATEGORIES, project.category)} ${richTextToPlain(project.body)} ${blocksText(project.blocks)} ${names([...project.skills, ...project.stack])}`,
     })),
     ...notes.map((note) => ({
       kind: 'Writing',
@@ -76,7 +77,7 @@ export async function searchPublicRecords(query: string): Promise<SearchResult[]
         title: credential.title,
         href: credential.exhibit && credential.slug ? `/archive/${credential.slug}` : '/archive',
         summary: credential.issuer?.name ?? null,
-        body: '',
+        body: [credential.narrative, ...credential.syllabus, names(credential.skills)].filter(Boolean).join(' '),
       }),
     ),
     ...experience.map((entry) => ({

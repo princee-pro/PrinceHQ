@@ -5,7 +5,7 @@ import { buildLearningMap, rowCentre } from '@/content/learning-map'
 
 const skill = (slug: string) => ({ slug, name: slug.toUpperCase() })
 const source = (id: string, skills: string[]) => ({ id, title: id, href: null, skills })
-const project = (slug: string, skills: string[]) => ({ slug, title: slug, href: `/work/${slug}`, skills })
+const project = (slug: string, skills: string[]) => ({ slug, title: slug, href: `/projects/${slug}`, skills })
 
 describe('the learning map', () => {
   const map = buildLearningMap(

@@ -17,7 +17,7 @@
   - start: polls / until the first HTTP 200 (seconds since launch), then stays
     idle for -IdleSeconds without requests and reports the idle working set.
   - dev:   polls / until the first 200 (the first compile), records memory, then
-    requests /record, /work/<slug> and /admin, stays idle and reports the steady state.
+    requests /record, /projects/<slug> and /admin, stays idle and reports the steady state.
 
   start and dev stop the process tree they launched when done. Port 3000 must be free.
   Command output goes to .scratch/measure/ (ignored by Git).
@@ -127,7 +127,7 @@ try {
     $results['node MB after first 200'] = $afterFirst.NodeMB
 
     if ($Mode -eq 'dev') {
-      foreach ($path in @('/record', "/work/$Slug", '/admin')) {
+      foreach ($path in @('/record', "/projects/$Slug", '/admin')) {
         $results["dev status $path"] = Get-Status $path
         [void](Add-Sample $proc.Id $start "after $path")
       }

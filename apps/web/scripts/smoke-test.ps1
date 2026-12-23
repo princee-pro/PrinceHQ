@@ -77,13 +77,12 @@ function Assert-Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
 # (docs/engineering/local-development.md, "Known behaviour"), so the check is
 # that no interaction depends on a script: no inline event handlers and no
 # javascript: links.
-$publicPaths = @('/', '/work', "/work/$Slug", '/collections', '/collections?discipline=research&status=completed',
-  '/laboratory', '/laboratory?stage=idea', '/archive', '/record', '/record?lane=work&lane=education',
+$publicPaths = @('/', '/projects', "/projects/$Slug", '/projects?kind=design-study', '/archive', '/record', '/record?lane=work&lane=education',
   '/writing', '/colophon', '/correspondence', '/correspondence?sent=1', '/ask', '/ask?q=demo', '/about', '/cv')
 if (-not $NoSeedChecks) {
   $publicPaths += @('/archive/demo-program', '/archive/demo-course-one', '/record/demo-engineer', '/education', '/skills', '/education/demo-degree',
-    '/writing/demo-note-one', '/work/demo-flagship-two', '/work/demo-lab-idea', '/work/demo-cabinet-data',
-    '/work/demo-lab-experiment', '/education/demo-school', '/record/demo-analyst')
+    '/writing/demo-note-one', '/projects/demo-flagship-two', '/projects/demo-lab-idea', '/projects/demo-cabinet-data',
+    '/projects/demo-lab-experiment', '/education/demo-school', '/record/demo-analyst')
 }
 $script:pages = @{}
 foreach ($path in $publicPaths) {
@@ -98,7 +97,7 @@ foreach ($path in $publicPaths) {
     Where-Object { $_.Groups[1].Value -notmatch '^(\(globalThis\["TURBOPACK"\]|\(?self\.__next_f)' })
   Assert-Check ($own.Count -eq 0) "GET $path has no inline script of its own" "(found $($own.Count))"
 }
-foreach ($path in @('/work/no-such-exhibit', '/archive/no-such-credential', '/record/no-such-entry', '/writing/no-such-note')) {
+foreach ($path in @('/projects/no-such-exhibit', '/archive/no-such-credential', '/record/no-such-entry', '/writing/no-such-note')) {
   $r = Get-Response $path
   Assert-Check ($r.Status -eq 404) "GET $path -> 404" "(got $($r.Status))"
 }
@@ -167,7 +166,7 @@ Assert-Check ($homePage.Body -match '<script type="module" src="/enhance/index.j
 # S1 section 8: the homepage renders without JavaScript. Its content and every
 # way around are in the HTML: the hero, the flagships, menus as <details>,
 # Search as a link to /ask, the footer's anchor back to the content.
-foreach ($marker in @('id="main"', 'id="hero-title"', 'id="flagships-title"', 'href="/work/', '<details', 'href="/ask"', 'href="#main"')) {
+foreach ($marker in @('id="main"', 'id="home-name"', 'id="axiis-title"', 'href="/projects/', '<details', 'href="/ask"', 'href="#main"')) {
   Assert-Check ($homePage.Body.Contains($marker)) "GET / renders without JavaScript: has $marker"
 }
 
@@ -189,15 +188,15 @@ if ($portrait.Success) {
 
 if (-not $NoSeedChecks) {
   # Records from `pnpm seed` that must never be public.
-  foreach ($path in @('/work/demo-private-flagship', '/work/demo-draft')) {
+  foreach ($path in @('/projects/demo-private-flagship', '/projects/demo-draft')) {
     $r = Get-Response $path
     Assert-Check ($r.Status -eq 404) "GET $path (private or draft) -> 404" "(got $($r.Status))"
   }
-  foreach ($path in @('/work/demo-private-flagship', '/work/demo-draft', '/writing/demo-private-note')) {
+  foreach ($path in @('/projects/demo-private-flagship', '/projects/demo-draft', '/writing/demo-private-note')) {
     $r = Get-Response $path
     Assert-Check ($r.Status -eq 404) "GET $path (private or draft) -> 404" "(got $($r.Status))"
   }
-  $script:pages['/work/demo-linked-private-skill'] = (Get-Response '/work/demo-linked-private-skill').Body
+  $script:pages['/projects/demo-linked-private-skill'] = (Get-Response '/projects/demo-linked-private-skill').Body
 
   # Never in any GET response: the private and draft seed records, the internal
   # fields, the empty-URL profile, and the contact email and WhatsApp number.
@@ -210,22 +209,16 @@ if (-not $NoSeedChecks) {
     Assert-Check ($leaks.Count -eq 0) "GET $path contains no private seed value" "(found: $($leaks -join ', '))"
   }
 
-  # ADR-0013: the seed keeps the dates of its education, work and projects, and
-  # no page shows them, in words, in a <time> attribute or as an ISO date.
-  # (Credential completion dates and note publication dates may appear; none
-  # of these strings collides with them.)
-  $seededPeriods = @('March 2024', 'May 2023', 'January 2024', 'February 2022', 'November 2022', 'February 2025',
-    'September 2022', 'January 2018', 'December 2019', 'January 2023', "2021$([char]0x2013)2022", "2018$([char]0x2013)2019",
-    'datetime="2024-03', 'datetime="2023-05', 'datetime="2022-02', 'datetime="2022-09', 'datetime="2018',
-    'datetime="2019', 'datetime="2023-01', 'datetime="2021', '2024-03-01', '2023-05-01', '2024-01-01', '2022-02-01',
-    '2022-11-01', '2021-01-01', '2025-02-01', '2022-09-01', '2018-01-01', '2019-12-01', '2023-01-01', '2022-01-01',
-    'startDate', 'endDate', 'periodPrecision')
+  # ADR-0019: the seed keeps the dates of its projects, and no page shows them.
+  # (The dates of education, work and programmes are public: ADR-0018.)
+  $projectDates = @('March 2024', 'May 2023', 'February 2022', 'November 2022', 'February 2025', '2024-03-01', '2023-05-01',
+    '2022-02-01', '2022-11-01', '2025-02-01', 'startDate', 'endDate', 'periodPrecision')
   foreach ($path in $script:pages.Keys) {
     $text = $script:pages[$path] -replace '<!-- -->', ''
-    $found = @($seededPeriods | Where-Object { $text.Contains($_) })
-    Assert-Check ($found.Count -eq 0) "GET $path shows no education, work or project date" "(found: $($found -join ', '))"
+    $found = @($projectDates | Where-Object { $text.Contains($_) })
+    Assert-Check ($found.Count -eq 0) "GET $path shows no project date" "(found: $($found -join ', '))"
   }
-  Assert-Check (-not ($script:pages['/record'] -match 'id="y\d{4}"|name="from"|name="to"|zoom')) '/record has no year bands, zoom or from/to selects'
+  Assert-Check ($script:pages['/record'].Contains('January 2023 to June 2024')) '/record shows the period of a role'
   foreach ($section in @('Education', 'Experience', 'Credentials', 'Projects')) {
     Assert-Check ($script:pages['/record'].Contains(">$section<")) "/record has the $section section"
   }

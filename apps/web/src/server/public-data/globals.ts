@@ -93,8 +93,6 @@ export type PublicWings = Record<WingKey | 'atrium', PublicWingText> & {
 const WING_KEYS: (WingKey | 'atrium')[] = [
   'atrium',
   'work',
-  'collections',
-  'laboratory',
   'archive',
   'record',
   'writing',
@@ -127,6 +125,8 @@ export async function getWings(): Promise<PublicWings> {
 // deliberately absent from this select (P2-01 section 10): they are read only
 // behind the POST routes, in src/server/correspondence/channels.ts.
 export type PublicContact = {
+  /** Whether the owner offers each private channel. The values themselves never come through here. */
+  channels: { email: boolean; whatsapp: boolean }
   bookingUrl: string | null
   bookingLabel: string | null
   timezoneLabel: string | null
@@ -141,9 +141,14 @@ export async function getContactPublic(): Promise<PublicContact> {
     timezoneLabel: true,
     openTo: true,
     showOpenTo: true,
+    showBooking: true,
+    showEmail: true,
+    showWhatsapp: true,
   })
   return {
-    bookingUrl: httpUrl(doc?.bookingUrl),
+    channels: { email: doc?.showEmail === true, whatsapp: doc?.showWhatsapp === true },
+    // Off until the owner turns it on (ADR-0018 decision 8).
+    bookingUrl: doc?.showBooking === true ? httpUrl(doc.bookingUrl) : null,
     bookingLabel: text(doc?.bookingLabel),
     timezoneLabel: text(doc?.timezoneLabel),
     openTo: doc?.showOpenTo === true ? textList(doc.openTo, 'line') : [],
@@ -274,7 +279,7 @@ function motionOf(level: MotionLevel, switches: PublicRecord | null): PublicMoti
 export const DEFAULT_HOME: PublicHome = {
   heroLede: null,
   positioning: null,
-  primaryAction: { label: DEFAULT_ACTIONS.primary.label, href: targetPath(DEFAULT_ACTIONS.primary.target) ?? '/work' },
+  primaryAction: { label: DEFAULT_ACTIONS.primary.label, href: targetPath(DEFAULT_ACTIONS.primary.target) ?? '/projects' },
   secondaryAction: { label: DEFAULT_ACTIONS.secondary.label, href: targetPath(DEFAULT_ACTIONS.secondary.target) ?? '/record' },
   portrait: null,
   featuredProjects: [],

@@ -3,13 +3,18 @@ import { expect, test } from '@playwright/test'
 
 import { openPage, revealAll } from './support'
 
-// axe on the homepage, the work index, a credential page with its certificate
+// axe on the homepage, the project index and pages, the record, a credential page with its certificate
 // (ADR-0016, S2) and the education and skills pages (S3): no serious or critical violation. And the AXIIS
 // architecture's scroll region (S1-V finding 5).
 
 for (const path of [
   '/',
-  '/work',
+  '/projects',
+  '/projects/demo-public-flagship',
+  '/projects/demo-cabinet-data',
+  '/record',
+  '/record/demo-engineer',
+  '/about',
   '/archive/demo-course-one',
   '/education',
   '/education/demo-degree',
@@ -43,7 +48,7 @@ test('the AXIIS architecture scrolls by keyboard: a named, focusable region with
     .getByRole('link', { name: 'Explore the architecture' })
     .getAttribute('href')
   expect(href).not.toBeNull()
-  await page.goto(href ?? '/work')
+  await page.goto(href ?? '/projects')
 
   const region = page.locator('[role="region"][tabindex="0"]').first()
   await expect(region).toHaveCount(1)

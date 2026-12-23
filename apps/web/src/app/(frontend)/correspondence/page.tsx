@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { ProfileLinks, Section, SpecimenLabel } from '@/components/museum'
 import { INQUIRY_TYPES } from '@/content/options'
 import { sendInquiry } from '@/server/correspondence/actions'
-import { channelAvailability } from '@/server/correspondence/channels'
 import { HONEYPOT_FIELD } from '@/server/correspondence/inquiries'
 import { getContactPublic, getProfiles, getWings } from '@/server/public-data'
 
@@ -53,12 +52,12 @@ function Outcome({ params }: { params: Record<string, string | string[] | undefi
 // each is behind a plain POST form (P2-01 section 10).
 export default async function CorrespondencePage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams
-  const [wings, contact, profiles, channels] = await Promise.all([
+  const [wings, contact, profiles] = await Promise.all([
     getWings(),
     getContactPublic(),
     getProfiles(),
-    channelAvailability(),
   ])
+  const { channels } = contact
   const contactProfiles = profiles.filter((profile) => profile.placements.includes('contact'))
   const presetType = optionValue(params, 'type', INQUIRY_TYPES)
 

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Accepted |
+| Status | Accepted; decisions 1 and 5 amended by ADR-0019 |
 | Date | 2026-12-23 |
 | Decider | The owner (content direction of 23 December 2026); details by the lead architect |
 | Supersedes | ADR-0013 decision 1 (no dates); the project list in P2-01 |

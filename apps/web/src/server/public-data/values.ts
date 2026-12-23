@@ -3,6 +3,7 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { machineDate, type Period } from '@/content/format'
 import { HERO_SIZES, type MediaVariant, mediaPath, SERVABLE_TYPES } from '@/content/media'
 
 import { type PublicRecord, publicRelation, publicRelations } from './eligibility'
@@ -16,20 +17,29 @@ export const ANONYMOUS = { overrideAccess: false, draft: false } as const
 export const DEPTH = 1
 export const LIST_LIMIT = 500
 /**
- * ADR-0013: Education, Experience and Projects are ordered by the owner's
- * `order` number, never by date. Their period fields (startDate, endDate,
- * periodPrecision) are never selected, so no date can reach a public page.
+ * Education, Experience and Projects are ordered by the owner's `order`
+ * number. The periods of education and experience are public (ADR-0018); a
+ * project's period is never selected, so it cannot reach a public page.
  */
 export const RECORD_ORDER = 'order'
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
+export const PERIOD_FIELDS = { startDate: true, endDate: true, periodPrecision: true } as const
 export const ELIGIBILITY_FIELDS = { _status: true, visibility: true } as const
-export const SKILL_SELECT = { name: true, slug: true, discipline: true, kind: true, ...ELIGIBILITY_FIELDS } as const
+export const SKILL_SELECT = { name: true, slug: true, discipline: true, kind: true, groups: true, order: true, ...ELIGIBILITY_FIELDS } as const
 export const ORGANIZATION_SELECT = { name: true, website: true, ...ELIGIBILITY_FIELDS } as const
 export const MEDIA_SELECT = { alt: true, filename: true, url: true, width: true, height: true, visibility: true } as const
 export const PROJECT_REF_SELECT = { title: true, slug: true, ...ELIGIBILITY_FIELDS } as const
 
-export type PublicSkill = { name: string; slug: string; discipline: string; kind: 'skill' | 'tool' }
+export type PublicSkill = {
+  name: string
+  slug: string
+  discipline: string
+  kind: 'skill' | 'tool'
+  /** The CV groups it is listed under. */
+  groups: string[]
+  order: number | null
+}
 export type PublicOrganization = { name: string; website: string | null }
 export type PublicMedia = { alt: string; url: string | null; width: number | null; height: number | null }
 export type PublicRef = { slug: string; title: string }
@@ -40,6 +50,15 @@ export async function payloadClient() {
 
 export const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value : null)
 export const number = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)
+
+/** A stored start and end as a public period: months, never days, and nothing without a start. */
+export function toPeriod(start: unknown, end: unknown, precision: unknown): Period | null {
+  const from = text(start)
+  if (!from) return null
+  const unit = precision === 'year' ? 'year' : 'month'
+  const until = text(end)
+  return { start: machineDate(from, unit), end: until ? machineDate(until, unit) : null, precision: unit }
+}
 
 export function httpUrl(value: unknown): string | null {
   const candidate = text(value)
@@ -73,6 +92,8 @@ export function toSkill(record: PublicRecord): PublicSkill {
     slug: String(record.slug),
     discipline: String(record.discipline),
     kind: record.kind === 'tool' ? 'tool' : 'skill',
+    groups: Array.isArray(record.groups) ? record.groups.map(String) : [],
+    order: number(record.order),
   }
 }
 

@@ -3,16 +3,15 @@ import type { ReactNode } from 'react'
 
 import { constraints, constraintsTitle, overview } from '@/exhibits/axiis-architecture/data'
 import { pipeline, STAGE_STATUS, stages } from '@/exhibits/fxil-pipeline/data'
-import { numberInWords, plainList, plainPhrase, siteNameOf } from '@/content/format'
+import { formatPeriod, numberInWords, plainList, siteNameOf } from '@/content/format'
 import { CONTACT_HREF } from '@/content/navigation'
-import { EDUCATION_STATUSES, labelFor } from '@/content/options'
 import type {
-  PublicEducation,
   PublicExperience,
   PublicHome,
   PublicHomeProject,
   PublicProfileLink,
   PublicProgram,
+  PublicStudy,
 } from '@/server/public-data'
 
 import styles from './home.module.css'
@@ -21,7 +20,7 @@ import styles from './home.module.css'
 // Every owner fact comes from the content model; the fixed words here are
 // the interface's own (section names, button labels).
 
-const projectPath = (project: PublicHomeProject) => `/work/${project.slug}`
+const projectPath = (project: PublicHomeProject) => `/projects/${project.slug}`
 
 type Fact = { term: string; detail: string }
 
@@ -191,7 +190,7 @@ export function Bench({ bench, projects }: { bench: PublicHome['bench']; project
           return (
             <article key={project.slug} className={styles.row} data-reveal="">
               <h3>
-                {project.title}
+                <Link href={projectPath(project)}>{project.title}</Link>
                 {line ? <small> {line}</small> : null}
               </h3>
               <div className={styles.rowBody}>{project.summary ? <p>{project.summary}</p> : null}</div>
@@ -206,6 +205,9 @@ export function Bench({ bench, projects }: { bench: PublicHome['bench']; project
             </article>
           )
         })}
+        <Link className={styles.textlink} href="/projects">
+          See every project
+        </Link>
       </div>
     </section>
   )
@@ -238,13 +240,10 @@ export function Method({ method }: { method: NonNullable<PublicHome['method']> }
   )
 }
 
-/** "completed" from "Completed": a status inside a sentence. */
-const inSentence = (label: string) => (/^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label)
-
-function Entry({ title, detail }: { title: string; detail: ReactNode }) {
+function Entry({ title, href, detail }: { title: string; href?: string | null; detail: ReactNode }) {
   return (
     <div className={styles.entry}>
-      <b>{title}</b> {detail ? <span>{detail}</span> : null}
+      <b>{href ? <Link href={href}>{title}</Link> : title}</b> {detail ? <span>{detail}</span> : null}
     </div>
   )
 }
@@ -256,7 +255,7 @@ export function RecordBand({
   programmes,
   note,
 }: {
-  education: PublicEducation[]
+  education: PublicStudy[]
   experience: PublicExperience[]
   programmes: PublicProgram[]
   note: string | null
@@ -266,21 +265,9 @@ export function RecordBand({
       <div className={styles.wrap}>
         <p className={styles.kicker}>Record</p>
         <h2 className={styles.h2} id="record-title">
-          Education, experience and credentials.
+          Experience, education and credentials.
         </h2>
         <div className={styles.recordCols}>
-          {education.length > 0 ? (
-            <div className={styles.recordCol}>
-              <h3>Education</h3>
-              {education.map((entry) => (
-                <Entry
-                  key={entry.slug ?? entry.title}
-                  title={entry.title}
-                  detail={[entry.institution?.name, inSentence(labelFor(EDUCATION_STATUSES, entry.status))].filter(Boolean).join(', ')}
-                />
-              ))}
-            </div>
-          ) : null}
           {experience.length > 0 ? (
             <div className={styles.recordCol}>
               <h3>Experience</h3>
@@ -288,7 +275,21 @@ export function RecordBand({
                 <Entry
                   key={entry.slug ?? entry.role}
                   title={entry.organization?.name ?? entry.role}
-                  detail={entry.titles.length > 0 ? plainPhrase(entry.titles) : entry.organization ? entry.role : null}
+                  href={entry.slug ? `/record/${entry.slug}` : null}
+                  detail={[entry.organization ? entry.role : null, entry.period ? formatPeriod(entry.period) : null].filter(Boolean).join('. ')}
+                />
+              ))}
+            </div>
+          ) : null}
+          {education.length > 0 ? (
+            <div className={styles.recordCol}>
+              <h3>Education</h3>
+              {education.map((entry) => (
+                <Entry
+                  key={entry.key}
+                  title={entry.title}
+                  href={entry.href}
+                  detail={[entry.institution, entry.period ? formatPeriod(entry.period) : null].filter(Boolean).join('. ')}
                 />
               ))}
             </div>
@@ -302,9 +303,10 @@ export function RecordBand({
                   <Entry
                     key={programme.id}
                     title={programme.title}
+                    href={programme.exhibit && programme.slug ? `/archive/${programme.slug}` : null}
                     detail={
                       <>
-                        {programme.courses.length > 0 ? `Programme and its ${numberInWords(programme.courses.length)} courses` : 'Programme'}
+                        {programme.courses.length > 0 ? `Programme and its ${numberInWords(programme.courses.length)} courses` : (programme.issuer?.name ?? 'Programme')}
                         {programme.verificationUrl ? (
                           <>
                             ,{' '}

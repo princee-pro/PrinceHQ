@@ -219,6 +219,7 @@ beforeAll(async () => {
     slug: 'contact',
     data: {
       publicEmail: CONTACT_EMAIL,
+      showBooking: true,
       whatsappNumber: CONTACT_WHATSAPP,
       bookingUrl: 'https://example.com/book',
       bookingLabel: 'Museum Booking Label',
@@ -285,7 +286,8 @@ describe('Experience', () => {
     if (entry?.kind !== 'experience') throw new Error('expected an experience entry')
     expect(entry.organization).toBeNull()
     expect(entry.stack.map((skill) => skill.name)).toEqual(['Museum Skill Public'])
-    // ADR-0013: the stored period never leaves the public-data module.
+    // ADR-0018: the period is public, as months or years, never as a stored day.
+    expect(entry.period).toEqual({ start: '2023', end: null, precision: 'year' })
     expect(JSON.stringify(entry)).not.toMatch(/startDate|endDate|periodPrecision|2023-01-01/)
     expect(entry.referencesOnRequest).toBe(true)
     expectNoLeaks(entry, ['sources', 'internalNotes'])

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { optionValue, queryValue } from '@/app/(frontend)/_components/query'
-import { formatDate, formatDay, initials, machineDate, paragraphs, plural } from '@/content/format'
+import { byPeriod, formatDate, formatDay, formatPeriod, initials, machineDate, paragraphs, plural } from '@/content/format'
 import { DISCIPLINES } from '@/content/options'
+import { standing } from '@/content/projects'
 import { byCompletion, programmesByCompletion } from '@/content/record'
+import { groupSkills } from '@/content/skill-groups'
 import { makeExcerpt, matchScore, queryTerms, richTextToPlain } from '@/content/text-search'
-import { FOOTER_WINGS, HEADER_WINGS, WINGS, wing } from '@/content/wings'
+import { WINGS, wing } from '@/content/wings'
 import {
   clientKeyFrom,
   CORRESPONDENCE_LIMIT,
@@ -120,9 +122,47 @@ describe('wings', () => {
     }
   })
 
-  it('links every wing from the header or the footer', () => {
-    expect([...HEADER_WINGS, ...FOOTER_WINGS].sort()).toEqual(WINGS.map((entry) => entry.key).sort())
+  it('finds a wing by its key', () => {
     expect(wing('about').path).toBe('/about')
+  })
+})
+
+describe('periods (ADR-0018)', () => {
+  const month = (start: string, end: string | null) => ({ start, end, precision: 'month' as const })
+
+  it('writes a period in words, and an open one as "to present"', () => {
+    expect(formatPeriod(month('2025-05', '2026-11'))).toBe('May 2025 to November 2026')
+    expect(formatPeriod(month('2025-09', null))).toBe('September 2025 to present')
+    expect(formatPeriod(month('2024-02', '2024-02'))).toBe('February 2024')
+    expect(formatPeriod({ start: '2021', end: '2022', precision: 'year' })).toBe('2021 to 2022')
+  })
+
+  it('puts what still goes on first, then the latest end, and undated entries last', () => {
+    const open = month('2025-09', null)
+    const late = month('2025-05', '2026-11')
+    const early = month('2022-01', '2025-07')
+    expect([null, early, open, late].sort(byPeriod)).toEqual([open, late, early, null])
+  })
+})
+
+describe('skill groups (ADR-0019)', () => {
+  const skill = (name: string, groups: string[], order: number | null = null) => ({ name, groups, order })
+
+  it('lists a skill in each of its groups, in order, and never drops one without a group', () => {
+    const groups = groupSkills([skill('SQL', ['data-science', 'data-engineering'], 2), skill('Python', ['data-science'], 1), skill('Loose', [])])
+    expect(groups.map((group) => [group.value, group.skills.map(({ name }) => name)])).toEqual([
+      ['data-science', ['Python', 'SQL']],
+      ['data-engineering', ['SQL']],
+      ['more', ['Loose']],
+    ])
+  })
+})
+
+describe('what a project says about itself (ADR-0019)', () => {
+  it("prefers the owner's words, falls back to the status, and says nothing without either", () => {
+    expect(standing({ nature: 'design-study', stateNote: 'Designed, not built yet', status: 'design-stage' })).toBe('Design study. Designed, not built yet')
+    expect(standing({ nature: null, stateNote: null, status: 'in-development' })).toBe('In active development')
+    expect(standing({ nature: null, stateNote: null, status: null })).toBeNull()
   })
 })
 

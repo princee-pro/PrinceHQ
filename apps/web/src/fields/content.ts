@@ -81,9 +81,8 @@ export function slugField({ required = true }: { required?: boolean } = {}): Tex
   }
 }
 
-// The position of a record within its section of the public site (P2-03,
-// ADR-0013): Education, Experience and Projects are ordered by this number,
-// never by date. Lower numbers come first; records without one follow.
+// The position of a record within its section of the public site (P2-03):
+// Education, Experience and Projects are ordered by this number. Lower numbers come first; records without one follow.
 export const orderField: Field = {
   name: 'order',
   type: 'number',
@@ -98,14 +97,14 @@ export const orderField: Field = {
 // top level as startDate, endDate and periodPrecision, so the existing
 // startDate and endDate columns of Experience and Education are kept as they
 // are (no rename, no data loss). An empty end means "ongoing".
-// ADR-0013: the period is kept for the owner's own record and is never
-// public. The public-data module does not select these fields.
-export function periodField(): Field {
+// ADR-0018: public for education and experience. A project's period stays
+// private: a role's dates say nothing about a project's.
+export function periodField(description = 'Shown on the public site. Leave the end empty for "present".'): Field {
   const monthPicker = { date: { pickerAppearance: 'monthOnly' as const, displayFormat: 'MMMM yyyy' } }
   return {
     type: 'group',
     label: 'Period',
-    admin: { description: 'For your own record only: dates are never shown on the public site (ADR-0013).' },
+    admin: { description },
     fields: [
       {
         type: 'row',

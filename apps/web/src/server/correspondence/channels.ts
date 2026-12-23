@@ -15,26 +15,24 @@ import { allowCorrespondence, clientKeyFrom } from './rate-limit'
 type Channel = 'email' | 'whatsapp'
 
 const FIELD: Record<Channel, 'publicEmail' | 'whatsappNumber'> = { email: 'publicEmail', whatsapp: 'whatsappNumber' }
+const SWITCH: Record<Channel, 'showEmail' | 'showWhatsapp'> = { email: 'showEmail', whatsapp: 'showWhatsapp' }
 
 export async function readChannel(channel: Channel): Promise<string | null> {
   const payload = await getPayload({ config })
   const field = FIELD[channel]
+  const toggle = SWITCH[channel]
   const doc = (await payload.findGlobal({
     slug: 'contact',
     overrideAccess: true,
     draft: false,
     depth: 0,
-    select: { [field]: true, _status: true },
+    select: { [field]: true, [toggle]: true, _status: true },
   })) as unknown as Record<string, unknown>
-  if (doc?._status !== 'published') return null
+  // Off until the owner turns the channel on (ADR-0018 decision 8).
+  if (doc?._status !== 'published' || doc[toggle] !== true) return null
   const value = typeof doc[field] === 'string' ? (doc[field] as string).trim() : ''
   if (channel === 'whatsapp') return /^\d{8,15}$/.test(value) ? value : null
   return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value) ? value : null
-}
-
-/** Render both POST controls. Each POST checks whether its channel is configured. */
-export async function channelAvailability(): Promise<Record<Channel, boolean>> {
-  return { email: true, whatsapp: true }
 }
 
 export const PRIVATE_RESPONSE_HEADERS = {
@@ -59,7 +57,7 @@ export function smallPage(title: string, body: string, status = 200): Response {
 <body>
 <main>
 ${body}
-<p><a href="/correspondence">Back to Correspondence</a></p>
+<p><a href="/correspondence">Back to Contact</a></p>
 </main>
 </body>
 </html>
@@ -90,7 +88,7 @@ export async function revealEmail(request: Request): Promise<Response> {
   const safe = escapeHtml(email)
   return smallPage(
     'Email address',
-    `<p class="label">Correspondence · Email</p><h1>Email address</h1><p class="value"><a href="mailto:${safe}">${safe}</a></p>`,
+    `<h1>Email address</h1><p class="value"><a href="mailto:${safe}">${safe}</a></p>`,
   )
 }
 

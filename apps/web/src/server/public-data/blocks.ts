@@ -19,7 +19,7 @@ type BlockBase = { id: string; heading: string | null }
 export type PublicBlock =
   | (BlockBase & { type: 'narrative'; body: RichTextData | null; dropCap: boolean; pullQuote: string | null })
   | (BlockBase & { type: 'specimen'; specimenId: string | null; rows: { label: string; value: string }[] })
-  | (BlockBase & { type: 'diagram'; title: string; description: string | null; graph: DiagramGraph })
+  | (BlockBase & { type: 'diagram'; title: string; description: string | null; basis: 'verified' | 'conceptual' | null; graph: DiagramGraph })
   | (BlockBase & { type: 'pipeline'; stages: { name: string; status: string; description: string | null }[] })
   | (BlockBase & { type: 'principles'; items: { statement: string; rationale: string | null }[] })
   | (BlockBase & {
@@ -69,7 +69,14 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
     case 'diagram': {
       const graph = parseDiagramGraph(raw.graph)
       const title = text(raw.title)
-      return graph && title ? { ...base, type: 'diagram', title, description: text(raw.description), graph } : null
+      return graph && title ? {
+        ...base,
+        type: 'diagram',
+        title,
+        description: text(raw.description),
+        basis: raw.basis === 'verified' || raw.basis === 'conceptual' ? raw.basis : null,
+        graph,
+      } : null
     }
     case 'pipeline': {
       const stages = rows(raw.stages).flatMap((row) => {

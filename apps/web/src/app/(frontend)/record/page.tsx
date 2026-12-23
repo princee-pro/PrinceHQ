@@ -2,16 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { EmptyState, Section } from '@/components/museum'
-import { formatDate, machineDate, plural } from '@/content/format'
+import { formatDate, formatPeriod, plural } from '@/content/format'
 import {
   CREDENTIAL_STATUSES,
-  EDUCATION_LEVELS,
-  EDUCATION_STATUSES,
   ENGAGEMENT_TYPES,
-  GALLERIES,
   labelFor,
-  PROJECT_STATUSES,
+  WORK_MODES,
 } from '@/content/options'
+import { standing } from '@/content/projects'
 import { byCompletion, programmesByCompletion } from '@/content/record'
 import {
   getWings,
@@ -20,6 +18,7 @@ import {
   listExperience,
   listProjects,
   type PublicCredential,
+  studiesOf,
 } from '@/server/public-data'
 
 import pages from '../_components/pages.module.css'
@@ -28,15 +27,14 @@ import { WingHeader } from '../_components/wing-header'
 
 export const metadata: Metadata = { title: 'Record' }
 
-// A record of background, not a timeline (P2-03 section 2, ADR-0013): four
-// sections, each in the owner's order. No date or period of education, work
-// or projects is shown; credentials keep their completion date. The lane
-// keys stay as they were, so existing ?lane= links keep working.
+// The whole background on one page: four sections, each entry with its dates
+// (ADR-0018). Projects show no dates: a role's dates say nothing about a
+// project's. The lane keys stay as they were, so existing ?lane= links work.
 type SectionKey = 'education' | 'work' | 'credentials' | 'projects'
 
 const SECTIONS: { key: SectionKey; label: string }[] = [
-  { key: 'education', label: 'Education' },
   { key: 'work', label: 'Experience' },
+  { key: 'education', label: 'Education' },
   { key: 'credentials', label: 'Credentials' },
   { key: 'projects', label: 'Projects' },
 ]
@@ -63,50 +61,39 @@ function Row({ title, href, meta, summary }: { title: string; href: string | nul
   return (
     <div className={pages.row}>
       <h3 className={pages.rowTitle}>{href ? <Link href={href}>{title}</Link> : title}</h3>
-      {meta.length > 0 ? <p className={pages.meta}>{meta.join(' · ')}</p> : null}
+      {meta.length > 0 ? <p className={pages.meta}>{meta.join('. ')}</p> : null}
       {summary ? <p className={pages.muted}>{summary}</p> : null}
     </div>
   )
 }
 
-function CredentialRow({ credential, level }: { credential: PublicCredential; level: 3 | 4 }) {
-  const Heading = level === 3 ? 'h3' : 'h4'
+function CredentialRow({ credential, courses = 0 }: { credential: PublicCredential; courses?: number }) {
   const meta = present([
     credential.issuer?.name,
+    credential.period ? formatPeriod(credential.period) : credential.completedOn ? formatDate(credential.completedOn) : null,
+    courses > 0 ? plural(courses, 'course') : null,
     credential.status !== 'completed' ? labelFor(CREDENTIAL_STATUSES, credential.status) : null,
   ])
-  return (
-    <div className={pages.row}>
-      <Heading className={pages.rowTitle}>
-        {credential.exhibit && credential.slug ? <Link href={`/archive/${credential.slug}`}>{credential.title}</Link> : credential.title}
-      </Heading>
-      <p className={pages.meta}>
-        {meta.join(' · ')}
-        {credential.completedOn ? (
-          <>
-            {meta.length > 0 ? ' · ' : null}
-            Completed <time dateTime={machineDate(credential.completedOn)}>{formatDate(credential.completedOn)}</time>
-          </>
-        ) : null}
-      </p>
-    </div>
-  )
+  return <Row title={credential.title} href={credential.exhibit && credential.slug ? `/archive/${credential.slug}` : null} meta={meta} summary={null} />
 }
 
 // The section filter is a query string (?lane=): everything works without JavaScript.
 export default async function RecordPage({ searchParams }: { searchParams: SearchParams }) {
   const selected = selectedSections(await searchParams)
-  const [wings, education, experience, credentials, projects] = await Promise.all([
+  const [wings, education, experience, credentials, allProjects] = await Promise.all([
     getWings(),
     listEducation(),
     listExperience(),
     listCredentialsGrouped(),
     listProjects(),
   ])
+  // The designs that are not built yet stay in the library.
+  const projects = allProjects.filter((project) => project.tier !== 'lab')
   const programmes = programmesByCompletion(credentials.programs)
   const standalone = [...credentials.standalone].sort(byCompletion)
+  const studies = studiesOf(education, credentials.programs)
   const counts: Record<SectionKey, number> = {
-    education: education.length,
+    education: studies.length,
     work: experience.length,
     credentials: programmes.length + standalone.length,
     projects: projects.length,
@@ -130,7 +117,7 @@ export default async function RecordPage({ searchParams }: { searchParams: Searc
             <li key={section.key}>
               <Link href={toggleHref(selected, section.key)} aria-current={selected.includes(section.key) ? 'true' : undefined}>
                 <span aria-hidden="true">{selected.includes(section.key) ? '■ ' : '□ '}</span>
-                {section.label} · {counts[section.key]}
+                {section.label} ({counts[section.key]})
               </Link>
             </li>
           ))}
@@ -144,17 +131,13 @@ export default async function RecordPage({ searchParams }: { searchParams: Searc
           <p className={pages.meta}>{plural(counts[section.key], 'entry', 'entries')}</p>
           <div className={pages.catalogue}>
             {section.key === 'education'
-              ? education.map((entry) => (
+              ? studies.map((study) => (
                   <Row
-                    key={entry.slug ?? entry.title}
-                    title={entry.title}
-                    href={entry.slug ? `/education/${entry.slug}` : null}
-                    meta={present([
-                      entry.institution?.name,
-                      labelFor(EDUCATION_LEVELS, entry.level),
-                      labelFor(EDUCATION_STATUSES, entry.status),
-                    ])}
-                    summary={entry.programme}
+                    key={study.key}
+                    title={study.title}
+                    href={study.href}
+                    meta={present([study.institution, study.period ? formatPeriod(study.period) : null, study.status])}
+                    summary={study.programme && !study.title.includes(study.programme) ? study.programme : null}
                   />
                 ))
               : null}
@@ -166,7 +149,8 @@ export default async function RecordPage({ searchParams }: { searchParams: Searc
                     href={entry.slug ? `/record/${entry.slug}` : null}
                     meta={present([
                       entry.confidentialOrganization ? 'Confidential organisation' : entry.organization?.name,
-                      labelFor(ENGAGEMENT_TYPES, entry.engagementType),
+                      entry.period ? formatPeriod(entry.period) : null,
+                      [labelFor(ENGAGEMENT_TYPES, entry.engagementType), labelFor(WORK_MODES, entry.mode).toLowerCase()].filter(Boolean).join(', '),
                     ])}
                     summary={entry.summary}
                   />
@@ -175,19 +159,10 @@ export default async function RecordPage({ searchParams }: { searchParams: Searc
             {section.key === 'credentials' ? (
               <>
                 {programmes.map((programme) => (
-                  <div key={programme.id}>
-                    <CredentialRow credential={programme} level={3} />
-                    {programme.courses.length > 0 ? (
-                      <div className={pages.nested} aria-label={`Courses in ${programme.title}`}>
-                        {programme.courses.map((course) => (
-                          <CredentialRow key={course.id} credential={course} level={4} />
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
+                  <CredentialRow key={programme.id} credential={programme} courses={programme.courses.length} />
                 ))}
                 {standalone.map((credential) => (
-                  <CredentialRow key={credential.id} credential={credential} level={3} />
+                  <CredentialRow key={credential.id} credential={credential} />
                 ))}
               </>
             ) : null}
@@ -196,12 +171,19 @@ export default async function RecordPage({ searchParams }: { searchParams: Searc
                   <Row
                     key={project.slug}
                     title={project.title}
-                    href={`/work/${project.slug}`}
-                    meta={present([labelFor(GALLERIES, project.gallery), labelFor(PROJECT_STATUSES, project.status)])}
+                    href={`/projects/${project.slug}`}
+                    meta={present([standing(project)])}
                     summary={project.summary}
                   />
                 ))
               : null}
+            {section.key === 'projects' && allProjects.length > projects.length ? (
+              <p>
+                <Link className={pages.quietLink} href="/projects">
+                  All {allProjects.length} projects, with the designs not built yet
+                </Link>
+              </p>
+            ) : null}
           </div>
         </Section>
       ))}

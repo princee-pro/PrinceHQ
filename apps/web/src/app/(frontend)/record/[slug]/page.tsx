@@ -5,6 +5,7 @@ import { cache } from 'react'
 
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
 import { DepthRuler, ExhibitHeader, OrgMonogram, Section, TableOfContents } from '@/components/museum'
+import { formatPeriod } from '@/content/format'
 import {
   ENGAGEMENT_TYPES,
   labelFor,
@@ -69,18 +70,19 @@ function Organisation({ name, url, confidential }: { name: string; url: string |
 }
 
 function ExperienceEntry({ entry }: { entry: PublicExperience }) {
-  // ADR-0013: no period on the public site.
   const facts: SpecimenFact[] = []
+  if (entry.period) facts.push({ label: 'Dates', value: formatPeriod(entry.period) })
   if (entry.engagementType) facts.push({ label: 'Engagement', value: labelFor(ENGAGEMENT_TYPES, entry.engagementType) })
-  if (entry.mode) facts.push({ label: 'Mode', value: labelFor(WORK_MODES, entry.mode) })
-  if (entry.location) facts.push({ label: 'Location', value: entry.location })
+  if (entry.mode) facts.push({ label: 'Arrangement', value: labelFor(WORK_MODES, entry.mode) })
+  if (entry.location) facts.push({ label: 'Place', value: entry.location })
   if (entry.stack.length > 0) facts.push({ label: 'Stack', value: entry.stack.map((skill) => skill.name).join(', ') })
   const toc = tocEntries(entry.blocks)
+  const connected = [...entry.projects.map(({ slug, title }) => ({ title, href: `/projects/${slug}` })), ...entry.education, ...entry.credentials]
   const organisation = entry.confidentialOrganization ? 'Confidential organisation' : entry.organization?.name
 
   return (
     <>
-      <ExhibitHeader label={`Record · ${labelFor(ENGAGEMENT_TYPES, entry.engagementType) || 'Work'}`} title={entry.role} lede={entry.summary}>
+      <ExhibitHeader label={labelFor(ENGAGEMENT_TYPES, entry.engagementType) || 'Role'} title={entry.role} lede={entry.summary}>
         {organisation ? (
           <Organisation
             name={organisation}
@@ -111,7 +113,7 @@ function ExperienceEntry({ entry }: { entry: PublicExperience }) {
           {entry.confidentiality ? <p className={pages.notice}>{entry.confidentiality}</p> : null}
 
           {entry.methods.length > 0 ? (
-            <Section id="methods-title" title="Methods">
+            <Section id="methods-title" title="What I did">
               <ul className={pages.list}>
                 {entry.methods.map((method) => (
                   <li key={method}>{method}</li>
@@ -121,11 +123,23 @@ function ExperienceEntry({ entry }: { entry: PublicExperience }) {
           ) : null}
 
           {entry.stack.length > 0 ? (
-            <Section id="stack-title" title="Stack">
+            <Section id="stack-title" title="Skills it used">
               <ul className={pages.chips}>
                 {entry.stack.map((skill) => (
                   <li key={skill.slug}>
-                    <Link href={`/ask?q=${encodeURIComponent(skill.name)}`}>{skill.name}</Link>
+                    <Link href={`/skills/${skill.slug}`}>{skill.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+
+          {connected.length > 0 ? (
+            <Section id="connected-title" title="Connected to">
+              <ul className={pages.list}>
+                {connected.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href}>{item.title}</Link>
                   </li>
                 ))}
               </ul>

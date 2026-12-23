@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import {
+  getLearning,
   getProjectBySlug,
   getRecordEntryBySlug,
   listCredentialsGrouped,
@@ -11,16 +12,14 @@ import {
   listProjects,
   listProjectsInFull,
   searchPublicRecords,
+  studiesOf,
 } from '@/server/public-data'
 
 import { quiet, startTestPayload, stopTestPayload } from './helpers'
 
-// P2-03 section 6, ADR-0013: no start date, end date or period of Education,
-// Experience or Projects ever leaves the public-data module, because it never
-// selects those fields. Credential completion dates and note publication
-// dates still do. Record entries and projects follow the owner's `order`.
-// (The rendered HTML of every route is checked by scripts/smoke-test.ps1
-// against the seed, whose records keep their dates.)
+// ADR-0018 and ADR-0019: the periods of education, experience and programmes
+// are public, as the months the owner stored. A project's period is not: no
+// trace of it leaves the public-data module, because it is never selected.
 
 const START = '2019-04-01T00:00:00.000Z'
 const END = '2020-08-01T00:00:00.000Z'
@@ -79,6 +78,11 @@ beforeAll(async () => {
     ...quiet,
   })
   await payload.create({
+    collection: 'credentials',
+    data: { title: 'Dated Programme', slug: 'dated-programme', kind: 'program', status: 'completed', exhibit: true, listInEducation: true, startedOn: START, completedOn: COMPLETED, ...published },
+    ...quiet,
+  })
+  await payload.create({
     collection: 'notes',
     data: { title: 'Dated Note', slug: 'dated-note', kind: 'note', publishedOn: NOTE_DATE, ...published },
     ...quiet,
@@ -93,30 +97,39 @@ function expectNoPeriod(value: unknown): void {
   expect(JSON.stringify(value)).not.toMatch(PERIOD_TRACE)
 }
 
-describe('ADR-0013: no dates for education, work and projects', () => {
-  it('the Record lists carry no period', async () => {
+describe('ADR-0018: public periods', () => {
+  const shown = { start: '2019-04', end: '2020-08', precision: 'month' }
+
+  it('education and experience carry the stored months, and nothing finer', async () => {
     const [education, experience] = await Promise.all([listEducation(), listExperience()])
-    expect(education).toHaveLength(2)
-    expect(experience).toHaveLength(1)
-    expectNoPeriod(education)
-    expectNoPeriod(experience)
+    expect(education.map((entry) => entry.period)).toEqual([shown, shown])
+    expect(experience.map((entry) => entry.period)).toEqual([shown])
+    expect(JSON.stringify([education, experience])).not.toMatch(/startDate|endDate|T00:00/)
+    expect((await getRecordEntryBySlug('dated-role'))?.period).toEqual(shown)
   })
 
-  it('the Record entry pages carry no period', async () => {
-    expectNoPeriod(await getRecordEntryBySlug('dated-school-a'))
-    expectNoPeriod(await getRecordEntryBySlug('dated-role'))
+  it('a programme with a start has a period, and is one record under Education too', async () => {
+    const { programs, standalone } = await listCredentialsGrouped()
+    expect(programs.map((programme) => programme.period)).toEqual([{ start: '2019-04', end: '2021-03', precision: 'month' }])
+    expect(standalone.map((credential) => credential.period)).toEqual([null])
+    const studies = studiesOf(await listEducation(), programs)
+    expect(studies.map((study) => study.title)).toEqual(['Dated Programme', 'Dated School B', 'Dated School A'])
+    expect(studies[0].href).toBe('/archive/dated-programme')
   })
+})
 
-  it('the galleries, the exhibit pages and the full project reads carry no period', async () => {
+describe('ADR-0019: a project shows no dates', () => {
+  it('the lists, the pages, the full reads and the learning data carry no period of a project', async () => {
     for (const gallery of [undefined, 'flagship', 'collection', 'laboratory'] as const) {
       const cards = await listProjects(gallery)
       expect(cards.length).toBeGreaterThan(0)
       expectNoPeriod(cards)
     }
-    const exhibit = await getProjectBySlug('dated-flagship')
-    expect(JSON.stringify(exhibit)).toContain('Dated milestone')
-    expectNoPeriod(exhibit)
+    const project = await getProjectBySlug('dated-flagship')
+    expect(JSON.stringify(project)).toContain('Dated milestone')
+    expectNoPeriod(project)
     expectNoPeriod(await listProjectsInFull())
+    expectNoPeriod((await getLearning()).projects)
   })
 
   it('search results carry no period', async () => {
@@ -125,11 +138,8 @@ describe('ADR-0013: no dates for education, work and projects', () => {
     expectNoPeriod(results)
   })
 
-  it('credential completion dates and note publication dates are still public', async () => {
-    const credentials = await listCredentialsGrouped()
-    expect(credentials.standalone.map((credential) => credential.completedOn)).toEqual([COMPLETED])
-    const notes = await listNotes()
-    expect(notes.map((note) => note.publishedOn)).toEqual([NOTE_DATE])
+  it('note publication dates are still public', async () => {
+    expect((await listNotes()).map((note) => note.publishedOn)).toEqual([NOTE_DATE])
   })
 })
 

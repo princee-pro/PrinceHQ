@@ -1,10 +1,12 @@
 import 'server-only'
 
-import { slugify } from '@/content/format'
+import { byPeriod, type Period, plural, slugify } from '@/content/format'
+import { CREDENTIAL_STATUSES, EDUCATION_STATUSES, labelFor } from '@/content/options'
 import type { Education, Experience } from '@/payload-types'
 
 import { type PublicBlock, toPublicBlocks } from './blocks'
-import { assertPublic, type PublicRecord, publicRelation } from './eligibility'
+import type { PublicProgram } from './credentials'
+import { assertPublic, type PublicRecord, publicRelation, publicRelations } from './eligibility'
 import {
   ANONYMOUS,
   DEPTH,
@@ -14,8 +16,11 @@ import {
   MEDIA_SELECT,
   ORGANIZATION_SELECT,
   payloadClient,
+  PERIOD_FIELDS,
+  PROJECT_REF_SELECT,
   type PublicMedia,
   type PublicOrganization,
+  type PublicRef,
   type PublicSkill,
   RECORD_ORDER,
   SKILL_SELECT,
@@ -24,6 +29,8 @@ import {
   textList,
   toMedia,
   toOrganization,
+  toPeriod,
+  toRef,
   toSkill,
   toSkills,
 } from './values'
@@ -38,6 +45,7 @@ export type PublicExperience = {
   orgUrl: string | null
   orgLogo: PublicMedia | null
   engagementType: Experience['engagementType'] | null
+  period: Period | null
   location: string | null
   mode: Experience['mode'] | null
   titles: string[]
@@ -47,6 +55,9 @@ export type PublicExperience = {
   blocks: PublicBlock[]
   confidentiality: string | null
   referencesOnRequest: boolean
+  projects: PublicRef[]
+  education: { title: string; href: string }[]
+  credentials: { title: string; href: string }[]
 }
 
 /** A subject. `slug` is null unless it has something to read, so an empty page never exists. */
@@ -56,6 +67,8 @@ export type PublicModule = {
   summary: string | null
   topics: string[]
   skills: PublicSkill[]
+  /** The owner's own projects that apply it: independent work, not coursework. */
+  projects: PublicRef[]
 }
 
 export type PublicEducation = {
@@ -67,6 +80,7 @@ export type PublicEducation = {
   faculty: string | null
   institution: PublicOrganization | null
   status: Education['status']
+  period: Period | null
   overview: string | null
   modules: PublicModule[]
   roles: string[]
@@ -89,6 +103,10 @@ const EXPERIENCE_SELECT = {
   blocks: true,
   confidentiality: true,
   referencesOnRequest: true,
+  relatedProjects: true,
+  relatedEducation: true,
+  relatedCredentials: true,
+  ...PERIOD_FIELDS,
   ...ELIGIBILITY_FIELDS,
 } as const
 
@@ -102,10 +120,29 @@ const EDUCATION_SELECT = {
   status: true,
   overview: true,
   // Spelled out: with `modules: true` Payload leaves a nested relationship empty.
-  modules: { name: true, summary: true, topics: true, skills: true },
+  modules: { name: true, summary: true, topics: true, skills: true, projects: true },
   roles: true,
+  ...PERIOD_FIELDS,
   ...ELIGIBILITY_FIELDS,
 } as const
+
+const REF_FIELDS = { title: true, slug: true, ...ELIGIBILITY_FIELDS } as const
+const EXPERIENCE_POPULATE = {
+  organizations: ORGANIZATION_SELECT,
+  skills: SKILL_SELECT,
+  media: MEDIA_SELECT,
+  projects: PROJECT_REF_SELECT,
+  education: REF_FIELDS,
+  credentials: { ...REF_FIELDS, exhibit: true },
+} as const
+const EDUCATION_POPULATE = { organizations: ORGANIZATION_SELECT, skills: SKILL_SELECT, projects: PROJECT_REF_SELECT } as const
+
+/** Links to public records that have a page; anything else is left out. */
+const toLinks = (value: unknown, base: string, hasPage: (record: PublicRecord) => boolean = () => true) =>
+  publicRelations(value).flatMap((record) => {
+    const slug = text(record.slug)
+    return slug && hasPage(record) ? [{ title: String(record.title), href: `${base}/${slug}` }] : []
+  })
 
 function toExperience(record: PublicRecord): PublicExperience {
   // A confidential engagement never names, links or pictures the organisation.
@@ -130,6 +167,10 @@ function toExperience(record: PublicRecord): PublicExperience {
     blocks: toPublicBlocks(record.blocks),
     confidentiality: text(record.confidentiality),
     referencesOnRequest: record.referencesOnRequest === true,
+    period: toPeriod(record.startDate, record.endDate, record.periodPrecision),
+    projects: publicRelations(record.relatedProjects).map(toRef),
+    education: toLinks(record.relatedEducation, '/education'),
+    credentials: toLinks(record.relatedCredentials, '/archive', (credential) => credential.exhibit === true),
   }
 }
 
@@ -144,7 +185,7 @@ function toModules(value: unknown): PublicModule[] {
     const base = slugify(name)
     const slug = (summary || topics.length > 0) && base && !taken.has(base) ? base : null
     if (slug) taken.add(slug)
-    return [{ name, slug, summary, topics, skills: toSkills(row.skills) }]
+    return [{ name, slug, summary, topics, skills: toSkills(row.skills), projects: publicRelations(row.projects).map(toRef) }]
   })
 }
 
@@ -159,6 +200,7 @@ function toEducation(record: PublicRecord): PublicEducation {
     faculty: text(record.faculty),
     institution: institution ? toOrganization(institution) : null,
     status: record.status as Education['status'],
+    period: toPeriod(record.startDate, record.endDate, record.periodPrecision),
     overview: text(record.overview),
     modules: toModules(record.modules),
     roles: textList(record.roles, 'role'),
@@ -175,7 +217,7 @@ export async function listExperience(): Promise<PublicExperience[]> {
     pagination: false,
     sort: [RECORD_ORDER, 'role'],
     select: EXPERIENCE_SELECT,
-    populate: { organizations: ORGANIZATION_SELECT, skills: SKILL_SELECT, media: MEDIA_SELECT },
+    populate: EXPERIENCE_POPULATE,
   })
   return result.docs.map((doc) => toExperience(assertPublic(doc, 'experience')))
 }
@@ -190,7 +232,7 @@ export async function listEducation(): Promise<PublicEducation[]> {
     pagination: false,
     sort: [RECORD_ORDER, 'title'],
     select: EDUCATION_SELECT,
-    populate: { organizations: ORGANIZATION_SELECT, skills: SKILL_SELECT },
+    populate: EDUCATION_POPULATE,
   })
   return result.docs.map((doc) => toEducation(assertPublic(doc, 'education')))
 }
@@ -208,7 +250,7 @@ export async function getRecordEntryBySlug(slug: string): Promise<PublicExperien
     pagination: false,
     where,
     select: EXPERIENCE_SELECT,
-    populate: { organizations: ORGANIZATION_SELECT, skills: SKILL_SELECT, media: MEDIA_SELECT },
+    populate: EXPERIENCE_POPULATE,
   })
   if (experience.docs[0]) return toExperience(assertPublic(experience.docs[0], 'experience'))
   const education = await payload.find({
@@ -219,7 +261,7 @@ export async function getRecordEntryBySlug(slug: string): Promise<PublicExperien
     pagination: false,
     where,
     select: EDUCATION_SELECT,
-    populate: { organizations: ORGANIZATION_SELECT, skills: SKILL_SELECT },
+    populate: EDUCATION_POPULATE,
   })
   return education.docs[0] ? toEducation(assertPublic(education.docs[0], 'education')) : null
 }
@@ -227,6 +269,43 @@ export async function getRecordEntryBySlug(slug: string): Promise<PublicExperien
 /** The roles with a page under /record. Education lives under /education. */
 export async function listRecordEntrySlugs(): Promise<string[]> {
   return (await listExperience()).flatMap((entry) => (entry.slug ? [entry.slug] : []))
+}
+
+/** One line of the Education list: a school, or a programme the owner also lists there. */
+export type PublicStudy = {
+  key: string
+  title: string
+  href: string | null
+  institution: string | null
+  programme: string | null
+  status: string
+  period: Period | null
+}
+
+/** Schools and the programmes marked "list in Education", latest first. A programme stays one record. */
+export function studiesOf(education: PublicEducation[], programmes: PublicProgram[]): PublicStudy[] {
+  return [
+    ...education.map((entry) => ({
+      key: entry.slug ?? entry.title,
+      title: entry.title,
+      href: entry.slug ? `/education/${entry.slug}` : null,
+      institution: entry.institution?.name ?? null,
+      programme: entry.programme,
+      status: labelFor(EDUCATION_STATUSES, entry.status),
+      period: entry.period,
+    })),
+    ...programmes
+      .filter((programme) => programme.listInEducation)
+      .map((programme) => ({
+        key: `credential-${programme.id}`,
+        title: programme.title,
+        href: programme.exhibit && programme.slug ? `/archive/${programme.slug}` : null,
+        institution: programme.issuer?.name ?? null,
+        programme: programme.courses.length > 0 ? plural(programme.courses.length, 'course') : null,
+        status: labelFor(CREDENTIAL_STATUSES, programme.status),
+        period: programme.period,
+      })),
+  ].sort((a, b) => byPeriod(a.period, b.period))
 }
 
 export async function listSkills(): Promise<PublicSkill[]> {

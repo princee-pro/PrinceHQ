@@ -31,7 +31,7 @@ export default function GlobalNotFound() {
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/">Go to the homepage</a>
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-              <a href="/work">See the systems</a>
+              <a href="/projects">See the projects</a>
               <a href="/ask">Search everything</a>
             </nav>
           </div>

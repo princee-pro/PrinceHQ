@@ -38,7 +38,9 @@ export default async function SubjectPage(props: Props) {
   const { learning, entry, modules, index, subject } = found
   const base = `/education/${entry.slug}`
   const taught = new Set(subject.skills.map((skill) => skill.slug))
-  const projects = learning.projects.filter((project) => project.skills.some((slug) => taught.has(slug)))
+  // The owner's own links; without any, the projects that use a skill taught here.
+  const named = new Set(subject.projects.map((project) => project.slug))
+  const projects = learning.projects.filter((project) => (named.size > 0 ? named.has(project.slug) : project.skills.some((slug) => taught.has(slug))))
   const neighbour = (at: number) => (modules[at] ? { title: modules[at].name, href: `${base}/${modules[at].slug}` } : null)
 
   return (
@@ -66,7 +68,7 @@ export default async function SubjectPage(props: Props) {
         </Band>
       ) : null}
       {projects.length > 0 ? (
-        <Band id="projects-title" title="Where those skills are used">
+        <Band id="projects-title" title="Related independent work" lede="My own projects, not coursework.">
           <ul className={styles.rows}>
             {projects.map((project) => (
               <Row key={project.slug} title={project.title} href={project.href} meta={project.stateNote}>

@@ -54,7 +54,7 @@ export async function listCapabilities(): Promise<PublicCapability[]> {
     const inDiscipline = (list: PublicSkill[]) => list.some((skill) => skill.discipline === discipline)
     const supportingProjects = projects
       .filter((project) => project.discipline.includes(discipline) || inDiscipline(project.skills))
-      .map((project) => ({ title: project.title, href: `/work/${project.slug}` }))
+      .map((project) => ({ title: project.title, href: `/projects/${project.slug}` }))
     const supportingCredentials = credentials
       .filter((credential) => inDiscipline(credential.skills))
       .map(({ title, href }) => ({ title, href }))

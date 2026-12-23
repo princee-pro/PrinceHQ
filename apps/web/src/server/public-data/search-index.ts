@@ -1,11 +1,14 @@
 import 'server-only'
 
+import { labelFor, PROJECT_NATURES } from '@/content/options'
+
 import type { PublicCredentialGroups } from './credentials'
 import { listCredentialsGrouped } from './credentials'
+import { getLearning, hasEvidence } from './learning'
 import type { PublicProjectCard } from './projects'
 import { listProjects } from './projects'
 import type { PublicEducation, PublicExperience } from './record'
-import { listEducation, listExperience, listSkills } from './record'
+import { listEducation, listExperience } from './record'
 import type { PublicSkill } from './values'
 import type { PublicDecisionRecord, PublicNoteCard } from './writing'
 import { listDecisionRecords, listNotes } from './writing'
@@ -29,11 +32,9 @@ export type SearchIndexInput = {
 
 /** The site's own sections, so the palette can also take a visitor to a page. */
 const PAGES: SearchIndexEntry[] = [
-  { title: 'Flagships', kind: 'Page', url: '/work', summary: 'The flagship projects.' },
-  { title: 'Other projects', kind: 'Page', url: '/collections', summary: 'Further projects, by discipline and status.' },
-  { title: 'Lab', kind: 'Page', url: '/laboratory', summary: 'Concepts and experiments.' },
+  { title: 'Projects', kind: 'Page', url: '/projects', summary: 'The flagships, and the library of data, software and AI projects.' },
   { title: 'Writing', kind: 'Page', url: '/writing', summary: 'Essays and notes.' },
-  { title: 'Record', kind: 'Page', url: '/record', summary: 'Education, experience, credentials and works.' },
+  { title: 'Record', kind: 'Page', url: '/record', summary: 'Experience, education, credentials and projects, with their dates.' },
   { title: 'Education', kind: 'Page', url: '/education', summary: 'Schools, courses, and the map from each course to the work it feeds.' },
   { title: 'Skills', kind: 'Page', url: '/skills', summary: 'Every skill, with what taught it and where it is used.' },
   { title: 'Credentials', kind: 'Page', url: '/archive', summary: 'Credentials, with their issuers and verification links.' },
@@ -43,8 +44,6 @@ const PAGES: SearchIndexEntry[] = [
   { title: 'Colophon', kind: 'Page', url: '/colophon', summary: 'How the site is built.' },
   { title: 'Search everything', kind: 'Page', url: '/ask', summary: 'Full-text search across every published record.' },
 ]
-
-const GALLERY_KIND: Record<string, string> = { flagship: 'Flagship', collection: 'Project', laboratory: 'Lab' }
 
 /** One line: the first sentence-sized piece of a summary, without line breaks. */
 export function oneLine(value: string | null | undefined, max = 140): string | null {
@@ -59,9 +58,9 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
   return [
     ...projects.map((project) => ({
       title: project.title,
-      kind: GALLERY_KIND[project.gallery] ?? 'Project',
-      url: `/work/${project.slug}`,
-      summary: oneLine(project.summary),
+      kind: project.gallery === 'flagship' ? 'Flagship' : labelFor(PROJECT_NATURES, project.nature) || 'Project',
+      url: `/projects/${project.slug}`,
+      summary: oneLine(project.question ?? project.summary),
     })),
     ...notes.map((note) => ({ title: note.title, kind: 'Writing', url: `/writing/${note.slug}`, summary: oneLine(note.summary) })),
     ...credentialList.map((credential) => ({
@@ -89,26 +88,29 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
           : [],
       ),
     ),
-    ...skills.map((skill) => ({ title: skill.name, kind: skill.kind === 'tool' ? 'Tool' : 'Skill', url: `/skills/${skill.slug}`, summary: 'What taught it, and where it is used.' })),
+    ...skills.map((skill) => ({ title: skill.name, kind: skill.kind === 'tool' ? 'Tool' : 'Skill', url: `/skills/${skill.slug}`, summary: 'Where I learned it, and where I use it.' })),
     ...decisions.map((record) => ({
       title: `ADR-${String(record.number).padStart(4, '0')}: ${record.title}`,
       kind: 'Decision record',
       url: `/colophon#${record.slug}`,
       summary: oneLine(record.summary),
     })),
-    ...PAGES,
+    // An empty section is not offered.
+    ...PAGES.filter((page) => page.url !== '/writing' || notes.length > 0),
   ]
 }
 
 export async function listSearchIndex(): Promise<SearchIndexEntry[]> {
-  const [projects, notes, credentials, experience, education, decisions, skills] = await Promise.all([
+  const [projects, notes, credentials, experience, education, decisions, learning] = await Promise.all([
     listProjects(),
     listNotes(),
     listCredentialsGrouped(),
     listExperience(),
     listEducation(),
     listDecisionRecords(),
-    listSkills(),
+    getLearning(),
   ])
+  // A skill is offered only when its page has something to show.
+  const skills = learning.skills.filter(hasEvidence).map(({ skill }) => skill)
   return buildSearchIndex({ projects, notes, credentials, experience, education, decisions, skills })
 }

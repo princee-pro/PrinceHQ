@@ -50,6 +50,9 @@ export const Wings: GlobalConfig = {
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
     wingGroup('atrium', 'Atrium (floor plan)'),
+    // Two wings that became part of Projects (ADR-0019). Their words are kept, and not shown.
+    { ...wingGroup('collections', 'Collections (retired: part of Projects)'), admin: { hidden: true } } as Field,
+    { ...wingGroup('laboratory', 'Laboratory (retired: part of Projects)'), admin: { hidden: true } } as Field,
     ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : [])),
   ],
 }

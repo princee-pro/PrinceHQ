@@ -18,12 +18,21 @@ export const Contact: GlobalConfig = {
   slug: 'contact',
   admin: {
     group: ADMIN_GROUP.correspondence,
-    description: 'Booking link, time zone and open-to lines for /correspondence. The email and WhatsApp number are only revealed on request.',
+    description: 'What the contact page offers. Each channel is off until you turn it on here. The message form and your profiles are always there.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
+    // ADR-0018 decision 8: nothing personal is offered until the owner turns it on.
+    {
+      type: 'row',
+      fields: [
+        { name: 'showEmail', type: 'checkbox', label: 'Offer my email address', defaultValue: false },
+        { name: 'showWhatsapp', type: 'checkbox', label: 'Offer WhatsApp', defaultValue: false },
+        { name: 'showBooking', type: 'checkbox', label: 'Offer the booking link', defaultValue: false },
+      ],
+    },
     {
       type: 'collapsible',
       label: 'Private channels (revealed only on request, never in page HTML)',

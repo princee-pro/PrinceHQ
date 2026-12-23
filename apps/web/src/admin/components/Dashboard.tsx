@@ -23,9 +23,7 @@ const PUBLISHED_PUBLIC: Where = { and: [{ _status: { equals: 'published' } }, { 
 
 /** What each wing shows on the site, as counts of published public documents. */
 const WING_COUNTS: Partial<Record<WingKey, Array<{ collection: CollectionSlug; where?: Where }>>> = {
-  work: [{ collection: 'projects', where: { gallery: { equals: 'flagship' } } }],
-  collections: [{ collection: 'projects', where: { gallery: { equals: 'collection' } } }],
-  laboratory: [{ collection: 'projects', where: { gallery: { equals: 'laboratory' } } }],
+  work: [{ collection: 'projects' }],
   archive: [{ collection: 'credentials' }],
   record: [{ collection: 'education' }, { collection: 'experience' }, { collection: 'credentials' }, { collection: 'projects' }],
   writing: [{ collection: 'notes' }],
@@ -87,7 +85,7 @@ export async function Dashboard({ payload, user }: Props) {
     <Gutter className="phq-dashboard">
       <header className="phq-dashboard__header">
         <p className="phq-label">PrinceHQ · Control Room</p>
-        <h1>The museum, behind the scenes</h1>
+        <h1>What is on the site, and what is waiting for you</h1>
       </header>
 
       <div className="phq-dashboard__grid">

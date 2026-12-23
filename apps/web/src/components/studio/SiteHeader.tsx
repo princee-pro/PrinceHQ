@@ -22,6 +22,10 @@ export type CurrentPlace = { section: NavSection | null; path: string | null }
 
 type ProfileLink = { network: string; url: string }
 
+/** A section with nothing published yet is not linked: no visitor is sent to an empty page. */
+const visible = <T extends { section: NavSection }>(items: T[], hidden: readonly NavSection[]): T[] =>
+  items.filter((item) => !hidden.includes(item.section))
+
 /** `aria-current` for a link: "true" marks the visitor's section (the page may be a detail page in it). */
 function currentFor(link: NavLink, place: CurrentPlace): 'true' | undefined {
   if (!place.path || link.href.includes('#')) return undefined
@@ -37,11 +41,11 @@ export function SkipLink() {
 }
 
 /** The header's links (Studio II, S2): plain links from 1080 px. */
-export function NavMenu({ place }: { place: CurrentPlace }) {
+export function NavMenu({ place, hidden = [] }: { place: CurrentPlace; hidden?: readonly NavSection[] }) {
   return (
     <nav className={styles.nav} aria-label="Main">
       <ul className={styles.navList}>
-        {HEADER_NAV.map((item) => (
+        {visible(HEADER_NAV, hidden).map((item) => (
           <li key={item.label}>
             <Link className={styles.navLink} href={item.href} aria-current={place.section === item.section ? 'true' : undefined}>
               {item.label}
@@ -54,7 +58,7 @@ export function NavMenu({ place }: { place: CurrentPlace }) {
 }
 
 /** Below 1080 px: one disclosure with the whole map of the site. */
-export function MobileMenu({ place, profiles }: { place: CurrentPlace; profiles: ProfileLink[] }) {
+export function MobileMenu({ place, profiles, hidden = [] }: { place: CurrentPlace; profiles: ProfileLink[]; hidden?: readonly NavSection[] }) {
   return (
     <details className={styles.mobile} data-menu="" data-menu-modal="">
       <summary className={styles.menuButton}>
@@ -63,7 +67,7 @@ export function MobileMenu({ place, profiles }: { place: CurrentPlace; profiles:
       </summary>
       <div className={styles.mobilePanel}>
         <nav aria-label="Menu">
-          {PRIMARY_NAV.map((entry) => (
+          {visible(PRIMARY_NAV, hidden).map((entry) => (
             <div key={entry.label} className={styles.mobileGroup}>
               {isNavGroup(entry) ? (
                 <>
@@ -131,7 +135,7 @@ export function MobileMenu({ place, profiles }: { place: CurrentPlace; profiles:
  * is a <details>, Search is a link to /ask. The enhancement layer opens the search palette instead, marks the
  * header as scrolled after 24 px and draws the progress line.
  */
-export function SiteHeader({ place, profiles }: { place: CurrentPlace; profiles: ProfileLink[] }) {
+export function SiteHeader({ place, profiles, hidden }: { place: CurrentPlace; profiles: ProfileLink[]; hidden?: readonly NavSection[] }) {
   return (
     <header className={styles.header} data-header="">
       <div className={styles.bar}>
@@ -139,7 +143,7 @@ export function SiteHeader({ place, profiles }: { place: CurrentPlace; profiles:
           {/* The reference's brand; the owner's full name is the hero's. */}
           <span className={styles.brandName}>{SHORT_SITE_NAME}</span>
         </Link>
-        <NavMenu place={place} />
+        <NavMenu place={place} hidden={hidden} />
         <div className={styles.tools}>
           {/* The visible label is the accessible name (WCAG 2.5.3): the shortcut hint
               is aria-hidden, and the enhancement layer, which makes the shortcut work,
@@ -164,7 +168,7 @@ export function SiteHeader({ place, profiles }: { place: CurrentPlace; profiles:
           >
             Contact
           </Link>
-          <MobileMenu place={place} profiles={profiles} />
+          <MobileMenu place={place} profiles={profiles} hidden={hidden} />
         </div>
       </div>
       <span className={styles.progress} data-progress="" aria-hidden="true" />

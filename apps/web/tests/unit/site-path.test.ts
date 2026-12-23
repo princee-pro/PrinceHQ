@@ -9,7 +9,7 @@ const live = { _status: 'published', visibility: 'public', slug: 'an-entry' }
 
 describe('view on site', () => {
   it('links each collection to its public page', () => {
-    expect(sitePath('projects', live)).toBe('/work/an-entry')
+    expect(sitePath('projects', live)).toBe('/projects/an-entry')
     expect(sitePath('notes', live)).toBe('/writing/an-entry')
     expect(sitePath('education', live)).toBe('/education/an-entry')
     expect(sitePath('experience', live)).toBe('/record/an-entry')

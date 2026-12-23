@@ -61,13 +61,14 @@ export const isRetiredSection = (value: unknown): boolean => RETIRED_SECTIONS.so
  * so a stored value can never become an arbitrary or external link.
  */
 export const HOME_TARGETS = [
-  { value: 'work', label: 'Work: flagships (/work)', path: '/work' },
-  { value: 'collections', label: 'Work: other projects (/collections)', path: '/collections' },
-  { value: 'laboratory', label: 'Work: lab (/laboratory)', path: '/laboratory' },
+  { value: 'work', label: 'Projects (/projects)', path: '/projects' },
+  // Two older targets. Stored values stay valid and lead to the same page.
+  { value: 'collections', label: 'Projects: the library (/projects#kinds-title)', path: '/projects#kinds-title' },
+  { value: 'laboratory', label: 'Projects: design studies', path: '/projects?kind=design-study#kinds-title' },
   { value: 'writing', label: 'Writing (/writing)', path: '/writing' },
   { value: 'record', label: 'Record (/record)', path: '/record' },
   { value: 'record-experience', label: 'Record: experience (/record#record-work)', path: '/record#record-work' },
-  { value: 'record-education', label: 'Record: education (/record#record-education)', path: '/record#record-education' },
+  { value: 'record-education', label: 'Education (/education)', path: '/education' },
   { value: 'archive', label: 'Credentials (/archive)', path: '/archive' },
   { value: 'cv', label: 'CV (/cv)', path: '/cv' },
   { value: 'about', label: 'About (/about)', path: '/about' },

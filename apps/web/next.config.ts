@@ -49,7 +49,16 @@ const publicCsp = [
   "frame-ancestors 'none'",
 ].join('; ')
 
+// The project pages moved under /projects (ADR-0019). Old links keep working.
+const MOVED = [
+  { source: '/work', destination: '/projects' },
+  { source: '/collections', destination: '/projects' },
+  { source: '/laboratory', destination: '/projects' },
+  { source: '/work/:slug', destination: '/projects/:slug' },
+].map((entry) => ({ ...entry, permanent: true }))
+
 const nextConfig: NextConfig = {
+  redirects: async () => MOVED,
   poweredByHeader: false,
   // Public HTML staleness ceiling (ADR-0008 R3, ADR-0010 D2). Pages revalidate
   // after 60 seconds (their `revalidate`) and expire after 300: an expired page
