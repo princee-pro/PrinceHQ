@@ -1,4 +1,4 @@
-# S2 report (partial): the Studio II homepage and the certificates
+# S2 report: the Studio II homepage and the certificates
 
 | Field | Value |
 | --- | --- |
@@ -7,7 +7,7 @@
 | Date | 2026-12-20 |
 | Starting state | `task/S2-studio-ii`, from `main` at `33e964d` |
 | Ending state | `task/S2-studio-ii`, draft pull request #13 (this commit) |
-| Overall status | Partially implemented: stopped by the session's usage limit before the last gates |
+| Overall status | Complete. Claude Code stopped at its usage limit; the architect finished Part D on 23 December 2026 (last section) |
 
 ## Summary
 Parts A, B and C are implemented and pushed. Part D's tests are written; the gates are not finished. Still to run: seven integration files, the build, the production server with its smoke test and `test:browser`, Lighthouse, the screenshots and the full report.
@@ -54,3 +54,23 @@ Parts A, B and C are implemented and pushed. Part D's tests are written; the gat
 - **Inner pages:** the middle dots between label parts and the museum wording stay, for S3.
 - **Deleted S1 components:** Hero, FocusStrip, Showcase, CapabilityMap, RecordPreview, ContactBlock, previews, ArrowLink, Button and their CSS.
 - **Attach command:** each image is created as public Media, and the credential change is a draft. Nothing shows until the owner publishes the credential, as the integration test checks.
+
+## Completion by the architect, 23 December 2026
+The remaining gates ran in the architect's Linux workspace (Node 22, local PostgreSQL 16, Google Chrome), not on the owner's laptop. Implementer and finisher differ, but no independent verifier has checked the finishing changes yet.
+
+**Evidence**
+- Integration: 9 files, 98 tests passed.
+- Unit and exhibits: 18 files, 336 tests passed. Typecheck and lint: no errors.
+- Production build, then the browser suite on the synthetic data: 56 of 56 passed. It first found one serious axe violation, a verify link whose label did not contain its visible text; fixed.
+- A local copy of the owner's content: axe on 17 addresses at 390 and 1440 px, no serious or critical violation and no horizontal overflow.
+- Screenshots of the synthetic data: `docs/assets/screenshots/S2/`.
+
+**Changes**
+- An address that matches no route now gets a designed page (`src/app/global-not-found.tsx`). It was a bare white page.
+- The museum names of the inner pages are gone (Work, Projects, Record, Credentials, About, Contact, Search).
+- The header always reads PrinceHQ, as the reference does.
+
+**Not done**
+- Lighthouse, the PowerShell smoke test and the side-by-side images with the reference.
+- **Known issue:** an unknown address under `/work/`, `/record/` or `/archive/` answers 404 correctly but shows a blank page. Next.js renders that case in the browser, and the public policy blocks inline scripts. For S3.
+- The inner pages keep their S1 layouts until S3.

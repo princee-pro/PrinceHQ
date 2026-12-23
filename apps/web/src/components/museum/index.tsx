@@ -23,7 +23,7 @@ export type Crumb = { label: string; href?: string }
 
 /** Where a page sits: the Atrium (depth 0), then a wing (1), then an exhibit (2). */
 export function DepthRuler({ trail }: { trail: Crumb[] }) {
-  const crumbs: Crumb[] = [{ label: 'Atrium', href: '/' }, ...trail]
+  const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, ...trail]
   return (
     <nav aria-label="Where you are" className={styles.ruler}>
       <ol>

@@ -13,7 +13,7 @@ import { optionValue, queryValue, type SearchParams } from '../_components/query
 import { WingHeader } from '../_components/wing-header'
 import styles from './page.module.css'
 
-export const metadata: Metadata = { title: 'Correspondence' }
+export const metadata: Metadata = { title: 'Contact' }
 
 const FIELD_LABELS: Record<string, string> = {
   name: 'your name',

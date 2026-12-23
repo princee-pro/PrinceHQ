@@ -308,7 +308,7 @@ export function RecordBand({
                         {programme.verificationUrl ? (
                           <>
                             ,{' '}
-                            <a href={programme.verificationUrl} aria-label={`Verify ${programme.title}${site ? ` on ${site}` : ''}`}>
+                            <a href={programme.verificationUrl} aria-label={`${site ? `verify on ${site}` : 'verify'}: ${programme.title}`}>
                               {site ? `verify on ${site}` : 'verify'}
                             </a>
                           </>

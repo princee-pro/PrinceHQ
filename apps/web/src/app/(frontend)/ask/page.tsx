@@ -10,7 +10,7 @@ import pages from '../_components/pages.module.css'
 import { queryValue, type SearchParams } from '../_components/query'
 import { WingHeader } from '../_components/wing-header'
 
-export const metadata: Metadata = { title: 'Ask the record' }
+export const metadata: Metadata = { title: 'Search' }
 
 // A plain GET search across published, public records. No AI model yet.
 export default async function AskPage({ searchParams }: { searchParams: SearchParams }) {

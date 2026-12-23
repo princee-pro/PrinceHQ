@@ -26,7 +26,7 @@ import pages from '../_components/pages.module.css'
 import type { SearchParams } from '../_components/query'
 import { WingHeader } from '../_components/wing-header'
 
-export const metadata: Metadata = { title: 'The Record' }
+export const metadata: Metadata = { title: 'Record' }
 
 // A record of background, not a timeline (P2-03 section 2, ADR-0013): four
 // sections, each in the owner's order. No date or period of education, work
@@ -35,10 +35,10 @@ export const metadata: Metadata = { title: 'The Record' }
 type SectionKey = 'education' | 'work' | 'credentials' | 'projects'
 
 const SECTIONS: { key: SectionKey; label: string }[] = [
-  { key: 'education', label: 'Formation' },
-  { key: 'work', label: 'Practice' },
+  { key: 'education', label: 'Education' },
+  { key: 'work', label: 'Experience' },
   { key: 'credentials', label: 'Credentials' },
-  { key: 'projects', label: 'Works' },
+  { key: 'projects', label: 'Projects' },
 ]
 
 function selectedSections(params: Record<string, string | string[] | undefined>): SectionKey[] {

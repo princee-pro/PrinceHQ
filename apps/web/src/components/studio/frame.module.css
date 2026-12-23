@@ -90,25 +90,10 @@
 
 /* DESIGN.md §3.3: the name never wraps. Below 420 px only the short name
    shows; the full name stays in the document title and the footer. */
-.brandName,
-.brandShort {
+.brandName {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.brandName {
-  display: none;
-}
-
-@media (width >= 26.25rem) {
-  .brandName {
-    display: inline;
-  }
-
-  .brandShort {
-    display: none;
-  }
 }
 
 /* The five links: from 1080 px, as the reference. */

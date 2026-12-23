@@ -14,6 +14,7 @@
 // results and the Tab order are printed as JSON. The installed Microsoft
 // Edge is used (channel 'msedge').
 import { pathToFileURL } from 'node:url'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 import AxeBuilder from '@axe-core/playwright'
@@ -24,6 +25,8 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:3100'
 const REFERENCE = process.env.REFERENCE
 const out = process.argv[2]
 if (!out) throw new Error('usage: node scripts/capture-evidence.mjs <output folder>')
+
+mkdirSync(out, { recursive: true })
 
 const VIEWPORTS = { 320: 720, 390: 844, 768: 1024, 1440: 900, 1920: 1080 }
 const CREDENTIAL = '/archive/demo-course-one'

@@ -131,14 +131,13 @@ export function MobileMenu({ place, profiles }: { place: CurrentPlace; profiles:
  * is a <details>, Search is a link to /ask. The enhancement layer opens the search palette instead, marks the
  * header as scrolled after 24 px and draws the progress line.
  */
-export function SiteHeader({ siteName, place, profiles }: { siteName: string; place: CurrentPlace; profiles: ProfileLink[] }) {
+export function SiteHeader({ place, profiles }: { place: CurrentPlace; profiles: ProfileLink[] }) {
   return (
     <header className={styles.header} data-header="">
       <div className={styles.bar}>
         <Link className={styles.brand} href="/" aria-current={place.section === 'home' ? 'page' : undefined}>
-          {/* DESIGN.md §3.3: the name never wraps; below 420 px only the short name shows. */}
-          <span className={styles.brandName}>{siteName}</span>
-          <span className={styles.brandShort}>{SHORT_SITE_NAME}</span>
+          {/* The reference's brand; the owner's full name is the hero's. */}
+          <span className={styles.brandName}>{SHORT_SITE_NAME}</span>
         </Link>
         <NavMenu place={place} />
         <div className={styles.tools}>
