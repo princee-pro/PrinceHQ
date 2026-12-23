@@ -1,0 +1,110 @@
+/* The journey (S4-B): one axis, ruled rows, bars for time. The drawing shows
+   from 900 px; below it the rows are a dated list. Values are tokens. */
+
+.axis,
+.track {
+  display: none;
+}
+
+.group + .group {
+  margin-block-start: var(--space-7);
+}
+
+.kind {
+  padding-block-end: var(--space-3);
+  color: var(--accent);
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+}
+
+.row {
+  padding-block: var(--space-4);
+  border-block-start: var(--hairline) solid var(--line);
+  transition: opacity var(--dur-micro-3) var(--ease-standard);
+}
+
+.name {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.name a,
+.name b {
+  font-size: var(--text-stage);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-item);
+  text-decoration: none;
+}
+
+.name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.name span {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+@media (width >= 900px) {
+  .axis,
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--space-6);
+  }
+
+  .years {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding-block-end: var(--space-4);
+    color: var(--fg-muted);
+    font-size: var(--text-md);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row {
+    align-items: stretch;
+    padding-block: 0;
+  }
+
+  .name {
+    padding-block: var(--space-4);
+  }
+
+  .track {
+    display: block;
+    inline-size: 100%;
+    /* No height of its own: the words set the height of the row. */
+    block-size: 0;
+    min-block-size: 100%;
+    overflow: visible;
+  }
+
+  .tick {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+
+  .bar {
+    fill: none;
+    stroke: var(--fg-muted);
+    stroke-width: 10;
+  }
+
+  .bar[data-kind='work'] {
+    stroke: var(--accent);
+  }
+
+  .bar[data-kind='study'] {
+    stroke: currentColor;
+  }
+
+  .journey[data-map-active] .row:not([data-lit]) {
+    opacity: 0.3;
+  }
+}

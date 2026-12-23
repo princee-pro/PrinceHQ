@@ -1,94 +1,84 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
 import { ExhibitBlocks } from '@/components/blocks/ExhibitBlocks'
-import { Plate, Section } from '@/components/museum'
-import { initials } from '@/content/format'
+import { JourneyMap } from '@/components/journey/JourneyMap'
+import { Band, Facts, learningStyles, PageOpening } from '@/components/learning'
 import { labelFor, LANGUAGE_LEVELS } from '@/content/options'
-import { groupSkills } from '@/content/skill-groups'
-import { getAbout, getProfile, getSiteSettings, getWings, listSkills } from '@/server/public-data'
+import { getAbout, getJourney, getProfile, getWings } from '@/server/public-data'
 
-import pages from '../_components/pages.module.css'
-import { WingHeader } from '../_components/wing-header'
 import styles from './page.module.css'
 
 export const revalidate = 60
 
 export const metadata: Metadata = { title: 'About' }
 
+/** Who I am and how I got here (S4-B): the portrait, the story, the journey, and a few small facts. */
 export default async function AboutPage() {
-  const [wings, about, profile, settings, skills] = await Promise.all([
-    getWings(),
-    getAbout(),
-    getProfile(),
-    getSiteSettings(),
-    listSkills(),
-  ])
-  const name = settings?.ownerName ?? profile?.name ?? 'The maker'
+  const [wings, about, profile, journey] = await Promise.all([getWings(), getAbout(), getProfile(), getJourney()])
   const location = about?.location ?? profile?.location ?? null
-  const skillGroups = groupSkills(skills)
+  const portrait = about?.portrait ?? null
+  const widest = portrait?.sources[portrait.sources.length - 1]
+  const facts = [
+    ...(profile?.title ? [{ label: 'Work', value: profile.title }] : []),
+    ...(location ? [{ label: 'Lives in', value: location }] : []),
+    ...(about?.languages.length
+      ? [{ label: 'Speaks', value: about.languages.map((entry) => `${entry.language} (${labelFor(LANGUAGE_LEVELS, entry.level).toLowerCase()})`).join(', ') }]
+      : []),
+    ...(about?.interests.length ? [{ label: 'Also likes', value: about.interests.join(', ').toLowerCase() }] : []),
+  ]
 
   return (
     <>
-      <WingHeader wingKey="about" wings={wings} />
-      <div className={styles.layout}>
-        {/* The portrait is a Media upload. Public pages show the monogram plate
-            until the public media route exists (P1-05); the portrait will then
-            be shown in greyscale (.portrait img). */}
-        <Plate className={styles.portrait} label="Plate I · The maker" caption={name}>
-          <span className={styles.monogram} aria-hidden="true">
-            {initials(name)}
-          </span>
-        </Plate>
+      <PageOpening trail={[]} title="About" lede={wings.about.intro}>
+        {facts.length > 0 ? <Facts facts={facts} /> : null}
+      </PageOpening>
 
-        <div className={pages.stack}>
-          {about && about.blocks.length > 0 ? <ExhibitBlocks blocks={about.blocks} /> : null}
-
-          <dl className={pages.facts}>
-            {location ? (
-              <div>
-                <dt>Location</dt>
-                <dd>{location}</dd>
-              </div>
+      {about && about.blocks.length > 0 ? (
+        <section className={`${learningStyles.band} ${learningStyles.raised}`} data-surface="dark" aria-label="My story">
+          <div className={`${learningStyles.wrap} ${portrait && widest ? styles.story : ''}`}>
+            <ExhibitBlocks blocks={about.blocks} />
+            {portrait && widest ? (
+              // A plain <img>: the public media route serves the sizes (S1 section 5).
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className={styles.portrait}
+                src={widest.url}
+                srcSet={portrait.sources.map((source) => `${source.url} ${source.width}w`).join(', ')}
+                sizes="(width < 1000px) 100vw, 420px"
+                width={portrait.width}
+                height={portrait.height}
+                alt={portrait.alt}
+                loading="lazy"
+                decoding="async"
+              />
             ) : null}
-          </dl>
+          </div>
+        </section>
+      ) : null}
 
-          {about && about.languages.length > 0 ? (
-            <Section id="languages-title" title="Languages">
-              <dl className={pages.catalogue}>
-                {about.languages.map((entry) => (
-                  <div key={entry.language} className={`${pages.row} ${styles.language}`}>
-                    <dt>{entry.language}</dt>
-                    <dd className={pages.meta}>{labelFor(LANGUAGE_LEVELS, entry.level)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Section>
-          ) : null}
+      {journey.bars.length > 0 ? (
+        <Band id="journey-title" title="The journey so far" surface="paper" lede="Several of these ran at the same time. Open any of them to read about it.">
+          <JourneyMap journey={journey} />
+        </Band>
+      ) : null}
 
-          {skillGroups.length > 0 ? (
-            <Section id="skills-title" title="Skills">
-              <dl className={pages.catalogue}>
-                {skillGroups.map((group) => (
-                  <div key={group.value} className={pages.row}>
-                    <dt className={pages.meta}>{group.label}</dt>
-                    <dd>{group.skills.map((skill) => skill.name).join(', ')}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Section>
-          ) : null}
-
-          {about && about.interests.length > 0 ? (
-            <Section id="interests-title" title="Interests">
-              <ul className={pages.inlineList}>
-                {about.interests.map((interest) => (
-                  <li key={interest}>{interest}</li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-        </div>
-      </div>
+      <Band id="next-title" title="Where to go next" surface="paper" tone="linen">
+        <ul className={styles.doors}>
+          <li>
+            <Link href="/projects">Projects</Link>
+            <span>What I am building, and what I have only drawn so far.</span>
+          </li>
+          <li>
+            <Link href="/skills">Skills</Link>
+            <span>Each one next to what taught it and what uses it.</span>
+          </li>
+          <li>
+            <Link href="/correspondence">Contact</Link>
+            <span>If any of it is useful to you.</span>
+          </li>
+        </ul>
+      </Band>
     </>
   )
 }

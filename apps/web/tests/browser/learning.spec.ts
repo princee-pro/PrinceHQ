@@ -61,3 +61,23 @@ for (const width of [320, 390, 768, 1440] as const) {
     await close()
   })
 }
+
+test('the journey keeps lit what ran at the same time as the focused entry', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/record')
+  await page.waitForSelector('html[data-enhanced]')
+  const role = page.locator('[data-map-node="w-demo-engineer"]')
+  await role.locator('a').focus()
+  await expect(role).toHaveAttribute('data-lit', 'self')
+  // The seeded degree began while that role was running; the school had ended.
+  await expect(page.locator('[data-map-node="s-demo-degree"]')).toHaveAttribute('data-lit', '')
+  await expect(page.locator('[data-map-node="s-demo-school"]')).not.toHaveAttribute('data-lit', /.*/)
+  await close()
+})
+
+test('a role page: its dates, what ran beside it, and the way to its project', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/record/demo-engineer')
+  await expect(page.locator('dl').first()).toContainText('January 2023 to June 2024')
+  await expect(page.locator('section[aria-labelledby="beside-title"]')).toContainText('Demo Degree (synthetic)')
+  await expect(page.locator('section[aria-labelledby="connected-title"] a')).toHaveAttribute('href', '/projects/demo-public-flagship')
+  await close()
+})

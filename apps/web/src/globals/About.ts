@@ -11,7 +11,7 @@ export const About: GlobalConfig = {
   slug: 'about',
   admin: {
     group: ADMIN_GROUP.museum,
-    description: 'The Maker: portrait, narrative, languages and interests. Feeds /about.',
+    description: 'Your portrait, story, languages and interests. Feeds /about.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
@@ -21,9 +21,9 @@ export const About: GlobalConfig = {
       name: 'portrait',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Shown in black and white. Without one, a monogram plate is shown.' },
+      admin: { description: 'Shown beside the title of the About page, when the image is public.' },
     },
-    blocksField('A third-person narrative, block by block.'),
+    blocksField('Your story, block by block.'),
     { name: 'location', type: 'text', admin: { description: 'City level at most.' } },
     {
       name: 'languages',

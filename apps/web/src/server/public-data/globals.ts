@@ -20,7 +20,7 @@ import type { WingKey } from '@/content/wings'
 import type { About } from '@/payload-types'
 
 import { type PublicBlock, toPublicBlocks } from './blocks'
-import { type PublicRecord, publicRelation, publicRelations } from './eligibility'
+import { type PublicRecord, publicRelations } from './eligibility'
 import { findPublishedGlobal } from './global-read'
 import {
   httpUrl,
@@ -28,12 +28,10 @@ import {
   number,
   PROJECT_REF_SELECT,
   type PublicImage,
-  type PublicMedia,
   type PublicRef,
   text,
   textList,
   toImage,
-  toMedia,
   toRef,
 } from './values'
 
@@ -178,7 +176,7 @@ export async function getProfiles(): Promise<PublicProfileLink[]> {
 }
 
 export type PublicAbout = {
-  portrait: PublicMedia | null
+  portrait: PublicImage | null
   blocks: PublicBlock[]
   location: string | null
   languages: { language: string; level: NonNullable<About['languages']>[number]['level'] }[]
@@ -190,9 +188,9 @@ export async function getAbout(): Promise<PublicAbout | null> {
     'about',
     { portrait: true, blocks: true, location: true, languages: true, interests: true },
     1,
+    { media: IMAGE_SELECT },
   )
   if (!doc) return null
-  const portrait = publicRelation(doc.portrait, 'unversioned')
   const languages = Array.isArray(doc.languages)
     ? (doc.languages as PublicRecord[]).flatMap((row) => {
         const language = text(row?.language)
@@ -201,7 +199,7 @@ export async function getAbout(): Promise<PublicAbout | null> {
       })
     : []
   return {
-    portrait: portrait ? toMedia(portrait) : null,
+    portrait: toImage(doc.portrait),
     blocks: toPublicBlocks(doc.blocks),
     location: text(doc.location),
     languages,
