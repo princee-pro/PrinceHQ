@@ -13,7 +13,8 @@ import { ANONYMOUS, ELIGIBILITY_FIELDS, payloadClient, text } from './values'
 // only when it is referenced by an eligible, published, public field:
 //   - the homepage portrait, while "Show the portrait" is on;
 //   - the cover of a published, public project;
-//   - the published About portrait.
+//   - the published About portrait;
+//   - the certificate image of a published, public credential (S2).
 // The media item itself must be public too. Everything else, including an
 // unknown ID, reads as null, so the route answers the same 404 for "does
 // not exist" and "not allowed". The file is found from the database record,
@@ -28,7 +29,7 @@ const MEDIA_FILE_SELECT = { filename: true, mimeType: true, sizes: true, visibil
 /** Whether a published, public field references this media item right now. */
 async function isReferencedPublicly(id: number): Promise<boolean> {
   const payload = await payloadClient()
-  const [home, about, covers] = await Promise.all([
+  const [home, about, covers, certificates] = await Promise.all([
     findPublishedGlobal('home', { portrait: true, showPortrait: true }),
     findPublishedGlobal('about', { portrait: true }),
     payload.find({
@@ -40,10 +41,20 @@ async function isReferencedPublicly(id: number): Promise<boolean> {
       where: { cover: { equals: id } },
       select: { cover: true, ...ELIGIBILITY_FIELDS },
     }),
+    payload.find({
+      collection: 'credentials',
+      ...ANONYMOUS,
+      depth: 0,
+      limit: 1,
+      pagination: false,
+      where: { certificateImage: { equals: id } },
+      select: { certificateImage: true, ...ELIGIBILITY_FIELDS },
+    }),
   ])
   if (home?.showPortrait === true && home.portrait === id) return true
   if (about?.portrait === id) return true
-  return covers.docs.some((doc) => isEligible(doc, 'versioned') && (doc as PublicRecord).cover === id)
+  if (covers.docs.some((doc) => isEligible(doc, 'versioned') && (doc as PublicRecord).cover === id)) return true
+  return certificates.docs.some((doc) => isEligible(doc, 'versioned') && (doc as PublicRecord).certificateImage === id)
 }
 
 async function findPublicMedia(id: number): Promise<PublicRecord | null> {

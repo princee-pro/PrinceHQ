@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { BackToTop, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
-import { getContactPublic, getHome, getProfiles, getSiteSettings } from '@/server/public-data'
+import { bandProject } from '@/content/home'
+import { getHome, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME } from './_components/frame'
-import { GeistMono, GeistSans, NewsreaderItalic } from './fonts'
+import { GeistMono, GeistSans, NewsreaderItalic, NewsreaderText } from './fonts'
 import '@/styles/tokens.css'
 import './global.css'
 
@@ -26,20 +27,16 @@ export async function generateMetadata(): Promise<Metadata> {
  * enhancement layer; a reduced-motion request always wins over them.
  */
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [settings, profiles, contact, home] = await Promise.all([
-    getSiteSettings(),
-    getProfiles(),
-    getContactPublic(),
-    getHome(),
-  ])
+  const [settings, profile, projects, home] = await Promise.all([getSiteSettings(), getProfile(), listHomeProjects(), getHome()])
   const siteName = settings?.siteName ?? FALLBACK_SITE_NAME
-  const ownerName = settings?.ownerName ?? siteName
-  const year = new Date().getUTCFullYear()
+  const ownerName = settings?.ownerName ?? profile?.name ?? siteName
+  // The footer's source link: the PrinceHQ project's repository (S2).
+  const source = bandProject(projects, 'princehq')?.links.find((link) => link.kind === 'repository') ?? null
 
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${NewsreaderItalic.variable}`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${NewsreaderItalic.variable} ${NewsreaderText.variable}`}
       data-motion={home.motion.level}
       data-effects={home.motion.effects.join(' ')}
     >
@@ -47,12 +44,9 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         <SkipLink />
         {children}
         <SiteFooter
-          siteName={siteName}
           ownerName={ownerName}
-          year={year}
-          timezoneLabel={contact.timezoneLabel}
-          footerNote={settings?.footerNote ?? null}
-          profiles={profiles.filter((profile) => profile.placements.includes('footer'))}
+          location={profile?.location ?? null}
+          source={source ? { url: source.url, label: source.label } : null}
         />
         <BackToTop />
         <SearchPalette />

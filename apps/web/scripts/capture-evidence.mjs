@@ -1,105 +1,94 @@
 // Evidence set for a frontend task (ADR-0016, .agents/skills/princehq-design/
-// references/evidence.md): screenshots at the five viewports and in the
-// required states, axe results (violations of every impact and the
-// "incomplete" items for manual review) and the keyboard Tab order through
-// the header and the homepage. Public pages only, over HTTP: no database, no
-// user. (scripts/screenshots.ts is the older DevTools-protocol method, kept
-// for the Control Room.)
+// references/evidence.md), in its S2 form: the homepage at the required
+// widths, top and full page; its states (palette, menus, focus, reduced
+// motion, no JavaScript); a credential page with its certificate; the
+// homepage beside the architect's reference; axe results (violations of
+// every impact and the "incomplete" items for manual review) and the
+// keyboard Tab order. Public pages only, over HTTP: no database, no user.
 //
 // From apps/web, with the production server running on port 3100:
-//   node scripts/capture-evidence.mjs ../../docs/assets/screenshots/S1-C1
-// Screenshots go to the folder given; the axe results and the Tab order are
-// printed as JSON. The installed Microsoft Edge is used (channel 'msedge').
+//   REFERENCE=<folder with home.html and fonts/> node scripts/capture-evidence.mjs ../../docs/assets/screenshots/S2
+// REFERENCE must hold the public copy of docs/design/reference/home.html,
+// with its neutral placeholder, never the local copy with the portrait.
+// Without it the side-by-side images are skipped. Images are WebP; the axe
+// results and the Tab order are printed as JSON. The installed Microsoft
+// Edge is used (channel 'msedge').
+import { pathToFileURL } from 'node:url'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+
 import AxeBuilder from '@axe-core/playwright'
 import { chromium } from '@playwright/test'
+import sharp from 'sharp'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:3100'
+const REFERENCE = process.env.REFERENCE
 const out = process.argv[2]
 if (!out) throw new Error('usage: node scripts/capture-evidence.mjs <output folder>')
 
+mkdirSync(out, { recursive: true })
+
 const VIEWPORTS = { 320: 720, 390: 844, 768: 1024, 1440: 900, 1920: 1080 }
-const HEADER = 72
+const CREDENTIAL = '/archive/demo-course-one'
+const PROGRAMME = '/archive/demo-program'
 const browser = await chromium.launch({ channel: 'msedge' })
 const report = { axe: [], tabOrder: {} }
 
 async function open(width, path = '/', options = {}) {
   const context = await browser.newContext({ viewport: { width, height: VIEWPORTS[width] }, ...options })
   const page = await context.newPage()
-  await page.goto(BASE + path)
-  if (options.javaScriptEnabled !== false) await page.waitForSelector('html[data-enhanced]')
+  await page.goto(path.startsWith('file:') ? path : BASE + path)
+  if (options.javaScriptEnabled !== false && !path.startsWith('file:')) await page.waitForSelector('html[data-enhanced]')
   return { page, close: () => context.close() }
 }
 
 /** Scrolls through once, so every reveal has run, and back to the top. */
 async function settle(page) {
   await page.evaluate(async () => {
-    for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight * 0.8) {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight * 0.6) {
       window.scrollTo(0, y)
-      await new Promise((resolve) => setTimeout(resolve, 60))
+      await new Promise((resolve) => setTimeout(resolve, 80))
     }
     window.scrollTo(0, 0)
   })
   await page.waitForTimeout(900)
 }
 
-/** Puts the element's top `offset` px below the viewport's top. */
-async function scrollTo(page, selector, offset = HEADER) {
-  await page
-    .locator(selector)
-    .first()
-    .evaluate((element, offset) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - offset), offset)
-  await page.waitForTimeout(300)
-}
+const webp = (buffer) => sharp(buffer).webp({ quality: 78 })
+const shot = async (page, name, options = {}) => webp(await page.screenshot(options)).toFile(join(out, `${name}.webp`))
 
-const shot = (page, name) => page.screenshot({ path: `${out}/${name}.png` })
-const FLAGSHIPS = 'section[aria-labelledby="flagships-title"]'
-const panel = (identity) => `${FLAGSHIPS} article:has(figcaption:has-text("${identity}"))`
-
-// Viewports: top and below the fold (the flagships), the two showcases, the surfaces.
+// The homepage: top and full page at the task's widths, the top at 320 px.
 for (const width of Object.keys(VIEWPORTS).map(Number)) {
   const { page, close } = await open(width)
   await settle(page)
-  await shot(page, `${width}-top`)
-  await scrollTo(page, FLAGSHIPS)
-  await shot(page, `${width}-below`)
-  if (width === 1440 || width === 390) {
-    for (const identity of ['AXIIS', 'FXIL']) {
-      await scrollTo(page, panel(identity), width === 1440 ? 157 : HEADER + 16)
-      await shot(page, `${width}-flagship-${identity.toLowerCase()}-after`)
-    }
-  }
-  if (width === 1440) {
-    for (const id of ['feature', 'capabilities', 'record', 'credentials', 'contact']) {
-      await scrollTo(page, `section[aria-labelledby="${id}-title"]`)
-      await shot(page, `1440-surface-${id}`)
-    }
-  }
+  await shot(page, `home-${width}-top`)
+  if (width !== 320) await shot(page, `home-${width}-full`, { fullPage: true })
   await close()
 }
 
-// States: menus open (desktop and mobile), search with results and empty.
+// States: the frosted header, search with results and empty, the menus.
 {
   const { page, close } = await open(1440)
   await settle(page)
-  await page.locator('[data-header] nav[aria-label="Main"] details[data-menu] summary').first().click()
-  await shot(page, '1440-menu-open')
-  await page.keyboard.press('Escape')
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.2))
+  await page.waitForTimeout(400)
+  await shot(page, 'state-1440-header-frosted')
   const index = await (await page.request.get(`${BASE}/search-index.json`)).json()
   const word = index.entries.find((entry) => entry.title.length > 3).title.split(/\s+/)[0]
   await page.keyboard.press('Control+K')
   await page.locator('[data-palette-input]').fill(word)
   await page.locator('[data-option]').first().waitFor()
-  await shot(page, '1440-palette-results')
+  await shot(page, 'state-1440-palette-results')
   await page.locator('[data-palette-input]').fill('qqqzzz')
   await page.waitForTimeout(200)
-  await shot(page, '1440-palette-empty')
+  await shot(page, 'state-1440-palette-empty')
   await close()
 }
 for (const width of [320, 390]) {
   const { page, close } = await open(width)
   await page.locator('[data-header] details[data-menu-modal] summary').click()
   await page.waitForTimeout(300)
-  await shot(page, width === 390 ? '390-menu-open-after' : '320-menu-open')
+  await shot(page, `state-${width}-menu-open`)
   await close()
 }
 
@@ -118,41 +107,99 @@ for (const width of [1440, 390]) {
         return `${element.tagName.toLowerCase()}${href ? `[${href}]` : ''} "${name}"`
       }),
     )
-    if (width === 1440 && step === 7) await shot(page, '1440-focus-visible')
+    if (width === 1440 && step === 9) await shot(page, 'state-1440-focus-visible')
   }
   report.tabOrder[width] = order
-  await close()
-}
-
-// The AXIIS architecture's scroll region, focused by keyboard (S1-V finding 5).
-{
-  const { page, close } = await open(1440)
-  const href = await page.locator(`${panel('AXIIS')} a[href^="/work/"]`).getAttribute('href')
-  await page.goto(BASE + href)
-  await page.keyboard.press('Tab')
-  const region = page.locator('[role="region"][tabindex="0"]').first()
-  await region.focus()
-  await region.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 200))
-  await page.waitForTimeout(300)
-  await shot(page, '1440-axiis-region-focus')
   await close()
 }
 
 // Reduced motion, and no JavaScript (the native menu).
 {
   const { page, close } = await open(390, '/', { reducedMotion: 'reduce' })
-  await shot(page, '390-reduced-motion')
+  await shot(page, 'state-390-reduced-motion')
   await close()
 }
 {
   const { page, close } = await open(390, '/', { javaScriptEnabled: false })
   await page.locator('[data-header] details[data-menu-modal] summary').click()
-  await shot(page, '390-no-js-menu-open')
+  await shot(page, 'state-390-no-js-menu-open')
   await close()
 }
 
-// axe on / and /work at 390 and 1440 px: every violation and every "incomplete" item.
-for (const path of ['/', '/work']) {
+// A credential page with its certificate, the full-size view, and a programme.
+{
+  const { page, close } = await open(1440, CREDENTIAL)
+  await settle(page)
+  await shot(page, 'credential-1440', { fullPage: true })
+  await page.locator('a[data-lightbox]').click()
+  await page.waitForTimeout(400)
+  await shot(page, 'credential-1440-full-size')
+  await close()
+}
+{
+  const { page, close } = await open(390, CREDENTIAL)
+  await settle(page)
+  await shot(page, 'credential-390', { fullPage: true })
+  await close()
+}
+{
+  const { page, close } = await open(1440, PROGRAMME)
+  await settle(page)
+  await shot(page, 'programme-1440', { fullPage: true })
+  await close()
+}
+
+// The homepage beside the reference (its placeholder copy), full page.
+async function fullPage(path, width) {
+  const { page, close } = await open(width, path)
+  await settle(page)
+  const buffer = await page.screenshot({ fullPage: true })
+  await close()
+  return buffer
+}
+
+async function label(text, width) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="44"><rect width="100%" height="100%" fill="#ffffff"/><text x="12" y="28" font-family="Segoe UI, sans-serif" font-size="18" fill="#111111">${text}</text></svg>`
+  return sharp(Buffer.from(svg)).png().toBuffer()
+}
+
+if (REFERENCE) {
+  for (const [width, scale] of [
+    [1440, 0.5],
+    [390, 1],
+  ]) {
+    const reference = pathToFileURL(join(REFERENCE, 'home.html')).href
+    const columns = []
+    for (const [title, buffer] of [
+      ['Reference (placeholder copy)', await fullPage(reference, width)],
+      ['S2 (synthetic dev data)', await fullPage('/', width)],
+    ]) {
+      const column = Math.round(width * scale)
+      const image = await sharp(buffer).resize({ width: column }).png().toBuffer()
+      const { height } = await sharp(image).metadata()
+      columns.push({ title, image, column, height })
+    }
+    const gap = 24
+    const height = Math.max(...columns.map((column) => column.height)) + 44
+    const total = columns.reduce((sum, column) => sum + column.column, 0) + gap
+    const composite = []
+    let left = 0
+    for (const column of columns) {
+      composite.push({ input: await label(column.title, column.column), left, top: 0 })
+      composite.push({ input: column.image, left, top: 44 })
+      left += column.column + gap
+    }
+    await webp(
+      await sharp({ create: { width: total, height, channels: 3, background: '#ffffff' } })
+        .composite(composite)
+        .png()
+        .toBuffer(),
+    ).toFile(join(out, `compare-${width}.webp`))
+  }
+}
+
+// axe on /, /work and a credential page at 390 and 1440 px: every violation and every "incomplete" item.
+for (const path of ['/', '/work', CREDENTIAL]) {
   for (const width of [390, 1440]) {
     const { page, close } = await open(width, path)
     await settle(page)

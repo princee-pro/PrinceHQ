@@ -1,0 +1,1133 @@
+/*
+ * The Studio II homepage (S2), section by section as
+ * docs/design/reference/home.html. Every value is a token (src/styles/tokens.css);
+ * a gap the reference gives in odd pixels is rounded to the 4 px scale.
+ */
+
+.wrap {
+  inline-size: 100%;
+  max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
+  margin-inline: auto;
+  padding-inline: var(--studio-gutter);
+}
+
+/* ---------------------------------------------------------------------------
+   Shared: section introductions, headings, ledes, facts, text links, buttons. */
+
+.kicker {
+  margin: 0 0 var(--space-4);
+  color: var(--stone-400);
+  font-size: var(--text-md);
+}
+
+.h2 {
+  margin: 0;
+  font-size: var(--text-section);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-section);
+  letter-spacing: var(--tracking-section);
+}
+
+.lede {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-lede);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) calc(var(--space-6) - var(--space-1));
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-md);
+}
+
+.fact {
+  display: contents;
+}
+
+.facts dt {
+  color: var(--stone-400);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.textlink {
+  display: inline-block;
+  margin-block-start: var(--space-6);
+  color: inherit;
+  font-weight: var(--weight-medium);
+  text-decoration: underline var(--hairline);
+  text-underline-offset: calc(var(--space-1) + var(--hairline) * 2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--space-7);
+  padding: 0 var(--space-5);
+  font: var(--weight-medium) var(--text-md) / 1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-1);
+  transition:
+    background-color var(--dur-micro-2) var(--ease-standard),
+    color var(--dur-micro-2) var(--ease-standard),
+    border-color var(--dur-micro-2) var(--ease-standard);
+}
+
+.solid {
+  color: var(--ink-950);
+  background: var(--paper-100);
+}
+
+.solid:hover {
+  background: var(--button-hover-light);
+}
+
+.line {
+  color: var(--paper-100);
+  background: transparent;
+  border-color: var(--control-line-dark);
+}
+
+.line:hover {
+  border-color: var(--paper-100);
+}
+
+.solidInk {
+  color: var(--paper-50);
+  background: var(--ink-text);
+}
+
+.solidInk:hover {
+  background: var(--ink-text-3);
+}
+
+.lineInk {
+  color: var(--ink-text);
+  background: transparent;
+  border-color: var(--control-line-paper);
+}
+
+.lineInk:hover {
+  border-color: var(--ink-text);
+}
+
+/* ---------------------------------------------------------------------------
+   1. Hero. The portrait is full bleed on the right; three fades grade it into
+   obsidian: from the left (the copy column never reaches past the point
+   where it is --hero-fade-copy), from the bottom (the scrim strength, under
+   the name) and, a deviation from the reference, from the top under the
+   header's links. The copy column's width keeps it inside the side fade. */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  margin-block-start: calc(-1 * var(--header-height));
+  overflow: hidden;
+  color: var(--paper-100);
+  background: var(--ink-950);
+  --hero-scrim: var(--scrim-strong);
+}
+
+.hero[data-scrim='standard'] {
+  --hero-scrim: var(--scrim-standard);
+}
+
+.hero[data-scrim='soft'] {
+  --hero-scrim: var(--scrim-soft);
+}
+
+.photo {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--hero-photo);
+}
+
+.photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ink-950) calc(var(--hero-fade-top) * 100%), transparent), transparent var(--space-10)),
+    linear-gradient(
+      90deg,
+      var(--ink-950) 0%,
+      color-mix(in srgb, var(--ink-950) calc(var(--hero-fade-copy) * 100%), transparent) 14%,
+      color-mix(in srgb, var(--ink-950) 25%, transparent) 42%,
+      transparent 62%
+    ),
+    linear-gradient(0deg, var(--ink-950) 0%, color-mix(in srgb, var(--ink-950) calc(var(--hero-scrim) * 100%), transparent) 22%, transparent 48%);
+}
+
+.portrait {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--fx, 48%) var(--fy, 12%);
+  filter: var(--portrait-grade);
+}
+
+.heroInner {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-block-size: var(--hero-min);
+  padding-block: var(--hero-top) var(--hero-end);
+}
+
+/* At most 528 px (33rem in the reference), and never past the photo's 14% line. */
+.heroCopy {
+  max-inline-size: min(
+    var(--hero-copy),
+    calc(100cqw - 0.86 * var(--hero-photo) - max(0px, (100cqw - var(--studio-max)) / 2 - var(--studio-gutter)) - var(--studio-gutter))
+  );
+}
+
+.role {
+  margin: 0 0 var(--space-5);
+  color: var(--stone-400);
+  font-size: var(--text-md);
+}
+
+.role b {
+  color: var(--paper-100);
+  font-weight: var(--weight-medium);
+}
+
+.heroLede {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-hero-lede);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-hero-lede);
+  letter-spacing: var(--tracking-lede);
+}
+
+.name {
+  margin: 0;
+  color: var(--paper-100);
+  font-size: var(--text-hero-name);
+  font-weight: var(--weight-name);
+  line-height: var(--leading-name);
+  letter-spacing: var(--tracking-name);
+}
+
+.name span {
+  display: block;
+}
+
+.name span + span {
+  padding-inline-start: var(--hero-indent);
+}
+
+.portrait[data-fx='0'] {
+  --fx: 0%;
+}
+
+.portrait[data-fx='5'] {
+  --fx: 5%;
+}
+
+.portrait[data-fx='10'] {
+  --fx: 10%;
+}
+
+.portrait[data-fx='15'] {
+  --fx: 15%;
+}
+
+.portrait[data-fx='20'] {
+  --fx: 20%;
+}
+
+.portrait[data-fx='25'] {
+  --fx: 25%;
+}
+
+.portrait[data-fx='30'] {
+  --fx: 30%;
+}
+
+.portrait[data-fx='35'] {
+  --fx: 35%;
+}
+
+.portrait[data-fx='40'] {
+  --fx: 40%;
+}
+
+.portrait[data-fx='45'] {
+  --fx: 45%;
+}
+
+.portrait[data-fx='50'] {
+  --fx: 50%;
+}
+
+.portrait[data-fx='55'] {
+  --fx: 55%;
+}
+
+.portrait[data-fx='60'] {
+  --fx: 60%;
+}
+
+.portrait[data-fx='65'] {
+  --fx: 65%;
+}
+
+.portrait[data-fx='70'] {
+  --fx: 70%;
+}
+
+.portrait[data-fx='75'] {
+  --fx: 75%;
+}
+
+.portrait[data-fx='80'] {
+  --fx: 80%;
+}
+
+.portrait[data-fx='85'] {
+  --fx: 85%;
+}
+
+.portrait[data-fx='90'] {
+  --fx: 90%;
+}
+
+.portrait[data-fx='95'] {
+  --fx: 95%;
+}
+
+.portrait[data-fx='100'] {
+  --fx: 100%;
+}
+
+.portrait[data-fy='0'] {
+  --fy: 0%;
+}
+
+.portrait[data-fy='5'] {
+  --fy: 5%;
+}
+
+.portrait[data-fy='10'] {
+  --fy: 10%;
+}
+
+.portrait[data-fy='15'] {
+  --fy: 15%;
+}
+
+.portrait[data-fy='20'] {
+  --fy: 20%;
+}
+
+.portrait[data-fy='25'] {
+  --fy: 25%;
+}
+
+.portrait[data-fy='30'] {
+  --fy: 30%;
+}
+
+.portrait[data-fy='35'] {
+  --fy: 35%;
+}
+
+.portrait[data-fy='40'] {
+  --fy: 40%;
+}
+
+.portrait[data-fy='45'] {
+  --fy: 45%;
+}
+
+.portrait[data-fy='50'] {
+  --fy: 50%;
+}
+
+.portrait[data-fy='55'] {
+  --fy: 55%;
+}
+
+.portrait[data-fy='60'] {
+  --fy: 60%;
+}
+
+.portrait[data-fy='65'] {
+  --fy: 65%;
+}
+
+.portrait[data-fy='70'] {
+  --fy: 70%;
+}
+
+.portrait[data-fy='75'] {
+  --fy: 75%;
+}
+
+.portrait[data-fy='80'] {
+  --fy: 80%;
+}
+
+.portrait[data-fy='85'] {
+  --fy: 85%;
+}
+
+.portrait[data-fy='90'] {
+  --fy: 90%;
+}
+
+.portrait[data-fy='95'] {
+  --fy: 95%;
+}
+
+.portrait[data-fy='100'] {
+  --fy: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   2. On my desk now. */
+
+.now {
+  color: var(--paper-100);
+  background: var(--ink-950);
+  border-block-start: var(--hairline) solid var(--rule-dark);
+}
+
+.nowGrid {
+  display: grid;
+  grid-template-columns: var(--desk-label) repeat(3, 1fr);
+}
+
+.nowLabel {
+  /* The reference's label keeps a paragraph's margin above and below. */
+  margin: 0;
+  padding-block: calc(var(--space-5) + 1em);
+  color: var(--stone-400);
+  font-size: var(--text-label);
+  font-weight: var(--weight-regular);
+  letter-spacing: normal;
+}
+
+.nowItem {
+  display: block;
+  padding: var(--space-5) calc(var(--space-6) - var(--space-1)) calc(var(--space-6) - var(--space-1));
+  color: inherit;
+  text-decoration: none;
+  border-inline-start: var(--hairline) solid var(--rule-dark);
+}
+
+.nowItem h3 {
+  margin: 0;
+  font-size: var(--text-item);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-item);
+}
+
+.nowItem:hover h3 {
+  text-decoration: underline var(--hairline) var(--brass-400);
+  text-underline-offset: var(--space-1);
+}
+
+.nowItem p {
+  margin: var(--space-2) 0 0;
+  color: var(--stone-400);
+  font-size: var(--text-md);
+  line-height: var(--leading-note);
+}
+
+.state {
+  display: block;
+  margin-block-start: var(--space-3);
+  font-size: var(--text-label);
+}
+
+/* ---------------------------------------------------------------------------
+   3. AXIIS, in its own palette. */
+
+.axiis {
+  padding-block: var(--band-space);
+  color: var(--axiis-fg);
+  background: var(--axiis-bg);
+  --focus: var(--axiis-violet);
+}
+
+.axiis .kicker,
+.axiis .facts dt {
+  color: var(--axiis-quiet);
+}
+
+.axiis .lede {
+  margin-block-start: var(--space-6);
+  color: var(--axiis-text);
+}
+
+.axiis .textlink {
+  text-decoration-color: var(--axiis-violet);
+}
+
+.axiisGrid {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: var(--band-gap);
+  align-items: start;
+}
+
+.refusals {
+  margin-block-start: calc(var(--space-7) + var(--space-2));
+  padding-block-start: var(--space-5);
+  border-block-start: var(--hairline) solid var(--axiis-rule);
+}
+
+.refusals h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--axiis-amber);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  letter-spacing: normal;
+}
+
+.refusals ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.refusals li {
+  padding-block: var(--space-2);
+  color: var(--axiis-text);
+  font-size: var(--space-4);
+  border-block-end: var(--hairline) solid var(--axiis-rule-faint);
+}
+
+/* The figure keeps the reference's inset (its default figure margin). */
+.arch {
+  margin: var(--space-4) calc(var(--space-6) + var(--space-2));
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  background: linear-gradient(180deg, var(--axiis-wash), transparent 60%);
+  border: var(--hairline) solid var(--axiis-rule);
+}
+
+.archCap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block-end: var(--space-5);
+  color: var(--axiis-quiet);
+  font-size: var(--text-sm);
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: var(--layer-label) 1fr;
+  border-block-start: var(--hairline) solid var(--axiis-rule-mid);
+}
+
+.layer > b {
+  padding-block: var(--space-4);
+  color: var(--axiis-quiet);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+}
+
+.layer ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layer li {
+  padding: var(--space-4) 0 var(--space-4) var(--space-4);
+  color: var(--axiis-strong);
+  font-size: var(--text-md);
+  line-height: 1.35;
+  border-inline-start: var(--hairline) solid var(--axiis-rule-soft);
+}
+
+.layer small {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--axiis-quiet);
+  font-size: var(--text-sm);
+}
+
+.layer[data-tone='reasoning'] li {
+  color: var(--axiis-violet);
+}
+
+.layer[data-tone='control'] li {
+  color: var(--axiis-teal);
+}
+
+.gate {
+  display: grid;
+  grid-template-columns: var(--layer-label) 1fr;
+  margin-inline: calc(-1 * var(--space-6));
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-md);
+  background: var(--axiis-gate-bg);
+  border-block: var(--hairline) dashed var(--axiis-gate-line);
+}
+
+.gate b {
+  color: var(--axiis-amber);
+  font-weight: var(--weight-semibold);
+}
+
+.gate span {
+  color: var(--axiis-gate-text);
+}
+
+.archNote {
+  margin: calc(var(--space-4) + var(--space-1)) 0 0;
+  color: var(--axiis-quiet);
+  font-size: var(--text-sm);
+}
+
+/* ---------------------------------------------------------------------------
+   4. FXIL, in its own palette. */
+
+.fxil {
+  padding-block: var(--band-space);
+  color: var(--fxil-text);
+  background: var(--fxil-bg);
+  --focus: var(--fxil-brass);
+}
+
+.fxil .kicker,
+.fxil .facts dt {
+  color: var(--fxil-olive);
+}
+
+.fxil .textlink {
+  text-decoration-color: var(--fxil-brass);
+}
+
+.fxilTitle {
+  max-inline-size: 21ch;
+  color: var(--paper-100);
+  font-size: var(--text-band);
+}
+
+.fxilGrid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: var(--band-gap);
+  margin-block-start: var(--band-title-gap);
+}
+
+.fxilLede {
+  margin-block-start: calc(var(--space-6) + var(--space-2));
+}
+
+.stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stages li {
+  display: grid;
+  grid-template-columns: var(--stage-letter) 1fr auto;
+  gap: 0 var(--space-4);
+  align-items: baseline;
+  padding-block: var(--space-4);
+  border-block-start: var(--hairline) solid var(--fxil-rule);
+}
+
+.stages li:last-child {
+  border-block-end: var(--hairline) solid var(--fxil-rule);
+}
+
+.letter {
+  color: var(--fxil-olive);
+  font-size: var(--text-stage);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.stageName {
+  font-size: var(--text-item);
+}
+
+.stageName small {
+  display: block;
+  margin-block-start: calc(var(--hairline) * 2);
+  color: var(--fxil-olive);
+  font-size: var(--text-label);
+}
+
+.stageStatus {
+  color: var(--fxil-olive);
+  font-size: var(--text-label);
+  text-align: end;
+}
+
+.stages li[data-tone='on'] .letter,
+.stages li[data-tone='on'] .stageStatus {
+  color: var(--fxil-brass);
+}
+
+.stages li[data-tone='gate'] .stageStatus {
+  color: var(--fxil-text);
+}
+
+.rule {
+  margin: var(--space-7) 0 0;
+  padding: var(--space-5) 0 0 var(--space-5);
+  font-family: var(--font-serif);
+  font-size: var(--text-rule);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-rule);
+  border-inline-start: calc(var(--hairline) * 2) solid var(--fxil-brass);
+}
+
+/* ---------------------------------------------------------------------------
+   5. Also on the bench, on paper. */
+
+.bench {
+  padding-block: var(--band-space) var(--band-space-end);
+  color: var(--ink-text);
+  background: var(--paper-50);
+}
+
+.bench .kicker,
+.method .kicker,
+.contact .kicker {
+  color: var(--stone-600);
+}
+
+.benchHead {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: var(--space-7);
+  align-items: end;
+  margin-block-end: calc(var(--space-7) + var(--space-2));
+}
+
+.benchHead .lede {
+  color: var(--ink-text-3);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4fr 6fr 3fr;
+  gap: var(--space-6);
+  padding-block: var(--space-6);
+  border-block-start: var(--hairline) solid var(--paper-400);
+}
+
+.row:last-child {
+  border-block-end: var(--hairline) solid var(--paper-400);
+}
+
+.row h3 {
+  margin: 0;
+  font-size: var(--text-row);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.row h3 small {
+  display: block;
+  margin-block-start: var(--space-2);
+  color: var(--stone-600);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  letter-spacing: normal;
+}
+
+.rowBody p {
+  max-inline-size: 36em;
+  margin: 0;
+  color: var(--ink-text-2);
+  font-family: var(--font-serif);
+  font-size: var(--text-reading);
+  line-height: var(--leading-note);
+}
+
+.meta {
+  color: var(--ink-text-3);
+  font-size: var(--text-md);
+}
+
+.meta span,
+.meta a {
+  display: block;
+}
+
+.meta a {
+  inline-size: fit-content;
+  margin-block-start: var(--space-2);
+  color: var(--ink-text);
+  font-weight: var(--weight-medium);
+  text-decoration: underline var(--hairline) var(--brass-700);
+  text-underline-offset: var(--space-1);
+}
+
+/* ---------------------------------------------------------------------------
+   6. How I work, on linen. */
+
+.method {
+  padding-block: var(--method-space);
+  color: var(--ink-text);
+  background: var(--paper-200);
+}
+
+.method .kicker {
+  color: var(--stone-650);
+}
+
+.methodTitle {
+  max-inline-size: 15ch;
+}
+
+.methodLede {
+  max-inline-size: var(--method-measure);
+  margin-block-start: var(--space-5);
+  color: var(--ink-text-2);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: calc(var(--hairline) * 2) solid var(--ink-text);
+}
+
+.steps li {
+  position: relative;
+  padding: var(--space-5) var(--space-5) 0 0;
+}
+
+.steps li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(-1 * (var(--dot) / 2 + var(--hairline)));
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: var(--dot);
+  block-size: var(--dot);
+  background: var(--paper-200);
+  border: calc(var(--hairline) * 2) solid var(--ink-text);
+  border-radius: 50%;
+}
+
+.steps li:last-child::before {
+  background: var(--brass-700);
+}
+
+.steps b {
+  display: block;
+  font-size: var(--text-item);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-item);
+}
+
+.steps span {
+  display: block;
+  margin-block-start: var(--space-2);
+  color: var(--ink-text-3);
+  font-size: var(--text-md);
+  line-height: var(--leading-note);
+}
+
+.method .textlink {
+  text-decoration-color: var(--brass-700);
+}
+
+/* ---------------------------------------------------------------------------
+   7. Record, on dark: three ruled columns. */
+
+.record {
+  padding-block: var(--band-space);
+  color: var(--paper-100);
+  background: var(--ink-925);
+}
+
+.recordCols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-block-start: calc(var(--space-7) + var(--space-2));
+  border-block-start: var(--hairline) solid var(--rule-dark);
+}
+
+.recordCol {
+  padding: var(--space-5) var(--space-6) 0 0;
+}
+
+.recordCol + .recordCol {
+  padding-inline-start: var(--space-6);
+  border-inline-start: var(--hairline) solid var(--rule-dark);
+}
+
+.recordCol h3 {
+  margin: 0 0 var(--space-4);
+  color: var(--stone-400);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  letter-spacing: normal;
+}
+
+.entry {
+  margin-block-end: var(--space-4);
+  padding-block-end: var(--space-4);
+  border-block-end: var(--hairline) solid var(--rule-dark);
+}
+
+.entry:last-child {
+  margin-block-end: 0;
+  border-block-end: 0;
+}
+
+.entry b {
+  display: block;
+  font-size: var(--text-item);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-item);
+  letter-spacing: var(--tracking-item);
+}
+
+.entry span {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--stone-400);
+  font-size: var(--text-md);
+  line-height: var(--leading-lede);
+}
+
+.entry a {
+  color: var(--paper-100);
+  text-decoration-color: var(--brass-400);
+}
+
+.recordNote {
+  max-inline-size: var(--note-measure);
+  margin: var(--space-5) 0 0;
+  color: var(--stone-400);
+  font-size: var(--text-label);
+}
+
+/* ---------------------------------------------------------------------------
+   8. Contact, on paper. */
+
+.contact {
+  padding-block: var(--contact-space) var(--contact-space-end);
+  color: var(--ink-text);
+  background: var(--paper-50);
+}
+
+.contactTitle {
+  max-inline-size: 12ch;
+  font-size: var(--text-statement);
+}
+
+.contactActions {
+  margin-block-start: calc(var(--space-7) - var(--space-1));
+}
+
+.action,
+.action form {
+  display: contents;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) calc(var(--space-6) - var(--space-1));
+  margin-block-start: calc(var(--space-8) + var(--space-2));
+  padding-block-start: var(--space-5);
+  color: var(--ink-text-3);
+  font-size: var(--text-md);
+  border-block-start: var(--hairline) solid var(--paper-400);
+}
+
+.socials a {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+   Below 1080 px: one column wherever the reference has two or more. */
+
+@media (width <= 67.5rem) {
+  .nowGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nowLabel {
+    padding-block-end: var(--space-2);
+  }
+
+  .nowItem {
+    padding: calc(var(--space-4) + var(--space-1)) 0 calc(var(--space-5) - var(--hairline) * 2);
+    border-inline-start: 0;
+    border-block-start: var(--hairline) solid var(--rule-dark);
+  }
+
+  .axiisGrid,
+  .fxilGrid,
+  .benchHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline-start: calc(var(--dot) / 2);
+    border-block-start: 0;
+    border-inline-start: calc(var(--hairline) * 2) solid var(--ink-text);
+  }
+
+  .steps li {
+    padding: 0 0 var(--space-5) var(--space-5);
+  }
+
+  .steps li::before {
+    inset-block-start: var(--space-1);
+    inset-inline-start: calc(-1 * (var(--dot) / 2 + var(--hairline)));
+  }
+
+  .recordCols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recordCol + .recordCol {
+    margin-block-start: var(--space-5);
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-block-start: var(--hairline) solid var(--rule-dark);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Below 720 px: the portrait first, the name over its lower edge, then the
+   copy (reference-390.png). */
+
+@media (width <= 45rem) {
+  .hero {
+    min-block-size: auto;
+  }
+
+  .photo {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--hero-photo-narrow);
+    min-block-size: var(--hero-photo-floor);
+  }
+
+  .photo::after {
+    background:
+      linear-gradient(0deg, var(--ink-950) 0%, color-mix(in srgb, var(--ink-950) 70%, transparent) 24%, transparent 55%),
+      linear-gradient(180deg, color-mix(in srgb, var(--ink-950) calc(var(--hero-fade-top) * 100%), transparent), transparent 22%);
+  }
+
+  .portrait {
+    object-position: var(--fx, 50%) var(--fy, 14%);
+  }
+
+  .heroInner {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-6);
+    min-block-size: auto;
+    margin-block-start: var(--hero-overlap);
+    padding-block-start: 0;
+  }
+
+  .heroCopy {
+    max-inline-size: none;
+  }
+
+  .name {
+    font-size: var(--text-hero-name-narrow);
+    line-height: var(--leading-name-narrow);
+  }
+
+  .name span + span {
+    padding-inline-start: 0;
+  }
+
+  .layer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layer > b {
+    padding: var(--space-3) 0 0;
+  }
+
+  .layer ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .layer li {
+    padding: var(--space-2) 0 var(--space-3) var(--space-3);
+  }
+
+  .gate {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    margin-inline: calc(-1 * (var(--space-4) + var(--space-1)));
+    padding: var(--space-3) calc(var(--space-4) + var(--space-1));
+  }
+
+  .arch {
+    padding: calc(var(--space-5) - var(--hairline) * 2) calc(var(--space-4) + var(--space-1)) calc(var(--space-4) + var(--space-1));
+  }
+
+  .stages li {
+    grid-template-columns: var(--stage-letter-narrow) 1fr;
+  }
+
+  .stageStatus {
+    grid-column: 2;
+    margin-block-start: var(--space-1);
+    text-align: start;
+  }
+}
+
+/* Below 420 px the reference's default figure margins (40 px each side)
+   leave the diagram too narrow for two columns of names: the reference has
+   no render that small. The diagram takes the column's full width instead. */
+@media (width < 26.25rem) {
+  .arch {
+    margin-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

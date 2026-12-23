@@ -1,190 +1,101 @@
 import { Fragment, type ReactNode } from 'react'
 
-import {
-  ArrowLink,
-  CapabilityMap,
-  ContactBlock,
-  FeatureEntry,
-  FocusStrip,
-  Hero,
-  type PreviewRow,
-  RecordPreview,
-  Section,
-  SectionHead,
-  Showcase,
-  VisuallyHidden,
-} from '@/components/studio'
-import { type HomeSection, identityOf, showcaseExhibit } from '@/content/home'
-import { CREDENTIAL_KINDS, labelFor } from '@/content/options'
+import { AxiisBand, Bench, ContactBand, Desk, FxilBand, HomeHero, Method, RecordBand } from '@/components/home'
+import { VisuallyHidden } from '@/components/studio'
+import { bandProject, type HomeSection } from '@/content/home'
+import { programmesByCompletion } from '@/content/record'
 import { channelAvailability } from '@/server/correspondence/channels'
 import {
   getContactPublic,
   getHome,
   getProfile,
+  getProfiles,
   getSiteSettings,
-  getWings,
-  listCapabilities,
   listCredentialsGrouped,
   listEducation,
   listExperience,
-  listShowcaseProjects,
+  listHomeProjects,
+  type PublicAction,
+  type PublicHomeProject,
 } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME, Frame } from './_components/frame'
-import styles from './page.module.css'
 
 // Static generation, regenerated on demand by the publish hooks and otherwise
 // after 60 seconds. `expireTime` (next.config.ts) is the 300-second hard
 // ceiling for withdrawals (ADR-0008 R3, ADR-0010 D2).
 export const revalidate = 60
 
-/** At most this many showcases, record rows and credentials: a preview, not a list. */
-const SHOWCASE_LIMIT = 4
-const PREVIEW_LIMIT = 4
+/** "On my desk now" shows three projects. */
+const DESK_LIMIT = 3
+
+/** The featured projects in the owner's order, or the flagship tier when there are none. */
+function deskProjects(projects: PublicHomeProject[], featured: readonly string[]): PublicHomeProject[] {
+  const bySlug = new Map(projects.map((project) => [project.slug, project]))
+  const chosen = featured.length > 0 ? featured.flatMap((slug) => bySlug.get(slug) ?? []) : projects.filter((project) => project.tier === 'flagship')
+  return chosen.slice(0, DESK_LIMIT)
+}
 
 /**
- * The homepage (S1 section 7): the sections the owner made visible, in the
- * owner's order (the `home` global). Every section reads published, public
- * records only, and a section with nothing to show is left out.
+ * The homepage (S2, docs/design/reference/home.html): the sections the
+ * owner made visible, in the owner's order (the `home` global). Every
+ * section reads published, public records only, and a section with nothing
+ * to show is left out.
  */
 export default async function HomePage() {
   const home = await getHome()
   const shows = (section: HomeSection) => home.sections.includes(section)
-  const [profile, settings, wings, contact, channels, projects, capabilities, experience, education, credentials] =
-    await Promise.all([
-      getProfile(),
-      getSiteSettings(),
-      getWings(),
-      getContactPublic(),
-      shows('contact') ? channelAvailability() : Promise.resolve({ email: false, whatsapp: false }),
-      shows('flagships') || shows('feature')
-        ? listShowcaseProjects(home.featuredProjects.map((project) => project.slug))
-        : Promise.resolve([]),
-      shows('capabilities') ? listCapabilities() : Promise.resolve([]),
-      shows('record') ? listExperience() : Promise.resolve([]),
-      shows('record') ? listEducation() : Promise.resolve([]),
-      shows('credentials') ? listCredentialsGrouped() : Promise.resolve({ programs: [], standalone: [] }),
-    ])
+  const needsProjects = shows('desk') || shows('axiis') || shows('fxil') || shows('bench')
+  const [profile, settings, contact, channels, profiles, projects, experience, education, credentials] = await Promise.all([
+    getProfile(),
+    getSiteSettings(),
+    getContactPublic(),
+    shows('contact') ? channelAvailability() : Promise.resolve({ email: false, whatsapp: false }),
+    shows('contact') ? getProfiles() : Promise.resolve([]),
+    needsProjects ? listHomeProjects() : Promise.resolve([]),
+    shows('record') ? listExperience() : Promise.resolve([]),
+    shows('record') ? listEducation() : Promise.resolve([]),
+    shows('record') ? listCredentialsGrouped() : Promise.resolve({ programs: [], standalone: [] }),
+  ])
 
   const name = profile?.name ?? settings?.ownerName ?? FALLBACK_SITE_NAME
-
-  // Each project takes the identity of the exhibit it shows. The first
-  // PrinceHQ project is the featured entry; the others are showcases.
-  const placed = projects.map((project) => {
-    const exhibitKey = showcaseExhibit(project.exhibits)
-    return { project, exhibitKey, identity: identityOf(exhibitKey) }
-  })
-  const feature = placed.find((entry) => entry.identity === 'princehq') ?? null
-  const flagships = placed.filter((entry) => entry !== feature).slice(0, SHOWCASE_LIMIT)
-
-  const recordRows: PreviewRow[] = [
-    ...experience.slice(0, PREVIEW_LIMIT).map((entry) => ({
-      id: `experience-${entry.slug ?? entry.role}`,
-      label: 'Experience',
-      title: entry.role,
-      detail: entry.organization?.name ?? null,
-      href: entry.slug ? `/record/${entry.slug}` : null,
-    })),
-    ...education.slice(0, PREVIEW_LIMIT).map((entry) => ({
-      id: `education-${entry.slug ?? entry.title}`,
-      label: 'Education',
-      title: entry.title,
-      detail: entry.institution?.name ?? entry.programme,
-      href: entry.slug ? `/record/${entry.slug}` : null,
-    })),
-  ]
-
-  const credentialRows: PreviewRow[] = credentials.programs.slice(0, PREVIEW_LIMIT).map((program) => ({
-    id: `credential-${program.id}`,
-    label: labelFor(CREDENTIAL_KINDS, program.kind) || 'Credential',
-    title: program.title,
-    detail: program.issuer?.name ?? null,
-    href: program.exhibit && program.slug ? `/archive/${program.slug}` : null,
-    verifyUrl: program.verificationUrl,
-  }))
+  const actions = [home.primaryAction, home.secondaryAction].filter((action): action is PublicAction => action !== null)
+  const desk = deskProjects(
+    projects,
+    home.featuredProjects.map((project) => project.slug),
+  )
+  const axiis = bandProject(projects, 'axiis')
+  const fxil = bandProject(projects, 'fxil')
+  const princehq = bandProject(projects, 'princehq')
+  const bench = projects.filter((project) => project.gallery === 'collection' || project === princehq)
+  const record = { education, experience, programmes: programmesByCompletion(credentials.programs) }
+  const hasRecord = record.education.length + record.experience.length + record.programmes.length > 0
 
   const render: Record<HomeSection, () => ReactNode> = {
     hero: () => (
-      <Hero
+      <HomeHero
         name={name}
-        positioning={home.positioning ?? profile?.positioningLine ?? null}
-        description={home.description}
-        primaryAction={home.primaryAction}
-        secondaryAction={home.secondaryAction}
+        title={profile?.title ?? null}
+        location={profile?.location ?? null}
+        lede={home.heroLede ?? home.positioning ?? profile?.positioningLine ?? null}
+        actions={actions}
         portrait={home.portrait}
       />
     ),
-    focus: () => <FocusStrip items={home.focusItems} />,
-    flagships: () =>
-      flagships.length > 0 ? (
-        <Section labelledBy="flagships-title" reveal={false}>
-          <SectionHead id="flagships-title" eyebrow="Selected work" title="Flagships" lede={wings.work.intro} />
-          <div className={styles.showcases}>
-            {flagships.map((entry, index) => (
-              <Showcase
-                key={entry.project.slug}
-                project={entry.project}
-                identity={entry.identity}
-                index={index + 1}
-                mirrored={index % 2 === 1}
-              />
-            ))}
-          </div>
-          <p className={styles.more}>
-            <ArrowLink href="/work">All flagships</ArrowLink>
-          </p>
-        </Section>
-      ) : null,
-    feature: () =>
-      feature ? (
-        <Section surface="paper" labelledBy="feature-title" reveal={false}>
-          <FeatureEntry project={feature.project} identity={feature.identity} titleId="feature-title" />
-        </Section>
-      ) : null,
-    capabilities: () =>
-      capabilities.length > 0 ? (
-        <Section surface="paper" labelledBy="capabilities-title" ruled>
-          <SectionHead
-            id="capabilities-title"
-            eyebrow="Disciplines"
-            title="Capabilities"
-            lede="Each discipline links to the published projects and credentials that support it."
-          />
-          <CapabilityMap capabilities={capabilities} />
-        </Section>
-      ) : null,
-    record: () =>
-      recordRows.length > 0 ? (
-        <Section labelledBy="record-title">
-          <SectionHead id="record-title" eyebrow="Experience and education" title="Record" lede={wings.record.intro} />
-          <RecordPreview rows={recordRows} />
-          <p className={styles.more}>
-            <ArrowLink href="/record">Read the full record</ArrowLink>
-          </p>
-        </Section>
-      ) : null,
-    credentials: () =>
-      credentialRows.length > 0 ? (
-        <Section labelledBy="credentials-title" ruled>
-          <SectionHead id="credentials-title" eyebrow="Programmes" title="Credentials" lede={wings.archive.intro} />
-          <RecordPreview rows={credentialRows} />
-          <p className={styles.more}>
-            <ArrowLink href="/archive">All credentials</ArrowLink>
-          </p>
-        </Section>
-      ) : null,
+    desk: () => (desk.length > 0 ? <Desk projects={desk} /> : null),
+    axiis: () => (axiis ? <AxiisBand project={axiis} /> : null),
+    fxil: () => (fxil ? <FxilBand project={fxil} /> : null),
+    bench: () => (bench.length > 0 ? <Bench bench={home.bench} projects={bench} /> : null),
+    method: () => (home.method ? <Method method={home.method} /> : null),
+    record: () => (hasRecord ? <RecordBand {...record} note={home.recordNote} /> : null),
     contact: () => (
-      <Section surface="paper" labelledBy="contact-title">
-        <ContactBlock
-          titleId="contact-title"
-          intro={wings.correspondence.intro}
-          openTo={contact.openTo}
-          channels={channels}
-          bookingUrl={contact.bookingUrl}
-          bookingLabel={contact.bookingLabel}
-          timezoneLabel={contact.timezoneLabel}
-        />
-      </Section>
+      <ContactBand
+        heading={home.contactHeading}
+        channels={channels}
+        bookingUrl={contact.bookingUrl}
+        bookingLabel={contact.bookingLabel}
+        profiles={profiles.filter((link) => link.placements.includes('contact'))}
+      />
     ),
   }
 

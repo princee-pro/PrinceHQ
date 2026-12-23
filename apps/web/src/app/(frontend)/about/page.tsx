@@ -12,7 +12,7 @@ import styles from './page.module.css'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'The Maker' }
+export const metadata: Metadata = { title: 'About' }
 
 export default async function AboutPage() {
   const [wings, about, profile, settings, skills] = await Promise.all([

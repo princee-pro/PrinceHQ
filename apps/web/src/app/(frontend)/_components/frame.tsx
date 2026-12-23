@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { type CurrentPlace, SiteHeader } from '@/components/studio'
 import type { NavSection } from '@/content/navigation'
-import { getProfiles, getSiteSettings } from '@/server/public-data'
+import { getProfiles } from '@/server/public-data'
 
 import styles from '../layout.module.css'
 
@@ -29,12 +29,11 @@ export async function Frame({
   bleed?: boolean
   children: ReactNode
 }) {
-  const [settings, profiles] = await Promise.all([getSiteSettings(), getProfiles()])
+  const profiles = await getProfiles()
   const place: CurrentPlace = { section, path }
   return (
     <>
       <SiteHeader
-        siteName={settings?.siteName ?? FALLBACK_SITE_NAME}
         place={place}
         profiles={profiles.filter((profile) => profile.placements.includes('header'))}
       />

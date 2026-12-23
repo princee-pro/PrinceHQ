@@ -72,7 +72,7 @@ export default async function CvPage() {
   return (
     <>
       <div className={styles.screenOnly}>
-        <DepthRuler trail={[{ label: 'The Record', href: '/record' }, { label: 'Curriculum vitae' }]} />
+        <DepthRuler trail={[{ label: 'Record', href: '/record' }, { label: 'Curriculum vitae' }]} />
         <p className={styles.printNote}>
           Print or save as PDF: use your browser&apos;s Print command (Ctrl+P, or ⌘P on a Mac) and choose “Save as PDF”
           as the printer. The page is laid out for A4.

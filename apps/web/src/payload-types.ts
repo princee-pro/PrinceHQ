@@ -193,6 +193,18 @@ export interface Project {
   endDate?: string | null;
   periodPrecision?: ('month' | 'year') | null;
   summary?: string | null;
+  /**
+   * One line for "On my desk now" on the homepage, at most 90 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Where the project stands, in plain words: for example "Paused for a hardware upgrade".
+   */
+  stateNote?: string | null;
+  /**
+   * The headline of its band on the homepage (AXIIS and FXIL): for example "AXIIS asks before it acts."
+   */
+  headline?: string | null;
   body?: {
     root: {
       type: string;
@@ -1189,6 +1201,10 @@ export interface Credential {
    */
   verificationUrl?: string | null;
   /**
+   * The certificate itself. Shown on this credential's page, and as a thumbnail on its programme's page, only while this credential is published and public, and only if the image is public.
+   */
+  certificateImage?: (number | null) | Media;
+  /**
    * Give this credential its own exhibit page in the archive (needs a slug).
    */
   exhibit?: boolean | null;
@@ -1435,6 +1451,9 @@ export interface ProjectsSelect<T extends boolean = true> {
   endDate?: T;
   periodPrecision?: T;
   summary?: T;
+  tagline?: T;
+  stateNote?: T;
+  headline?: T;
   body?: T;
   cover?: T;
   skills?: T;
@@ -1974,6 +1993,7 @@ export interface CredentialsSelect<T extends boolean = true> {
   credentialId?: T;
   publishCredentialId?: T;
   verificationUrl?: T;
+  certificateImage?: T;
   exhibit?: T;
   syllabus?:
     | T
@@ -2206,7 +2226,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * The homepage: hero text and actions, the portrait, the focus strip, the flagships, the order of the sections and the motion. Feeds / and the motion of every page.
+ * The homepage: the hero, the portrait, the featured projects, the copy of each band, the order of the sections and the motion. Feeds / and the motion of every page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
@@ -2214,11 +2234,15 @@ export interface SiteSetting {
 export interface Home {
   id: number;
   /**
-   * The line under the name. When empty, the Profile's positioning line is used.
+   * The paragraph beside the portrait, set in Newsreader. Your role line above it comes from the Profile (title and location).
+   */
+  heroLede?: string | null;
+  /**
+   * Used as the hero's paragraph only while the field above is empty. When both are empty, the Profile's positioning line is used.
    */
   positioning?: string | null;
   /**
-   * One or two short, direct sentences.
+   * Not shown since Studio II (S2): the new hero has no place for it. Kept so nothing you wrote is lost.
    */
   description?: string | null;
   primaryAction?: {
@@ -2262,7 +2286,7 @@ export interface Home {
       | null;
   };
   /**
-   * The full-bleed background of the hero. Shown only when "Show the portrait" is on and the image is public.
+   * The portrait on the right of the hero. Shown only when "Show the portrait" is on and the image is public.
    */
   portrait?: (number | null) | Media;
   /**
@@ -2275,11 +2299,38 @@ export interface Home {
   portraitFocusY?: number | null;
   showPortrait?: boolean | null;
   /**
-   * How strongly the portrait is darkened behind the text. Every option keeps the text readable.
+   * How far the dark fade under your name reaches into the portrait. Strong is the reference design; soft and standard show more of the photograph.
    */
   scrim?: ('soft' | 'standard' | 'strong') | null;
   /**
-   * The strip under the hero. When empty, it is hidden.
+   * In this order. The first three are "On my desk now", each with its tagline and state note. When empty, the flagship-tier projects are used.
+   */
+  featuredProjects?: (number | Project)[] | null;
+  /**
+   * The page's order. A section that is not listed, or not visible, is not shown. When empty, every section is shown in the default order.
+   */
+  sections?:
+    | {
+        section:
+          | 'hero'
+          | 'focus'
+          | 'flagships'
+          | 'feature'
+          | 'capabilities'
+          | 'record'
+          | 'credentials'
+          | 'contact'
+          | 'desk'
+          | 'axiis'
+          | 'fxil'
+          | 'bench'
+          | 'method';
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Not shown since Studio II (S2): "On my desk now" lists the first three featured projects instead. Kept so nothing you wrote is lost.
    */
   focusItems?:
     | {
@@ -2309,19 +2360,34 @@ export interface Home {
       }[]
     | null;
   /**
-   * In this order. A project showing a PrinceHQ exhibit becomes the featured entry; the others become showcases. When empty, the flagship-tier projects are used.
+   * The heading and paragraph above the list of other projects. The rows come from the projects themselves.
    */
-  featuredProjects?: (number | Project)[] | null;
+  bench?: {
+    heading?: string | null;
+    lede?: string | null;
+  };
   /**
-   * The page's order. A section that is not listed, or not visible, is not shown. When empty, every section is shown in the default order.
+   * The working method, on linen. Starts with the reference copy; the section is hidden while it has no heading.
    */
-  sections?:
-    | {
-        section: 'hero' | 'focus' | 'flagships' | 'feature' | 'capabilities' | 'record' | 'credentials' | 'contact';
-        visible?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
+  method?: {
+    heading?: string | null;
+    lede?: string | null;
+    steps?:
+      | {
+          title: string;
+          detail?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Under the three columns of the record: for example, how your roles stay confidential.
+   */
+  recordNote?: string | null;
+  /**
+   * The large statement of the contact band. When empty, the band is headed "Contact".
+   */
+  contactHeading?: string | null;
   /**
    * For every page. A visitor who asks their system for reduced motion always gets none.
    */
@@ -2350,6 +2416,10 @@ export interface Home {
 export interface Profile {
   id: number;
   name: string;
+  /**
+   * Your professional title, for the role line of the homepage hero: for example "AI systems and software engineer".
+   */
+  title?: string | null;
   positioningLine?: string | null;
   /**
    * The "Now" line on the home page.
@@ -2825,6 +2895,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
+  heroLede?: T;
   positioning?: T;
   description?: T;
   primaryAction?:
@@ -2844,14 +2915,6 @@ export interface HomeSelect<T extends boolean = true> {
   portraitFocusY?: T;
   showPortrait?: T;
   scrim?: T;
-  focusItems?:
-    | T
-    | {
-        label?: T;
-        line?: T;
-        target?: T;
-        id?: T;
-      };
   featuredProjects?: T;
   sections?:
     | T
@@ -2860,6 +2923,35 @@ export interface HomeSelect<T extends boolean = true> {
         visible?: T;
         id?: T;
       };
+  focusItems?:
+    | T
+    | {
+        label?: T;
+        line?: T;
+        target?: T;
+        id?: T;
+      };
+  bench?:
+    | T
+    | {
+        heading?: T;
+        lede?: T;
+      };
+  method?:
+    | T
+    | {
+        heading?: T;
+        lede?: T;
+        steps?:
+          | T
+          | {
+              title?: T;
+              detail?: T;
+              id?: T;
+            };
+      };
+  recordNote?: T;
+  contactHeading?: T;
   motionLevel?: T;
   effects?:
     | T
@@ -2882,6 +2974,7 @@ export interface HomeSelect<T extends boolean = true> {
  */
 export interface ProfileSelect<T extends boolean = true> {
   name?: T;
+  title?: T;
   positioningLine?: T;
   nowLine?: T;
   location?: T;

@@ -31,7 +31,7 @@
   inset-block-start: 0;
   z-index: var(--z-header);
   block-size: var(--header-height);
-  border-block-end: var(--hairline) solid var(--line);
+  border-block-end: var(--hairline) solid var(--rule-dark);
   transition: border-color var(--dur-micro-3) var(--ease-standard);
 }
 
@@ -66,178 +66,99 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-2);
   block-size: 100%;
   inline-size: 100%;
-  max-inline-size: calc(var(--container) + 2 * var(--gutter));
+  max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: var(--studio-gutter);
   view-transition-name: site-header;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
   min-inline-size: 0;
   min-block-size: var(--control-min);
   margin-inline-end: auto;
-  color: var(--fg);
+  color: var(--paper-100);
+  font-size: var(--space-4);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: var(--tracking-item);
   text-decoration: none;
-}
-
-.mark {
-  flex: none;
-  inline-size: var(--space-5);
-  block-size: var(--space-5);
 }
 
 /* DESIGN.md §3.3: the name never wraps. Below 420 px only the short name
    shows; the full name stays in the document title and the footer. */
-.brandName,
-.brandShort {
+.brandName {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.brandName {
-  display: none;
-}
-
-@media (width >= 26.25rem) {
-  .brandName {
-    display: inline;
-  }
-
-  .brandShort {
-    display: none;
-  }
-}
-
-/* Desktop navigation: from 960 px. */
+/* The five links: from 1080 px, as the reference. */
 .nav {
   display: none;
 }
 
-@media (width >= 60rem) {
+@media (width > 67.5rem) {
   .nav {
     display: block;
+    margin-inline-end: var(--space-3);
+  }
+
+  .bar {
+    gap: var(--space-5);
   }
 }
 
 .navList {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-5);
 }
 
-.navLink,
-.summary {
-  position: relative;
+.navLink {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
   min-block-size: var(--control-min);
-  padding-inline: var(--space-3);
-  color: var(--fg-muted);
+  /* At least 44 × 44 to point at (DESIGN.md §8), with the text where the
+     reference puts it: the extra width is padding, taken back by the margin. */
+  min-inline-size: var(--control-min);
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+  color: var(--bone-dim);
   font-size: var(--text-md);
-  font-weight: var(--weight-medium);
+  white-space: nowrap;
   text-decoration: none;
-  cursor: pointer;
-  border-radius: var(--radius-1);
   transition: color var(--dur-micro-1) var(--ease-standard);
 }
 
 .navLink:hover,
-.summary:hover,
-.drop[open] > .summary {
-  color: var(--fg);
+.navLink[aria-current] {
+  color: var(--paper-100);
 }
 
-/* The current section: full colour and a brass hairline beneath. */
-.navLink[aria-current],
-.summary[data-current] {
-  color: var(--fg);
+.navLink[aria-current] {
+  text-decoration: underline var(--hairline) var(--brass-400);
+  text-underline-offset: var(--space-2);
 }
 
-.navLink[aria-current]::after,
-.summary[data-current]::after {
-  content: '';
-  position: absolute;
-  inset-inline: var(--space-3);
-  inset-block-end: var(--space-1);
-  block-size: var(--hairline);
-  background: var(--accent);
-}
-
-.summary {
-  list-style: none;
-}
-
-.summary::-webkit-details-marker {
-  display: none;
-}
-
-.chevron {
-  inline-size: var(--space-3);
-  block-size: var(--space-3);
-  transition: transform var(--dur-micro-2) var(--ease-standard);
-}
-
-.drop[open] .chevron {
-  transform: rotate(180deg);
-}
-
-.drop {
-  position: relative;
-}
-
-.dropdown {
-  position: absolute;
-  inset-block-start: calc(100% + var(--space-2));
-  inset-inline-start: 0;
-  z-index: var(--z-overlay);
-  display: grid;
-  min-inline-size: 15rem;
-  padding: var(--space-2);
-  background: var(--bg-overlay);
-  border: var(--hairline) solid var(--line);
-  border-radius: var(--radius-2);
-  box-shadow: var(--shadow-overlay);
-}
-
-.dropLink {
-  display: flex;
-  align-items: center;
-  min-block-size: var(--control-min);
-  padding-inline: var(--space-3);
-  color: var(--fg);
-  font-size: var(--text-md);
-  text-decoration: none;
-  border-radius: var(--radius-1);
-  transition: background-color var(--dur-micro-1) var(--ease-standard);
-}
-
-.dropLink:hover {
-  background: var(--bg-raised);
-}
-
-.dropLink[aria-current] {
-  color: var(--accent);
-}
-
-/* Search and Contact, on the right. */
+/* Search and Contact, on the right; below 1080 px the menu joins them. */
 .tools {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.search,
-.contact {
+@media (width > 45rem) {
+  .tools {
+    gap: var(--space-5);
+  }
+}
+
+.search {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -245,24 +166,21 @@
   gap: var(--space-2);
   min-inline-size: var(--control-min);
   min-block-size: var(--control-min);
-  padding-inline: var(--space-3);
-  color: var(--fg);
+  color: var(--bone-dim);
   font-size: var(--text-md);
-  font-weight: var(--weight-medium);
   text-decoration: none;
-  border: var(--hairline) solid var(--line);
+  background: var(--search-bg);
+  border: var(--hairline) solid var(--control-line-dark);
   border-radius: var(--radius-1);
-  transition: border-color var(--dur-micro-1) var(--ease-standard);
+  transition:
+    color var(--dur-micro-1) var(--ease-standard),
+    border-color var(--dur-micro-1) var(--ease-standard);
 }
 
 .search:hover,
-.contact:hover {
-  border-color: var(--accent);
-}
-
-.search[aria-current],
-.contact[aria-current] {
-  border-color: var(--accent);
+.search[aria-current] {
+  color: var(--paper-100);
+  border-color: var(--stone-400);
 }
 
 .icon {
@@ -271,8 +189,8 @@
   flex: none;
 }
 
-/* Below 960 px the label is for assistive technology only (the same rules
-   as VisuallyHidden); the icon shows. */
+/* Below 720 px the label is for assistive technology only (the same rules
+   as VisuallyHidden); the glyph shows. */
 .searchLabel {
   position: absolute;
   inline-size: 1px;
@@ -285,15 +203,22 @@
 
 .kbd {
   display: none;
-  padding: 0 var(--space-1);
-  color: var(--fg-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  border: var(--hairline) solid var(--line);
+  padding: var(--space-1) var(--space-2);
+  color: var(--stone-400);
+  font: var(--weight-medium) var(--text-xs) / 1 var(--font-sans);
+  border: var(--hairline) solid var(--rule-dark);
   border-radius: var(--radius-1);
 }
 
-@media (width >= 60rem) {
+@media (width > 45rem) {
+  .search {
+    padding-inline: var(--space-3);
+  }
+
+  .search .icon {
+    display: none;
+  }
+
   .searchLabel {
     position: static;
     inline-size: auto;
@@ -310,22 +235,28 @@
 }
 
 .contact {
-  display: none;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--paper-100);
+  font-size: var(--text-md);
+  text-decoration: underline var(--hairline) var(--brass-400);
+  text-underline-offset: var(--space-1);
 }
 
-@media (width >= 60rem) {
-  .contact {
-    display: inline-flex;
-  }
+.contact:hover,
+.contact[aria-current] {
+  text-decoration-thickness: calc(2 * var(--hairline));
 }
 
 /* ---------------------------------------------------------------------------
-   Mobile menu: below 960 px, a <details> disclosure with the whole map. */
+   Mobile menu: below 1080 px, a <details> disclosure with the whole map. */
 .mobile {
   display: block;
 }
 
-@media (width >= 60rem) {
+@media (width > 67.5rem) {
   .mobile {
     display: none;
   }
@@ -334,16 +265,39 @@
 .menuButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
+  min-inline-size: var(--control-min);
   min-block-size: var(--control-min);
   padding-inline: var(--space-3);
-  color: var(--fg);
+  color: var(--paper-100);
   font-size: var(--text-md);
-  font-weight: var(--weight-medium);
   list-style: none;
   cursor: pointer;
-  border: var(--hairline) solid var(--line);
+  border: var(--hairline) solid var(--control-line-dark);
   border-radius: var(--radius-1);
+}
+
+/* Below 420 px the word is for assistive technology only. */
+.menuLabel {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width >= 26.25rem) {
+  .menuLabel {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+  }
 }
 
 .menuButton::-webkit-details-marker {
@@ -351,7 +305,7 @@
 }
 
 .mobile[open] > .menuButton {
-  border-color: var(--accent);
+  border-color: var(--brass-400);
 }
 
 /* The whole viewport below the header, scrolling within itself (S1-V
@@ -366,7 +320,7 @@
   block-size: calc(100dvh - var(--header-height));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-6) var(--gutter) var(--space-9);
+  padding: var(--space-6) var(--studio-gutter) var(--space-9);
   background: var(--bg);
   border-block-start: var(--hairline) solid var(--line);
 }
@@ -378,12 +332,9 @@
 }
 
 .mobileTitle {
-  margin-block-end: var(--space-2);
+  margin-block-end: var(--space-1);
   color: var(--fg-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-mono);
-  text-transform: uppercase;
+  font-size: var(--text-label);
 }
 
 .mobileLink {
@@ -412,8 +363,7 @@
   align-items: center;
   min-block-size: var(--control-min);
   color: var(--fg-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
 
 /* The progress line: brass, along the header's lower edge, on long pages. */
@@ -475,7 +425,6 @@
 @media (prefers-reduced-motion: reduce) {
   .header,
   .header::before,
-  .chevron,
   .backToTop {
     transition: none;
   }

@@ -10,7 +10,7 @@ import pages from '../_components/pages.module.css'
 import { optionValue, type SearchParams } from '../_components/query'
 import { WingHeader } from '../_components/wing-header'
 
-export const metadata: Metadata = { title: 'Collections' }
+export const metadata: Metadata = { title: 'Projects' }
 
 // Filters are query strings submitted by a plain GET form: no JavaScript.
 export default async function CollectionsPage({ searchParams }: { searchParams: SearchParams }) {

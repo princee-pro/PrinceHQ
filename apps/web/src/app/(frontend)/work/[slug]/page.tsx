@@ -88,7 +88,6 @@ export default async function ExhibitPage({ params }: Props) {
                   <span className={pages.meta}>{labelFor(LINK_KINDS, link.kind) || 'Link'}</span>
                   <a href={link.url} rel="noopener noreferrer">
                     {link.label}
-                    <span aria-hidden="true"> ↗</span>
                   </a>
                 </li>
               ))}

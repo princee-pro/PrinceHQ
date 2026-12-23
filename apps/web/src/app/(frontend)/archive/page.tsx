@@ -11,7 +11,7 @@ import { WingHeader } from '../_components/wing-header'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'Archive of credentials' }
+export const metadata: Metadata = { title: 'Credentials' }
 
 function CredentialRow({ credential, headingLevel }: { credential: PublicCredential; headingLevel: 3 | 4 }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h4'

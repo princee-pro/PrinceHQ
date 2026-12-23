@@ -11,6 +11,7 @@
  *   menus       details[data-menu]     Escape, outside click, focus return, one open at a time
  *   palette     dialog[data-palette]   Ctrl/Cmd+K, grouped results, arrows, Enter, Escape
  *   backToTop   [data-back-to-top]     shown after one viewport; focus to #main
+ *   lightbox    a[data-lightbox]       opens its <dialog> instead of the image; focus returns (S2)
  *   reveal      [data-reveal]          IntersectionObserver; visible until this module runs
  *   magnetic    [data-magnetic]        4–8 px pull of [data-magnetic-target]
  *   spotlight   [data-spotlight]       a soft light under the pointer
@@ -633,10 +634,37 @@ function drift() {
 }
 
 // ---------------------------------------------------------------------------
+// lightbox (S2): a link to a full-size image opens the <dialog> it names
+// instead. Without this module the link opens the image itself. Escape, the
+// Close button and a click outside the image close it; focus returns to the
+// link.
+
+function lightbox() {
+  const cleanups = []
+  for (const link of find('a[data-lightbox]', HTMLAnchorElement)) {
+    const dialog = document.getElementById(link.dataset.lightbox ?? '')
+    if (!(dialog instanceof HTMLDialogElement)) continue
+    cleanups.push(
+      on(link, 'click', (event) => {
+        const mouse = /** @type {MouseEvent} */ (event)
+        if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.button !== 0) return
+        event.preventDefault()
+        dialog.showModal()
+      }),
+      on(dialog, 'click', (event) => {
+        if (event.target === dialog) dialog.close()
+      }),
+      on(dialog, 'close', () => link.focus()),
+    )
+  }
+  return all(cleanups)
+}
+
+// ---------------------------------------------------------------------------
 // Start, and start again when the motion or pointer preferences change.
 
 /** @type {Record<string, () => Cleanup | undefined>} */
-const CONTROLLERS = { header, menus, palette, backToTop, reveal, magnetic, spotlight, tilt, cursor, drift }
+const CONTROLLERS = { header, menus, palette, backToTop, lightbox, reveal, magnetic, spotlight, tilt, cursor, drift }
 
 /** @type {Cleanup[]} */
 const running = []

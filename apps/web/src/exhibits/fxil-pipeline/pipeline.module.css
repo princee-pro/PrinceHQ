@@ -23,7 +23,7 @@
 
 .projectStatus {
   color: var(--color-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
 }
 
@@ -70,7 +70,7 @@
 .stageCode {
   margin-inline: var(--space-2);
   color: var(--color-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
 }
 
@@ -82,7 +82,7 @@
   border: var(--rule-width) solid var(--color-line);
   border-radius: var(--radius-sm);
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
 }
 

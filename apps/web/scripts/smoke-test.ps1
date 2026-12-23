@@ -226,7 +226,7 @@ if (-not $NoSeedChecks) {
     Assert-Check ($found.Count -eq 0) "GET $path shows no education, work or project date" "(found: $($found -join ', '))"
   }
   Assert-Check (-not ($script:pages['/record'] -match 'id="y\d{4}"|name="from"|name="to"|zoom')) '/record has no year bands, zoom or from/to selects'
-  foreach ($section in @('Formation', 'Practice', 'Credentials', 'Works')) {
+  foreach ($section in @('Education', 'Experience', 'Credentials', 'Projects')) {
     Assert-Check ($script:pages['/record'].Contains(">$section<")) "/record has the $section section"
   }
 

@@ -2,11 +2,12 @@ import { expect, test } from '@playwright/test'
 
 import { isUncovered, MENU_DESTINATIONS, openPage, VIEWPORTS, type Width } from './support'
 
-// The frame on every page: header, menus, the mobile menu, back-to-top
-// (S1-V findings 4 and 6, S1-C1 Part C.3).
+// The frame on every page: header, navigation, the mobile menu, back-to-top
+// (S1-V findings 4 and 6, S1-C1 Part C.3), in its Studio II form (S2 part A).
 
 const WIDTHS = Object.keys(VIEWPORTS).map(Number) as Width[]
-const HEADER_HEIGHT = 72
+/** --studio-header and --studio-header-narrow (tokens.css): 76 px, 64 px at 720 px and below. */
+const headerHeight = (width: number) => (width <= 720 ? 64 : 76)
 // SHORT_SITE_NAME in SiteHeader.tsx (that module imports CSS, so it is not imported here).
 const SHORT_SITE_NAME = 'PrinceHQ'
 
@@ -76,24 +77,33 @@ test.describe('header', () => {
     await close()
   })
 
-  test('desktop menus: one open at a time, Escape closes and returns focus', async ({ browser }) => {
-    const { page, close } = await openPage(browser, 1440)
-    await page.waitForSelector('html[data-enhanced]')
-    const menus = page.locator('[data-header] nav[aria-label="Main"] details[data-menu]')
-    const work = menus.nth(0)
-    const record = menus.nth(1)
+  test('above 1080 px: five plain links, then Search and Contact; the current wing is marked', async ({ browser }) => {
+    const { page, close } = await openPage(browser, 1440, '/work')
+    const nav = page.locator('[data-header] nav[aria-label="Main"]')
+    const links = await nav.locator('a[href]').evaluateAll((anchors) =>
+      anchors.map((anchor) => [anchor.textContent?.trim(), anchor.getAttribute('href')]),
+    )
+    expect(links).toEqual([
+      ['Work', '/work'],
+      ['Research', '/laboratory'],
+      ['Writing', '/writing'],
+      ['Record', '/record'],
+      ['About', '/about'],
+    ])
+    expect(await nav.locator('details').count()).toBe(0)
+    await expect(nav.locator('a[aria-current]')).toHaveText('Work')
+    await expect(page.locator('[data-header] [data-palette-open]')).toBeVisible()
+    // getByRole leaves out the closed mobile menu's own Contact link.
+    await expect(page.locator('[data-header]').getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
+    await close()
+  })
 
-    await work.locator('summary').click()
-    await expect(work).toHaveAttribute('open', '')
-    await expect(work.locator('a[href="/work"]')).toBeVisible()
-
-    await record.locator('summary').click()
-    await expect(record).toHaveAttribute('open', '')
-    await expect(work).not.toHaveAttribute('open', '')
-
-    await page.keyboard.press('Escape')
-    await expect(record).not.toHaveAttribute('open', '')
-    await expect(record.locator('summary')).toBeFocused()
+  test('at 1080 px and below: only Search, Contact and the menu', async ({ browser }) => {
+    const { page, close } = await openPage(browser, 768)
+    await expect(page.locator('[data-header] nav[aria-label="Main"]')).toBeHidden()
+    await expect(page.locator('[data-header] [data-palette-open]')).toBeVisible()
+    await expect(page.locator('[data-header]').getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
+    await expect(page.locator('[data-header] details[data-menu-modal] summary')).toBeVisible()
     await close()
   })
 })
@@ -114,8 +124,8 @@ test.describe('mobile menu', () => {
         const box = await panel.boundingBox()
         expect(box).not.toBeNull()
         if (box) {
-          expect(Math.abs(box.y - HEADER_HEIGHT)).toBeLessThanOrEqual(1)
-          expect(Math.abs(box.height - (VIEWPORTS[width].height - HEADER_HEIGHT))).toBeLessThanOrEqual(2)
+          expect(Math.abs(box.y - headerHeight(width))).toBeLessThanOrEqual(1)
+          expect(Math.abs(box.height - (VIEWPORTS[width].height - headerHeight(width)))).toBeLessThanOrEqual(2)
         }
 
         for (const href of MENU_DESTINATIONS) {

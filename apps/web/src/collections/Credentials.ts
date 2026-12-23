@@ -61,6 +61,16 @@ export const Credentials: CollectionConfig = {
     // The task's "verifyUrl": this P1-01 field already holds the verification
     // link, so it is reused rather than duplicated.
     { name: 'verificationUrl', type: 'text', admin: { description: "The issuer's verification page (https)." } },
+    // S2: the owner approved publishing the certificates live.
+    {
+      name: 'certificateImage',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description:
+          "The certificate itself. Shown on this credential's page, and as a thumbnail on its programme's page, only while this credential is published and public, and only if the image is public.",
+      },
+    },
     {
       name: 'exhibit',
       type: 'checkbox',

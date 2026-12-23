@@ -64,6 +64,8 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // An address that matches no route answers with src/app/global-not-found.tsx.
+    globalNotFound: true,
     sri: { algorithm: 'sha256' },
   },
   turbopack: {

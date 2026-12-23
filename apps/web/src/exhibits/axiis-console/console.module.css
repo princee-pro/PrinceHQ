@@ -26,7 +26,7 @@
 
 .disclosure {
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--font-size-label);
 }
 
@@ -151,7 +151,7 @@
 
 .badge {
   color: var(--color-axiis-accent);
-  font-family: "JetBrains Mono", var(--font-mono);
+  font-family: "JetBrains Mono", var(--font-sans);
   font-size: var(--font-size-label);
 }
 

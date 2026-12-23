@@ -16,6 +16,12 @@ export const Profile: GlobalConfig = {
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
     { name: 'name', type: 'text', required: true },
+    {
+      name: 'title',
+      type: 'text',
+      maxLength: 80,
+      admin: { description: 'Your professional title, for the role line of the homepage hero: for example "AI systems and software engineer".' },
+    },
     { name: 'positioningLine', type: 'text' },
     { name: 'nowLine', type: 'text', admin: { description: 'The "Now" line on the home page.' } },
     { name: 'location', type: 'text', admin: { description: 'City level at most.' } },

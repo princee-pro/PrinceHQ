@@ -10,10 +10,12 @@ import {
   DEPTH,
   ELIGIBILITY_FIELDS,
   httpUrl,
+  IMAGE_SELECT,
   LIST_LIMIT,
   ORGANIZATION_SELECT,
   payloadClient,
   PROJECT_REF_SELECT,
+  type PublicImage,
   type PublicOrganization,
   type PublicRef,
   type PublicSkill,
@@ -21,6 +23,7 @@ import {
   SLUG_PATTERN,
   text,
   textList,
+  toImage,
   toOrganization,
   toRef,
   toSkills,
@@ -38,6 +41,8 @@ export type PublicCredential = {
   verificationUrl: string | null
   /** True when the credential has its own exhibit page in the archive. */
   exhibit: boolean
+  /** S2: the certificate itself, while this credential and the image are public. */
+  certificate: PublicImage | null
 }
 export type PublicProgram = PublicCredential & { courses: PublicCredential[] }
 export type PublicCredentialGroups = { programs: PublicProgram[]; standalone: PublicCredential[] }
@@ -62,6 +67,7 @@ const CREDENTIAL_SELECT = {
   publishCredentialId: true,
   verificationUrl: true,
   exhibit: true,
+  certificateImage: true,
   ...ELIGIBILITY_FIELDS,
 } as const
 
@@ -100,6 +106,7 @@ function toCredential(record: PublicRecord, credentialIds: Map<number, string | 
     credentialId: record.publishCredentialId === true ? (credentialIds.get(Number(record.id)) ?? null) : null,
     verificationUrl: httpUrl(record.verificationUrl),
     exhibit: record.exhibit === true && slug !== null,
+    certificate: toImage(record.certificateImage),
   }
 }
 
@@ -113,7 +120,7 @@ export async function listCredentialsGrouped(): Promise<PublicCredentialGroups> 
     pagination: false,
     sort: 'title',
     select: CREDENTIAL_SELECT,
-    populate: { organizations: ORGANIZATION_SELECT, credentials: ELIGIBILITY_FIELDS },
+    populate: { organizations: ORGANIZATION_SELECT, credentials: ELIGIBILITY_FIELDS, media: IMAGE_SELECT },
   })
   const records = result.docs.map((doc) => assertPublic(doc, 'credential'))
   const credentialIds = await readCredentialIds(payload, records)
@@ -153,6 +160,7 @@ export async function getCredentialBySlug(slug: string): Promise<PublicCredentia
       skills: SKILL_SELECT,
       projects: PROJECT_REF_SELECT,
       credentials: { title: true, slug: true, exhibit: true, ...ELIGIBILITY_FIELDS },
+      media: IMAGE_SELECT,
     },
   })
   const doc = result.docs[0]
@@ -173,7 +181,7 @@ export async function getCredentialBySlug(slug: string): Promise<PublicCredentia
             sort: 'title',
             where: { parent: { equals: Number(record.id) } },
             select: CREDENTIAL_SELECT,
-            populate: { organizations: ORGANIZATION_SELECT, credentials: ELIGIBILITY_FIELDS },
+            populate: { organizations: ORGANIZATION_SELECT, credentials: ELIGIBILITY_FIELDS, media: IMAGE_SELECT },
           })
         ).docs.map((course) => assertPublic(course, 'credential'))
       : []
