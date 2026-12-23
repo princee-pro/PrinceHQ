@@ -1,13 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { permanentRedirect } from 'next/navigation'
 import { cache } from 'react'
 
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
 import { DepthRuler, ExhibitHeader, OrgMonogram, Section, TableOfContents } from '@/components/museum'
 import {
-  EDUCATION_LEVELS,
-  EDUCATION_STATUSES,
   ENGAGEMENT_TYPES,
   labelFor,
   WORK_MODES,
@@ -16,10 +14,10 @@ import { wing } from '@/content/wings'
 import {
   getRecordEntryBySlug,
   listRecordEntrySlugs,
-  type PublicEducation,
   type PublicExperience,
 } from '@/server/public-data'
 
+import { missing } from '../../_components/missing'
 import pages from '../../_components/pages.module.css'
 import styles from './page.module.css'
 
@@ -141,59 +139,17 @@ function ExperienceEntry({ entry }: { entry: PublicExperience }) {
   )
 }
 
-function EducationEntry({ entry }: { entry: PublicEducation }) {
-  const facts: SpecimenFact[] = []
-  if (entry.level) facts.push({ label: 'Level', value: labelFor(EDUCATION_LEVELS, entry.level) })
-  facts.push({ label: 'Status', value: labelFor(EDUCATION_STATUSES, entry.status) })
-  if (entry.faculty) facts.push({ label: 'Faculty', value: entry.faculty })
-
-  return (
-    <>
-      <ExhibitHeader label={`Record · ${labelFor(EDUCATION_LEVELS, entry.level) || 'Education'}`} title={entry.title} lede={entry.programme}>
-        {entry.institution ? (
-          <Organisation name={entry.institution.name} url={entry.institution.website} confidential={false} />
-        ) : null}
-      </ExhibitHeader>
-
-      <div className={pages.exhibit}>
-        <aside className={pages.exhibitAside} aria-label="About this education">
-          <Facts facts={facts} />
-        </aside>
-        <div className={styles.main}>
-          {entry.modules.length > 0 ? (
-            <Section id="modules-title" title="Modules">
-              <ul className={pages.list}>
-                {entry.modules.map((module) => (
-                  <li key={module}>{module}</li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-          {entry.roles.length > 0 ? (
-            <Section id="roles-title" title="Roles">
-              <ul className={pages.list}>
-                {entry.roles.map((role) => (
-                  <li key={role}>{role}</li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-        </div>
-      </div>
-    </>
-  )
-}
-
 export default async function RecordEntryPage({ params }: Props) {
   const entry = await loadEntry((await params).slug)
-  if (!entry) notFound()
+  if (!entry) missing()
+  // S3: schools have pages of their own. Old links keep working.
+  if (entry.kind === 'education') permanentRedirect(`/education/${entry.slug}`)
   const record = wing('record')
-  const title = entry.kind === 'experience' ? entry.role : entry.title
 
   return (
     <article>
-      <DepthRuler trail={[{ label: record.name, href: record.path }, { label: title }]} />
-      {entry.kind === 'experience' ? <ExperienceEntry entry={entry} /> : <EducationEntry entry={entry} />}
+      <DepthRuler trail={[{ label: record.name, href: record.path }, { label: entry.role }]} />
+      <ExperienceEntry entry={entry} />
     </article>
   )
 }

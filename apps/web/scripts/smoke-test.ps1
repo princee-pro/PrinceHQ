@@ -81,9 +81,9 @@ $publicPaths = @('/', '/work', "/work/$Slug", '/collections', '/collections?disc
   '/laboratory', '/laboratory?stage=idea', '/archive', '/record', '/record?lane=work&lane=education',
   '/writing', '/colophon', '/correspondence', '/correspondence?sent=1', '/ask', '/ask?q=demo', '/about', '/cv')
 if (-not $NoSeedChecks) {
-  $publicPaths += @('/archive/demo-program', '/archive/demo-course-one', '/record/demo-engineer', '/record/demo-degree',
+  $publicPaths += @('/archive/demo-program', '/archive/demo-course-one', '/record/demo-engineer', '/education', '/skills', '/education/demo-degree',
     '/writing/demo-note-one', '/work/demo-flagship-two', '/work/demo-lab-idea', '/work/demo-cabinet-data',
-    '/work/demo-lab-experiment', '/record/demo-school', '/record/demo-analyst')
+    '/work/demo-lab-experiment', '/education/demo-school', '/record/demo-analyst')
 }
 $script:pages = @{}
 foreach ($path in $publicPaths) {

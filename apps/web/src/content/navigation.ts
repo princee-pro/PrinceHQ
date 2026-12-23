@@ -15,12 +15,11 @@ export const WORK_LINKS: NavLink[] = [
   { label: 'Other projects', href: '/collections' },
 ]
 
-// Experience and Education are sections of /record. Skills live on /about
-// until the record gets its own skills section (see the S1 report).
+// Experience is a section of /record; the others have pages of their own (S3).
 export const RECORD_LINKS: NavLink[] = [
   { label: 'Experience', href: '/record#record-work' },
-  { label: 'Education', href: '/record#record-education' },
-  { label: 'Skills', href: '/about#skills-title' },
+  { label: 'Education', href: '/education' },
+  { label: 'Skills', href: '/skills' },
   { label: 'Credentials', href: '/archive' },
   { label: 'CV', href: '/cv' },
 ]

@@ -89,9 +89,9 @@ export async function searchPublicRecords(query: string): Promise<SearchResult[]
     ...education.map((entry) => ({
       kind: 'Record',
       title: entry.title,
-      href: entry.slug ? `/record/${entry.slug}` : '/record',
+      href: entry.slug ? `/education/${entry.slug}` : '/education',
       summary: entry.programme,
-      body: `${entry.faculty ?? ''} ${entry.modules.join(' ')}`,
+      body: `${entry.faculty ?? ''} ${entry.overview ?? ''} ${entry.modules.map((module) => [module.name, module.summary, ...module.topics].join(' ')).join(' ')}`,
     })),
     ...decisions.map((record) => ({
       kind: 'Decision record',

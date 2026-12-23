@@ -1,0 +1,465 @@
+/* Education and skills (S3), in the Studio II language: large Geist
+   headings, Newsreader ledes, ruled rows, no cards. Values are tokens. */
+
+.wrap {
+  inline-size: 100%;
+  max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
+  margin-inline: auto;
+  padding-inline: var(--studio-gutter);
+}
+
+/* Opening */
+.opening {
+  padding-block: clamp(var(--space-8), 9vw, var(--space-10)) var(--space-8);
+}
+
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-block-end: var(--space-6);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.trail a {
+  text-underline-offset: 0.3em;
+}
+
+.h1 {
+  max-inline-size: 16ch;
+  font-size: var(--text-statement);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-section);
+  text-wrap: balance;
+}
+
+.h1Long {
+  max-inline-size: 22ch;
+  font-size: var(--text-section);
+  line-height: var(--leading-section);
+}
+
+.openingLede {
+  max-inline-size: var(--note-measure);
+  margin-block-start: var(--space-6);
+  font-family: var(--font-serif);
+  font-size: var(--text-hero-lede);
+  line-height: var(--leading-hero-lede);
+}
+
+/* Bands */
+.band {
+  padding-block: var(--method-space);
+}
+
+.linen {
+  background: var(--paper-200);
+}
+
+.raised {
+  background: var(--ink-925);
+}
+
+.bandHead {
+  display: grid;
+  gap: var(--space-5) var(--band-gap);
+  margin-block-end: var(--band-title-gap);
+}
+
+.h2 {
+  max-inline-size: 18ch;
+  font-size: var(--text-section);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-section);
+  letter-spacing: var(--tracking-section);
+  text-wrap: balance;
+}
+
+.lede {
+  max-inline-size: var(--method-measure);
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-lede);
+}
+
+@media (width >= 1000px) {
+  .bandHead {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+  }
+}
+
+/* The map */
+.map {
+  --map-row: 40px;
+}
+
+.mapSources,
+.mapProjects,
+.mapLines {
+  display: none;
+}
+
+.mapTitle {
+  margin-block-end: var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+}
+
+.mapList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.mapList a,
+.mapList span {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  font-size: var(--text-item);
+  text-decoration: none;
+}
+
+.mapList a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+@media (width >= 1000px) {
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 4.4fr) minmax(60px, 2fr) minmax(0, 2.9fr) minmax(60px, 2fr) minmax(0, 2.3fr);
+    column-gap: var(--space-4);
+  }
+
+  .mapSources,
+  .mapProjects {
+    display: block;
+  }
+
+  .mapColumn {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .mapTitle {
+    block-size: var(--space-6);
+    margin: 0;
+  }
+
+  .mapList {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 0;
+    min-block-size: calc(var(--map-rows, 17) * var(--map-row));
+  }
+
+  .mapList li {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .mapSources .mapList li {
+    justify-content: flex-end;
+    text-align: end;
+  }
+
+  .mapList a,
+  .mapList span {
+    min-block-size: var(--space-6);
+    font-size: var(--text-md);
+    line-height: var(--leading-snug);
+  }
+
+  .mapProjects .mapList a {
+    font-size: var(--text-stage);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-item);
+  }
+
+  .mapLines {
+    display: block;
+    inline-size: 100%;
+    /* No height of its own, so the lists set the height of the map. */
+    block-size: 0;
+    min-block-size: calc(100% - var(--space-6));
+    margin-block-start: var(--space-6);
+    overflow: visible;
+  }
+
+  .mapLines path {
+    fill: none;
+    stroke: var(--control-line-dark);
+    stroke-width: 1;
+    transition: stroke var(--dur-micro-3) var(--ease-standard), opacity var(--dur-micro-3) var(--ease-standard);
+  }
+
+  .map li {
+    transition: opacity var(--dur-micro-3) var(--ease-standard);
+  }
+
+  /* One path is lit: the rest steps back. */
+  .map[data-map-active] li:not([data-lit]) {
+    opacity: 0.32;
+  }
+
+  .map[data-map-active] path:not([data-lit]) {
+    opacity: 0.16;
+  }
+
+  .map path[data-lit] {
+    stroke: var(--brass-400);
+    stroke-width: 2;
+  }
+
+  .map li[data-lit='self'] {
+    color: var(--brass-400);
+  }
+}
+
+/* Rows */
+.rows {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.row {
+  display: grid;
+  gap: var(--space-3) var(--band-gap);
+  padding-block: var(--space-6);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.rowTitle {
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.rowTitle a {
+  text-decoration: none;
+}
+
+.rowTitle a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.rowMeta {
+  margin-block-start: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.linen .rowMeta {
+  color: var(--stone-650);
+}
+
+.rowBody {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  font-size: var(--text-item);
+  line-height: var(--leading-note);
+}
+
+@media (width >= 1000px) {
+  .row {
+    grid-template-columns: 6fr 6fr;
+  }
+}
+
+/* The course path: a real sequence, so it is numbered. */
+.path {
+  counter-reset: step;
+}
+
+.path .row {
+  position: relative;
+  padding-inline-start: var(--space-8);
+  counter-increment: step;
+}
+
+.path .row::before {
+  content: counter(step);
+  position: absolute;
+  inset-block-start: var(--space-6);
+  inset-inline-start: 0;
+  color: var(--accent);
+  font-size: var(--text-row);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-row);
+}
+
+.skillLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.skillLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--space-6);
+  font-size: var(--text-md);
+  text-underline-offset: 0.3em;
+}
+
+/* Subjects and topics */
+.topics {
+  display: grid;
+  gap: 0 var(--band-gap);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.topics li {
+  padding-block: var(--space-4);
+  font-size: var(--text-stage);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-item);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+@media (width >= 760px) {
+  .topics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.reading {
+  display: grid;
+  gap: var(--space-5);
+  max-inline-size: var(--measure);
+  font-family: var(--font-serif);
+  font-size: var(--text-reading);
+  line-height: var(--leading-body);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-8);
+  margin-block-start: var(--space-7);
+}
+
+.facts dt {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.facts dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-item);
+}
+
+/* The skills index: disciplines as columns of large links. */
+.disciplines {
+  display: grid;
+  gap: var(--space-8) var(--band-gap);
+}
+
+.discipline {
+  display: grid;
+  gap: var(--space-4) var(--band-gap);
+  align-content: start;
+}
+
+.disciplineTitle {
+  max-inline-size: 22ch;
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.skillRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+  padding-block: var(--space-4);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.skillRow:first-child {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.skillRow a {
+  font-size: var(--text-stage);
+  text-decoration: none;
+}
+
+.skillRow a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.skillRow span {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+@media (width >= 1000px) {
+  .discipline {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+
+/* Certificate beside its topics */
+.two {
+  display: grid;
+  gap: var(--space-8) var(--band-gap);
+}
+
+@media (width >= 1000px) {
+  .two {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .two .topics {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Previous and next */
+.pager {
+  padding-block: var(--space-7);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.pager .wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+
+.pager a {
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  text-decoration: none;
+}
+
+.pager a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.pager a[rel='next'] {
+  text-align: end;
+}
+
+.pager a span {
+  display: block;
+  margin-block-end: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}

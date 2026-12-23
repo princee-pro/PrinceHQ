@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
@@ -10,6 +9,7 @@ import { DISCIPLINES, GALLERIES, LAB_STATUSES, labelFor, LINK_KINDS, PROJECT_STA
 import { wing, type WingKey } from '@/content/wings'
 import { getProjectBySlug, listProjectSlugs, type PublicProject } from '@/server/public-data'
 
+import { missing } from '../../_components/missing'
 import pages from '../../_components/pages.module.css'
 import styles from './page.module.css'
 
@@ -50,7 +50,7 @@ function projectFacts(project: PublicProject): SpecimenFact[] {
 
 export default async function ExhibitPage({ params }: Props) {
   const project = await loadProject((await params).slug)
-  if (!project) notFound()
+  if (!project) missing()
 
   const room = wing(WING_OF_GALLERY[project.gallery])
   const facts = projectFacts(project)

@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { slugify } from '@/content/format'
 import type { Education, Experience } from '@/payload-types'
 
 import { type PublicBlock, toPublicBlocks } from './blocks'
@@ -48,6 +49,15 @@ export type PublicExperience = {
   referencesOnRequest: boolean
 }
 
+/** A subject. `slug` is null unless it has something to read, so an empty page never exists. */
+export type PublicModule = {
+  name: string
+  slug: string | null
+  summary: string | null
+  topics: string[]
+  skills: PublicSkill[]
+}
+
 export type PublicEducation = {
   kind: 'education'
   slug: string | null
@@ -57,7 +67,8 @@ export type PublicEducation = {
   faculty: string | null
   institution: PublicOrganization | null
   status: Education['status']
-  modules: string[]
+  overview: string | null
+  modules: PublicModule[]
   roles: string[]
 }
 
@@ -89,7 +100,9 @@ const EDUCATION_SELECT = {
   faculty: true,
   institution: true,
   status: true,
-  modules: true,
+  overview: true,
+  // Spelled out: with `modules: true` Payload leaves a nested relationship empty.
+  modules: { name: true, summary: true, topics: true, skills: true },
   roles: true,
   ...ELIGIBILITY_FIELDS,
 } as const
@@ -120,6 +133,21 @@ function toExperience(record: PublicRecord): PublicExperience {
   }
 }
 
+function toModules(value: unknown): PublicModule[] {
+  if (!Array.isArray(value)) return []
+  const taken = new Set<string>()
+  return value.flatMap((row: PublicRecord) => {
+    const name = text(row?.name)
+    if (!name) return []
+    const summary = text(row.summary)
+    const topics = textList(row.topics, 'topic')
+    const base = slugify(name)
+    const slug = (summary || topics.length > 0) && base && !taken.has(base) ? base : null
+    if (slug) taken.add(slug)
+    return [{ name, slug, summary, topics, skills: toSkills(row.skills) }]
+  })
+}
+
 function toEducation(record: PublicRecord): PublicEducation {
   const institution = publicRelation(record.institution)
   return {
@@ -131,7 +159,8 @@ function toEducation(record: PublicRecord): PublicEducation {
     faculty: text(record.faculty),
     institution: institution ? toOrganization(institution) : null,
     status: record.status as Education['status'],
-    modules: textList(record.modules, 'name'),
+    overview: text(record.overview),
+    modules: toModules(record.modules),
     roles: textList(record.roles, 'role'),
   }
 }
@@ -161,12 +190,12 @@ export async function listEducation(): Promise<PublicEducation[]> {
     pagination: false,
     sort: [RECORD_ORDER, 'title'],
     select: EDUCATION_SELECT,
-    populate: { organizations: ORGANIZATION_SELECT },
+    populate: { organizations: ORGANIZATION_SELECT, skills: SKILL_SELECT },
   })
   return result.docs.map((doc) => toEducation(assertPublic(doc, 'education')))
 }
 
-/** A role or an education entry by slug: /record/[slug]. Experience first. */
+/** A role or an education entry by slug: /record/[slug] and /education/[slug]. Experience first. */
 export async function getRecordEntryBySlug(slug: string): Promise<PublicExperience | PublicEducation | null> {
   if (!SLUG_PATTERN.test(slug)) return null
   const payload = await payloadClient()
@@ -190,14 +219,14 @@ export async function getRecordEntryBySlug(slug: string): Promise<PublicExperien
     pagination: false,
     where,
     select: EDUCATION_SELECT,
-    populate: { organizations: ORGANIZATION_SELECT },
+    populate: { organizations: ORGANIZATION_SELECT, skills: SKILL_SELECT },
   })
   return education.docs[0] ? toEducation(assertPublic(education.docs[0], 'education')) : null
 }
 
+/** The roles with a page under /record. Education lives under /education. */
 export async function listRecordEntrySlugs(): Promise<string[]> {
-  const [experience, education] = await Promise.all([listExperience(), listEducation()])
-  return [...experience, ...education].flatMap((entry) => (entry.slug ? [entry.slug] : []))
+  return (await listExperience()).flatMap((entry) => (entry.slug ? [entry.slug] : []))
 }
 
 export async function listSkills(): Promise<PublicSkill[]> {

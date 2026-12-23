@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-18 by the lead architect (wave 10 merged; owner rejected the S1 design as generic; ADR-0017 design by reference; S2 planned; owner-approved publication of all available content).
+**Last updated:** 2026-12-23 by the lead architect (S2 merged as #13; S3-A, education and skills, built by the architect; the other inner pages follow).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work
