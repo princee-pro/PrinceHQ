@@ -1,34 +1,57 @@
-.layout {
+/* About (S4-B). Values are tokens. */
+
+.story {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-8) var(--band-gap);
 }
 
-@media (min-width: 900px) {
-  .layout {
-    grid-template-columns: 18rem minmax(0, 1fr);
+.portrait {
+  inline-size: 100%;
+  max-inline-size: 420px;
+  block-size: auto;
+}
+
+@media (width >= 1000px) {
+  .story {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
     align-items: start;
+  }
+
+  .portrait {
+    position: sticky;
+    inset-block-start: calc(var(--studio-header) + var(--space-6));
   }
 }
 
-.portrait img {
-  filter: grayscale(1);
+.doors {
+  border-block-start: var(--hairline) solid var(--line);
 }
 
-.monogram {
+.doors li {
   display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  color: var(--color-paper);
-  font-family: var(--font-serif-italic);
-  font-size: var(--font-size-display);
-  font-style: italic;
-  filter: grayscale(1);
+  gap: var(--space-1) var(--band-gap);
+  padding-block: var(--space-6);
+  border-block-end: var(--hairline) solid var(--line);
+  font-size: var(--text-item);
 }
 
-.language {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
+.doors a {
+  font-size: var(--text-section);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-section);
+  letter-spacing: var(--tracking-section);
+  text-decoration: none;
+}
+
+.doors a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.14em;
+}
+
+@media (width >= 860px) {
+  .doors li {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
 }

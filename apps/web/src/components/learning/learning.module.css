@@ -332,6 +332,23 @@
   }
 }
 
+.topics.statements {
+  grid-template-columns: 1fr;
+}
+
+.topics.statements li {
+  padding-inline-end: min(24vw, 420px);
+}
+
+.openingLinks {
+  margin-block-start: var(--space-6);
+}
+
+.after {
+  margin-block-start: var(--space-6);
+  font-size: var(--text-item);
+}
+
 .reading {
   display: grid;
   gap: var(--space-5);

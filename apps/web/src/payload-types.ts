@@ -2577,7 +2577,7 @@ export interface Profile {
   createdAt?: string | null;
 }
 /**
- * The Maker: portrait, narrative, languages and interests. Feeds /about.
+ * Your portrait, story, languages and interests. Feeds /about.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "about".
@@ -2585,11 +2585,11 @@ export interface Profile {
 export interface About {
   id: number;
   /**
-   * Shown in black and white. Without one, a monogram plate is shown.
+   * Shown beside the title of the About page, when the image is public.
    */
   portrait?: (number | null) | Media;
   /**
-   * A third-person narrative, block by block.
+   * Your story, block by block.
    */
   blocks?:
     | (

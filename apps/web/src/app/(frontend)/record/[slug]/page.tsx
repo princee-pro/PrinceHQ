@@ -1,26 +1,15 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { permanentRedirect } from 'next/navigation'
 import { cache } from 'react'
 
-import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
-import { DepthRuler, ExhibitHeader, OrgMonogram, Section, TableOfContents } from '@/components/museum'
+import { ExhibitBlocks } from '@/components/blocks/ExhibitBlocks'
+import { Band, Facts, learningStyles as styles, PageOpening, PreviousNext, Row, SkillLinks } from '@/components/learning'
 import { formatPeriod } from '@/content/format'
-import {
-  ENGAGEMENT_TYPES,
-  labelFor,
-  WORK_MODES,
-} from '@/content/options'
-import { wing } from '@/content/wings'
-import {
-  getRecordEntryBySlug,
-  listRecordEntrySlugs,
-  type PublicExperience,
-} from '@/server/public-data'
+import { ENGAGEMENT_TYPES, labelFor, WORK_MODES } from '@/content/options'
+import { standing } from '@/content/projects'
+import { getJourney, getRecordEntryBySlug, listExperience, listProjects, listRecordEntrySlugs } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
-import pages from '../../_components/pages.module.css'
-import styles from './page.module.css'
 
 export const revalidate = 60
 
@@ -29,141 +18,137 @@ type Props = { params: Promise<{ slug: string }> }
 const loadEntry = cache(getRecordEntryBySlug)
 
 export async function generateStaticParams() {
-  const slugs = await listRecordEntrySlugs()
-  return slugs.map((slug) => ({ slug }))
+  return (await listRecordEntrySlugs()).map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = await loadEntry((await params).slug)
   if (!entry) return {}
-  return { title: entry.kind === 'experience' ? entry.role : entry.title }
+  if (entry.kind === 'education') return { title: entry.title }
+  return { title: entry.organization ? `${entry.role}, ${entry.organization.name}` : entry.role, description: entry.summary ?? undefined }
 }
 
-function Facts({ facts }: { facts: SpecimenFact[] }) {
-  return (
-    <dl className={pages.facts}>
-      {facts.map((fact) => (
-        <div key={fact.label}>
-          <dt>{fact.label}</dt>
-          <dd>{fact.value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-function Organisation({ name, url, confidential }: { name: string; url: string | null; confidential: boolean }) {
-  // An organisation logo (orgLogo) is a Media upload; public pages show the
-  // monogram until the public media route exists (P1-05).
-  return (
-    <p className={styles.organisation}>
-      <OrgMonogram name={name} confidential={confidential} />
-      {url ? (
-        <a href={url} rel="noopener noreferrer">
-          {name}
-        </a>
-      ) : (
-        <span>{name}</span>
-      )}
-    </p>
-  )
-}
-
-function ExperienceEntry({ entry }: { entry: PublicExperience }) {
-  const facts: SpecimenFact[] = []
-  if (entry.period) facts.push({ label: 'Dates', value: formatPeriod(entry.period) })
-  if (entry.engagementType) facts.push({ label: 'Engagement', value: labelFor(ENGAGEMENT_TYPES, entry.engagementType) })
-  if (entry.mode) facts.push({ label: 'Arrangement', value: labelFor(WORK_MODES, entry.mode) })
-  if (entry.location) facts.push({ label: 'Place', value: entry.location })
-  if (entry.stack.length > 0) facts.push({ label: 'Stack', value: entry.stack.map((skill) => skill.name).join(', ') })
-  const toc = tocEntries(entry.blocks)
-  const connected = [...entry.projects.map(({ slug, title }) => ({ title, href: `/projects/${slug}` })), ...entry.education, ...entry.credentials]
-  const organisation = entry.confidentialOrganization ? 'Confidential organisation' : entry.organization?.name
-
-  return (
-    <>
-      <ExhibitHeader label={labelFor(ENGAGEMENT_TYPES, entry.engagementType) || 'Role'} title={entry.role} lede={entry.summary}>
-        {organisation ? (
-          <Organisation
-            name={organisation}
-            url={entry.orgUrl ?? entry.organization?.website ?? null}
-            confidential={entry.confidentialOrganization}
-          />
-        ) : null}
-      </ExhibitHeader>
-
-      <div className={pages.exhibit}>
-        <aside className={pages.exhibitAside} aria-label="About this role">
-          <Facts facts={facts} />
-          <TableOfContents entries={toc} />
-        </aside>
-        <div className={styles.main}>
-          {entry.titles.length > 0 ? (
-            <Section id="titles-title" title="Titles held">
-              <ul className={pages.list}>
-                {entry.titles.map((title) => (
-                  <li key={title}>{title}</li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
-          <ExhibitBlocks blocks={entry.blocks} facts={facts} />
-
-          {entry.confidentiality ? <p className={pages.notice}>{entry.confidentiality}</p> : null}
-
-          {entry.methods.length > 0 ? (
-            <Section id="methods-title" title="What I did">
-              <ul className={pages.list}>
-                {entry.methods.map((method) => (
-                  <li key={method}>{method}</li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
-          {entry.stack.length > 0 ? (
-            <Section id="stack-title" title="Skills it used">
-              <ul className={pages.chips}>
-                {entry.stack.map((skill) => (
-                  <li key={skill.slug}>
-                    <Link href={`/skills/${skill.slug}`}>{skill.name}</Link>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
-          {connected.length > 0 ? (
-            <Section id="connected-title" title="Connected to">
-              <ul className={pages.list}>
-                {connected.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href}>{item.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
-          {entry.referencesOnRequest ? <p className={pages.muted}>References available on request.</p> : null}
-        </div>
-      </div>
-    </>
-  )
-}
-
-export default async function RecordEntryPage({ params }: Props) {
-  const entry = await loadEntry((await params).slug)
+/** A role (S4-B): what it was, what I did, what ran beside it, and where it leads on this site. */
+export default async function RolePage({ params }: Props) {
+  const { slug } = await params
+  const entry = await loadEntry(slug)
   if (!entry) missing()
   // S3: schools have pages of their own. Old links keep working.
   if (entry.kind === 'education') permanentRedirect(`/education/${entry.slug}`)
-  const record = wing('record')
+
+  const [journey, roles, allProjects] = await Promise.all([getJourney(), listExperience(), listProjects()])
+  const organisation = entry.confidentialOrganization ? 'Confidential organisation' : (entry.organization?.name ?? null)
+  const website = entry.orgUrl ?? entry.organization?.website ?? null
+  const facts = [
+    ...(organisation
+      ? [
+          {
+            label: 'Organisation',
+            value: website ? (
+              <a href={website} rel="noopener noreferrer">
+                {organisation}
+              </a>
+            ) : (
+              organisation
+            ),
+          },
+        ]
+      : []),
+    ...(entry.period ? [{ label: 'Dates', value: formatPeriod(entry.period) }] : []),
+    ...(entry.engagementType ? [{ label: 'Engagement', value: labelFor(ENGAGEMENT_TYPES, entry.engagementType) }] : []),
+    ...(entry.mode ? [{ label: 'Arrangement', value: labelFor(WORK_MODES, entry.mode) }] : []),
+    ...(entry.location ? [{ label: 'Place', value: entry.location }] : []),
+  ]
+
+  const overlaps = new Set(journey.bars.find((bar) => bar.id === `w-${entry.slug}`)?.overlaps)
+  const beside = journey.bars.filter((bar) => overlaps.has(bar.id))
+  const named = new Set(entry.projects.map((project) => project.slug))
+  const projects = allProjects.filter((project) => named.has(project.slug))
+  const lessons = [...entry.education, ...entry.credentials]
+
+  const pages = roles.filter((role) => role.slug)
+  const position = pages.findIndex((role) => role.slug === entry.slug)
+  const neighbour = (at: number) => {
+    const role = pages[at]
+    return role ? { title: role.organization ? `${role.organization.name}: ${role.role}` : role.role, href: `/record/${role.slug}` } : null
+  }
 
   return (
     <article>
-      <DepthRuler trail={[{ label: record.name, href: record.path }, { label: entry.role }]} />
-      <ExperienceEntry entry={entry} />
+      <PageOpening
+        trail={[
+          { label: 'Record', href: '/record' },
+          { label: 'Experience', href: '/record#record-work' },
+        ]}
+        title={entry.role}
+        lede={entry.summary}
+      >
+        {facts.length > 0 ? <Facts facts={facts} /> : null}
+      </PageOpening>
+
+      {entry.blocks.length > 0 ? (
+        <section className={`${styles.band} ${styles.raised}`} data-surface="dark" aria-label="About the role">
+          <div className={styles.wrap}>
+            <ExhibitBlocks blocks={entry.blocks} />
+          </div>
+        </section>
+      ) : null}
+
+      {entry.titles.length > 0 ? (
+        <Band id="titles-title" title="Titles held" surface="paper" tone="linen">
+          <ul className={styles.topics}>
+            {entry.titles.map((title) => (
+              <li key={title}>{title}</li>
+            ))}
+          </ul>
+        </Band>
+      ) : null}
+
+      {entry.methods.length > 0 ? (
+        <Band id="methods-title" title="What I did" surface="paper" lede={entry.confidentiality}>
+          <ul className={`${styles.topics} ${styles.statements}`}>
+            {entry.methods.map((method) => (
+              <li key={method}>{method}</li>
+            ))}
+          </ul>
+        </Band>
+      ) : null}
+
+      {entry.stack.length > 0 ? (
+        <Band id="stack-title" title="Skills it used" surface="paper" tone="linen" lede="Each one opens onto what taught it and what else uses it.">
+          <SkillLinks skills={entry.stack} label="Skills it used" />
+        </Band>
+      ) : null}
+
+      {projects.length > 0 || lessons.length > 0 ? (
+        <Band id="connected-title" title="Connected to" surface="paper">
+          <ul className={styles.rows}>
+            {projects.map((project) => (
+              <Row key={project.slug} title={project.title} href={`/projects/${project.slug}`} meta={standing(project)}>
+                {project.question ?? project.summary ? <p>{project.question ?? project.summary}</p> : null}
+              </Row>
+            ))}
+            {lessons.map((lesson) => (
+              <Row key={lesson.href} title={lesson.title} href={lesson.href} meta={lesson.href.startsWith('/education') ? 'Education' : 'Training'} />
+            ))}
+          </ul>
+        </Band>
+      ) : null}
+
+      {beside.length > 0 ? (
+        <Band id="beside-title" title="At the same time" lede="What else I was doing in those months.">
+          <ul className={styles.rows}>
+            {beside.map((bar) => (
+              <Row key={bar.id} title={bar.title} href={bar.href} meta={bar.detail}>
+                <p>{formatPeriod(bar.period)}</p>
+              </Row>
+            ))}
+          </ul>
+          {entry.referencesOnRequest ? <p className={styles.after}>References available on request.</p> : null}
+        </Band>
+      ) : null}
+
+      <PreviousNext label="Other roles" previous={neighbour(position - 1)} next={neighbour(position + 1)} />
     </article>
   )
 }

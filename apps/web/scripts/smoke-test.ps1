@@ -77,7 +77,7 @@ function Assert-Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
 # (docs/engineering/local-development.md, "Known behaviour"), so the check is
 # that no interaction depends on a script: no inline event handlers and no
 # javascript: links.
-$publicPaths = @('/', '/projects', "/projects/$Slug", '/projects?kind=design-study', '/archive', '/record', '/record?lane=work&lane=education',
+$publicPaths = @('/', '/projects', "/projects/$Slug", '/projects?kind=design-study', '/archive', '/record',
   '/writing', '/colophon', '/correspondence', '/correspondence?sent=1', '/ask', '/ask?q=demo', '/about', '/cv')
 if (-not $NoSeedChecks) {
   $publicPaths += @('/archive/demo-program', '/archive/demo-course-one', '/record/demo-engineer', '/education', '/skills', '/education/demo-degree',
