@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-23 by the lead architect (S2 merged as #13; S3-A, education and skills, built by the architect; the other inner pages follow).
+**Last updated:** 2026-12-23 by the lead architect (S2 and S3-A merged; release v0.2.0; the owner's CV of 22 December is the authority for all profile content, ADR-0018; next: S4, `content/cv-alignment-plan.md`).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work
@@ -57,7 +57,7 @@ The owner approved Addendum A1 (A1.1 to A1.4) in the architect conversation on 2
 | D-09 | Cost ceiling. **Resolved (owner form, 2026-12-13):** hosting on free tiers only, $0 a month. Domain: up to $15 a year. | Before P1-04 |
 | D-10 | Visual direction. **Revised (owner, 2026-12-15):** Strata / Studio, from the owner's redesign directive; it supersedes Strata II (P2-04). | End of D2 |
 | D-11 | Primary positioning line. **Resolved (owner form, 2026-12-13):** the owner's own positioning line (content; arrives through the import command). | Before T3 |
-| D-12 | Public status of Alignvate. **Resolved (owner form, 2026-12-13):** Alignvate is shown as the owner's initiative. | Before T3 |
+| D-12 | Public status of Alignvate. **Resolved (owner form, 2026-12-13):** Alignvate is shown as the owner's initiative. **Superseded (owner, 2026-12-23):** not shown; ADR-0018. | Before T3 |
 | D-13 | Licence for written content. **Resolved (owner form, 2026-12-13):** all rights reserved. | Before T4 |
 | D-14 | Target date for the first launch. **Resolved (owner form, 2026-12-13):** no fixed launch date. | G1 |
 

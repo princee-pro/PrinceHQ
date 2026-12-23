@@ -134,7 +134,7 @@ An incorrect education entry was found. Remove every mention:
 | File | Change |
 | --- | --- |
 | `docs/content/resource-pipeline.md` | Delete line 61 (the incorrect item). |
-| `docs/vision/03-stage-1-strategic-assessment.md` line 61 | Correct the education line to "through business analytics at Nexford University". |
+| `docs/vision/03-stage-1-strategic-assessment.md` line 61 | Correct the education line. [An earlier education entry stood here. The owner withdrew it on 2026-12-23; see ADR-0018.] |
 | Same file | Delete the sentence about the incorrect entry. |
 | Same file | In the checklist, delete the clause about the incorrect entry. |
 | `templates/resource-kit/_templates/education.md` line 6 | Use the example "Bachelor's degree in Software Engineering". |
