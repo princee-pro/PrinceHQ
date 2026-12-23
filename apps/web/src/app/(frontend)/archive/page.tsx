@@ -7,6 +7,7 @@ import { CREDENTIAL_STATUSES, labelFor } from '@/content/options'
 import { getWings, listCredentialsGrouped, type PublicCredential } from '@/server/public-data'
 
 import pages from '../_components/pages.module.css'
+import layout from '../layout.module.css'
 import { WingHeader } from '../_components/wing-header'
 
 export const revalidate = 60
@@ -50,7 +51,7 @@ export default async function ArchivePage() {
   const empty = credentials.programs.length === 0 && credentials.standalone.length === 0
 
   return (
-    <>
+    <div className={layout.main}>
       <WingHeader wingKey="archive" wings={wings} />
       {empty ? <EmptyState>No credential is on display yet.</EmptyState> : null}
 
@@ -82,6 +83,6 @@ export default async function ArchivePage() {
           </div>
         </Section>
       ) : null}
-    </>
+    </div>
   )
 }

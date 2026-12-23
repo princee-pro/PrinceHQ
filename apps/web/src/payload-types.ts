@@ -830,7 +830,7 @@ export interface Note {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Formation: schools and degrees. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.
+ * Formation: schools and degrees. Feeds /education, the Record and the CV, ordered by "order", never by date.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "education".
@@ -854,9 +854,30 @@ export interface Education {
   startDate?: string | null;
   endDate?: string | null;
   periodPrecision?: ('month' | 'year') | null;
+  /**
+   * What this education is about, in a few sentences. Opens its page. Leave a blank line between paragraphs.
+   */
+  overview?: string | null;
+  /**
+   * The subjects studied. A subject with a summary or topics gets a page of its own.
+   */
   modules?:
     | {
         name: string;
+        /**
+         * What you studied in this subject and why it matters to your work.
+         */
+        summary?: string | null;
+        topics?:
+          | {
+              topic: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * The skills this subject taught. Links the subject to those skills’ pages.
+         */
+        skills?: (number | Skill)[] | null;
         id?: string | null;
       }[]
     | null;
@@ -1781,10 +1802,19 @@ export interface EducationSelect<T extends boolean = true> {
   startDate?: T;
   endDate?: T;
   periodPrecision?: T;
+  overview?: T;
   modules?:
     | T
     | {
         name?: T;
+        summary?: T;
+        topics?:
+          | T
+          | {
+              topic?: T;
+              id?: T;
+            };
+        skills?: T;
         id?: T;
       };
   roles?:

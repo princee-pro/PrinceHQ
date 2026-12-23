@@ -5,7 +5,8 @@ import { listCredentialsGrouped } from './credentials'
 import type { PublicProjectCard } from './projects'
 import { listProjects } from './projects'
 import type { PublicEducation, PublicExperience } from './record'
-import { listEducation, listExperience } from './record'
+import { listEducation, listExperience, listSkills } from './record'
+import type { PublicSkill } from './values'
 import type { PublicDecisionRecord, PublicNoteCard } from './writing'
 import { listDecisionRecords, listNotes } from './writing'
 
@@ -23,6 +24,7 @@ export type SearchIndexInput = {
   experience: PublicExperience[]
   education: PublicEducation[]
   decisions: PublicDecisionRecord[]
+  skills: PublicSkill[]
 }
 
 /** The site's own sections, so the palette can also take a visitor to a page. */
@@ -32,6 +34,8 @@ const PAGES: SearchIndexEntry[] = [
   { title: 'Lab', kind: 'Page', url: '/laboratory', summary: 'Concepts and experiments.' },
   { title: 'Writing', kind: 'Page', url: '/writing', summary: 'Essays and notes.' },
   { title: 'Record', kind: 'Page', url: '/record', summary: 'Education, experience, credentials and works.' },
+  { title: 'Education', kind: 'Page', url: '/education', summary: 'Schools, courses, and the map from each course to the work it feeds.' },
+  { title: 'Skills', kind: 'Page', url: '/skills', summary: 'Every skill, with what taught it and where it is used.' },
   { title: 'Credentials', kind: 'Page', url: '/archive', summary: 'Credentials, with their issuers and verification links.' },
   { title: 'CV', kind: 'Page', url: '/cv', summary: 'The record as a printable CV.' },
   { title: 'About', kind: 'Page', url: '/about', summary: null },
@@ -50,7 +54,7 @@ export function oneLine(value: string | null | undefined, max = 140): string | n
 }
 
 export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
-  const { projects, notes, credentials, experience, education, decisions } = input
+  const { projects, notes, credentials, experience, education, decisions, skills } = input
   const credentialList = [...credentials.programs, ...credentials.programs.flatMap((program) => program.courses), ...credentials.standalone]
   return [
     ...projects.map((project) => ({
@@ -75,9 +79,17 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
     ...education.map((entry) => ({
       title: entry.title,
       kind: 'Education',
-      url: entry.slug ? `/record/${entry.slug}` : '/record#record-education',
+      url: entry.slug ? `/education/${entry.slug}` : '/education',
       summary: oneLine(entry.institution?.name ?? entry.programme),
     })),
+    ...education.flatMap((entry) =>
+      entry.modules.flatMap((module) =>
+        entry.slug && module.slug
+          ? [{ title: module.name, kind: 'Subject', url: `/education/${entry.slug}/${module.slug}`, summary: oneLine(module.summary ?? entry.title) }]
+          : [],
+      ),
+    ),
+    ...skills.map((skill) => ({ title: skill.name, kind: skill.kind === 'tool' ? 'Tool' : 'Skill', url: `/skills/${skill.slug}`, summary: 'What taught it, and where it is used.' })),
     ...decisions.map((record) => ({
       title: `ADR-${String(record.number).padStart(4, '0')}: ${record.title}`,
       kind: 'Decision record',
@@ -89,13 +101,14 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
 }
 
 export async function listSearchIndex(): Promise<SearchIndexEntry[]> {
-  const [projects, notes, credentials, experience, education, decisions] = await Promise.all([
+  const [projects, notes, credentials, experience, education, decisions, skills] = await Promise.all([
     listProjects(),
     listNotes(),
     listCredentialsGrouped(),
     listExperience(),
     listEducation(),
     listDecisionRecords(),
+    listSkills(),
   ])
-  return buildSearchIndex({ projects, notes, credentials, experience, education, decisions })
+  return buildSearchIndex({ projects, notes, credentials, experience, education, decisions, skills })
 }

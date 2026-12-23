@@ -3,11 +3,20 @@ import { expect, test } from '@playwright/test'
 
 import { openPage, revealAll } from './support'
 
-// axe on the homepage, the work index and a credential page with its
-// certificate (ADR-0016, S2): no serious or critical violation. And the AXIIS
+// axe on the homepage, the work index, a credential page with its certificate
+// (ADR-0016, S2) and the education and skills pages (S3): no serious or critical violation. And the AXIIS
 // architecture's scroll region (S1-V finding 5).
 
-for (const path of ['/', '/work', '/archive/demo-course-one']) {
+for (const path of [
+  '/',
+  '/work',
+  '/archive/demo-course-one',
+  '/education',
+  '/education/demo-degree',
+  '/education/demo-degree/demo-module-data-structures-synthetic',
+  '/skills',
+  '/skills/demo-skill-systems',
+]) {
   for (const width of [390, 1440] as const) {
     test(`axe: ${path} at ${width} px has no serious or critical violation`, async ({ browser }) => {
       const { page, close } = await openPage(browser, width, path)

@@ -148,7 +148,7 @@ export default async function RecordPage({ searchParams }: { searchParams: Searc
                   <Row
                     key={entry.slug ?? entry.title}
                     title={entry.title}
-                    href={entry.slug ? `/record/${entry.slug}` : null}
+                    href={entry.slug ? `/education/${entry.slug}` : null}
                     meta={present([
                       entry.institution?.name,
                       labelFor(EDUCATION_LEVELS, entry.level),

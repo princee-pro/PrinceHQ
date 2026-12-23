@@ -1,0 +1,136 @@
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+
+import styles from './learning.module.css'
+
+export { LearningMap } from './LearningMap'
+export { styles as learningStyles }
+
+export type Crumb = { label: string; href?: string }
+
+/** The opening of an education or skill page: the way back, the title, one lede. */
+export function PageOpening({ trail, title, lede, children }: { trail: Crumb[]; title: string; lede?: ReactNode; children?: ReactNode }) {
+  return (
+    <header className={styles.opening} data-surface="dark">
+      <div className={styles.wrap}>
+        {trail.length > 0 ? (
+          <nav aria-label="Breadcrumb">
+            <ol className={styles.trail}>
+              {trail.map((crumb) => (
+                <li key={crumb.label}>{crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : crumb.label}</li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
+        <h1 className={`${styles.h1} ${title.length > 26 ? styles.h1Long : ''}`}>{title}</h1>
+        {lede ? <p className={styles.openingLede}>{lede}</p> : null}
+        {children}
+      </div>
+    </header>
+  )
+}
+
+export function Band({
+  id,
+  title,
+  lede,
+  surface = 'dark',
+  tone,
+  children,
+}: {
+  id: string
+  title: string
+  lede?: ReactNode
+  surface?: 'dark' | 'paper'
+  tone?: 'linen' | 'raised'
+  children: ReactNode
+}) {
+  return (
+    <section className={`${styles.band} ${tone ? styles[tone] : ''}`} data-surface={surface} aria-labelledby={id}>
+      <div className={styles.wrap} data-reveal="">
+        <div className={styles.bandHead}>
+          <h2 id={id} className={styles.h2}>
+            {title}
+          </h2>
+          {lede ? <p className={styles.lede}>{lede}</p> : null}
+        </div>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+/** A large linked row: a title, one line of context, a summary. */
+export function Row({ title, href, meta, children, level = 3 }: { title: string; href: string | null; meta?: string | null; children?: ReactNode; level?: 3 | 4 }) {
+  const Heading = level === 3 ? 'h3' : 'h4'
+  return (
+    <li className={styles.row}>
+      <div>
+        <Heading className={styles.rowTitle}>{href ? <Link href={href}>{title}</Link> : title}</Heading>
+        {meta ? <p className={styles.rowMeta}>{meta}</p> : null}
+      </div>
+      {children ? <div className={styles.rowBody}>{children}</div> : null}
+    </li>
+  )
+}
+
+export function SkillLinks({ skills, label }: { skills: { slug: string; name: string }[]; label: string }) {
+  if (skills.length === 0) return null
+  return (
+    <ul className={styles.skillLinks} aria-label={label}>
+      {skills.map((skill) => (
+        <li key={skill.slug}>
+          <Link href={`/skills/${skill.slug}`}>{skill.name}</Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function Facts({ facts }: { facts: { label: string; value: ReactNode }[] }) {
+  return (
+    <dl className={styles.facts}>
+      {facts.map((fact) => (
+        <div key={fact.label}>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** The neighbours of a page in its own sequence. */
+export function PreviousNext({ label, previous, next }: { label: string; previous: { title: string; href: string } | null; next: { title: string; href: string } | null }) {
+  if (!previous && !next) return null
+  return (
+    <nav className={styles.pager} aria-label={label} data-surface="dark">
+      <div className={styles.wrap}>
+        {previous ? (
+          <Link href={previous.href} rel="prev">
+            <span>Previous</span>
+            {previous.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link href={next.href} rel="next">
+            <span>Next</span>
+            {next.title}
+          </Link>
+        ) : null}
+      </div>
+    </nav>
+  )
+}
+
+export function Paragraphs({ text }: { text: string }) {
+  return (
+    <div className={styles.reading}>
+      {text.split(/\n\s*\n/).map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+    </div>
+  )
+}

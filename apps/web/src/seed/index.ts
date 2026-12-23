@@ -558,7 +558,13 @@ async function seedCollections(payload: Payload): Promise<void> {
     startDate: on('2022-09'),
     periodPrecision: 'month',
     modules: [
-      { name: 'Demo module: data structures (synthetic)' },
+      // With something to read, a subject has a page; the others are only listed (S3).
+      {
+        name: 'Demo module: data structures (synthetic)',
+        summary: 'A synthetic subject with a page of its own.',
+        topics: [{ topic: 'Demo topic: trees (synthetic)' }, { topic: 'Demo topic: graphs (synthetic)' }],
+        skills: [skillA, privateSkill],
+      },
       { name: 'Demo module: distributed systems (synthetic)' },
       { name: 'Demo module: research methods (synthetic)' },
     ],

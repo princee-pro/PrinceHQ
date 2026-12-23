@@ -1,17 +1,14 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { DepthRuler, ExhibitHeader, Section, VerifyLink } from '@/components/museum'
+import { Band, Facts, learningStyles as styles, PageOpening, PreviousNext, Row, SkillLinks } from '@/components/learning'
 import { formatDay } from '@/content/format'
-import { CREDENTIAL_KINDS, CREDENTIAL_STATUSES, labelFor } from '@/content/options'
-import { wing } from '@/content/wings'
-import { getCredentialBySlug, listCredentialExhibitSlugs } from '@/server/public-data'
+import { CREDENTIAL_STATUSES, labelFor } from '@/content/options'
+import { credentialHref, getCredentialBySlug, getLearning, listCredentialExhibitSlugs } from '@/server/public-data'
 
-import pages from '../../_components/pages.module.css'
+import { missing } from '../../_components/missing'
 import { Certificate, CertificateThumbnail } from './Certificate'
-import styles from './certificate.module.css'
+import certificate from './certificate.module.css'
 
 export const revalidate = 60
 
@@ -29,127 +26,128 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return credential ? { title: credential.title } : {}
 }
 
-export default async function CredentialExhibitPage({ params }: Props) {
+/**
+ * A course or programme (S3): the certificate beside what it covered, the
+ * skills it taught, the projects that use them, and the next course.
+ */
+export default async function CredentialPage({ params }: Props) {
   const credential = await loadCredential((await params).slug)
-  if (!credential) notFound()
+  if (!credential) missing()
+  const learning = await getLearning()
 
-  const archive = wing('archive')
-  const trail = [
-    { label: archive.name, href: archive.path },
-    ...(credential.program
-      ? [{ label: credential.program.title, href: credential.program.slug ? `/archive/${credential.program.slug}` : undefined }]
+  const programme = learning.programmes.find((item) => item.courses.some((course) => course.id === credential.id))
+  const siblings = (programme?.courses ?? []).filter((course) => credentialHref(course))
+  const position = siblings.findIndex((course) => course.id === credential.id)
+  const neighbour = (at: number) => {
+    const course = siblings[at]
+    const href = course ? credentialHref(course) : null
+    return course && href ? { title: course.title, href } : null
+  }
+  const courses = learning.programmes.find((item) => item.id === credential.id)?.courses ?? credential.courses
+
+  // The owner's own links first, then projects that use a skill taught here.
+  const taught = new Set(credential.skills.map((skill) => skill.slug))
+  const named = new Set(credential.relatedProjects.map((project) => project.slug))
+  const projects = learning.projects
+    .filter((project) => named.has(project.slug) || project.skills.some((slug) => taught.has(slug)))
+    .sort((a, b) => Number(named.has(b.slug)) - Number(named.has(a.slug)))
+
+  const facts = [
+    ...(credential.issuer
+      ? [
+          {
+            label: 'Issuer',
+            value: credential.issuer.website ? (
+              <a href={credential.issuer.website} rel="noopener noreferrer">
+                {credential.issuer.name}
+              </a>
+            ) : (
+              credential.issuer.name
+            ),
+          },
+        ]
       : []),
-    { label: credential.title },
+    credential.completedOn
+      ? { label: 'Completed', value: formatDay(credential.completedOn) }
+      : { label: 'Status', value: labelFor(CREDENTIAL_STATUSES, credential.status) },
+    ...(credential.credentialId ? [{ label: 'Credential ID', value: credential.credentialId }] : []),
+    ...(credential.verificationUrl
+      ? [
+          {
+            label: 'Proof',
+            value: (
+              <a href={credential.verificationUrl} rel="noopener noreferrer">
+                Verify at the source
+              </a>
+            ),
+          }]
+      : []),
   ]
 
   return (
     <article>
-      <DepthRuler trail={trail} />
-      <ExhibitHeader
-        label={`${labelFor(CREDENTIAL_KINDS, credential.kind)} · ${labelFor(CREDENTIAL_STATUSES, credential.status)}`}
+      <PageOpening
+        trail={[
+          { label: 'Education', href: '/education' },
+          ...(credential.program
+            ? [{ label: credential.program.title, href: credential.program.slug ? `/archive/${credential.program.slug}` : undefined }]
+            : [{ label: 'Credentials', href: '/archive' }]),
+        ]}
         title={credential.title}
       >
-        {credential.verificationUrl ? <VerifyLink href={credential.verificationUrl} subject={credential.title} /> : null}
-      </ExhibitHeader>
+        <Facts facts={facts} />
+      </PageOpening>
 
-      <div className={pages.columns}>
-        <div className={pages.stack}>
-          {credential.certificate ? (
-            <Certificate image={credential.certificate} title={credential.title} />
-          ) : null}
-
-          {credential.syllabus.length > 0 ? (
-            <Section id="syllabus-title" title="Syllabus">
-              <ol className={pages.list}>
+      {credential.syllabus.length > 0 || credential.certificate ? (
+        <Band id="covered-title" title={credential.syllabus.length > 0 ? 'What it covered' : 'The certificate'} surface="paper">
+          <div className={credential.certificate && credential.syllabus.length > 0 ? styles.two : undefined}>
+            {credential.syllabus.length > 0 ? (
+              <ul className={styles.topics}>
                 {credential.syllabus.map((topic) => (
                   <li key={topic}>{topic}</li>
                 ))}
-              </ol>
-            </Section>
-          ) : null}
-
-          {credential.courses.length > 0 ? (
-            <Section id="courses-title" title="Courses">
-              <ul className={`${styles.courses} ${credential.courses.some((course) => course.certificate) ? styles.withThumbnails : ''}`}>
-                {credential.courses.map((course) => (
-                  <li key={course.id} className={styles.course}>
-                    {course.certificate ? <CertificateThumbnail image={course.certificate} /> : null}
-                    <p>
-                      {course.exhibit && course.slug ? <Link href={`/archive/${course.slug}`}>{course.title}</Link> : course.title}
-                      {course.completedOn ? <span className={pages.muted}>, completed {formatDay(course.completedOn)}</span> : null}
-                    </p>
-                  </li>
-                ))}
               </ul>
-            </Section>
-          ) : null}
+            ) : null}
+            {credential.certificate ? <Certificate image={credential.certificate} title={credential.title} /> : null}
+          </div>
+        </Band>
+      ) : null}
 
-          {credential.skills.length > 0 ? (
-            <Section id="skills-title" title="Skills">
-              <ul className={pages.chips}>
-                {credential.skills.map((skill) => (
-                  <li key={skill.slug}>
-                    <Link href={`/ask?q=${encodeURIComponent(skill.name)}`}>{skill.name}</Link>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
+      {courses.length > 0 ? (
+        <Band id="courses-title" title="Courses" surface="paper" tone="linen" lede="In the order I completed them.">
+          <ol className={`${styles.rows} ${styles.path}`}>
+            {courses.map((course) => (
+              <Row key={course.id} title={course.title} href={credentialHref(course)} meta={course.completedOn ? `Completed ${formatDay(course.completedOn)}` : null}>
+                {course.certificate ? (
+                  <div className={certificate.withThumbnails}>
+                    <CertificateThumbnail image={course.certificate} />
+                  </div>
+                ) : null}
+              </Row>
+            ))}
+          </ol>
+        </Band>
+      ) : null}
 
-          {credential.relatedProjects.length > 0 ? (
-            <Section id="related-title" title="Related projects">
-              <ul className={pages.list}>
-                {credential.relatedProjects.map((project) => (
-                  <li key={project.slug}>
-                    <Link href={`/work/${project.slug}`}>{project.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-        </div>
+      {credential.skills.length > 0 ? (
+        <Band id="skills-title" title="Skills it taught" tone="raised" lede="Each one opens onto everything that taught it and every project that uses it.">
+          <SkillLinks skills={credential.skills} label="Skills it taught" />
+        </Band>
+      ) : null}
 
-        <dl className={pages.facts} aria-label="Credential details">
-          {credential.issuer ? (
-            <div>
-              <dt>Issuer</dt>
-              <dd>
-                {credential.issuer.website ? (
-                  <a href={credential.issuer.website} rel="noopener noreferrer">
-                    {credential.issuer.name}
-                  </a>
-                ) : (
-                  credential.issuer.name
-                )}
-              </dd>
-            </div>
-          ) : null}
-          {credential.completedOn ? (
-            <div>
-              <dt>Completed</dt>
-              <dd>{formatDay(credential.completedOn)}</dd>
-            </div>
-          ) : null}
-          {credential.credentialId ? (
-            <div>
-              <dt>Credential ID</dt>
-              <dd>{credential.credentialId}</dd>
-            </div>
-          ) : null}
-          {credential.program ? (
-            <div>
-              <dt>Part of</dt>
-              <dd>
-                {credential.program.slug ? (
-                  <Link href={`/archive/${credential.program.slug}`}>{credential.program.title}</Link>
-                ) : (
-                  credential.program.title
-                )}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-      </div>
+      {projects.length > 0 ? (
+        <Band id="projects-title" title="Where those skills are used">
+          <ul className={styles.rows}>
+            {projects.map((project) => (
+              <Row key={project.slug} title={project.title} href={project.href} meta={project.stateNote}>
+                {project.summary ? <p>{project.summary}</p> : null}
+              </Row>
+            ))}
+          </ul>
+        </Band>
+      ) : null}
+
+      <PreviousNext label={programme ? `Other courses in ${programme.title}` : 'Other courses'} previous={neighbour(position - 1)} next={neighbour(position + 1)} />
     </article>
   )
 }

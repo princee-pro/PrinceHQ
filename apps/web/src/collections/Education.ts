@@ -13,7 +13,7 @@ export const Education: CollectionConfig = {
   labels: { singular: 'Education', plural: 'Education' },
   admin: {
     group: ADMIN_GROUP.record,
-    description: 'Formation: schools and degrees. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.',
+    description: 'Formation: schools and degrees. Feeds /education, the Record and the CV, ordered by "order", never by date.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'level', 'status', 'order', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: [viewOnSiteControl('education')] } },
@@ -37,7 +37,28 @@ export const Education: CollectionConfig = {
       options: EDUCATION_STATUSES,
     },
     periodField(),
-    { name: 'modules', type: 'array', fields: [{ name: 'name', type: 'text', required: true }] },
+    {
+      name: 'overview',
+      type: 'textarea',
+      admin: { description: 'What this education is about, in a few sentences. Opens its page. Leave a blank line between paragraphs.' },
+    },
+    {
+      name: 'modules',
+      type: 'array',
+      admin: { description: 'The subjects studied. A subject with a summary or topics gets a page of its own.' },
+      fields: [
+        { name: 'name', type: 'text', required: true },
+        { name: 'summary', type: 'textarea', admin: { description: 'What you studied in this subject and why it matters to your work.' } },
+        { name: 'topics', type: 'array', fields: [{ name: 'topic', type: 'text', required: true }] },
+        {
+          name: 'skills',
+          type: 'relationship',
+          relationTo: 'skills',
+          hasMany: true,
+          admin: { description: 'The skills this subject taught. Links the subject to those skills’ pages.' },
+        },
+      ],
+    },
     {
       name: 'roles',
       type: 'array',
