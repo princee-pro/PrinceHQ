@@ -51,7 +51,7 @@ function sidewaysOverflow(page: Page): Promise<string[]> {
   }, SCROLL_REGION)
 }
 
-for (const path of ['/', '/work', CREDENTIAL, PROGRAMME]) {
+for (const path of ['/', '/projects', '/projects/demo-public-flagship', CREDENTIAL, PROGRAMME]) {
   for (const width of WIDTHS) {
     test(`${path} at ${width} px: no horizontal overflow, on the page or inside its panels`, async ({ browser }) => {
       const { page, close } = await openPage(browser, width, path)
@@ -160,7 +160,7 @@ test('the bands follow the reference: order and surfaces, then a dark footer', a
 test.describe('the bands', () => {
   test('"On my desk now": at most three projects, each a link to its page', async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440)
-    const items = page.locator('section[aria-labelledby="desk-title"] a[href^="/work/"]')
+    const items = page.locator('section[aria-labelledby="desk-title"] a[href^="/projects/"]')
     const count = await items.count()
     expect(count).toBeGreaterThan(0)
     expect(count).toBeLessThanOrEqual(3)
@@ -185,7 +185,7 @@ test.describe('the bands', () => {
         }).length,
     )
     expect(boxed).toBe(0)
-    await expect(band.getByRole('link', { name: 'Explore the architecture' })).toHaveAttribute('href', /^\/work\//)
+    await expect(band.getByRole('link', { name: 'Explore the architecture' })).toHaveAttribute('href', /^\/projects\//)
     // A preview only: no exhibit, no scroll region.
     expect(await band.locator('section, [role="region"]').count()).toBe(0)
     await close()
@@ -299,7 +299,7 @@ test.describe('without JavaScript', () => {
     )
     expect(hidden).toBe(0)
 
-    for (const href of ['/work', '/laboratory', '/writing', '/record', '/about']) {
+    for (const href of ['/projects', '/record', '/education', '/writing', '/about']) {
       await expect(page.locator(`[data-header] nav[aria-label="Main"] a[href="${href}"]`)).toBeVisible()
     }
 

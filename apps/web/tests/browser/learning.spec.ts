@@ -17,7 +17,7 @@ test('the map lights the path of the focused entry, and clears when focus leaves
   await close()
 })
 
-for (const path of ['/work/no-such-page', '/education/no-such-school', '/skills/no-such-skill', '/education/demo-degree/no-such-subject']) {
+for (const path of ['/projects/no-such-page', '/work/no-such-page', '/education/no-such-school', '/skills/no-such-skill', '/education/demo-degree/no-such-subject']) {
   test(`${path} answers 404 with a page to read, without JavaScript`, async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440, '/', { javaScriptEnabled: false })
     const response = await page.goto(path)
@@ -33,10 +33,28 @@ test('an old link to a school leads to its new page', async ({ browser }) => {
   await close()
 })
 
+test('the old project addresses lead to the new ones', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/work/demo-public-flagship')
+  expect(new URL(page.url()).pathname).toBe('/projects/demo-public-flagship')
+  for (const path of ['/work', '/collections', '/laboratory']) {
+    await page.goto(path)
+    expect(new URL(page.url()).pathname, path).toBe('/projects')
+  }
+  await close()
+})
+
+test('the library shows one kind of project at a time, without JavaScript', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/projects', { javaScriptEnabled: false })
+  await page.getByRole('navigation', { name: 'Show one kind of project' }).getByRole('link', { name: /^Design study/ }).click()
+  expect(new URL(page.url()).searchParams.get('kind')).toBe('design-study')
+  await expect(page.locator('main h3')).toHaveText(['Demo Project With A Private Skill (synthetic)'])
+  await close()
+})
+
 for (const width of [320, 390, 768, 1440] as const) {
   test(`no horizontal overflow at ${width} px`, async ({ browser }) => {
     const { page, close } = await openPage(browser, width, '/education')
-    for (const path of ['/education', '/education/demo-degree', '/skills', '/skills/demo-skill-systems', '/archive/demo-course-one']) {
+    for (const path of ['/education', '/education/demo-degree', '/skills', '/skills/demo-skill-systems', '/archive/demo-course-one', '/projects', '/projects/demo-public-flagship', '/record', '/record/demo-engineer', '/cv', '/about']) {
       await page.goto(path)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
     }

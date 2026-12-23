@@ -19,7 +19,7 @@ beforeAll(async () => {
   payload = await startTestPayload()
   await payload.updateGlobal({
     slug: 'contact',
-    data: { publicEmail: CONTACT_EMAIL, whatsappNumber: CONTACT_WHATSAPP, _status: 'published' },
+    data: { publicEmail: CONTACT_EMAIL, whatsappNumber: CONTACT_WHATSAPP, showEmail: true, showWhatsapp: true, _status: 'published' },
     ...quiet,
   })
 })
@@ -164,5 +164,15 @@ describe('The channels read only the published Contact global', () => {
     expect(email).not.toContain('draft@example.invalid')
     const whatsapp = await redirectToWhatsApp(post('/correspondence/whatsapp', '198.51.100.5'))
     expect(whatsapp.headers.get('location')).toBe(`https://wa.me/${CONTACT_WHATSAPP}`)
+  })
+
+  it('a channel the owner turned off answers 404 and gives nothing away (ADR-0018 decision 8)', async () => {
+    await payload.updateGlobal({ slug: 'contact', data: { publicEmail: CONTACT_EMAIL, whatsappNumber: CONTACT_WHATSAPP, showEmail: false, showWhatsapp: false, _status: 'published' }, ...quiet })
+    const email = await revealEmail(post('/correspondence/email', '198.51.100.6'))
+    expect(email.status).toBe(404)
+    expect(await email.text()).not.toContain(CONTACT_EMAIL)
+    const whatsapp = await redirectToWhatsApp(post('/correspondence/whatsapp', '198.51.100.6'))
+    expect(whatsapp.status).toBe(404)
+    expect(whatsapp.headers.get('location')).toBeNull()
   })
 })

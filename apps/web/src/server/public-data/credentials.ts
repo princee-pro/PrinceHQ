@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { Payload } from 'payload'
 
+import type { Period } from '@/content/format'
 import type { Credential } from '@/payload-types'
 
 import { assertPublic, type PublicRecord, publicRelation, publicRelations } from './eligibility'
@@ -25,6 +26,7 @@ import {
   textList,
   toImage,
   toOrganization,
+  toPeriod,
   toRef,
   toSkills,
 } from './values'
@@ -37,6 +39,11 @@ export type PublicCredential = {
   status: Credential['status']
   issuer: PublicOrganization | null
   completedOn: string | null
+  /** Set when the owner recorded a start: a programme that ran over several months. */
+  period: Period | null
+  narrative: string | null
+  /** The owner also lists it under Education (one record, one page). */
+  listInEducation: boolean
   credentialId: string | null
   verificationUrl: string | null
   /** True when the credential has its own exhibit page in the archive. */
@@ -64,6 +71,9 @@ const CREDENTIAL_SELECT = {
   issuer: true,
   status: true,
   completedOn: true,
+  startedOn: true,
+  narrative: true,
+  listInEducation: true,
   publishCredentialId: true,
   verificationUrl: true,
   exhibit: true,
@@ -104,6 +114,9 @@ function toCredential(record: PublicRecord, credentialIds: Map<number, string | 
     status: record.status as Credential['status'],
     issuer: issuer ? toOrganization(issuer) : null,
     completedOn: text(record.completedOn),
+    period: toPeriod(record.startedOn, record.completedOn, 'month'),
+    narrative: text(record.narrative),
+    listInEducation: record.kind === 'program' && record.listInEducation === true,
     // Belt and braces: field access already hides it unless the flag is set.
     credentialId: record.publishCredentialId === true ? (credentialIds.get(Number(record.id)) ?? null) : null,
     verificationUrl: httpUrl(record.verificationUrl),

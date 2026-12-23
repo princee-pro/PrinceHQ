@@ -18,6 +18,40 @@ export const PROJECT_STATUSES: Option[] = [
   { label: 'Paused', value: 'paused' },
   { label: 'Completed', value: 'completed' },
   { label: 'Archived', value: 'archived' },
+  // ADR-0019. New values go last, so a schema change only adds to the enum.
+  { label: 'In active development', value: 'in-development' },
+  { label: 'At the design stage', value: 'design-stage' },
+]
+
+// ADR-0019: what a project is about. The library is filed by it.
+export const PROJECT_CATEGORIES: Option[] = [
+  { label: 'Data science and analytics', value: 'data-science' },
+  { label: 'Software engineering', value: 'software-engineering' },
+  { label: 'AI and machine learning', value: 'ai-ml' },
+]
+
+// ADR-0019: what kind of work a project is, so a design is never read as a finished system.
+export const PROJECT_NATURES: Option[] = [
+  { label: 'Independent engineering', value: 'independent-engineering' },
+  { label: 'Independent research', value: 'research' },
+  { label: 'Design study', value: 'design-study' },
+  { label: 'Experiment', value: 'experiment' },
+  { label: 'Educational project', value: 'educational' },
+  { label: 'Initiative', value: 'initiative' },
+]
+
+export const DIAGRAM_BASES: Option[] = [
+  { label: 'Drawn from the code', value: 'verified' },
+  { label: 'Conceptual: a design, not a running system', value: 'conceptual' },
+]
+
+// ADR-0019: the five groups of the CV. A skill may belong to several and is stored once.
+export const SKILL_GROUPS: Option[] = [
+  { label: 'AI and machine learning', value: 'ai-ml' },
+  { label: 'Data science and analytics', value: 'data-science' },
+  { label: 'Software and full-stack engineering', value: 'software' },
+  { label: 'Cloud, DevOps and engineering tools', value: 'cloud-devops' },
+  { label: 'Databases, data engineering and APIs', value: 'data-engineering' },
 ]
 
 export const CREDENTIAL_KINDS: Option[] = [
@@ -39,6 +73,7 @@ export const EDUCATION_STATUSES: Option[] = [
   { label: 'Discontinued', value: 'discontinued' },
   // P2-03 (owner form 2): a school attended without completing there.
   { label: 'Attended', value: 'attended' },
+  { label: 'Completed', value: 'completed' },
 ]
 
 // P2-03: a skill is a capability; a tool is a technology or product. /about lists them apart.
@@ -83,6 +118,10 @@ export const ENGAGEMENT_TYPES: Option[] = [
   { label: 'Internship', value: 'internship' },
   { label: 'Programme or simulation', value: 'programme-simulation' },
   { label: 'Self-directed project', value: 'self-directed' },
+  // ADR-0019: the CV's own words. The combined value above is kept for older records.
+  { label: 'Contract', value: 'contract' },
+  { label: 'Freelance', value: 'freelance' },
+  { label: 'Self-employed', value: 'self-employed' },
 ]
 
 export const WORK_MODES: Option[] = [
@@ -100,6 +139,7 @@ export const EDUCATION_LEVELS: Option[] = [
   { label: 'Secondary', value: 'secondary' },
   { label: 'Bachelor', value: 'bachelor' },
   { label: 'Other', value: 'other' },
+  { label: 'Diploma (TVET)', value: 'diploma' },
 ]
 
 export const STAGE_STATUSES: Option[] = [
@@ -141,6 +181,7 @@ export const LANGUAGE_LEVELS: Option[] = [
   { label: 'Professional working', value: 'professional' },
   { label: 'Conversational', value: 'conversational' },
   { label: 'Elementary', value: 'elementary' },
+  { label: 'Basic to intermediate', value: 'basic-intermediate' },
 ]
 
 export const NOTE_KINDS: Option[] = [

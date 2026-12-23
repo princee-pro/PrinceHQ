@@ -5,9 +5,9 @@
 }
 
 .canvas {
-  padding: var(--space-4);
-  border: var(--rule-width) solid var(--color-line);
-  border-radius: var(--radius-md);
+  /* Large enough to read, small enough to see whole. */
+  max-width: 720px;
+  padding-block: var(--space-4);
 }
 
 .svg {
@@ -123,5 +123,9 @@
 }
 
 .muted {
+  color: var(--color-muted);
+}
+
+.basis {
   color: var(--color-muted);
 }

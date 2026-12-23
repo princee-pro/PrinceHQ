@@ -1,7 +1,7 @@
 export const pipeline = {
   title: 'FX Intelligence Lab',
   introduction: 'A staged research programme into currency markets. The evaluation accompanies every published result.',
-  status: 'Paused until the owner’s hardware upgrade.',
+  status: 'In active development. Every data set used so far is synthetic.',
   stagesLabel: 'Research stages',
   // S2: the homepage band.
   railLabel: 'The road to a second launch',

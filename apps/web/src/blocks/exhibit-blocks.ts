@@ -1,7 +1,7 @@
 import type { Block, Field } from 'payload'
 
 import { diagramGraphErrors, metricsWithoutSource } from '@/content/exhibit-rules'
-import { EVIDENCE_KINDS, PERIOD_PRECISIONS, STAGE_STATUSES } from '@/content/options'
+import { DIAGRAM_BASES, EVIDENCE_KINDS, PERIOD_PRECISIONS, STAGE_STATUSES } from '@/content/options'
 
 // The exhibit system (P2-01 section 3). Offered on Projects, Experience,
 // Notes and the About global. Every block may carry a heading, which becomes
@@ -58,6 +58,12 @@ const diagram: Block = {
     heading,
     { name: 'title', type: 'text', required: true, admin: { description: 'The diagram title, read by screen readers.' } },
     { name: 'description', type: 'textarea' },
+    {
+      name: 'basis',
+      type: 'select',
+      options: DIAGRAM_BASES,
+      admin: { description: 'Printed under the diagram, so a design is never taken for a running system.' },
+    },
     {
       name: 'graph',
       type: 'json',

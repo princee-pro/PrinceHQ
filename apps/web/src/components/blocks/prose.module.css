@@ -2,6 +2,9 @@
   display: grid;
   gap: var(--space-4);
   max-width: var(--measure);
+  font-family: var(--font-serif);
+  font-size: var(--text-reading);
+  line-height: var(--leading-body);
 }
 
 .prose p,
@@ -9,6 +12,11 @@
 .prose ol,
 .prose blockquote {
   margin: 0;
+}
+
+/* The rich-text renderer wraps the paragraphs in one element, so the grid's gap does not reach them. */
+.prose p + p {
+  margin-block-start: var(--space-5);
 }
 
 .prose ul,

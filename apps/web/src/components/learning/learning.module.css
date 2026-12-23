@@ -397,6 +397,11 @@
   text-decoration: none;
 }
 
+.skillPlain {
+  font-size: var(--text-stage);
+  font-weight: var(--weight-regular);
+}
+
 .skillRow a:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;

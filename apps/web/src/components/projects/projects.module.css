@@ -1,0 +1,265 @@
+/* The projects index and pages (ADR-0019), in the Studio II language.
+   The drawings are the one expressive element: everything around them is type
+   and ruled lines. Values are tokens. */
+
+/* Drawings */
+.figure {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.line,
+.soft,
+.mark,
+.dash,
+.dashInk {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.soft,
+.dash {
+  stroke-opacity: 0.42;
+}
+
+.dash,
+.dashInk {
+  stroke-dasharray: 4 5;
+}
+
+.mark {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.fill {
+  fill: var(--accent);
+}
+
+.ink {
+  fill: currentColor;
+}
+
+.softFill {
+  fill: currentColor;
+  fill-opacity: 0.22;
+}
+
+.plate {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.plate figcaption {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+/* The index: in-page links under the lede */
+.contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  margin-block-start: var(--space-7);
+}
+
+.contents a,
+.kinds a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  text-underline-offset: 0.3em;
+}
+
+/* Flagships: one full-width row each */
+.flagships {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.flagship {
+  display: grid;
+  gap: var(--space-6) var(--band-gap);
+  padding-block: clamp(var(--space-7), 6vw, var(--space-9));
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.flagshipTitle {
+  max-inline-size: 14ch;
+  font-size: var(--text-statement);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-section);
+  text-wrap: balance;
+}
+
+.flagshipTitle a,
+.entryTitle a {
+  text-decoration: none;
+}
+
+.flagshipTitle a:hover,
+.entryTitle a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+
+.flagshipBody {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  max-inline-size: var(--note-measure);
+}
+
+.flagshipBody > p {
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-lede);
+}
+
+.state {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+@media (width >= 1000px) {
+  .flagship {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+  }
+
+  .flagship:nth-child(even) {
+    grid-template-columns: 7fr 5fr;
+  }
+
+  .flagship:nth-child(even) > :first-child {
+    order: 2;
+  }
+}
+
+/* The library: a catalogue in two columns, ruled, each entry under its drawing */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+.kinds a {
+  text-decoration: none;
+}
+
+.kinds a:hover,
+.kinds a[aria-current] {
+  text-decoration: underline;
+}
+
+.kinds a[aria-current] {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+.shelf {
+  display: grid;
+  gap: 0 var(--band-gap);
+}
+
+.entry {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding-block: var(--space-6) var(--space-8);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.entryFigure {
+  max-inline-size: 400px;
+}
+
+.entryTitle {
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.entryQuestion {
+  max-inline-size: var(--note-measure);
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-lede);
+}
+
+.entry .state {
+  color: inherit;
+  opacity: 0.8;
+}
+
+@media (width >= 860px) {
+  .shelf {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* A project's page */
+.head {
+  display: grid;
+  gap: var(--space-8) var(--band-gap);
+}
+
+@media (width >= 1000px) {
+  .head {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+  }
+}
+
+.question {
+  max-inline-size: 26ch;
+  font-size: var(--text-section);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-section);
+  letter-spacing: var(--tracking-section);
+  text-wrap: balance;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-8) var(--band-gap);
+}
+
+.body > * {
+  min-inline-size: 0;
+}
+
+@media (width >= 1000px) {
+  .body {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  }
+
+  .aside {
+    position: sticky;
+    inset-block-start: calc(var(--studio-header) + var(--space-6));
+    align-self: start;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  font-size: var(--text-stage);
+  text-underline-offset: 0.25em;
+  overflow-wrap: anywhere;
+}

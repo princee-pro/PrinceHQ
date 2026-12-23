@@ -191,7 +191,7 @@ describe('getHome()', () => {
   it('turns targets into paths only through the fixed list', async () => {
     findGlobal.mockResolvedValue(published)
     const home = await getHome()
-    expect(home.primaryAction).toEqual({ label: 'See the work', href: '/work' })
+    expect(home.primaryAction).toEqual({ label: 'See the work', href: '/projects' })
     expect(home.secondaryAction).toBeNull()
   })
 

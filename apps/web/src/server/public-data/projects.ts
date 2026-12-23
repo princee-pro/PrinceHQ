@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { isProjectFigure, type ProjectFigureKey } from '@/content/project-figures'
 import type { Project } from '@/payload-types'
 
 import { type PublicBlock, type RichTextData, toPublicBlocks } from './blocks'
@@ -26,6 +27,8 @@ import {
 } from './values'
 
 export type Gallery = Project['gallery']
+export type ProjectCategory = NonNullable<Project['category']>
+export type ProjectNature = NonNullable<Project['nature']>
 
 export type PublicProjectCard = {
   slug: string
@@ -33,9 +36,15 @@ export type PublicProjectCard = {
   gallery: Gallery
   labStatus: Project['labStatus'] | null
   tier: Project['tier']
-  status: Project['status']
+  /** Null when there is nothing certain to say. */
+  status: NonNullable<Project['status']> | null
+  category: ProjectCategory | null
+  nature: ProjectNature | null
+  figure: ProjectFigureKey | null
   discipline: string[]
   summary: string | null
+  question: string | null
+  stateNote: string | null
   skills: PublicSkill[]
 }
 
@@ -58,8 +67,13 @@ const CARD_SELECT = {
   labStatus: true,
   tier: true,
   status: true,
+  category: true,
+  nature: true,
+  figure: true,
   discipline: true,
   summary: true,
+  question: true,
+  stateNote: true,
   skills: true,
   ...ELIGIBILITY_FIELDS,
 } as const
@@ -71,9 +85,14 @@ function toProjectCard(record: PublicRecord): PublicProjectCard {
     gallery: (record.gallery as Gallery) ?? 'collection',
     labStatus: (record.labStatus as Project['labStatus']) ?? null,
     tier: record.tier as Project['tier'],
-    status: record.status as Project['status'],
+    status: (record.status as Project['status']) ?? null,
+    category: (record.category as Project['category']) ?? null,
+    nature: (record.nature as Project['nature']) ?? null,
+    figure: isProjectFigure(record.figure) ? record.figure : null,
     discipline: Array.isArray(record.discipline) ? record.discipline.map(String) : [],
     summary: text(record.summary),
+    question: text(record.question),
+    stateNote: text(record.stateNote),
     skills: toSkills(record.skills),
   }
 }
@@ -175,7 +194,6 @@ export async function listProjectsInFull(): Promise<PublicProject[]> {
 export type PublicHomeProject = PublicProjectCard & {
   role: string | null
   tagline: string | null
-  stateNote: string | null
   headline: string | null
   stack: PublicSkill[]
   organizations: PublicOrganization[]
@@ -187,7 +205,6 @@ const HOME_PROJECT_SELECT = {
   ...CARD_SELECT,
   role: true,
   tagline: true,
-  stateNote: true,
   headline: true,
   stack: true,
   organizations: true,
@@ -215,7 +232,6 @@ export async function listHomeProjects(): Promise<PublicHomeProject[]> {
       ...toProjectCard(record),
       role: text(record.role),
       tagline: text(record.tagline),
-      stateNote: text(record.stateNote),
       headline: text(record.headline),
       stack: toSkills(record.stack),
       organizations: publicRelations(record.organizations).map(toOrganization),

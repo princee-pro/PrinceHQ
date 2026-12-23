@@ -3,7 +3,17 @@ import type { CollectionConfig } from 'payload'
 import { ADMIN_GROUP } from '@/admin/groups'
 import { viewOnSiteControl } from '@/admin/site-path'
 import { blocksField } from '@/blocks/exhibit-blocks'
-import { DISCIPLINES, GALLERIES, LAB_STATUSES, LINK_KINDS, PROJECT_STATUSES, PROJECT_TIERS } from '@/content/options'
+import {
+  DISCIPLINES,
+  GALLERIES,
+  LAB_STATUSES,
+  LINK_KINDS,
+  PROJECT_CATEGORIES,
+  PROJECT_NATURES,
+  PROJECT_STATUSES,
+  PROJECT_TIERS,
+} from '@/content/options'
+import { PROJECT_FIGURES } from '@/content/project-figures'
 import { contentFields, orderField, periodField, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
@@ -13,9 +23,9 @@ export const Projects: CollectionConfig = {
   slug: 'projects',
   admin: {
     group: ADMIN_GROUP.exhibits,
-    description: 'Flagships, cabinets and experiments. Feeds /work, /collections, /laboratory, the Record and search.',
+    description: 'Every project: flagships and the library. Feeds /projects, the homepage, the Record and search.',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'gallery', 'status', 'order', 'visibility', '_status'],
+    defaultColumns: ['title', 'category', 'nature', 'status', 'order', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: [viewOnSiteControl('projects')] } },
   },
   // A project appears in several wings (galleries, record, archive, search),
@@ -23,7 +33,7 @@ export const Projects: CollectionConfig = {
   ...contentCollectionDefaults((doc) => [
     ...EVERY_PUBLIC_ROUTE,
     { path: '/' },
-    ...(typeof doc.slug === 'string' && doc.slug !== '' ? [{ path: `/work/${doc.slug}` }] : []),
+    ...(typeof doc.slug === 'string' && doc.slug !== '' ? [{ path: `/projects/${doc.slug}` }] : []),
   ]),
   fields: [
     { name: 'title', type: 'text', required: true },
@@ -36,7 +46,21 @@ export const Projects: CollectionConfig = {
       defaultValue: 'collection',
       index: true,
       options: GALLERIES,
-      admin: { position: 'sidebar', description: 'Where the project hangs in the museum.' },
+      admin: { position: 'sidebar', description: 'Flagships open the projects page. Everything else is filed in the library below them.' },
+    },
+    {
+      name: 'category',
+      type: 'select',
+      index: true,
+      options: PROJECT_CATEGORIES,
+      admin: { position: 'sidebar', description: 'The part of the library it is filed under. Empty: under "Also in progress".' },
+    },
+    {
+      name: 'nature',
+      type: 'select',
+      index: true,
+      options: PROJECT_NATURES,
+      admin: { position: 'sidebar', description: 'What kind of work it is. A design study is a design: the site never presents it as a finished system.' },
     },
     {
       name: 'labStatus',
@@ -50,14 +74,25 @@ export const Projects: CollectionConfig = {
       name: 'status',
       type: 'select',
       enumName: 'enum_projects_record_status',
-      required: true,
-      defaultValue: 'concept',
       options: PROJECT_STATUSES,
+      admin: { description: 'Optional. Leave it empty when there is nothing certain to say.' },
     },
     { name: 'discipline', type: 'select', hasMany: true, options: DISCIPLINES },
     { name: 'role', type: 'text', admin: { description: "The owner's role in the project." } },
-    periodField(),
+    periodField('For your own record only: a project shows no dates on the public site.'),
     { name: 'summary', type: 'textarea' },
+    {
+      name: 'question',
+      type: 'textarea',
+      maxLength: 240,
+      admin: { description: 'The one question the project tries to answer. Set large on its page.' },
+    },
+    {
+      name: 'figure',
+      type: 'select',
+      options: [...PROJECT_FIGURES],
+      admin: { description: 'The line drawing that stands for the project in the library and at the top of its page.' },
+    },
     // S2: the homepage's words for the project.
     {
       name: 'tagline',

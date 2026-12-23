@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
 
-import { Band, Facts, learningStyles as styles, PageOpening, PreviousNext, Row, SkillLinks } from '@/components/learning'
-import { formatDay } from '@/content/format'
+import { Band, Facts, learningStyles as styles, PageOpening, Paragraphs, PreviousNext, Row, SkillLinks } from '@/components/learning'
+import { formatDay, formatPeriod } from '@/content/format'
 import { CREDENTIAL_STATUSES, labelFor } from '@/content/options'
+import { ordered } from '@/content/record'
 import { credentialHref, getCredentialBySlug, getLearning, listCredentialExhibitSlugs } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
@@ -67,7 +68,8 @@ export default async function CredentialPage({ params }: Props) {
           },
         ]
       : []),
-    credential.completedOn
+    ...(credential.period ? [{ label: 'Dates', value: formatPeriod(credential.period) }] : []),
+    credential.completedOn && !credential.period
       ? { label: 'Completed', value: formatDay(credential.completedOn) }
       : { label: 'Status', value: labelFor(CREDENTIAL_STATUSES, credential.status) },
     ...(credential.credentialId ? [{ label: 'Credential ID', value: credential.credentialId }] : []),
@@ -98,6 +100,12 @@ export default async function CredentialPage({ params }: Props) {
         <Facts facts={facts} />
       </PageOpening>
 
+      {credential.narrative ? (
+        <Band id="about-title" title="What it was" tone="raised">
+          <Paragraphs text={credential.narrative} />
+        </Band>
+      ) : null}
+
       {credential.syllabus.length > 0 || credential.certificate ? (
         <Band id="covered-title" title={credential.syllabus.length > 0 ? 'What it covered' : 'The certificate'} surface="paper">
           <div className={credential.certificate && credential.syllabus.length > 0 ? styles.two : undefined}>
@@ -114,8 +122,8 @@ export default async function CredentialPage({ params }: Props) {
       ) : null}
 
       {courses.length > 0 ? (
-        <Band id="courses-title" title="Courses" surface="paper" tone="linen" lede="In the order I completed them.">
-          <ol className={`${styles.rows} ${styles.path}`}>
+        <Band id="courses-title" title="Courses" surface="paper" tone="linen" lede={ordered(courses) ? 'In the order I completed them.' : null}>
+          <ol className={`${styles.rows} ${ordered(courses) ? styles.path : ''}`}>
             {courses.map((course) => (
               <Row key={course.id} title={course.title} href={credentialHref(course)} meta={course.completedOn ? `Completed ${formatDay(course.completedOn)}` : null}>
                 {course.certificate ? (

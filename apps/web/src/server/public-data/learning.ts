@@ -1,10 +1,12 @@
 import 'server-only'
 
-import { byCompletion } from '@/content/record'
+import { byPeriod, type Period } from '@/content/format'
+import { standing } from '@/content/projects'
+import { byCompletion, ordered } from '@/content/record'
 
 import { listCredentialsGrouped, type PublicCredential, type PublicProgram } from './credentials'
 import { listHomeProjects } from './projects'
-import { listEducation, listSkills, type PublicEducation } from './record'
+import { listEducation, listExperience, listSkills, type PublicEducation, type PublicStudy, studiesOf } from './record'
 import type { PublicSkill } from './values'
 
 // Education and skills (S3). Everything here is derived from relationships
@@ -16,10 +18,14 @@ export type LearningRef = { title: string; href: string | null }
 /** A course, programme or subject that taught a skill, with what it covered. */
 export type LearningSource = LearningRef & { id: string; from: string | null; topics: string[]; skills: string[] }
 export type LearningProject = { title: string; href: string; slug: string; summary: string | null; stateNote: string | null; skills: string[] }
-export type SkillEvidence = { skill: PublicSkill; learnedIn: LearningSource[]; usedIn: LearningProject[] }
+export type SkillEvidence = { skill: PublicSkill; learnedIn: LearningSource[]; usedIn: LearningProject[]; practisedAt: LearningRole[] }
+/** A role whose record lists the skill. */
+export type LearningRole = { title: string; href: string | null; from: string | null; period: Period | null }
 
 export type Learning = {
   education: PublicEducation[]
+  /** The Education list: schools, and the programmes the owner also lists there. */
+  studies: PublicStudy[]
   /** Programmes with their courses in the order they were completed. */
   programmes: PublicProgram[]
   standalone: PublicCredential[]
@@ -41,15 +47,16 @@ const credentialSource = (credential: PublicCredential, from: string | null): Le
 })
 
 export async function getLearning(): Promise<Learning> {
-  const [education, grouped, projectList, skillList] = await Promise.all([
+  const [education, experience, grouped, projectList, skillList] = await Promise.all([
     listEducation(),
+    listExperience(),
     listCredentialsGrouped(),
     listHomeProjects(),
     listSkills(),
   ])
   const programmes = grouped.programs
-    .map((programme) => ({ ...programme, courses: [...programme.courses].sort(byCompletion).reverse() }))
-    .sort((a, b) => b.courses.length - a.courses.length || a.title.localeCompare(b.title))
+    .map((programme) => ({ ...programme, courses: ordered(programme.courses) ? [...programme.courses].sort(byCompletion).reverse() : programme.courses }))
+    .sort((a, b) => byPeriod(a.period, b.period) || b.courses.length - a.courses.length || a.title.localeCompare(b.title))
 
   const sources: LearningSource[] = [
     ...education.flatMap((entry, i) =>
@@ -72,19 +79,26 @@ export async function getLearning(): Promise<Learning> {
   ]
   const projects: LearningProject[] = projectList.map((project) => ({
     title: project.title,
-    href: `/work/${project.slug}`,
+    href: `/projects/${project.slug}`,
     slug: project.slug,
     summary: project.summary,
-    stateNote: project.stateNote,
+    stateNote: standing(project),
     skills: [...new Set([...project.skills, ...project.stack].map((skill) => skill.slug))],
   }))
   const skills = skillList.map((skill) => ({
     skill,
     learnedIn: sources.filter((source) => source.skills.includes(skill.slug)),
     usedIn: projects.filter((project) => project.skills.includes(skill.slug)),
+    practisedAt: experience
+      .filter((entry) => entry.stack.some((used) => used.slug === skill.slug))
+      .map((entry) => ({ title: entry.role, href: entry.slug ? `/record/${entry.slug}` : null, from: entry.organization?.name ?? null, period: entry.period })),
   }))
-  return { education, programmes, standalone: grouped.standalone, sources, projects, skills }
+  return { education, studies: studiesOf(education, programmes), programmes, standalone: grouped.standalone, sources, projects, skills }
 }
+
+/** A skill gets a page once something shows it: a course, a role or a project. */
+export const hasEvidence = ({ learnedIn, usedIn, practisedAt }: SkillEvidence): boolean =>
+  learnedIn.length + usedIn.length + practisedAt.length > 0
 
 /** Skills that share a course, subject or project with this one, the closest first. */
 export function relatedSkills(learning: Learning, slug: string, limit = 8): PublicSkill[] {

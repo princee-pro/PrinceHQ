@@ -14,7 +14,7 @@ export const Experience: CollectionConfig = {
   labels: { singular: 'Experience', plural: 'Experience' },
   admin: {
     group: ADMIN_GROUP.record,
-    description: 'Practice: roles and engagements. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.',
+    description: 'Practice: roles and engagements. Feeds the Record, its entry pages and the CV, ordered by "order", with their dates.',
     useAsTitle: 'role',
     defaultColumns: ['role', 'organization', 'engagementType', 'order', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: [viewOnSiteControl('experience')] } },
@@ -24,7 +24,17 @@ export const Experience: CollectionConfig = {
     { name: 'role', type: 'text', required: true },
     slugField({ required: false }),
     orderField,
-    { name: 'engagementType', type: 'select', options: ENGAGEMENT_TYPES },
+    {
+      name: 'engagementType',
+      type: 'select',
+      options: ENGAGEMENT_TYPES,
+      // The combined value stays valid for older records, but is no longer offered.
+      filterOptions: ({ options, siblingData }) =>
+        options.filter((option) => {
+          const value = typeof option === 'string' ? option : option.value
+          return value !== 'contract-freelance' || value === (siblingData as { engagementType?: unknown } | undefined)?.engagementType
+        }),
+    },
     { name: 'organization', type: 'relationship', relationTo: 'organizations' },
     {
       name: 'organizationConfidential',
@@ -51,6 +61,16 @@ export const Experience: CollectionConfig = {
     { name: 'summary', type: 'textarea' },
     { name: 'methods', type: 'array', fields: [{ name: 'method', type: 'text', required: true }] },
     { name: 'stack', type: 'relationship', relationTo: 'skills', hasMany: true },
+    {
+      type: 'collapsible',
+      label: 'Connected to',
+      admin: { description: 'The projects, education and credentials this role leads to. Links on its page.' },
+      fields: [
+        { name: 'relatedProjects', type: 'relationship', relationTo: 'projects', hasMany: true },
+        { name: 'relatedEducation', type: 'relationship', relationTo: 'education', hasMany: true },
+        { name: 'relatedCredentials', type: 'relationship', relationTo: 'credentials', hasMany: true },
+      ],
+    },
     blocksField('The case study, block by block.'),
     {
       name: 'confidentiality',

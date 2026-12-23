@@ -13,7 +13,7 @@ export const Education: CollectionConfig = {
   labels: { singular: 'Education', plural: 'Education' },
   admin: {
     group: ADMIN_GROUP.record,
-    description: 'Formation: schools and degrees. Feeds /education, the Record and the CV, ordered by "order", never by date.',
+    description: 'Formation: schools and degrees. Feeds /education, the Record and the CV, ordered by "order", with their dates.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'level', 'status', 'order', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: [viewOnSiteControl('education')] } },
@@ -56,6 +56,13 @@ export const Education: CollectionConfig = {
           relationTo: 'skills',
           hasMany: true,
           admin: { description: 'The skills this subject taught. Links the subject to those skills’ pages.' },
+        },
+        {
+          name: 'projects',
+          type: 'relationship',
+          relationTo: 'projects',
+          hasMany: true,
+          admin: { description: 'Your own projects that apply this subject. They are shown as related independent work, never as coursework.' },
         },
       ],
     },

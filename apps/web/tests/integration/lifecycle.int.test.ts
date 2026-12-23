@@ -93,7 +93,7 @@ describe('case 6: revalidation hooks', () => {
 
   it('publishing a public record revalidates its routes', async () => {
     await payload.create({ collection: 'projects', data: project('hook-publish', { visibility: 'public', _status: 'published' }) })
-    expect(revalidated()).toEqual(expect.arrayContaining(['/', '/work/hook-publish']))
+    expect(revalidated()).toEqual(expect.arrayContaining(['/', '/projects/hook-publish']))
   })
 
   it('unpublishing revalidates', async () => {
@@ -103,7 +103,7 @@ describe('case 6: revalidation hooks', () => {
       ...quiet,
     })
     await payload.update({ collection: 'projects', id: doc.id, data: { _status: 'draft' } })
-    expect(revalidated()).toEqual(expect.arrayContaining(['/', '/work/hook-unpublish']))
+    expect(revalidated()).toEqual(expect.arrayContaining(['/', '/projects/hook-unpublish']))
   })
 
   it('public to private revalidates', async () => {
@@ -113,7 +113,7 @@ describe('case 6: revalidation hooks', () => {
       ...quiet,
     })
     await payload.update({ collection: 'projects', id: doc.id, data: { visibility: 'private' } })
-    expect(revalidated()).toEqual(expect.arrayContaining(['/', '/work/hook-private']))
+    expect(revalidated()).toEqual(expect.arrayContaining(['/', '/projects/hook-private']))
   })
 
   it('a draft edit of a private record does not revalidate', async () => {

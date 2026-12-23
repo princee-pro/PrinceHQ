@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { type CurrentPlace, SiteHeader } from '@/components/studio'
 import type { NavSection } from '@/content/navigation'
-import { getProfiles } from '@/server/public-data'
+import { getProfiles, listNotes } from '@/server/public-data'
 
 import styles from '../layout.module.css'
 
@@ -24,18 +24,19 @@ export async function Frame({
   children,
 }: {
   section: NavSection | null
-  /** The path of the section's index page, e.g. /collections. */
+  /** The path of the section's index page, e.g. /projects. */
   path: string | null
   bleed?: boolean
   children: ReactNode
 }) {
-  const profiles = await getProfiles()
+  const [profiles, notes] = await Promise.all([getProfiles(), listNotes()])
   const place: CurrentPlace = { section, path }
   return (
     <>
       <SiteHeader
         place={place}
         profiles={profiles.filter((profile) => profile.placements.includes('header'))}
+        hidden={notes.length === 0 ? ['writing'] : []}
       />
       <main id="main" tabIndex={-1} className={bleed ? styles.bleed : styles.main}>
         {children}

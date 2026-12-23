@@ -182,7 +182,7 @@ export function TableOfContents({ entries }: { entries: { id: string; label: str
   if (entries.length === 0) return null
   return (
     <nav aria-label="Contents" className={styles.toc}>
-      <p className={styles.tocTitle}>Contents</p>
+      <p className={styles.tocTitle}>On this page</p>
       <ol>
         {entries.map((entry) => (
           <li key={entry.id}>

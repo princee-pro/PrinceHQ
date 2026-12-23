@@ -43,7 +43,24 @@ export const Credentials: CollectionConfig = {
       defaultValue: 'in-progress',
       options: CREDENTIAL_STATUSES,
     },
-    { name: 'completedOn', type: 'date' },
+    {
+      type: 'row',
+      fields: [
+        { name: 'startedOn', type: 'date', admin: { description: 'For a programme that ran over several months.' } },
+        { name: 'completedOn', type: 'date' },
+      ],
+    },
+    {
+      name: 'narrative',
+      type: 'textarea',
+      admin: { description: 'What the programme was and what you did in it. Opens its page. Leave a blank line between paragraphs.' },
+    },
+    {
+      name: 'listInEducation',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { description: 'Also list this programme under Education. It stays one record with one page.' },
+    },
     {
       name: 'credentialId',
       type: 'text',

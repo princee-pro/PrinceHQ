@@ -4,7 +4,6 @@ import { AxiisBand, Bench, ContactBand, Desk, FxilBand, HomeHero, Method, Record
 import { VisuallyHidden } from '@/components/studio'
 import { bandProject, type HomeSection } from '@/content/home'
 import { programmesByCompletion } from '@/content/record'
-import { channelAvailability } from '@/server/correspondence/channels'
 import {
   getContactPublic,
   getHome,
@@ -17,6 +16,7 @@ import {
   listHomeProjects,
   type PublicAction,
   type PublicHomeProject,
+  studiesOf,
 } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME, Frame } from './_components/frame'
@@ -46,11 +46,10 @@ export default async function HomePage() {
   const home = await getHome()
   const shows = (section: HomeSection) => home.sections.includes(section)
   const needsProjects = shows('desk') || shows('axiis') || shows('fxil') || shows('bench')
-  const [profile, settings, contact, channels, profiles, projects, experience, education, credentials] = await Promise.all([
+  const [profile, settings, contact, profiles, projects, experience, education, credentials] = await Promise.all([
     getProfile(),
     getSiteSettings(),
     getContactPublic(),
-    shows('contact') ? channelAvailability() : Promise.resolve({ email: false, whatsapp: false }),
     shows('contact') ? getProfiles() : Promise.resolve([]),
     needsProjects ? listHomeProjects() : Promise.resolve([]),
     shows('record') ? listExperience() : Promise.resolve([]),
@@ -67,8 +66,8 @@ export default async function HomePage() {
   const axiis = bandProject(projects, 'axiis')
   const fxil = bandProject(projects, 'fxil')
   const princehq = bandProject(projects, 'princehq')
-  const bench = projects.filter((project) => project.gallery === 'collection' || project === princehq)
-  const record = { education, experience, programmes: programmesByCompletion(credentials.programs) }
+  const bench = projects.filter((project) => project === princehq || (project.gallery === 'collection' && project.tier !== 'lab'))
+  const record = { education: studiesOf(education, credentials.programs), experience, programmes: programmesByCompletion(credentials.programs) }
   const hasRecord = record.education.length + record.experience.length + record.programmes.length > 0
 
   const render: Record<HomeSection, () => ReactNode> = {
@@ -91,7 +90,7 @@ export default async function HomePage() {
     contact: () => (
       <ContactBand
         heading={home.contactHeading}
-        channels={channels}
+        channels={contact.channels}
         bookingUrl={contact.bookingUrl}
         bookingLabel={contact.bookingLabel}
         profiles={profiles.filter((link) => link.placements.includes('contact'))}

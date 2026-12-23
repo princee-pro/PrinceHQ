@@ -1,6 +1,5 @@
-// The Record of background (P2-03 section 2, ADR-0013). Plain functions: no
-// Payload or Next.js imports. Education, work and projects carry no dates in
-// public; only credentials keep their completion date.
+// Credentials in the order they were completed. Plain functions: no Payload
+// or Next.js imports.
 
 type Completable = { completedOn: string | null; title: string }
 
@@ -21,3 +20,7 @@ export function byCompletion(a: Completable, b: Completable): number {
 export function programmesByCompletion<C extends Completable, P extends Completable & { courses: C[] }>(programmes: P[]): P[] {
   return [...programmes].sort(byCompletion).map((programme) => ({ ...programme, courses: [...programme.courses].sort(byCompletion) }))
 }
+
+/** Whether the order of a programme's courses is known: every one has its completion date. */
+export const ordered = (courses: Pick<Completable, 'completedOn'>[]): boolean =>
+  courses.length > 0 && courses.every((course) => course.completedOn !== null)

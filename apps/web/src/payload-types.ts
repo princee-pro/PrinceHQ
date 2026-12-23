@@ -152,7 +152,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Flagships, cabinets and experiments. Feeds /work, /collections, /laboratory, the Record and search.
+ * Every project: flagships and the library. Feeds /projects, the homepage, the Record and search.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
@@ -169,12 +169,36 @@ export interface Project {
    */
   order?: number | null;
   /**
-   * Where the project hangs in the museum.
+   * Flagships open the projects page. Everything else is filed in the library below them.
    */
   gallery: 'flagship' | 'collection' | 'laboratory';
+  /**
+   * The part of the library it is filed under. Empty: under "Also in progress".
+   */
+  category?: ('data-science' | 'software-engineering' | 'ai-ml') | null;
+  /**
+   * What kind of work it is. A design study is a design: the site never presents it as a finished system.
+   */
+  nature?:
+    ('independent-engineering' | 'research' | 'design-study' | 'experiment' | 'educational' | 'initiative') | null;
   labStatus?: ('idea' | 'experiment' | 'paused') | null;
   tier: 'flagship' | 'standard' | 'lab';
-  status: 'concept' | 'prototype' | 'alpha' | 'in-use' | 'paused' | 'completed' | 'archived';
+  /**
+   * Optional. Leave it empty when there is nothing certain to say.
+   */
+  status?:
+    | (
+        | 'concept'
+        | 'prototype'
+        | 'alpha'
+        | 'in-use'
+        | 'paused'
+        | 'completed'
+        | 'archived'
+        | 'in-development'
+        | 'design-stage'
+      )
+    | null;
   discipline?:
     | (
         | 'ai-systems'
@@ -193,6 +217,31 @@ export interface Project {
   endDate?: string | null;
   periodPrecision?: ('month' | 'year') | null;
   summary?: string | null;
+  /**
+   * The one question the project tries to answer. Set large on its page.
+   */
+  question?: string | null;
+  /**
+   * The line drawing that stands for the project in the library and at the top of its page.
+   */
+  figure?:
+    | (
+        | 'survey-weights'
+        | 'price-gaps'
+        | 'counterfactual'
+        | 'forecast-fan'
+        | 'storefront'
+        | 'brick-course'
+        | 'state-machine'
+        | 'cited-claim'
+        | 'marked-page'
+        | 'odd-cell'
+        | 'two-tongues'
+        | 'ledger'
+        | 'gate'
+        | 'strata'
+      )
+    | null;
   /**
    * One line for "On my desk now" on the homepage, at most 90 characters.
    */
@@ -302,6 +351,10 @@ export interface Project {
              */
             title: string;
             description?: string | null;
+            /**
+             * Printed under the diagram, so a design is never taken for a running system.
+             */
+            basis?: ('verified' | 'conceptual') | null;
             /**
              * { "nodes": [{ "id": "a", "label": "A", "group": "core" }], "edges": [{ "from": "a", "to": "b", "label": "calls" }] }
              */
@@ -532,6 +585,14 @@ export interface Skill {
     | 'systems-architecture'
     | 'research';
   /**
+   * The groups of the CV it is listed under. One skill, stored once, may be in several.
+   */
+  groups?: ('ai-ml' | 'data-science' | 'software' | 'cloud-devops' | 'data-engineering')[] | null;
+  /**
+   * Position within its groups. Lower numbers come first.
+   */
+  order?: number | null;
+  /**
    * A tool is a technology or product; /about lists tools separately.
    */
   kind?: ('skill' | 'tool') | null;
@@ -678,6 +739,10 @@ export interface Note {
              */
             title: string;
             description?: string | null;
+            /**
+             * Printed under the diagram, so a design is never taken for a running system.
+             */
+            basis?: ('verified' | 'conceptual') | null;
             /**
              * { "nodes": [{ "id": "a", "label": "A", "group": "core" }], "edges": [{ "from": "a", "to": "b", "label": "calls" }] }
              */
@@ -830,7 +895,7 @@ export interface Note {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Formation: schools and degrees. Feeds /education, the Record and the CV, ordered by "order", never by date.
+ * Formation: schools and degrees. Feeds /education, the Record and the CV, ordered by "order", with their dates.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "education".
@@ -846,11 +911,11 @@ export interface Education {
    * Position within its section on the public site. Lower numbers come first.
    */
   order?: number | null;
-  level?: ('secondary' | 'bachelor' | 'other') | null;
+  level?: ('secondary' | 'bachelor' | 'other' | 'diploma') | null;
   programme?: string | null;
   faculty?: string | null;
   institution?: (number | null) | Organization;
-  status: 'in-progress' | 'coursework-completed' | 'graduated' | 'discontinued' | 'attended';
+  status: 'in-progress' | 'coursework-completed' | 'graduated' | 'discontinued' | 'attended' | 'completed';
   startDate?: string | null;
   endDate?: string | null;
   periodPrecision?: ('month' | 'year') | null;
@@ -878,6 +943,10 @@ export interface Education {
          * The skills this subject taught. Links the subject to those skills’ pages.
          */
         skills?: (number | Skill)[] | null;
+        /**
+         * Your own projects that apply this subject. They are shown as related independent work, never as coursework.
+         */
+        projects?: (number | Project)[] | null;
         id?: string | null;
       }[]
     | null;
@@ -905,7 +974,7 @@ export interface Education {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Practice: roles and engagements. Feeds the Record, its entry pages and the CV, ordered by "order", never by date.
+ * Practice: roles and engagements. Feeds the Record, its entry pages and the CV, ordered by "order", with their dates.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience".
@@ -929,6 +998,9 @@ export interface Experience {
         | 'internship'
         | 'programme-simulation'
         | 'self-directed'
+        | 'contract'
+        | 'freelance'
+        | 'self-employed'
       )
     | null;
   organization?: (number | null) | Organization;
@@ -969,6 +1041,9 @@ export interface Experience {
       }[]
     | null;
   stack?: (number | Skill)[] | null;
+  relatedProjects?: (number | Project)[] | null;
+  relatedEducation?: (number | Education)[] | null;
+  relatedCredentials?: (number | Credential)[] | null;
   /**
    * The case study, block by block.
    */
@@ -1036,6 +1111,10 @@ export interface Experience {
              */
             title: string;
             description?: string | null;
+            /**
+             * Printed under the diagram, so a design is never taken for a running system.
+             */
+            basis?: ('verified' | 'conceptual') | null;
             /**
              * { "nodes": [{ "id": "a", "label": "A", "group": "core" }], "edges": [{ "from": "a", "to": "b", "label": "calls" }] }
              */
@@ -1211,7 +1290,19 @@ export interface Credential {
   parent?: (number | null) | Credential;
   issuer?: (number | null) | Organization;
   status: 'in-progress' | 'completed' | 'expired';
+  /**
+   * For a programme that ran over several months.
+   */
+  startedOn?: string | null;
   completedOn?: string | null;
+  /**
+   * What the programme was and what you did in it. Opens its page. Leave a blank line between paragraphs.
+   */
+  narrative?: string | null;
+  /**
+   * Also list this programme under Education. It stays one record with one page.
+   */
+  listInEducation?: boolean | null;
   credentialId?: string | null;
   /**
    * Show the credential ID on the public site.
@@ -1463,6 +1554,8 @@ export interface ProjectsSelect<T extends boolean = true> {
   slug?: T;
   order?: T;
   gallery?: T;
+  category?: T;
+  nature?: T;
   labStatus?: T;
   tier?: T;
   status?: T;
@@ -1472,6 +1565,8 @@ export interface ProjectsSelect<T extends boolean = true> {
   endDate?: T;
   periodPrecision?: T;
   summary?: T;
+  question?: T;
+  figure?: T;
   tagline?: T;
   stateNote?: T;
   headline?: T;
@@ -1522,6 +1617,7 @@ export interface ProjectsSelect<T extends boolean = true> {
               heading?: T;
               title?: T;
               description?: T;
+              basis?: T;
               graph?: T;
               id?: T;
               blockName?: T;
@@ -1676,6 +1772,7 @@ export interface NotesSelect<T extends boolean = true> {
               heading?: T;
               title?: T;
               description?: T;
+              basis?: T;
               graph?: T;
               id?: T;
               blockName?: T;
@@ -1815,6 +1912,7 @@ export interface EducationSelect<T extends boolean = true> {
               id?: T;
             };
         skills?: T;
+        projects?: T;
         id?: T;
       };
   roles?:
@@ -1863,6 +1961,9 @@ export interface ExperienceSelect<T extends boolean = true> {
         id?: T;
       };
   stack?: T;
+  relatedProjects?: T;
+  relatedEducation?: T;
+  relatedCredentials?: T;
   blocks?:
     | T
     | {
@@ -1897,6 +1998,7 @@ export interface ExperienceSelect<T extends boolean = true> {
               heading?: T;
               title?: T;
               description?: T;
+              basis?: T;
               graph?: T;
               id?: T;
               blockName?: T;
@@ -2019,7 +2121,10 @@ export interface CredentialsSelect<T extends boolean = true> {
   parent?: T;
   issuer?: T;
   status?: T;
+  startedOn?: T;
   completedOn?: T;
+  narrative?: T;
+  listInEducation?: T;
   credentialId?: T;
   publishCredentialId?: T;
   verificationUrl?: T;
@@ -2065,6 +2170,8 @@ export interface SkillsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   discipline?: T;
+  groups?: T;
+  order?: T;
   kind?: T;
   visibility?: T;
   verification?: T;
@@ -2549,6 +2656,10 @@ export interface About {
             title: string;
             description?: string | null;
             /**
+             * Printed under the diagram, so a design is never taken for a running system.
+             */
+            basis?: ('verified' | 'conceptual') | null;
+            /**
              * { "nodes": [{ "id": "a", "label": "A", "group": "core" }], "edges": [{ "from": "a", "to": "b", "label": "calls" }] }
              */
             graph:
@@ -2691,7 +2802,7 @@ export interface About {
   languages?:
     | {
         language: string;
-        level: 'native' | 'fluent' | 'professional' | 'conversational' | 'elementary';
+        level: 'native' | 'fluent' | 'professional' | 'conversational' | 'elementary' | 'basic-intermediate';
         id?: string | null;
       }[]
     | null;
@@ -2723,16 +2834,6 @@ export interface Wing {
      */
     intro?: string | null;
   };
-  work?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
-    label?: string | null;
-    /**
-     * One or two short paragraphs. Separate them with a blank line.
-     */
-    intro?: string | null;
-  };
   collections?: {
     /**
      * Specimen label, for example "Wing A · Flagships".
@@ -2744,6 +2845,16 @@ export interface Wing {
     intro?: string | null;
   };
   laboratory?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+  };
+  work?: {
     /**
      * Specimen label, for example "Wing A · Flagships".
      */
@@ -2841,13 +2952,16 @@ export interface Wing {
   createdAt?: string | null;
 }
 /**
- * Booking link, time zone and open-to lines for /correspondence. The email and WhatsApp number are only revealed on request.
+ * What the contact page offers. Each channel is off until you turn it on here. The message form and your profiles are always there.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact".
  */
 export interface Contact {
   id: number;
+  showEmail?: boolean | null;
+  showWhatsapp?: boolean | null;
+  showBooking?: boolean | null;
   publicEmail?: string | null;
   /**
    * Digits only, with the country code: for example 250700000000.
@@ -3056,6 +3170,7 @@ export interface AboutSelect<T extends boolean = true> {
               heading?: T;
               title?: T;
               description?: T;
+              basis?: T;
               graph?: T;
               id?: T;
               blockName?: T;
@@ -3187,12 +3302,6 @@ export interface WingsSelect<T extends boolean = true> {
         label?: T;
         intro?: T;
       };
-  work?:
-    | T
-    | {
-        label?: T;
-        intro?: T;
-      };
   collections?:
     | T
     | {
@@ -3200,6 +3309,12 @@ export interface WingsSelect<T extends boolean = true> {
         intro?: T;
       };
   laboratory?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+      };
+  work?:
     | T
     | {
         label?: T;
@@ -3270,6 +3385,9 @@ export interface WingsSelect<T extends boolean = true> {
  * via the `definition` "contact_select".
  */
 export interface ContactSelect<T extends boolean = true> {
+  showEmail?: T;
+  showWhatsapp?: T;
+  showBooking?: T;
   publicEmail?: T;
   whatsappNumber?: T;
   bookingUrl?: T;

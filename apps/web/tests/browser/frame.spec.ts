@@ -78,20 +78,20 @@ test.describe('header', () => {
   })
 
   test('above 1080 px: five plain links, then Search and Contact; the current wing is marked', async ({ browser }) => {
-    const { page, close } = await openPage(browser, 1440, '/work')
+    const { page, close } = await openPage(browser, 1440, '/projects')
     const nav = page.locator('[data-header] nav[aria-label="Main"]')
     const links = await nav.locator('a[href]').evaluateAll((anchors) =>
       anchors.map((anchor) => [anchor.textContent?.trim(), anchor.getAttribute('href')]),
     )
     expect(links).toEqual([
-      ['Work', '/work'],
-      ['Research', '/laboratory'],
-      ['Writing', '/writing'],
+      ['Projects', '/projects'],
       ['Record', '/record'],
+      ['Education', '/education'],
+      ['Writing', '/writing'],
       ['About', '/about'],
     ])
     expect(await nav.locator('details').count()).toBe(0)
-    await expect(nav.locator('a[aria-current]')).toHaveText('Work')
+    await expect(nav.locator('a[aria-current]')).toHaveText('Projects')
     await expect(page.locator('[data-header] [data-palette-open]')).toBeVisible()
     // getByRole leaves out the closed mobile menu's own Contact link.
     await expect(page.locator('[data-header]').getByRole('link', { name: 'Contact', exact: true })).toBeVisible()

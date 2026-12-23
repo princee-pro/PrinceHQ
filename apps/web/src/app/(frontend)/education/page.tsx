@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
 import { Band, LearningMap, PageOpening, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
-import { plural } from '@/content/format'
+import { formatPeriod, plural } from '@/content/format'
 import { buildLearningMap } from '@/content/learning-map'
-import { EDUCATION_STATUSES, labelFor } from '@/content/options'
+import { ordered } from '@/content/record'
 import { credentialHref, getLearning } from '@/server/public-data'
 
 export const revalidate = 60
@@ -26,7 +26,7 @@ export default async function EducationPage() {
   return (
     <>
       <PageOpening
-        trail={[{ label: 'Record', href: '/record' }]}
+        trail={[]}
         title="Education"
         lede="Where I have studied, what each course covered, and which of my projects put it to work."
       />
@@ -42,18 +42,13 @@ export default async function EducationPage() {
         </Band>
       ) : null}
 
-      {learning.education.length > 0 ? (
-        <Band id="schools-title" title="Schools" surface="paper">
+      {learning.studies.length > 0 ? (
+        <Band id="schools-title" title="Where I studied" surface="paper">
           <ul className={styles.rows}>
-            {learning.education.map((entry) => (
-              <Row
-                key={entry.slug ?? entry.title}
-                title={entry.title}
-                href={entry.slug ? `/education/${entry.slug}` : null}
-                meta={[entry.institution?.name, labelFor(EDUCATION_STATUSES, entry.status)].filter(Boolean).join(', ')}
-              >
-                {entry.programme ? <p>{entry.programme}</p> : null}
-                {entry.modules.length > 0 ? <p>{plural(entry.modules.length, 'subject', 'subjects')}, from {entry.modules[0].name.toLowerCase()} to {entry.modules[entry.modules.length - 1].name.toLowerCase()}.</p> : null}
+            {learning.studies.map((study) => (
+              <Row key={study.key} title={study.title} href={study.href} meta={[study.institution, study.status].filter(Boolean).join(', ')}>
+                {study.period ? <p>{formatPeriod(study.period)}</p> : null}
+                {study.programme && !study.title.includes(study.programme) ? <p>{study.programme}</p> : null}
               </Row>
             ))}
           </ul>
@@ -67,9 +62,9 @@ export default async function EducationPage() {
           title={programme.title}
           surface="paper"
           tone="linen"
-          lede={`${plural(programme.courses.length, 'course', 'courses')}${programme.issuer ? ` from ${programme.issuer.name}` : ''}, in the order I completed them.`}
+          lede={`${plural(programme.courses.length, 'course', 'courses')}${programme.issuer ? ` from ${programme.issuer.name}` : ''}${ordered(programme.courses) ? ', in the order I completed them' : ''}.`}
         >
-          <ol className={`${styles.rows} ${styles.path}`}>
+          <ol className={`${styles.rows} ${ordered(programme.courses) ? styles.path : ''}`}>
             {programme.courses.map((course) => (
               <Row key={course.id} title={course.title} href={credentialHref(course)}>
                 {course.syllabus.length > 0 ? <p>{course.syllabus.slice(0, 2).join('. ')}.</p> : null}
@@ -85,6 +80,7 @@ export default async function EducationPage() {
           <ul className={styles.rows}>
             {others.map((credential) => (
               <Row key={credential.id} title={credential.title} href={credentialHref(credential)} meta={credential.issuer?.name}>
+                {credential.period ? <p>{formatPeriod(credential.period)}</p> : null}
                 <SkillLinks skills={credential.skills} label={`Skills from ${credential.title}`} />
               </Row>
             ))}

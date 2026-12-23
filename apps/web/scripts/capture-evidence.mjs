@@ -199,7 +199,7 @@ if (REFERENCE) {
 }
 
 // axe on /, /work and a credential page at 390 and 1440 px: every violation and every "incomplete" item.
-for (const path of ['/', '/work', CREDENTIAL]) {
+for (const path of ['/', '/projects', CREDENTIAL]) {
   for (const width of [390, 1440]) {
     const { page, close } = await open(width, path)
     await settle(page)

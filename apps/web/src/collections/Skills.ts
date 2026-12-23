@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { ADMIN_GROUP } from '@/admin/groups'
-import { DISCIPLINES, SKILL_KINDS } from '@/content/options'
+import { DISCIPLINES, SKILL_GROUPS, SKILL_KINDS } from '@/content/options'
 import { contentFields, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
@@ -21,6 +21,14 @@ export const Skills: CollectionConfig = {
     { name: 'name', type: 'text', required: true },
     slugField(),
     { name: 'discipline', type: 'select', required: true, options: DISCIPLINES },
+    {
+      name: 'groups',
+      type: 'select',
+      hasMany: true,
+      options: SKILL_GROUPS,
+      admin: { description: 'The groups of the CV it is listed under. One skill, stored once, may be in several.' },
+    },
+    { name: 'order', type: 'number', admin: { position: 'sidebar', description: 'Position within its groups. Lower numbers come first.' } },
     {
       name: 'kind',
       type: 'select',

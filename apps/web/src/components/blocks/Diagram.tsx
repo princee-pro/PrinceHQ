@@ -1,3 +1,4 @@
+import { DIAGRAM_BASES, labelFor } from '@/content/options'
 import type { PublicBlock } from '@/server/public-data'
 
 import { layoutDiagram } from './diagram-layout'
@@ -55,7 +56,7 @@ export function Diagram({ block }: { block: Block }) {
                 key={node.id}
                 className={`${styles.node} ${node.groupIndex >= 0 ? GROUP_CLASSES[node.groupIndex % GROUP_CLASSES.length] : ''}`}
               >
-                <rect x={node.x} y={node.y} width={node.width} height={node.height} rx="6" />
+                <rect x={node.x} y={node.y} width={node.width} height={node.height} />
                 <text x={node.x + node.width / 2} y={node.y + node.height / 2} textAnchor="middle" dominantBaseline="central">
                   {node.label}
                 </text>
@@ -74,6 +75,7 @@ export function Diagram({ block }: { block: Block }) {
         </svg>
       </div>
       <figcaption className={styles.caption}>
+        {block.basis ? <p className={styles.basis}>{labelFor(DIAGRAM_BASES, block.basis)}.</p> : null}
         {layout.groups.length > 0 ? (
           <ul className={styles.legend} aria-label="Groups">
             {layout.groups.map((group, index) => (

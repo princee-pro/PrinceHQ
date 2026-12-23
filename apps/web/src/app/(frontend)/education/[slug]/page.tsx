@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { cache } from 'react'
+import { cache, Fragment } from 'react'
 
 import { Band, Facts, PageOpening, Paragraphs, PreviousNext, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
+import { formatPeriod } from '@/content/format'
 import { EDUCATION_LEVELS, EDUCATION_STATUSES, labelFor } from '@/content/options'
-import { listEducation } from '@/server/public-data'
+import { listEducation, type PublicModule } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
 
@@ -22,6 +23,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const entry = (await load()).find((item) => item.slug === slug)
   return entry ? { title: entry.title } : {}
+}
+
+/** The owner's own projects near a subject. Said plainly: they are independent, not coursework. */
+function RelatedWork({ module }: { module: PublicModule }) {
+  if (module.projects.length === 0) return null
+  return (
+    <p>
+      Related independent work:{' '}
+      {module.projects.map((project, index) => (
+        <Fragment key={project.slug}>
+          {index > 0 ? ', ' : null}
+          <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+        </Fragment>
+      ))}
+    </p>
+  )
 }
 
 export default async function SchoolPage({ params }: Props) {
@@ -47,6 +64,7 @@ export default async function SchoolPage({ params }: Props) {
         ]
       : []),
     ...(entry.level ? [{ label: 'Level', value: labelFor(EDUCATION_LEVELS, entry.level) }] : []),
+    ...(entry.period ? [{ label: 'Dates', value: formatPeriod(entry.period) }] : []),
     { label: 'Status', value: labelFor(EDUCATION_STATUSES, entry.status) },
     ...(entry.faculty ? [{ label: 'Faculty', value: entry.faculty }] : []),
     ...(entry.roles.length > 0 ? [{ label: 'Role', value: entry.roles.join(', ') }] : []),
@@ -58,7 +76,7 @@ export default async function SchoolPage({ params }: Props) {
   return (
     <article>
       <PageOpening
-        trail={[{ label: 'Record', href: '/record' }, { label: 'Education', href: '/education' }]}
+        trail={[{ label: 'Education', href: '/education' }]}
         title={entry.title}
         lede={entry.programme && !entry.title.includes(entry.programme) ? entry.programme : null}
       >
@@ -78,6 +96,7 @@ export default async function SchoolPage({ params }: Props) {
               <Row key={module.slug} title={module.name} href={`/education/${entry.slug}/${module.slug}`}>
                 {module.summary ? <p>{module.summary}</p> : null}
                 <SkillLinks skills={module.skills} label={`Skills from ${module.name}`} />
+                <RelatedWork module={module} />
               </Row>
             ))}
           </ul>

@@ -12,7 +12,7 @@ const STATUS_CLASS: Record<string, string | undefined> = {
   'not-authorised': styles.notAuthorised,
 }
 
-/** Ordered stages: horizontal on wide screens, vertical on narrow ones. The status is always written out. */
+/** Ordered stages as ruled rows. The status is always written out. */
 export function Pipeline({ block }: { block: Block }) {
   return (
     <ol className={styles.pipeline}>
