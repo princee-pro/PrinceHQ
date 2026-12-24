@@ -7,7 +7,9 @@ import { learningStyles, PageOpening, PreviousNext } from '@/components/learning
 import { roomOpening } from '@/components/openings'
 import styles from '@/components/projects/projects.module.css'
 import { RoomTabs } from '@/components/projects/RoomTabs'
-import { getAuthor, getProjectBySlug, listRooms, listRoomsInFull } from '@/server/public-data'
+import { WordsOnPage } from '@/components/words/WordsOnPage'
+import { wordsIn } from '@/content/words'
+import { blocksText, getAuthor, getProjectBySlug, listRooms, listRoomsInFull, listWords } from '@/server/public-data'
 
 import { CitePage } from '../../../_components/CitePage'
 import { missing } from '../../../_components/missing'
@@ -36,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** One page of a project's room (ADR-0021). Its tabs are the pages of the room, its parts are blocks. */
 export default async function RoomPage({ params }: Props) {
   const { slug, page } = await params
-  const [{ project, pages, at }, author] = await Promise.all([load(slug, page), getAuthor()])
+  const [{ project, pages, at }, author, words] = await Promise.all([load(slug, page), getAuthor(), listWords()])
   const room = pages[at]
   if (!project || !room) missing()
 
@@ -60,6 +62,7 @@ export default async function RoomPage({ params }: Props) {
       <RoomTabs project={project} rooms={pages} current={room.slug} />
       <section className={`${learningStyles.band} ${learningStyles.raised}`} data-surface="dark" aria-label={room.title}>
         <div className={learningStyles.wrap}>
+          <WordsOnPage words={wordsIn(blocksText(room.blocks), words)} />
           <ExhibitBlocks blocks={room.blocks} citeAs={citeAs} />
         </div>
       </section>

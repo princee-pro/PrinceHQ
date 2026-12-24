@@ -47,6 +47,8 @@ export type PublicBlock =
   | (BlockBase & { type: 'decisions'; items: { question: string; choice: string; others: string[]; why: string; price: string | null }[] })
   | (BlockBase & { type: 'table'; caption: string; table: TextTable; note: string | null })
   | (BlockBase & { type: 'standings'; items: { part: string; state: string; note: string | null }[] })
+  | (BlockBase & { type: 'turns'; items: { before: string; happened: string; after: string }[] })
+  | (BlockBase & { type: 'questions'; items: { question: string; answer: string }[] })
   // ADR-0024.
   | (BlockBase & { type: 'material'; material: PublicMaterial })
 
@@ -180,6 +182,20 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         return part && state ? [{ part, state, note: text(row.note) }] : []
       })
       return items.length > 0 ? { ...base, type: 'standings', items } : null
+    }
+    case 'turns': {
+      const items = rows(raw.items).flatMap((row) => {
+        const [before, happened, after] = [text(row.before), text(row.happened), text(row.after)]
+        return before && happened && after ? [{ before, happened, after }] : []
+      })
+      return items.length > 0 ? { ...base, type: 'turns', items } : null
+    }
+    case 'questions': {
+      const items = rows(raw.items).flatMap((row) => {
+        const [question, answer] = [text(row.question), text(row.answer)]
+        return question && answer ? [{ question, answer }] : []
+      })
+      return items.length > 0 ? { ...base, type: 'questions', items } : null
     }
     case 'material': {
       const record = publicRelation(raw.material)

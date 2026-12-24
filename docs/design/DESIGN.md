@@ -238,6 +238,9 @@ One compact system, in `apps/web/src/components/studio/`. A page is composed fro
 - **The sentence says what happened,** with the number that matters. It is announced; the drawing is not.
 - **States have a sign and a word.** Filled, half, dotted, open, struck.
 - **Words over a moving line** get an outline in the colour of the band.
+- **Where I changed my mind** has three steps: I thought, then, now. Only the last is in full ink. **Ask me about this** is a question an engineer would ask; the answer opens.
+- **Technical words** are not marked in the text. One line above the page offers to explain the ones it uses.
+- **Questions a system asks** are listed in their order. The first "no" ends the list, and what follows says so.
 - **A material** (ADR-0024) reads in this order: what it is, how to take it, the facts, what is inside, what it is not, how to cite it.
 
 ## 5. Interaction and motion
@@ -339,6 +342,6 @@ All of these are typed fields or allowed variants. Nothing injects arbitrary CSS
 | 2026-12-15 | First version, from the owner's Strata / Studio directive | Lead architect |
 | 2026-12-24 | §4.1 navigation, §4.2 page openings, §9 navigation and search (ADR-0020) | Lead architect |
 | 2026-12-24 | §2.4 where an identity applies, §4.3 rooms and exhibits (ADR-0021) | Lead architect |
-| 2026-12-24 | §3 measured stand-ins for the fonts (ADR-0023); §4.3 the material block and the citation (ADR-0024) | Lead architect |
+| 2026-12-24 | §3 measured stand-ins for the fonts (ADR-0023); §4.3 the material block and the citation (ADR-0024); changes of mind, questions, technical words (S6-C) | Lead architect |
 | 2026-12-18 | §0: the Studio II reference is binding (ADR-0017) | Lead architect |
 | 2026-12-17 | §3.1 showcases, §3.2 surface sequence, §3.3 header name, evidence location and references (after S1-V and D0) | Lead architect |

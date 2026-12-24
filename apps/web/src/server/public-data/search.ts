@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { SearchGroup } from '@/content/search-groups'
 import { makeExcerpt, richTextToPlain } from '@/content/text-search'
+import { type Word, wordsIn } from '@/content/words'
 
 import { rank, suggest, wordsOf } from '../../../public/enhance/search.js'
 import type { PublicBlock } from './blocks'
@@ -32,7 +33,7 @@ export type SearchAnswer = {
 
 const MAX_RESULTS = 60
 
-function blocksText(blocks: PublicBlock[]): string {
+export function blocksText(blocks: PublicBlock[]): string {
   return blocks
     .map((block) => {
       const heading = block.heading ?? ''
@@ -55,6 +56,10 @@ function blocksText(blocks: PublicBlock[]): string {
           return [heading, ...block.table.rows.map((row) => `${row.join('. ')}.`), block.note ?? ''].join(' ')
         case 'material':
           return [heading, block.material.title, block.material.summary ?? '', ...block.material.contents.map((item) => `${item.part}. ${item.says ?? ''}`), ...block.material.limits].join(' ')
+        case 'turns':
+          return [heading, ...block.items.map((item) => `${item.before} ${item.happened} ${item.after}`)].join(' ')
+        case 'questions':
+          return [heading, ...block.items.map((item) => `${item.question} ${item.answer}`)].join(' ')
         case 'standings':
           return [heading, ...block.items.map((item) => `${item.part}. ${item.note ?? ''}`)].join(' ')
         default:
@@ -92,6 +97,15 @@ async function pageTexts(): Promise<Map<string, string>> {
     ),
     ...decisions.map((record): [string, string] => [`/colophon#${record.slug}`, `${record.summary ?? ''} ${richTextToPlain(record.body)}`]),
   ])
+}
+
+const PAGES_PER_WORD = 4
+
+/** For each word of the glossary, the project pages that use it. */
+export async function wordsWithPages(words: readonly Word[]): Promise<Map<string, { title: string; href: string }[]>> {
+  const [index, texts] = await Promise.all([listSearchIndex(), pageTexts()])
+  const pages = index.filter((entry) => entry.url.startsWith('/projects/')).map((entry) => ({ title: entry.title, href: entry.url, found: new Set(wordsIn(texts.get(entry.url) ?? '', words)) }))
+  return new Map(words.map((word) => [word.slug, pages.filter(({ found }) => found.has(word)).slice(0, PAGES_PER_WORD).map(({ title, href }) => ({ title, href }))]))
 }
 
 export async function searchPublicRecords(query: string, group: SearchGroup | null = null): Promise<SearchAnswer> {

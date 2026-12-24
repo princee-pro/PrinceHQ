@@ -28,6 +28,8 @@ for (const path of [
   '/education/demo-degree/demo-module-data-structures-synthetic',
   '/skills',
   '/skills/demo-skill-systems',
+  '/exhibits',
+  '/words',
 ]) {
   for (const width of [390, 1440] as const) {
     test(`axe: ${path} at ${width} px has no serious or critical violation`, async ({ browser }) => {

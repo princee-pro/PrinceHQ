@@ -120,6 +120,7 @@ export interface Config {
     wings: Wing;
     contact: Contact;
     profiles: PublicProfiles;
+    words: Word;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
@@ -130,6 +131,7 @@ export interface Config {
     wings: WingsSelect<false> | WingsSelect<true>;
     contact: ContactSelect<false> | ContactSelect<true>;
     profiles: ProfilesSelect<false> | ProfilesSelect<true>;
+    words: WordsSelect<false> | WordsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -455,7 +457,7 @@ export interface Project {
              */
             heading?: string | null;
             /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
              */
             exhibitKey: string;
             caption?: string | null;
@@ -622,6 +624,50 @@ export interface Project {
             id?: string | null;
             blockName?: string | null;
             blockType: 'material';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * What you thought first.
+               */
+              before: string;
+              /**
+               * What happened.
+               */
+              happened: string;
+              /**
+               * What you do now.
+               */
+              after: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'turns';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * As an engineer would ask it in an interview.
+               */
+              question: string;
+              /**
+               * Your short answer. It opens on request.
+               */
+              answer: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'questions';
           }
       )[]
     | null;
@@ -1095,7 +1141,7 @@ export interface Room {
              */
             heading?: string | null;
             /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
              */
             exhibitKey: string;
             caption?: string | null;
@@ -1262,6 +1308,50 @@ export interface Room {
             id?: string | null;
             blockName?: string | null;
             blockType: 'material';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * What you thought first.
+               */
+              before: string;
+              /**
+               * What happened.
+               */
+              happened: string;
+              /**
+               * What you do now.
+               */
+              after: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'turns';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * As an engineer would ask it in an interview.
+               */
+              question: string;
+              /**
+               * Your short answer. It opens on request.
+               */
+              answer: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'questions';
           }
       )[]
     | null;
@@ -1458,7 +1548,7 @@ export interface Note {
              */
             heading?: string | null;
             /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
              */
             exhibitKey: string;
             caption?: string | null;
@@ -1850,7 +1940,7 @@ export interface Experience {
              */
             heading?: string | null;
             /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
              */
             exhibitKey: string;
             caption?: string | null;
@@ -2484,6 +2574,35 @@ export interface ProjectsSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        turns?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    before?: T;
+                    happened?: T;
+                    after?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        questions?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
       };
   visibility?: T;
   verification?: T;
@@ -2706,6 +2825,35 @@ export interface RoomsSelect<T extends boolean = true> {
           | {
               heading?: T;
               material?: T;
+              id?: T;
+              blockName?: T;
+            };
+        turns?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    before?: T;
+                    happened?: T;
+                    after?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        questions?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -3456,7 +3604,9 @@ export interface Navigation {
           | 'writing'
           | 'about'
           | 'cv'
-          | 'colophon';
+          | 'colophon'
+          | 'exhibits'
+          | 'words';
         /**
          * Another name for it. Short: at most 18 characters. Empty keeps the usual name.
          */
@@ -3864,7 +4014,7 @@ export interface About {
              */
             heading?: string | null;
             /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
              */
             exhibitKey: string;
             caption?: string | null;
@@ -4244,6 +4394,35 @@ export interface PublicProfiles {
         url?: string | null;
         placements?: ('header' | 'footer' | 'contact')[] | null;
         order?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Technical words in plain language. Every project page that uses one offers the explanation, and one page lists them all.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "words".
+ */
+export interface Word {
+  id: number;
+  /**
+   * The order does not matter: the site sorts them.
+   */
+  words?:
+    | {
+        word: string;
+        /**
+         * Other ways it is written, separated by commas.
+         */
+        also?: string | null;
+        /**
+         * One or two sentences for someone who has never heard it.
+         */
+        plain: string;
         id?: string | null;
       }[]
     | null;
@@ -4718,6 +4897,24 @@ export interface ProfilesSelect<T extends boolean = true> {
         url?: T;
         placements?: T;
         order?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "words_select".
+ */
+export interface WordsSelect<T extends boolean = true> {
+  words?:
+    | T
+    | {
+        word?: T;
+        also?: T;
+        plain?: T;
         id?: T;
       };
   _status?: T;

@@ -1011,11 +1011,27 @@ async function seedRooms(payload: Payload): Promise<void> {
           { part: 'Demo part three', state: 'ruled-out', note: 'Synthetic.' },
         ],
       },
+      { blockType: 'turns', heading: 'Where I changed my mind (synthetic)', items: [{ before: 'A synthetic belief.', happened: 'A synthetic surprise.', after: 'A synthetic habit, with an example term in it.' }] },
+      { blockType: 'questions', heading: 'Ask me about this (synthetic)', items: [{ question: 'A synthetic interview question?', answer: 'A synthetic answer.' }] },
       { blockType: 'material', heading: 'Take it with you (synthetic)', material: materials.offered },
       { blockType: 'material', material: materials.described },
     ],
   })
   await room('demo-private-room', { title: 'Private room (synthetic)', order: 3, visibility: 'private', blocks: [] })
+}
+
+async function seedWords(payload: Payload): Promise<void> {
+  await payload.updateGlobal({
+    slug: 'words',
+    data: {
+      words: [
+        { word: 'Example term', also: 'ET', plain: 'A synthetic word with a synthetic meaning.' },
+        { word: 'Unused word', plain: 'A synthetic word that no page uses.' },
+      ],
+      _status: 'published',
+    },
+    ...quiet,
+  })
 }
 
 async function seedHome(payload: Payload): Promise<void> {
@@ -1082,6 +1098,7 @@ try {
   await seedCollections(payload)
   await seedRooms(payload)
   await seedGlobals(payload)
+  await seedWords(payload)
   await seedHome(payload)
   // Totals let a second run show that nothing was duplicated.
   const slugs = [

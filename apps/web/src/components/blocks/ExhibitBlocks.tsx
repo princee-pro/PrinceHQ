@@ -12,7 +12,7 @@ import { Metrics } from './Metrics'
 import { Narrative } from './Narrative'
 import { Pipeline } from './Pipeline'
 import { Principles } from './Principles'
-import { DataTable, Decisions, Layers, Standings } from './RoomBlocks'
+import { DataTable, Decisions, Layers, Questions, Standings, Turns } from './RoomBlocks'
 import { Specimen, type SpecimenFact } from './Specimen'
 import { Timeline } from './Timeline'
 
@@ -51,6 +51,10 @@ function renderBlock(block: PublicBlock, facts: SpecimenFact[], citeAs: CiteAs |
       return <DataTable block={block} />
     case 'standings':
       return <Standings block={block} />
+    case 'turns':
+      return <Turns block={block} />
+    case 'questions':
+      return <Questions block={block} />
     case 'material':
       return <MaterialCard material={block.material} citeAs={citeAs} />
   }

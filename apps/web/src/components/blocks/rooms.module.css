@@ -300,3 +300,53 @@
     grid-template-columns: 5fr 7fr;
   }
 }
+
+/* Where I changed my mind: three steps, the last one in full ink. */
+.turn {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  padding-block: var(--space-5);
+}
+
+.turn b {
+  display: block;
+  margin-block-end: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+}
+
+.turn p {
+  line-height: var(--leading-note);
+}
+
+.turn > div:not(:last-child) p {
+  color: var(--fg-muted);
+}
+
+.turn > div:last-child {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--accent);
+}
+
+@container (width > 700px) {
+  .turn {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Ask me about this */
+.question summary {
+  padding-block: var(--space-4);
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.question p {
+  max-inline-size: var(--method-measure);
+  padding-block-end: var(--space-5);
+  font-family: var(--font-serif);
+  font-size: var(--text-reading);
+  line-height: var(--leading-note);
+}

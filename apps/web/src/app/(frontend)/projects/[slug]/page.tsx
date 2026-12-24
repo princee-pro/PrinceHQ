@@ -10,11 +10,13 @@ import { FigureExplorer } from '@/components/projects/FigureExplorer'
 import styles from '@/components/projects/projects.module.css'
 import { RoomTabs } from '@/components/projects/RoomTabs'
 import { SectionTabs } from '@/components/studio'
+import { WordsOnPage } from '@/components/words/WordsOnPage'
 import { numberInWords, plainList } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { labelFor, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
+import { wordsIn } from '@/content/words'
 import { readNext, standing, stateOf } from '@/content/projects'
-import { getAuthor, getLearning, getProjectBySlug, listProjects, listProjectSlugs, listRooms, type PublicProject } from '@/server/public-data'
+import { blocksText, getAuthor, getLearning, getProjectBySlug, listProjects, listProjectSlugs, listRooms, listWords, type PublicProject } from '@/server/public-data'
 
 import { CitePage } from '../../_components/CitePage'
 import { missing } from '../../_components/missing'
@@ -50,7 +52,7 @@ export default async function ProjectPage({ params }: Props) {
   const project = await loadProject((await params).slug)
   if (!project) missing()
 
-  const [learning, all, rooms, author] = await Promise.all([getLearning(), listProjects(), listRooms(project.slug), getAuthor()])
+  const [learning, all, rooms, author, words] = await Promise.all([getLearning(), listProjects(), listRooms(project.slug), getAuthor(), listWords()])
   const citeAs = author ? { author, path: `/projects/${project.slug}` } : null
   const facts = projectFacts(project)
   const toc = tocEntries(project.blocks)
@@ -105,6 +107,7 @@ export default async function ProjectPage({ params }: Props) {
       {project.blocks.length > 0 || project.body ? (
         <section className={learningStyles.band} data-surface="dark" aria-label="The project in detail">
           <div className={learningStyles.wrap}>
+            <WordsOnPage words={wordsIn(blocksText(project.blocks), words)} />
             {project.body ? <Prose data={project.body} /> : null}
             <ExhibitBlocks blocks={project.blocks} facts={facts} citeAs={citeAs} />
           </div>

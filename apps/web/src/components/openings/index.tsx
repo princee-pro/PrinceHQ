@@ -556,3 +556,53 @@ export function contactOpening(): Opening {
     ),
   }
 }
+
+/** Handles on rails, one of them being moved. */
+export function exhibitsOpening(): Opening {
+  const next = sequence(11)
+  return {
+    caption: 'Handles on rails. The bright one is waiting for you.',
+    drawing: (
+      <Sheet>
+        {range(13).map((rail) => {
+          const y = 40 + rail * 36
+          const at = LEFT + 60 + next() * 520
+          const mine = rail === 6
+          return (
+            <g key={rail}>
+              <path className={styles.faint} d={`M${LEFT} ${y}H760`} />
+              <path className={mine ? styles.mark : styles.line} d={`M${LEFT} ${y}H${at.toFixed(1)}`} />
+              <circle className={mine ? styles.dotMark : styles.dotInk} cx={at.toFixed(1)} cy={y} r={mine ? 11 : 6} />
+            </g>
+          )
+        })}
+      </Sheet>
+    ),
+  }
+}
+
+/** Lines of writing; one word is taken out and said again, shorter. */
+export function wordsOpening(): Opening {
+  const next = sequence(17)
+  const line = (y: number, from: number, to: number) => {
+    const parts: string[] = []
+    let x = from
+    while (x < to) {
+      const length = Math.min(to - x, 18 + next() * 74)
+      parts.push(`M${x.toFixed(1)} ${y}h${length.toFixed(1)}`)
+      x += length + 12
+    }
+    return parts.join('')
+  }
+  return {
+    caption: 'A page full of words. One of them is taken out and said again, shorter.',
+    drawing: (
+      <Sheet>
+        {range(12).map((row) => (
+          <path key={row} className={row === 5 ? styles.line : styles.faint} d={row === 5 ? `${line(64 + row * 34, LEFT, 350)}${line(64 + row * 34, 520, 740)}` : line(64 + row * 34, LEFT, 740)} />
+        ))}
+        <path className={styles.mark} d="M362 234h146M435 234v48M400 282h70" />
+      </Sheet>
+    ),
+  }
+}

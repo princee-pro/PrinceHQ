@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { EXHIBIT_CARDS } from '@/content/exhibit-cards'
 import { EXHIBIT_NAMES } from '@/content/exhibit-names'
 
 import { EXHIBIT_KEYS, getExhibit } from '../index'
@@ -8,7 +9,7 @@ import { EXHIBIT_KEYS, getExhibit } from '../index'
 const reconstructionLabel = 'Interface study: a reconstruction for illustration, not a screenshot.'
 const drawnKeys = ['axiis-console', 'axiis-architecture', 'fxil-pipeline', 'princehq-ledger']
 // ADR-0021: the exhibits a visitor can work.
-const labKeys = ['axiis-request', 'axiis-models', 'axiis-generations', 'fxil-fills', 'fxil-overfit', 'fxil-ledger', 'dhs-weights', 'dhs-decomposition', 'dhs-timing', 'dhs-gate']
+const labKeys = ['axiis-request', 'axiis-models', 'axiis-generations', 'fxil-fills', 'fxil-overfit', 'fxil-ledger', 'dhs-weights', 'dhs-decomposition', 'dhs-timing', 'dhs-gate', 'realmall-last-one', 'renz-desk', 'princehq-reader', 'princehq-scale']
 const expectedKeys = [...drawnKeys, ...labKeys]
 const forbiddenStrings = /127\.0\.0\.1|localhost|D:\\|:800|api_key/i
 // Names of private projects and providers are kept out of this public repository.
@@ -71,10 +72,19 @@ describe('the exhibits a visitor can work (ADR-0021)', () => {
     expect(html).toContain(`data-lab="${key}"`)
     // The drawing is skipped by assistive technology, so the words must carry the point.
     for (const [, attributes] of html.matchAll(/<svg\b([^>]*)>/g)) expect(attributes).toContain('aria-hidden="true"')
-    expect(html).toMatch(/invented|chance|illustration|simplified|example|not data|notebook’s own/i)
+    expect(html).toMatch(/invented|chance|illustration|simplified|example|not data|not invented|notebook’s own/i)
     expect(html.replace(/<[^>]+>/g, ' ').split(/\s+/).length).toBeGreaterThan(60)
     // Styles belong to the stylesheet: the CSP refuses inline ones.
     expect(html).not.toMatch(/\sstyle="/)
+  })
+
+  it('is listed under its own title, with what it teaches', () => {
+    expect(Object.keys(EXHIBIT_CARDS).sort()).toEqual([...EXHIBIT_NAMES].sort())
+    for (const [key, card] of Object.entries(EXHIBIT_CARDS)) {
+      expect(card.hands, key).toBe(labKeys.includes(key))
+      if (card.hands) expect(renderExhibit(key), key).toContain(`>${card.title}</h2>`)
+      expect(card.lesson, key).toMatch(/^[A-Z].{20,90}\.$/)
+    }
   })
 
   it('gives every control a name', () => {

@@ -28,6 +28,7 @@ import { Profile } from './globals/Profile'
 import { Profiles } from './globals/Profiles'
 import { SiteSettings } from './globals/SiteSettings'
 import { Wings } from './globals/Wings'
+import { Words } from './globals/Words'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const isProduction = process.env.NODE_ENV === 'production'
@@ -92,7 +93,7 @@ export default buildConfig({
     Files,
     Users,
   ],
-  globals: [SiteSettings, Navigation, Home, Profile, About, Wings, Contact, Profiles],
+  globals: [SiteSettings, Navigation, Home, Profile, About, Wings, Contact, Profiles, Words],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures.filter((feature) => !EXCLUDED_FEATURES.has(feature.key)),

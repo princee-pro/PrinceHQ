@@ -29,6 +29,7 @@ const GLOBAL_PAGES = {
   wings: '/projects',
   contact: '/contact',
   profiles: '/contact',
+  words: '/words',
 } as const
 export type PreviewGlobal = keyof typeof GLOBAL_PAGES
 
