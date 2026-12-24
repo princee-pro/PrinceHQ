@@ -134,7 +134,7 @@ function fxilOverfit(lab) {
       if (mine) lines.append(line)
     }
     const better = returns.filter((_, other) => shown(other) > shown(index)).length
-    says.textContent = `${better === 0 ? `The best of ${returns.length}` : `Number ${better + 1} of ${returns.length}`}: a Sharpe ratio of ${shown(index).toFixed(1)}, profit measured against its ups and downs. Among ${returns.length} strategies without skill, luck alone is expected to push the best to about ${luckyBest(returns.length).toFixed(1)}.`
+    says.textContent = `${better === 0 ? `The best of ${returns.length}` : `Number ${better + 1} of ${returns.length}`}: a Sharpe ratio of ${shown(index).toFixed(1).replace('-', '−')}, profit measured against its ups and downs. Among ${returns.length} strategies without skill, luck alone is expected to push the best to about ${luckyBest(returns.length).toFixed(1)}.`
   }
   const draw = () => {
     opened = false
@@ -161,7 +161,7 @@ function fxilOverfit(lab) {
     const before = shown(chosen)
     history.tried += 1
     if (later >= before) history.held += 1
-    says.textContent = `Before: ${before.toFixed(1)}. After: ${later.toFixed(1)}. ${later >= before ? 'This time luck stayed. That happens too, and it is why one good result is not enough.' : later > 0 ? 'Something is left, and it is luck as well. Draw again and see.' : 'The talent is gone, because it was never there.'}`
+    says.textContent = `Before: ${before.toFixed(1)}. After: ${later.toFixed(1).replace('-', '−')}. ${later >= before ? 'This time luck stayed. That happens too, and it is why one good result is not enough.' : later > 0 ? 'Something is left, and it is luck as well. Draw again and see.' : 'The talent is gone, because it was never there.'}`
     tally.textContent = `You have trusted ${history.tried} ${history.tried === 1 ? 'strategy' : 'strategies'}. ${history.held === 0 ? 'None did as well afterwards.' : `${history.held} did as well afterwards.`}`
   }
   draw()
