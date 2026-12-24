@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { ADMIN_GROUP } from '@/admin/groups'
 import { viewOnSiteControl } from '@/admin/site-path'
-import { EDUCATION_LEVELS, EDUCATION_STATUSES } from '@/content/options'
+import { EDUCATION_LEVELS, EDUCATION_STATUSES, PERIOD_PRECISIONS } from '@/content/options'
 import { contentFields, orderField, periodField, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
@@ -37,6 +37,29 @@ export const Education: CollectionConfig = {
       options: EDUCATION_STATUSES,
     },
     periodField(),
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'endPrecision',
+          type: 'select',
+          options: PERIOD_PRECISIONS,
+          admin: { description: 'How exactly you know the end, when it differs from the start: for example only the year.' },
+        },
+        {
+          name: 'endUnknown',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { description: 'It ended, but the date is not settled yet. The site then shows only when it began. Write what is uncertain under Internal.' },
+        },
+        {
+          name: 'showOnCv',
+          type: 'checkbox',
+          defaultValue: true,
+          admin: { description: 'List it on the CV page too. The CV is a selection; the site is the whole story.' },
+        },
+      ],
+    },
     {
       name: 'overview',
       type: 'textarea',

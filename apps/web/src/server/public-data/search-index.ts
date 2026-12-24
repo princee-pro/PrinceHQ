@@ -1,116 +1,205 @@
 import 'server-only'
 
-import { labelFor, PROJECT_NATURES } from '@/content/options'
+import { formatPeriod, type Period } from '@/content/format'
+import { NAV_ENTRIES, type NavEntry } from '@/content/navigation'
+import { labelFor, PROJECT_CATEGORIES, PROJECT_NATURES } from '@/content/options'
+import { stateOf } from '@/content/projects'
+import { COMMON_MEANINGS, SEARCH_GROUPS, type SearchGroup } from '@/content/search-groups'
+import { oneLine } from '@/content/text-search'
 
 import type { PublicCredentialGroups } from './credentials'
 import { listCredentialsGrouped } from './credentials'
-import { getLearning, hasEvidence } from './learning'
-import type { PublicProjectCard } from './projects'
-import { listProjects } from './projects'
+import { getContactPublic, getNavigation, type PublicContact } from './globals'
+import { getLearning, hasEvidence, type SkillEvidence } from './learning'
+import { getMenu } from './menu'
+import type { PublicHomeProject } from './projects'
+import { listHomeProjects } from './projects'
 import type { PublicEducation, PublicExperience } from './record'
 import { listEducation, listExperience } from './record'
-import type { PublicSkill } from './values'
 import type { PublicDecisionRecord, PublicNoteCard } from './writing'
 import { listDecisionRecords, listNotes } from './writing'
 
-// The search palette's index (S1 section 6), served at /search-index.json.
-// Built only from what the public-data list functions return: published,
-// public records, each already checked by assertPublic. Each entry carries a
-// title, a kind, a URL and a one-line summary, nothing else.
+// The index of the search (S1 section 6, ADR-0020), served at
+// /search-index.json and used by /search. Built only from what the
+// public-data list functions return: published, public records, each already
+// checked by assertPublic. A record is in it because it is published, and
+// leaves it when it is not: nobody maintains a list.
 
-export type SearchIndexEntry = { title: string; kind: string; url: string; summary: string | null }
+export type SearchIndexEntry = {
+  title: string
+  group: SearchGroup
+  url: string
+  /** Its kind or dates, shown at the end of the line. */
+  note: string | null
+  summary: string | null
+  /** Other words that find it: skills, topics, and the owner's search words. */
+  terms: string | null
+  figure: string | null
+  /** What it is connected to, for the preview. */
+  near: { title: string; url: string }[]
+}
+
+type SearchProject = Omit<PublicHomeProject, 'role' | 'tagline' | 'headline' | 'organizations' | 'links' | 'exhibits'>
 
 export type SearchIndexInput = {
-  projects: PublicProjectCard[]
+  projects: SearchProject[]
   notes: PublicNoteCard[]
   credentials: PublicCredentialGroups
   experience: PublicExperience[]
   education: PublicEducation[]
   decisions: PublicDecisionRecord[]
-  skills: PublicSkill[]
+  skills: SkillEvidence[]
+  pages: readonly NavEntry[]
+  contact: Pick<PublicContact, 'channels' | 'bookingUrl' | 'bookingLabel'>
 }
 
-/** The site's own sections, so the palette can also take a visitor to a page. */
-const PAGES: SearchIndexEntry[] = [
-  { title: 'Projects', kind: 'Page', url: '/projects', summary: 'The flagships, and the library of data, software and AI projects.' },
-  { title: 'Writing', kind: 'Page', url: '/writing', summary: 'Essays and notes.' },
-  { title: 'Record', kind: 'Page', url: '/record', summary: 'Experience, education, credentials and projects, with their dates.' },
-  { title: 'Education', kind: 'Page', url: '/education', summary: 'Schools, courses, and the map from each course to the work it feeds.' },
-  { title: 'Skills', kind: 'Page', url: '/skills', summary: 'Every skill, with what taught it and where it is used.' },
-  { title: 'Credentials', kind: 'Page', url: '/archive', summary: 'Credentials, with their issuers and verification links.' },
-  { title: 'CV', kind: 'Page', url: '/cv', summary: 'The record as a printable CV.' },
-  { title: 'About', kind: 'Page', url: '/about', summary: null },
-  { title: 'Contact', kind: 'Page', url: '/correspondence', summary: 'How to get in touch.' },
-  { title: 'Colophon', kind: 'Page', url: '/colophon', summary: 'How the site is built.' },
-  { title: 'Search everything', kind: 'Page', url: '/ask', summary: 'Full-text search across every published record.' },
-]
+const NEAR_LIMIT = 6
+const joined = (...values: (string | null | undefined | string[])[]): string | null => values.flat().filter(Boolean).join(', ') || null
+const skillRefs = (skills: { name: string; slug: string }[]) => skills.slice(0, NEAR_LIMIT).map((skill) => ({ title: skill.name, url: `/skills/${skill.slug}` }))
+const names = (skills: { name: string }[]) => skills.map((skill) => skill.name)
+const when = (period: Period | null): string | null => (period ? formatPeriod(period) : null)
 
-/** One line: the first sentence-sized piece of a summary, without line breaks. */
-export function oneLine(value: string | null | undefined, max = 140): string | null {
-  const flat = value?.replace(/\s+/g, ' ').trim()
-  if (!flat) return null
-  return flat.length <= max ? flat : `${flat.slice(0, max - 1).trimEnd()}…`
+function entry(fields: Partial<SearchIndexEntry> & Pick<SearchIndexEntry, 'title' | 'group' | 'url'>): SearchIndexEntry {
+  return { note: null, summary: null, terms: null, figure: null, near: [], ...fields }
+}
+
+/** What a visitor can do from the search, for the channels the owner has opened. */
+function actions(contact: SearchIndexInput['contact'], projects: SearchProject[]): SearchIndexEntry[] {
+  return [
+    entry({ title: 'Save my CV as a PDF', group: 'actions', url: '/cv#print', summary: 'Opens the CV, ready to print or save.', terms: 'cv, resume, download, pdf, print' }),
+    ...projects
+      .filter((project) => project.gallery === 'flagship')
+      .map((project) => entry({ title: `Explore ${project.title}`, group: 'actions', url: `/projects/${project.slug}`, summary: oneLine(project.question ?? project.summary), terms: joined(project.searchTerms), figure: project.figure })),
+    entry({ title: 'Check a certificate', group: 'actions', url: '/credentials', summary: 'Every certificate, with a link to verify it at the issuer.', terms: 'certificate, verify, proof, credentials' }),
+    entry({ title: 'Write to me', group: 'actions', url: '/contact#inquiry', summary: 'A message, straight to my desk.', terms: 'contact, message, email, hire' }),
+    ...(contact.channels.email ? [entry({ title: 'Show my email address', group: 'actions', url: '/contact#direct', terms: 'email, contact' })] : []),
+    ...(contact.channels.whatsapp ? [entry({ title: 'Open WhatsApp', group: 'actions', url: '/contact#direct', terms: 'whatsapp, chat, contact' })] : []),
+    ...(contact.bookingUrl ? [entry({ title: contact.bookingLabel ?? 'Book a conversation', group: 'actions', url: '/contact#direct', terms: 'call, meeting, book, contact' })] : []),
+  ]
 }
 
 export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
-  const { projects, notes, credentials, experience, education, decisions, skills } = input
-  const credentialList = [...credentials.programs, ...credentials.programs.flatMap((program) => program.courses), ...credentials.standalone]
+  const { projects, notes, credentials, experience, education, decisions, skills, pages, contact } = input
+  const credentialList = [
+    ...credentials.programs.map((credential) => ({ credential, note: `${credential.courses.length > 0 ? `${credential.courses.length} courses` : 'Programme'}` })),
+    ...credentials.programs.flatMap((program) => program.courses.map((credential) => ({ credential, note: 'Course' }))),
+    ...credentials.standalone.map((credential) => ({ credential, note: 'Certificate' })),
+  ]
   return [
-    ...projects.map((project) => ({
-      title: project.title,
-      kind: project.gallery === 'flagship' ? 'Flagship' : labelFor(PROJECT_NATURES, project.nature) || 'Project',
-      url: `/projects/${project.slug}`,
-      summary: oneLine(project.question ?? project.summary),
-    })),
-    ...notes.map((note) => ({ title: note.title, kind: 'Writing', url: `/writing/${note.slug}`, summary: oneLine(note.summary) })),
-    ...credentialList.map((credential) => ({
-      title: credential.title,
-      kind: 'Credential',
-      url: credential.exhibit && credential.slug ? `/archive/${credential.slug}` : '/archive',
-      summary: oneLine(credential.issuer?.name),
-    })),
-    ...experience.map((entry) => ({
-      title: entry.role,
-      kind: 'Experience',
-      url: entry.slug ? `/record/${entry.slug}` : '/record#record-work',
-      summary: oneLine(entry.organization?.name ?? entry.summary),
-    })),
-    ...education.map((entry) => ({
-      title: entry.title,
-      kind: 'Education',
-      url: entry.slug ? `/education/${entry.slug}` : '/education',
-      summary: oneLine(entry.institution?.name ?? entry.programme),
-    })),
-    ...education.flatMap((entry) =>
-      entry.modules.flatMap((module) =>
-        entry.slug && module.slug
-          ? [{ title: module.name, kind: 'Subject', url: `/education/${entry.slug}/${module.slug}`, summary: oneLine(module.summary ?? entry.title) }]
+    ...actions(contact, projects),
+    ...pages.map((page) => entry({ title: page.label, group: 'pages', url: page.href, summary: page.note, terms: NAV_ENTRIES.find(({ key }) => key === page.key)?.label ?? null })),
+    ...projects.map((project) =>
+      entry({
+        title: project.title,
+        group: project.nature === 'research' ? 'research' : 'projects',
+        url: `/projects/${project.slug}`,
+        note: project.gallery === 'flagship' ? 'Flagship' : (labelFor(PROJECT_NATURES, project.nature) || null),
+        summary: oneLine(project.question ?? project.summary),
+        terms: joined(project.searchTerms, labelFor(PROJECT_CATEGORIES, project.category), stateOf(project), names([...project.skills, ...project.stack]), oneLine(project.summary, 300)),
+        figure: project.figure,
+        near: skillRefs([...project.skills, ...project.stack]),
+      }),
+    ),
+    ...experience.map((role) =>
+      entry({
+        title: role.organization ? `${role.organization.name}: ${role.role}` : role.role,
+        group: 'experience',
+        url: role.slug ? `/experience/${role.slug}` : '/experience#roles',
+        note: when(role.period),
+        summary: oneLine(role.summary),
+        terms: joined(role.searchTerms, role.titles, names(role.stack)),
+        near: skillRefs(role.stack),
+      }),
+    ),
+    ...education.map((study) =>
+      entry({
+        title: study.title,
+        group: 'education',
+        url: study.slug ? `/education/${study.slug}` : '/education',
+        note: when(study.period),
+        summary: oneLine(study.institution?.name ?? study.programme),
+        terms: joined(study.searchTerms, study.programme, study.modules.map((module) => module.name)),
+        near: study.modules.flatMap((module) => (study.slug && module.slug ? [{ title: module.name, url: `/education/${study.slug}/${module.slug}` }] : [])).slice(0, NEAR_LIMIT),
+      }),
+    ),
+    ...education.flatMap((study) =>
+      study.modules.flatMap((module) =>
+        study.slug && module.slug
+          ? [
+              entry({
+                title: module.name,
+                group: 'education',
+                url: `/education/${study.slug}/${module.slug}`,
+                note: 'Subject',
+                summary: oneLine(module.summary ?? study.title),
+                terms: joined(module.topics, names(module.skills)),
+                near: skillRefs(module.skills),
+              }),
+            ]
           : [],
       ),
     ),
-    ...skills.map((skill) => ({ title: skill.name, kind: skill.kind === 'tool' ? 'Tool' : 'Skill', url: `/skills/${skill.slug}`, summary: 'Where I learned it, and where I use it.' })),
-    ...decisions.map((record) => ({
-      title: `ADR-${String(record.number).padStart(4, '0')}: ${record.title}`,
-      kind: 'Decision record',
-      url: `/colophon#${record.slug}`,
-      summary: oneLine(record.summary),
-    })),
-    // An empty section is not offered.
-    ...PAGES.filter((page) => page.url !== '/writing' || notes.length > 0),
+    ...skills.map(({ skill, learnedIn, usedIn }) =>
+      entry({
+        title: skill.name,
+        group: 'skills',
+        url: `/skills/${skill.slug}`,
+        note: skill.kind === 'tool' ? 'Tool' : null,
+        summary: usedIn.length > 0 ? oneLine(`Used in ${usedIn.map((project) => project.title).join(', ')}`) : learnedIn[0] ? oneLine(`Learned in ${learnedIn[0].title}`) : null,
+        near: usedIn.slice(0, NEAR_LIMIT).map((project) => ({ title: project.title, url: project.href })),
+      }),
+    ),
+    ...credentialList.map(({ credential, note }) =>
+      entry({
+        title: credential.title,
+        group: 'credentials',
+        url: credential.exhibit && credential.slug ? `/credentials/${credential.slug}` : '/credentials',
+        note,
+        summary: oneLine(joined(credential.issuer?.name, when(credential.period))),
+        terms: joined(credential.searchTerms, credential.syllabus, names(credential.skills)),
+        near: skillRefs(credential.skills),
+      }),
+    ),
+    ...notes.map((note) => entry({ title: note.title, group: 'writing', url: `/writing/${note.slug}`, note: note.kind === 'essay' ? 'Essay' : 'Note', summary: oneLine(note.summary), terms: joined(note.searchTerms, note.tags) })),
+    ...decisions.map((record) =>
+      entry({ title: record.title, group: 'decisions', url: `/colophon#${record.slug}`, note: `Decision ${record.number}`, summary: oneLine(record.summary), terms: `ADR-${String(record.number).padStart(4, '0')}` }),
+    ),
   ]
 }
 
 export async function listSearchIndex(): Promise<SearchIndexEntry[]> {
-  const [projects, notes, credentials, experience, education, decisions, learning] = await Promise.all([
-    listProjects(),
+  const [projects, notes, credentials, experience, education, decisions, learning, menu, contact] = await Promise.all([
+    listHomeProjects(),
     listNotes(),
     listCredentialsGrouped(),
     listExperience(),
     listEducation(),
     listDecisionRecords(),
     getLearning(),
+    getMenu(),
+    getContactPublic(),
   ])
-  // A skill is offered only when its page has something to show.
-  const skills = learning.skills.filter(hasEvidence).map(({ skill }) => skill)
-  return buildSearchIndex({ projects, notes, credentials, experience, education, decisions, skills })
+  return buildSearchIndex({
+    projects,
+    notes,
+    credentials,
+    experience,
+    education,
+    decisions,
+    contact,
+    // A skill is offered only when its page has something to show, and an empty section is not offered.
+    skills: learning.skills.filter(hasEvidence),
+    pages: [...menu.navigation.header, ...menu.navigation.more],
+  })
 }
+
+/** What the search needs besides the entries: the owner's meanings before the general ones. */
+export async function getSearchWords(): Promise<{ meanings: [string, string][]; suggestions: string[] }> {
+  const settings = await getNavigation()
+  return {
+    meanings: [...settings.synonyms.map(({ said, means }): [string, string] => [said, means]), ...COMMON_MEANINGS.map(([said, means]): [string, string] => [said, means])],
+    suggestions: settings.suggestions,
+  }
+}
+
+export const searchGroups = SEARCH_GROUPS

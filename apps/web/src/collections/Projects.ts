@@ -130,6 +130,28 @@ export const Projects: CollectionConfig = {
         { name: 'kind', type: 'select', required: true, defaultValue: 'documentation', options: LINK_KINDS },
       ],
     },
+    {
+      name: 'figureParts',
+      type: 'array',
+      labels: { singular: 'Part', plural: 'The drawing, part by part' },
+      admin: {
+        initCollapsed: true,
+        description: 'What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words for the drawing.',
+      },
+      fields: [
+        { name: 'label', type: 'text', required: true, maxLength: 40 },
+        { name: 'text', type: 'textarea', required: true, maxLength: 240 },
+        { name: 'href', type: 'text', admin: { description: 'Optional: where to read more, for example #architecture or /skills/python.' } },
+      ],
+    },
+    {
+      name: 'related',
+      type: 'relationship',
+      relationTo: 'projects',
+      hasMany: true,
+      maxRows: 4,
+      admin: { description: 'What to read after this project, in your order. Empty: the projects that share the most skills with it.' },
+    },
     blocksField(),
     ...contentFields,
   ],

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { ExhibitBlocks } from '@/components/blocks/ExhibitBlocks'
+import { ExhibitBlocks, tocEntries } from '@/components/blocks/ExhibitBlocks'
 import { JourneyMap } from '@/components/journey/JourneyMap'
 import { Band, Facts, learningStyles, PageOpening } from '@/components/learning'
+import { aboutOpening } from '@/components/openings'
+import { SectionTabs } from '@/components/studio'
 import { labelFor, LANGUAGE_LEVELS } from '@/content/options'
 import { getAbout, getJourney, getProfile, getWings } from '@/server/public-data'
 
@@ -30,9 +32,19 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageOpening trail={[]} title="About" lede={wings.about.intro}>
+      <PageOpening trail={[]} title="About" lede={wings.about.intro} art={wings.about.drawing ? aboutOpening() : null}>
         {facts.length > 0 ? <Facts facts={facts} /> : null}
       </PageOpening>
+
+      <SectionTabs
+        label="On this page"
+        here={{ title: 'About', href: '#main' }}
+        tabs={[
+          ...(about && about.blocks.length > 0 ? tocEntries(about.blocks).map((entry) => ({ label: entry.label, href: `#${entry.id}` })) : []),
+          ...(journey.bars.length > 0 ? [{ label: 'The journey', href: '#journey-title' }] : []),
+          { label: 'Where next', href: '#next-title' },
+        ]}
+      />
 
       {about && about.blocks.length > 0 ? (
         <section className={`${learningStyles.band} ${learningStyles.raised}`} data-surface="dark" aria-label="My story">
@@ -74,7 +86,7 @@ export default async function AboutPage() {
             <span>Each one next to what taught it and what uses it.</span>
           </li>
           <li>
-            <Link href="/correspondence">Contact</Link>
+            <Link href="/contact">Contact</Link>
             <span>If any of it is useful to you.</span>
           </li>
         </ul>

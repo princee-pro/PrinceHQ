@@ -1,16 +1,17 @@
 import { SEARCH_HREF } from '@/content/navigation'
+import { SEARCH_GROUPS } from '@/content/search-groups'
 
 import { SearchIcon } from './icons'
 import styles from './palette.module.css'
 import { VisuallyHidden } from './Section'
 
 /**
- * The search palette (S1 section 3, DESIGN.md §5.2). Server markup only: a
- * closed <dialog> that nothing opens without the enhancement layer. The
- * layer opens it with Ctrl/Cmd+K or the header's Search link, loads
- * /search-index.json on first open and fills the listbox. The form always
- * submits to /ask?q=, so Enter with no result selected, or a failed index,
- * still reaches the full search.
+ * The command centre (ADR-0020). Server markup only: a closed <dialog> that
+ * nothing opens without the enhancement layer (palette.js), which opens it
+ * with Ctrl/Cmd+K, / or the header's Search link, loads /search-index.json
+ * on every open and fills the lists. The form always submits to /search?q=,
+ * so Enter with nothing selected, or a failed index, still reaches the full
+ * search.
  */
 export function SearchPalette() {
   return (
@@ -27,28 +28,49 @@ export function SearchPalette() {
           name="q"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search projects, writing and the record"
+          placeholder="Search, or say where to go"
           role="combobox"
           aria-expanded="false"
           aria-controls="palette-results"
           aria-autocomplete="list"
           data-palette-input=""
         />
-        <button type="button" className={styles.close} data-palette-close="" aria-label="Close search">
+        <button type="button" className={styles.close} data-palette-close="" aria-label="Esc: close the search">
           Esc
         </button>
       </form>
-      <div id="palette-results" className={styles.results} role="listbox" aria-label="Results" data-palette-results="" hidden />
+      <div className={styles.filters} role="group" aria-label="Show only" data-palette-filters="" hidden>
+        <button type="button" aria-pressed="true" data-filter="">
+          Everything
+        </button>
+        {SEARCH_GROUPS.map((group) => (
+          <button key={group.key} type="button" aria-pressed="false" data-filter={group.key} hidden>
+            {group.label}
+          </button>
+        ))}
+      </div>
+      <div className={styles.body}>
+        <div className={styles.side}>
+          <div id="palette-results" className={styles.results} role="listbox" aria-label="Results" data-palette-results="" hidden />
+          <div className={styles.empty} data-palette-empty="" hidden />
+        </div>
+        <aside className={styles.preview} data-palette-preview="" aria-hidden="true" hidden />
+      </div>
       <p className={styles.status} role="status" data-palette-status="" />
       <p className={styles.foot}>
-        <span>
-          <kbd>↑</kbd> <kbd>↓</kbd> to move
+        <span className={styles.keys}>
+          <kbd>↑</kbd>
+          <kbd>↓</kbd> move
         </span>
-        <span>
-          <kbd>Enter</kbd> to open
+        <span className={styles.keys}>
+          <kbd>Enter</kbd> open
+        </span>
+        <span className={styles.keys}>
+          <kbd>Alt</kbd>
+          <kbd>→</kbd> next filter
         </span>
         <a href={SEARCH_HREF} data-palette-fallback="">
-          Search everything
+          All results
         </a>
       </p>
     </dialog>

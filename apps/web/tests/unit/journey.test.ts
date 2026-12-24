@@ -37,6 +37,18 @@ describe('the journey axis (S4-B)', () => {
     expect(Object.fromEntries(journey.bars.map((bar) => [bar.id, bar.overlaps]))).toEqual({ a: ['b'], b: ['a'], c: [] })
   })
 
+  it('draws an uncertain end apart, and lets it overlap nothing (ADR-0020)', () => {
+    const school = { ...entry('school', '2018-01', null), kind: 'study' as const, period: { start: '2018-01', end: null, precision: 'month' as const, endUnknown: true as const } }
+    const next = { ...entry('next', '2020-09', '2022'), kind: 'study' as const, period: { start: '2020-09', end: '2022', precision: 'month' as const, endPrecision: 'year' as const } }
+    const last = { ...entry('last', '2022-01', '2025-07'), kind: 'study' as const }
+    const { bars } = buildJourney([school, next, last], today)
+    expect(bars.map(({ id, length, soft, overlaps }) => [id, length, soft, overlaps])).toEqual([
+      ['school', 1, 31, []],
+      ['next', 16, 12, []],
+      ['last', 43, 0, []],
+    ])
+  })
+
   it('is empty without entries', () => {
     expect(buildJourney([], today)).toEqual({ years: [], months: 0, bars: [] })
   })

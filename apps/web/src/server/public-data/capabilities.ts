@@ -42,7 +42,7 @@ async function listCredentialSupport(): Promise<CredentialSupport[]> {
     const slug = text(record.slug)
     return {
       title: String(record.title),
-      href: record.exhibit === true && slug ? `/archive/${slug}` : '/archive',
+      href: record.exhibit === true && slug ? `/credentials/${slug}` : '/credentials',
       skills: toSkills(record.skills),
     }
   })

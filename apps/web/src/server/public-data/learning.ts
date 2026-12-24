@@ -31,11 +31,13 @@ export type Learning = {
   standalone: PublicCredential[]
   sources: LearningSource[]
   projects: LearningProject[]
+  /** Projects and roles together: everywhere a skill is put to use, for the connection maps. */
+  uses: { slug: string; title: string; href: string | null; skills: string[] }[]
   skills: SkillEvidence[]
 }
 
 export const credentialHref = (credential: { slug: string | null; exhibit: boolean }): string | null =>
-  credential.exhibit && credential.slug ? `/archive/${credential.slug}` : null
+  credential.exhibit && credential.slug ? `/credentials/${credential.slug}` : null
 
 const credentialSource = (credential: PublicCredential, from: string | null): LearningSource => ({
   id: `c${credential.id}`,
@@ -91,9 +93,18 @@ export async function getLearning(): Promise<Learning> {
     usedIn: projects.filter((project) => project.skills.includes(skill.slug)),
     practisedAt: experience
       .filter((entry) => entry.stack.some((used) => used.slug === skill.slug))
-      .map((entry) => ({ title: entry.role, href: entry.slug ? `/record/${entry.slug}` : null, from: entry.organization?.name ?? null, period: entry.period })),
+      .map((entry) => ({ title: entry.role, href: entry.slug ? `/experience/${entry.slug}` : null, from: entry.organization?.name ?? null, period: entry.period })),
   }))
-  return { education, studies: studiesOf(education, programmes), programmes, standalone: grouped.standalone, sources, projects, skills }
+  const uses = [
+    ...projects.map(({ slug, title, href, skills: needed }) => ({ slug, title, href, skills: needed })),
+    ...experience.map((entry, index) => ({
+      slug: `role-${entry.slug ?? index}`,
+      title: entry.organization?.name ? `${entry.organization.name} (role)` : entry.role,
+      href: entry.slug ? `/experience/${entry.slug}` : null,
+      skills: entry.stack.map((skill) => skill.slug),
+    })),
+  ]
+  return { education, studies: studiesOf(education, programmes), programmes, standalone: grouped.standalone, sources, projects, uses, skills }
 }
 
 /** A skill gets a page once something shows it: a course, a role or a project. */

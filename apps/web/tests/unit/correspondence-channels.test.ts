@@ -2,7 +2,7 @@ import { getPayload } from 'payload'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import CorrespondencePage from '@/app/(frontend)/correspondence/page'
+import CorrespondencePage from '@/app/(frontend)/contact/page'
 
 vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('payload', () => ({ getPayload: vi.fn() }))
@@ -18,8 +18,8 @@ describe('Correspondence GET channel availability', () => {
   it('renders the POST controls the owner turned on, without opening the privileged reader', async () => {
     const html = renderToStaticMarkup(await CorrespondencePage({ searchParams: Promise.resolve({}) }))
     const forms = html.match(/<form\b[^>]*>/g) ?? []
-    expect(forms.find((form) => form.includes('action="/correspondence/email"'))).toContain('method="post"')
-    expect(forms.find((form) => form.includes('action="/correspondence/whatsapp"'))).toContain('method="post"')
+    expect(forms.find((form) => form.includes('action="/contact/email"'))).toContain('method="post"')
+    expect(forms.find((form) => form.includes('action="/contact/whatsapp"'))).toContain('method="post"')
     expect(getPayload).not.toHaveBeenCalled()
   })
 

@@ -20,7 +20,7 @@ export async function getJourney(today = new Date()): Promise<Journey> {
               kind: 'work' as const,
               title: entry.organization?.name ?? entry.role,
               detail: entry.organization ? entry.role : null,
-              href: entry.slug ? `/record/${entry.slug}` : null,
+              href: entry.slug ? `/experience/${entry.slug}` : null,
               period: entry.period,
             },
           ]
@@ -36,7 +36,7 @@ export async function getJourney(today = new Date()): Promise<Journey> {
                 kind: 'training' as const,
                 title: programme.title,
                 detail: programme.issuer?.name ?? null,
-                href: programme.exhibit && programme.slug ? `/archive/${programme.slug}` : null,
+                href: programme.exhibit && programme.slug ? `/credentials/${programme.slug}` : null,
                 period: programme.period,
               },
             ]

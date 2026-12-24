@@ -18,3 +18,14 @@
 
 ## Not planned
 Publications, findings, awards and testimonials stay unsupported by content. The system can hold them; no empty page is shown.
+
+## Corrected on 24 December 2026: the schools
+The CV lists two schools before university. The owner confirmed a third, and LinkedIn's version of it is wrong.
+
+| School | Stage | Dates on the site | On the CV page |
+| --- | --- | --- | --- |
+| Gabiro High School | O-Level | From January 2018. The CV's end date conflicts with the next school's start, so the site claims none | Yes |
+| Lycée du Lac Muhazi ASPEJ (one institution) | Networking, Level 4 | September 2020 to 2022 | No |
+| Mount Kigali APACE | Diploma in Software Development | January 2022 to July 2025 | Yes |
+
+The open question (when Gabiro ended) is kept under Internal in the Control Room.

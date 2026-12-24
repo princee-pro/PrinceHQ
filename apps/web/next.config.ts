@@ -43,14 +43,21 @@ const publicCsp = [
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  // https://wa.me: POST /correspondence/whatsapp answers 303 to wa.me, and
+  // https://wa.me: POST /contact/whatsapp answers 303 to wa.me, and
   // Chrome applies form-action to the redirect too (P2-01 section 10).
   "form-action 'self' https://wa.me",
   "frame-ancestors 'none'",
 ].join('; ')
 
-// The project pages moved under /projects (ADR-0019). Old links keep working.
+// Pages that moved: under /projects (ADR-0019), and to names a first-time
+// visitor understands (ADR-0020). Old links keep working, with their query.
 const MOVED = [
+  { source: '/record', destination: '/experience' },
+  { source: '/record/:slug', destination: '/experience/:slug' },
+  { source: '/archive', destination: '/credentials' },
+  { source: '/archive/:slug', destination: '/credentials/:slug' },
+  { source: '/correspondence', destination: '/contact' },
+  { source: '/ask', destination: '/search' },
   { source: '/work', destination: '/projects' },
   { source: '/collections', destination: '/projects' },
   { source: '/laboratory', destination: '/projects' },

@@ -4,7 +4,7 @@ import { Frame } from '../_components/frame'
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <Frame section="record" path="/skills" bleed>
+    <Frame section="skills" bleed>
       {children}
     </Frame>
   )

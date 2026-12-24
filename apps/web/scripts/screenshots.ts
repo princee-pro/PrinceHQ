@@ -203,7 +203,7 @@ try {
 
   // Public pages first, without any cookie.
   for (const [path, name] of [
-    ['/record', 'public-record'],
+    ['/experience', 'public-record'],
     ['/about', 'public-about'],
   ] as const) {
     await shoot(cdp, `${base}${path}`, join(folder, `${name}-desktop.png`), DESKTOP)

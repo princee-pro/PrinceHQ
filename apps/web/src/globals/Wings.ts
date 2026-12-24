@@ -16,6 +16,12 @@ function wingGroup(key: string, name: string, extra: Field[] = []): Field {
     fields: [
       { name: 'label', type: 'text', admin: { description: 'Specimen label, for example "Wing A · Flagships".' } },
       { name: 'intro', type: 'textarea', admin: { description: 'One or two short paragraphs. Separate them with a blank line.' } },
+      {
+        name: 'hideDrawing',
+        type: 'checkbox',
+        defaultValue: false,
+        admin: { description: 'Every page opens with a drawing made from its own records. Tick to open this one without it.' },
+      },
       ...extra,
     ],
   }
@@ -39,6 +45,20 @@ const colophonExtras: Field[] = [
   },
 ]
 
+// The rules of the research page (ADR-0020).
+const researchExtras: Field[] = [
+  {
+    name: 'rules',
+    type: 'array',
+    labels: { singular: 'Rule', plural: 'How I try not to fool myself' },
+    admin: { description: 'The rules your research follows. Only what you really do: each one is read as a promise.' },
+    fields: [
+      { name: 'rule', type: 'text', required: true },
+      { name: 'why', type: 'textarea' },
+    ],
+  },
+]
+
 export const Wings: GlobalConfig = {
   slug: 'wings',
   admin: {
@@ -53,6 +73,6 @@ export const Wings: GlobalConfig = {
     // Two wings that became part of Projects (ADR-0019). Their words are kept, and not shown.
     { ...wingGroup('collections', 'Collections (retired: part of Projects)'), admin: { hidden: true } } as Field,
     { ...wingGroup('laboratory', 'Laboratory (retired: part of Projects)'), admin: { hidden: true } } as Field,
-    ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : [])),
+    ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : wing.key === 'research' ? researchExtras : [])),
   ],
 }

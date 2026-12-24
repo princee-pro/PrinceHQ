@@ -1,32 +1,65 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import type { Opening } from '@/components/openings'
+import openings from '@/components/openings/openings.module.css'
+import { LinkIcon } from '@/components/studio/icons'
+
 import styles from './learning.module.css'
 
-export { LearningMap } from './LearningMap'
+export { ConnectionMap, LearningMap } from './LearningMap'
 export { styles as learningStyles }
 
 export type Crumb = { label: string; href?: string }
 
-/** The opening of an education or skill page: the way back, the title, one lede. */
-export function PageOpening({ trail, title, lede, children }: { trail: Crumb[]; title: string; lede?: ReactNode; children?: ReactNode }) {
+/** The way back: every page above this one. The page itself is the heading below, so it is not repeated. */
+export function Breadcrumb({ trail }: { trail: Crumb[] }) {
+  if (trail.length === 0) return null
   return (
-    <header className={styles.opening} data-surface="dark">
+    <nav aria-label="Breadcrumb">
+      <ol className={styles.trail}>
+        {trail.map((crumb) => (
+          <li key={crumb.label}>{crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : crumb.label}</li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+/**
+ * The opening of a page: the way back, the title, one lede, and the drawing
+ * that belongs to it (ADR-0020).
+ */
+export function PageOpening({ trail, title, lede, art, children }: { trail: Crumb[]; title: string; lede?: ReactNode; art?: Opening | null; children?: ReactNode }) {
+  return (
+    <header className={`${styles.opening} ${art ? styles.openingDrawn : ''}`} data-surface="dark">
       <div className={styles.wrap}>
-        {trail.length > 0 ? (
-          <nav aria-label="Breadcrumb">
-            <ol className={styles.trail}>
-              {trail.map((crumb) => (
-                <li key={crumb.label}>{crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : crumb.label}</li>
-              ))}
-            </ol>
-          </nav>
-        ) : null}
+        <Breadcrumb trail={trail} />
         <h1 className={`${styles.h1} ${title.length > 26 ? styles.h1Long : ''}`}>{title}</h1>
         {lede ? <p className={styles.openingLede}>{lede}</p> : null}
         {children}
+        {art ? (
+          <>
+            <div className={openings.art}>{art.drawing}</div>
+            <p className={openings.caption}>{art.caption}</p>
+          </>
+        ) : null}
       </div>
     </header>
+  )
+}
+
+/** A heading with a link to itself, so a part of a page can be shared. The enhancement layer copies the address. */
+export function LinkedHeading({ id, title, className }: { id: string; title: string; className?: string }) {
+  return (
+    <div className={styles.linked}>
+      <h2 id={id} className={className ?? styles.h2}>
+        {title}
+      </h2>
+      <a className={styles.anchor} href={`#${id}`} aria-label={`Link to “${title}”`} data-copy-link="">
+        <LinkIcon />
+      </a>
+    </div>
   )
 }
 
@@ -49,9 +82,7 @@ export function Band({
     <section className={`${styles.band} ${tone ? styles[tone] : ''}`} data-surface={surface} aria-labelledby={id}>
       <div className={styles.wrap} data-reveal="">
         <div className={styles.bandHead}>
-          <h2 id={id} className={styles.h2}>
-            {title}
-          </h2>
+          <LinkedHeading id={id} title={title} />
           {lede ? <p className={styles.lede}>{lede}</p> : null}
         </div>
         {children}

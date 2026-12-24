@@ -13,8 +13,10 @@ import {
   MEDIA_SELECT,
   ORGANIZATION_SELECT,
   payloadClient,
+  PROJECT_REF_SELECT,
   type PublicMedia,
   type PublicOrganization,
+  type PublicRef,
   type PublicSkill,
   RECORD_ORDER,
   safeHref,
@@ -23,6 +25,7 @@ import {
   text,
   toMedia,
   toOrganization,
+  toRef,
   toSkills,
 } from './values'
 
@@ -46,6 +49,7 @@ export type PublicProjectCard = {
   question: string | null
   stateNote: string | null
   skills: PublicSkill[]
+  searchTerms: string | null
 }
 
 export type PublicLink = { label: string; url: string; kind: string }
@@ -58,6 +62,10 @@ export type PublicProject = PublicProjectCard & {
   organizations: PublicOrganization[]
   links: PublicLink[]
   blocks: PublicBlock[]
+  /** The owner's words for the parts of the drawing, in the drawing's order; empty for the site's own. */
+  figureParts: { label: string; text: string; href: string | null }[]
+  /** What the owner wants read next, in order. */
+  related: PublicRef[]
 }
 
 const CARD_SELECT = {
@@ -75,6 +83,7 @@ const CARD_SELECT = {
   question: true,
   stateNote: true,
   skills: true,
+  searchTerms: true,
   ...ELIGIBILITY_FIELDS,
 } as const
 
@@ -94,6 +103,7 @@ function toProjectCard(record: PublicRecord): PublicProjectCard {
     question: text(record.question),
     stateNote: text(record.stateNote),
     skills: toSkills(record.skills),
+    searchTerms: text(record.searchTerms),
   }
 }
 
@@ -136,6 +146,8 @@ const PROJECT_SELECT = {
   organizations: true,
   links: true,
   blocks: true,
+  figureParts: true,
+  related: true,
 } as const
 
 function toProject(record: PublicRecord): PublicProject {
@@ -149,6 +161,12 @@ function toProject(record: PublicRecord): PublicProject {
     organizations: publicRelations(record.organizations).map(toOrganization),
     links: toLinks(record.links),
     blocks: toPublicBlocks(record.blocks),
+    figureParts: (Array.isArray(record.figureParts) ? (record.figureParts as PublicRecord[]) : []).flatMap((row) => {
+      const label = text(row?.label)
+      const words = text(row?.text)
+      return label && words ? [{ label, text: words, href: safeHref(row.href) }] : []
+    }),
+    related: publicRelations(record.related).map(toRef),
   }
 }
 
@@ -163,7 +181,7 @@ export async function getProjectBySlug(slug: string): Promise<PublicProject | nu
     pagination: false,
     where: { slug: { equals: slug } },
     select: PROJECT_SELECT,
-    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT },
+    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT, projects: PROJECT_REF_SELECT },
   })
   const doc = result.docs[0]
   return doc ? toProject(assertPublic(doc, 'project')) : null
@@ -180,7 +198,7 @@ export async function listProjectsInFull(): Promise<PublicProject[]> {
     pagination: false,
     sort: [RECORD_ORDER, 'title'],
     select: PROJECT_SELECT,
-    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT },
+    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT, projects: PROJECT_REF_SELECT },
   })
   return result.docs.map((doc) => toProject(assertPublic(doc, 'project')))
 }

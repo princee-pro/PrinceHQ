@@ -275,7 +275,7 @@ export function RecordBand({
                 <Entry
                   key={entry.slug ?? entry.role}
                   title={entry.organization?.name ?? entry.role}
-                  href={entry.slug ? `/record/${entry.slug}` : null}
+                  href={entry.slug ? `/experience/${entry.slug}` : null}
                   detail={[entry.organization ? entry.role : null, entry.period ? formatPeriod(entry.period) : null].filter(Boolean).join('. ')}
                 />
               ))}
@@ -303,7 +303,7 @@ export function RecordBand({
                   <Entry
                     key={programme.id}
                     title={programme.title}
-                    href={programme.exhibit && programme.slug ? `/archive/${programme.slug}` : null}
+                    href={programme.exhibit && programme.slug ? `/credentials/${programme.slug}` : null}
                     detail={
                       <>
                         {programme.courses.length > 0 ? `Programme and its ${numberInWords(programme.courses.length)} courses` : (programme.issuer?.name ?? 'Programme')}
@@ -324,7 +324,7 @@ export function RecordBand({
           ) : null}
         </div>
         {note ? <p className={styles.recordNote}>{note}</p> : null}
-        <Link className={styles.textlink} href="/record">
+        <Link className={styles.textlink} href="/experience">
           Read the full record
         </Link>
       </div>
@@ -355,7 +355,7 @@ export function ContactBand({
     actions.push({
       key: 'email',
       node: (className) => (
-        <form method="post" action="/correspondence/email">
+        <form method="post" action="/contact/email">
           <button className={className} type="submit">
             Email me
           </button>
@@ -366,7 +366,7 @@ export function ContactBand({
     actions.push({
       key: 'whatsapp',
       node: (className) => (
-        <form method="post" action="/correspondence/whatsapp">
+        <form method="post" action="/contact/whatsapp">
           <button className={className} type="submit">
             Message me on WhatsApp
           </button>

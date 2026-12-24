@@ -1,0 +1,434 @@
+/* Navigation (ADR-0020): the header links and their panels, the section
+   tabs, and the lists of the mobile menu. Values are tokens. */
+
+/* ---------------------------------------------------------------------------
+   Header links: from 1080 px. */
+.nav {
+  display: none;
+}
+
+@media (width > 67.5rem) {
+  .nav {
+    display: block;
+    block-size: 100%;
+    margin-inline-end: var(--space-2);
+  }
+}
+
+.list {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-5);
+  block-size: 100%;
+}
+
+/* The full height of the header, so a pointer on its way to the panel never leaves the entry. */
+.entry {
+  display: flex;
+  align-items: center;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--control-min);
+  min-inline-size: var(--control-min);
+  color: var(--bone-dim);
+  font-size: var(--text-md);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--dur-micro-1) var(--ease-standard);
+}
+
+.link:hover,
+.link[aria-current],
+.entry:has(details[open]) .link {
+  color: var(--paper-100);
+}
+
+/* The mark under the page you are on. It is one element across pages, so it
+   glides to the next link when a page changes. */
+.link[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 6px;
+  block-size: 2px;
+  background: var(--brass-400);
+  view-transition-name: nav-mark;
+}
+
+.toggle {
+  display: grid;
+  place-items: center start;
+  inline-size: var(--control-min);
+  block-size: var(--control-min);
+  margin-inline: 0 calc(-1 * var(--space-5));
+  padding-inline-start: 5px;
+  color: var(--stone-400);
+  list-style: none;
+  cursor: pointer;
+}
+
+.toggle::-webkit-details-marker {
+  display: none;
+}
+
+.toggle:hover {
+  color: var(--paper-100);
+}
+
+.chevron {
+  inline-size: 11px;
+  block-size: 11px;
+  transition: transform var(--dur-micro-2) var(--ease-standard);
+}
+
+.details[open] .chevron {
+  color: var(--brass-400);
+  transform: rotate(180deg);
+}
+
+/* ---------------------------------------------------------------------------
+   The panel: one sheet under the header, the full width of the page. */
+.panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  max-block-size: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  background: var(--ink-925);
+  border-block: var(--hairline) solid var(--rule-dark);
+  box-shadow: var(--shadow-overlay);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: panel-in var(--dur-micro-3) var(--ease-emphasized);
+  }
+
+  .panelInner {
+    animation: panel-words var(--dur-reveal-1) var(--ease-emphasized);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0 0 -60px 0);
+  }
+}
+
+@keyframes panel-words {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.panelInner {
+  max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
+  margin-inline: auto;
+  padding: var(--space-7) var(--studio-gutter) var(--space-7);
+}
+
+.panelGrid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: var(--space-6) var(--band-gap);
+}
+
+.projects {
+  grid-template-columns: minmax(0, 6.2fr) repeat(3, minmax(0, 2fr));
+  gap: var(--space-6);
+}
+
+.groupTitle {
+  padding-block-end: var(--space-2);
+  color: var(--stone-400);
+  font-size: var(--text-label);
+  border-block-end: var(--hairline) solid var(--rule-dark);
+}
+
+.groupTitle a {
+  text-decoration: none;
+}
+
+.groupTitle a:hover {
+  color: var(--paper-100);
+}
+
+.item {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-block-size: var(--control-min);
+  padding-block: var(--space-2);
+  color: var(--paper-100);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+  text-decoration: none;
+}
+
+.item small {
+  color: var(--stone-400);
+  font-size: var(--text-sm);
+}
+
+.item:hover span {
+  text-decoration: underline var(--hairline) var(--brass-400);
+  text-underline-offset: 0.3em;
+}
+
+.panelGrid:not(.projects) .item {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-4);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  border-block-end: var(--hairline) solid var(--rule-dark);
+}
+
+.panelGrid:not(.projects) .item span {
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+}
+
+.flagships {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  padding-inline-end: var(--space-6);
+  border-inline-end: var(--hairline) solid var(--rule-dark);
+}
+
+.flagships a {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--paper-100);
+  text-decoration: none;
+}
+
+.flagships svg {
+  max-inline-size: 200px;
+  margin-block-end: var(--space-3);
+  color: var(--bone-dim);
+  transition: color var(--dur-micro-2) var(--ease-standard);
+}
+
+.flagships a:hover svg {
+  color: var(--paper-100);
+}
+
+.flagships span {
+  font-size: var(--text-stage);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-row);
+}
+
+.flagships a:hover span {
+  text-decoration: underline var(--hairline) var(--brass-400);
+  text-underline-offset: 0.2em;
+}
+
+.flagships small {
+  color: var(--stone-400);
+  font-size: var(--text-sm);
+  line-height: var(--leading-note);
+}
+
+/* ---------------------------------------------------------------------------
+   Section tabs (SectionTabs): the parts of a page, or the pages of a room.
+   They stay under the header while the page scrolls. */
+.tabs {
+  position: sticky;
+  inset-block-start: var(--header-height);
+  z-index: calc(var(--z-header) - 1);
+  background: var(--ink-950);
+  border-block: var(--hairline) solid var(--rule-dark);
+}
+
+.tabsInner {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-6);
+  max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
+  margin-inline: auto;
+  padding-inline: var(--studio-gutter);
+}
+
+/* Where you are, once the title has scrolled away. */
+.tabsHere {
+  display: none;
+  flex: none;
+  align-items: center;
+  max-inline-size: 24ch;
+  color: var(--stone-400);
+  font-size: var(--text-md);
+}
+
+.tabsHere a {
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabsHere a:hover {
+  color: var(--paper-100);
+}
+
+@media (width >= 1000px) {
+  .tabsHere {
+    display: flex;
+    padding-inline-end: var(--space-6);
+    border-inline-end: var(--hairline) solid var(--rule-dark);
+  }
+}
+
+.tabList {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: var(--space-5);
+  min-inline-size: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  mask-image: linear-gradient(to right, black calc(100% - var(--space-7)), transparent);
+}
+
+.tabList::-webkit-scrollbar {
+  display: none;
+}
+
+.tabList::after {
+  content: '';
+  flex: none;
+  inline-size: var(--space-6);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 52px;
+  min-inline-size: var(--control-min);
+  color: var(--stone-400);
+  font-size: var(--text-md);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--dur-micro-1) var(--ease-standard);
+}
+
+.tab:hover,
+.tab[aria-current] {
+  color: var(--paper-100);
+}
+
+.tab::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: var(--brass-400);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-micro-3) var(--ease-emphasized);
+}
+
+.tab:hover::after {
+  background: var(--stone-600);
+  transform: scaleX(1);
+}
+
+.tab[aria-current]::after {
+  background: var(--brass-400);
+  transform: scaleX(1);
+}
+
+/* ---------------------------------------------------------------------------
+   The mobile menu's lists. */
+.mobileMain li {
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.mobileMain a {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--space-3);
+  text-decoration: none;
+}
+
+.mobileMain span {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-row);
+}
+
+.mobileMain small {
+  color: var(--fg-muted);
+  font-size: var(--text-label);
+}
+
+.mobileMain a[aria-current] span,
+.mobileMore a[aria-current] {
+  color: var(--accent);
+}
+
+.mobileMore {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-5);
+  padding-block: var(--space-5);
+}
+
+.mobileMore a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  font-size: var(--text-item);
+  text-decoration: none;
+}
+
+.mobileProfiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.mobileProfiles a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab::after,
+  .chevron {
+    transition: none;
+  }
+
+  .tabList {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .tabs {
+    display: none;
+  }
+}

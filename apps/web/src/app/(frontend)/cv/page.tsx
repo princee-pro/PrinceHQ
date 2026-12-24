@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { DepthRuler } from '@/components/museum'
+import { Breadcrumb } from '@/components/learning'
 import { formatDate, formatPeriod } from '@/content/format'
 import {
   CREDENTIAL_STATUSES,
@@ -28,7 +28,7 @@ import styles from './page.module.css'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'Curriculum vitae' }
+export const metadata: Metadata = { title: 'CV', description: 'My CV, made from the same record as the rest of the site. Print it or save it as a PDF.' }
 
 function credentialLine(credential: PublicCredential): string {
   return [
@@ -59,7 +59,7 @@ export default async function CvPage() {
   const name = settings?.ownerName ?? profile?.name ?? 'Curriculum vitae'
   const location = about?.location ?? profile?.location ?? null
   const skillGroups = groupSkills(skills)
-  const studies = studiesOf(education, credentials.programs)
+  const studies = studiesOf(education, credentials.programs).filter((study) => study.onCv)
   // As in the CV itself: a programme listed under Education is not listed twice.
   const programmes = programmesByCompletion(credentials.programs).filter((programme) => !programme.listInEducation)
   const standalone = [...credentials.standalone].sort(byCompletion)
@@ -68,7 +68,11 @@ export default async function CvPage() {
   return (
     <>
       <div className={styles.screenOnly}>
-        <DepthRuler trail={[{ label: 'Record', href: '/record' }, { label: 'Curriculum vitae' }]} />
+        <Breadcrumb trail={[{ label: 'Experience', href: '/experience' }]} />
+        {/* Shown by the enhancement layer, which makes it work. */}
+        <button className={styles.print} type="button" data-print-page="" hidden>
+          Print or save as PDF
+        </button>
         <p className={styles.printNote}>
           Print or save as PDF: use your browser&apos;s Print command (Ctrl+P, or ⌘P on a Mac) and choose “Save as PDF”
           as the printer. The page is laid out for A4.

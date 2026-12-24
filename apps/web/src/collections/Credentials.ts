@@ -18,7 +18,7 @@ export const Credentials: CollectionConfig = {
     components: { edit: { beforeDocumentControls: [viewOnSiteControl('credentials')] } },
   },
   // Shown in the archive, the record, the CV and search: revalidate the whole layout.
-  ...contentCollectionDefaults(() => [...EVERY_PUBLIC_ROUTE, { path: '/' }, { path: '/record' }]),
+  ...contentCollectionDefaults(() => [...EVERY_PUBLIC_ROUTE, { path: '/' }, { path: '/experience' }]),
   fields: [
     { name: 'title', type: 'text', required: true },
     slugField({ required: false }),

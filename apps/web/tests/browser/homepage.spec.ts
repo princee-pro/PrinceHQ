@@ -8,11 +8,12 @@ import { openPage, revealAll, VIEWPORTS, type Width } from './support'
 // JavaScript. Run against the synthetic `dev` seed.
 
 const WIDTHS = Object.keys(VIEWPORTS).map(Number) as Width[]
-const SCROLL_REGION = '[role="region"][tabindex="0"]'
+// What may scroll sideways within itself: a named region, and the row of section tabs (its links take the focus).
+const SCROLL_REGION = '[role="region"][tabindex="0"], [data-tabs] ul'
 const HERO = 'section[aria-labelledby="home-name"]'
 /** A seeded course with a public certificate (src/seed/index.ts), and its programme. */
-const CREDENTIAL = '/archive/demo-course-one'
-const PROGRAMME = '/archive/demo-program'
+const CREDENTIAL = '/credentials/demo-course-one'
+const PROGRAMME = '/credentials/demo-program'
 
 /**
  * Content that sticks out sideways: past the viewport, or past the nearest
@@ -291,7 +292,7 @@ test.describe('the certificate on a credential page', () => {
 })
 
 test.describe('without JavaScript', () => {
-  test('the homepage content is visible, Search goes to /ask, the navigation is plain links', async ({ browser }) => {
+  test('the homepage content is visible, Search goes to /search, the navigation is plain links', async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440, '/', { javaScriptEnabled: false })
     expect(await page.locator('html[data-enhanced]').count()).toBe(0)
     const hidden = await page.evaluate(() =>
@@ -299,14 +300,14 @@ test.describe('without JavaScript', () => {
     )
     expect(hidden).toBe(0)
 
-    for (const href of ['/projects', '/record', '/education', '/writing', '/about']) {
-      await expect(page.locator(`[data-header] nav[aria-label="Main"] a[href="${href}"]`)).toBeVisible()
+    for (const href of ['/projects', '/research', '/experience', '/education', '/writing', '/about', '/cv']) {
+      await expect(page.locator(`[data-header] nav[aria-label="Main"] li > a[href="${href}"]`).first()).toBeVisible()
     }
 
     const search = page.locator('[data-header] [data-palette-open]')
-    await expect(search).toHaveAttribute('href', '/ask')
+    await expect(search).toHaveAttribute('href', '/search')
     await search.click()
-    await expect(page).toHaveURL(/\/ask$/)
+    await expect(page).toHaveURL(/\/search$/)
     await expect(page.locator('h1')).toBeVisible()
     await close()
   })

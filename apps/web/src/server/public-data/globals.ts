@@ -16,6 +16,7 @@ import {
   sectionsFor,
   targetPath,
 } from '@/content/home'
+import type { NavRow } from '@/content/navigation'
 import type { WingKey } from '@/content/wings'
 import type { About } from '@/payload-types'
 
@@ -82,10 +83,12 @@ export async function getSiteSettings(): Promise<PublicSiteSettings | null> {
   }
 }
 
-export type PublicWingText = { label: string | null; intro: string | null }
+export type PublicWingText = { label: string | null; intro: string | null; drawing: boolean }
 export type PublicWings = Record<WingKey | 'atrium', PublicWingText> & {
   team: { member: string; responsibility: string }[]
   governance: string[]
+  /** The rules of the research page. */
+  researchRules: { rule: string; why: string | null }[]
 }
 
 const WING_KEYS: (WingKey | 'atrium')[] = [
@@ -98,6 +101,9 @@ const WING_KEYS: (WingKey | 'atrium')[] = [
   'colophon',
   'correspondence',
   'ask',
+  'research',
+  'education',
+  'skills',
 ]
 
 /** Wing intros and labels. Missing values are null; the pages fall back to defaults. */
@@ -106,7 +112,7 @@ export async function getWings(): Promise<PublicWings> {
   const group = (key: string): PublicRecord =>
     doc && typeof doc[key] === 'object' && doc[key] !== null ? (doc[key] as PublicRecord) : {}
   const wings = Object.fromEntries(
-    WING_KEYS.map((key) => [key, { label: text(group(key).label), intro: text(group(key).intro) }]),
+    WING_KEYS.map((key) => [key, { label: text(group(key).label), intro: text(group(key).intro), drawing: group(key).hideDrawing !== true }]),
   ) as Record<WingKey | 'atrium', PublicWingText>
   const colophon = group('colophon')
   const team = Array.isArray(colophon.team)
@@ -116,7 +122,31 @@ export async function getWings(): Promise<PublicWings> {
         return member && responsibility ? [{ member, responsibility }] : []
       })
     : []
-  return { ...wings, team, governance: textList(colophon.governance, 'rule') }
+  const rules = group('research').rules
+  const researchRules = Array.isArray(rules)
+    ? rules.flatMap((row: PublicRecord) => {
+        const rule = text(row?.rule)
+        return rule ? [{ rule, why: text(row.why) }] : []
+      })
+    : []
+  return { ...wings, team, governance: textList(colophon.governance, 'rule'), researchRules }
+}
+
+// The Navigation global (ADR-0020): names and order of the pages, and what the search knows.
+export type PublicNavigation = { items: NavRow[]; suggestions: string[]; synonyms: { said: string; means: string }[] }
+
+export async function getNavigation(): Promise<PublicNavigation> {
+  const doc = await findPublishedGlobal('navigation', { items: true, suggestions: true, synonyms: true })
+  const rows = (value: unknown): PublicRecord[] => (Array.isArray(value) ? (value as PublicRecord[]) : [])
+  return {
+    items: rows(doc?.items).map((row) => ({ page: text(row?.page), label: text(row?.label), header: row?.header !== false })),
+    suggestions: textList(doc?.suggestions, 'text'),
+    synonyms: rows(doc?.synonyms).flatMap((row) => {
+      const said = text(row?.said)
+      const means = text(row?.means)
+      return said && means ? [{ said, means }] : []
+    }),
+  }
 }
 
 // The public part of the Contact global. publicEmail and whatsappNumber are
@@ -278,7 +308,7 @@ export const DEFAULT_HOME: PublicHome = {
   heroLede: null,
   positioning: null,
   primaryAction: { label: DEFAULT_ACTIONS.primary.label, href: targetPath(DEFAULT_ACTIONS.primary.target) ?? '/projects' },
-  secondaryAction: { label: DEFAULT_ACTIONS.secondary.label, href: targetPath(DEFAULT_ACTIONS.secondary.target) ?? '/record' },
+  secondaryAction: { label: DEFAULT_ACTIONS.secondary.label, href: targetPath(DEFAULT_ACTIONS.secondary.target) ?? '/experience' },
   portrait: null,
   featuredProjects: [],
   bench: { heading: null, lede: null },

@@ -99,7 +99,7 @@ export default async function HomePage() {
   }
 
   return (
-    <Frame section="home" path="/" bleed>
+    <Frame section="home" bleed>
       {/* One h1 on every page: the hero's, or this one when the owner hides the hero. */}
       {shows('hero') ? null : (
         <h1>

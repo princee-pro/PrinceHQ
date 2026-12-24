@@ -4,6 +4,7 @@ import * as migration_20261214_080016_p2_03_control_room from './20261214_080016
 import * as migration_20261217_133104_s1_studio_foundation from './20261217_133104_s1_studio_foundation';
 import * as migration_20261220_105344_s2_studio_ii from './20261220_105344_s2_studio_ii';
 import * as migration_20261223_141110_s4_alignment from './20261223_141110_s4_alignment';
+import * as migration_20261224_132939_s5a_wayfinding from './20261224_132939_s5a_wayfinding';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261223_141110_s4_alignment.up,
     down: migration_20261223_141110_s4_alignment.down,
-    name: '20261223_141110_s4_alignment'
+    name: '20261223_141110_s4_alignment',
+  },
+  {
+    up: migration_20261224_132939_s5a_wayfinding.up,
+    down: migration_20261224_132939_s5a_wayfinding.down,
+    name: '20261224_132939_s5a_wayfinding'
   },
 ];

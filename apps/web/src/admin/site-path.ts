@@ -6,9 +6,9 @@ export type SiteCollection = 'projects' | 'notes' | 'education' | 'experience' |
 
 const BASE: Record<SiteCollection, string> = {
   projects: '/projects',
-  credentials: '/archive',
+  credentials: '/credentials',
   education: '/education',
-  experience: '/record',
+  experience: '/experience',
   notes: '/writing',
 }
 

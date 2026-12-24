@@ -199,7 +199,8 @@ The scale is fluid with `clamp()`, in steps from `--text-xs` to `--text-display`
 
 One compact system, in `apps/web/src/components/studio/`. A page is composed from these. A one-off style needs a reason in the report.
 
-- **Frame:** `SiteHeader`, `NavMenu`, `MobileMenu`, `Breadcrumbs`, `SiteFooter`, `BackToTop`, `SkipLink`.
+- **Frame:** `SiteHeader`, `NavMenu` with its panels, `MobileMenu`, `Breadcrumb`, `SectionTabs`, `SiteFooter`, `BackToTop`, `SkipLink`.
+- **Page parts (ADR-0020, `components/learning`):** `PageOpening`, `Band`, `LinkedHeading`, `Row`, `Facts`, `ConnectionMap`, `PreviousNext`.
 - **Actions:** `Button` (primary, secondary, quiet), `ArrowLink`, `CopyButton`.
 - **Structure:** `Section` (surface, width), `SectionHead` (eyebrow, title, lede), `Split`, `Measure`.
 - **Content:**
@@ -212,14 +213,28 @@ One compact system, in `apps/web/src/components/studio/`. A page is composed fro
   - `EmptyState`.
 - **Overlays:** `SearchPalette`, `Dialog`, `Lightbox` (wave S3).
 
+### 4.1 Navigation (ADR-0020)
+- **A label is a link.** The arrow beside it opens the panel. Never make a visitor open a menu to reach the page itself.
+- **One mark for "you are here":** a 2 px brass rule. Under the header link (it glides between pages), under the section tab, never both for the same thing.
+- **Tabs name parts in one to three words.** They use the short category names: Data & Analytics, Software, AI & ML. Headings on the page keep the full name.
+- **Anchors land below both bars.** `scroll-padding` accounts for the header and the tabs.
+- **Every page ends somewhere.** A connection map, what to read next with the reason, or the neighbours in its sequence. Never a generic "you may also like".
+
+### 4.2 Page openings (ADR-0020)
+- **The drawing is about its page.** It is made from the page's records, or from the mathematics of its subject. If it could sit behind another heading, it is the wrong drawing.
+- **It says what it is,** in one line at the lower right.
+- **Three tones:** faint (the setting), line (the ink), brass (the one point). One brass element per drawing.
+- **The words come first.** The drawing keeps to the right 56% and fades out before the text. Below 1000 px it follows the text as a strip.
+- **It is still.** One quiet arrival, none for reduced motion.
+
 ## 5. Interaction and motion
 
 ### 5.1 Architecture (ADR-0015)
 - **Server HTML first.** Every page is complete server HTML. Every feature works without JavaScript:
   - menus are `<details>` or links;
-  - search falls back to `/ask?q=`;
+  - search falls back to `/search?q=`;
   - back-to-top is an anchor.
-- **One enhancement layer.** Behaviour is added by a single first-party module, loaded as an external script (`script-src 'self'`), with:
+- **One enhancement layer.** Behaviour is added by first-party modules in `public/enhance/`, loaded from one external script (`script-src 'self'`), with:
   - no inline script;
   - no hydration (ADR-0010 D3 stands until P1-04);
   - no animation library.
@@ -289,7 +304,9 @@ All of these are typed fields or allowed variants. Nothing injects arbitrary CSS
 - **Portrait:** upload, focal point, visibility, scrim strength (`soft`, `standard`, `strong`).
 - **Homepage:** focus strip items; featured projects and their order; which sections appear, and in what order.
 - **Motion:** level and individual effects.
-- **Contact and social links, navigation labels.**
+- **Contact and social links.**
+- **Navigation and search (ADR-0020):** the names and order of the pages, the suggested searches, the words that mean the same.
+- **Openings:** each page's introduction, and whether it shows its drawing.
 - **Assistant launcher:** on or off.
 
 ## 10. Verification: every frontend task
@@ -307,5 +324,6 @@ All of these are typed fields or allowed variants. Nothing injects arbitrary CSS
 | Date | Change | By |
 | --- | --- | --- |
 | 2026-12-15 | First version, from the owner's Strata / Studio directive | Lead architect |
+| 2026-12-24 | §4.1 navigation, §4.2 page openings, §9 navigation and search (ADR-0020) | Lead architect |
 | 2026-12-18 | §0: the Studio II reference is binding (ADR-0017) | Lead architect |
 | 2026-12-17 | §3.1 showcases, §3.2 surface sequence, §3.3 header name, evidence location and references (after S1-V and D0) | Lead architect |

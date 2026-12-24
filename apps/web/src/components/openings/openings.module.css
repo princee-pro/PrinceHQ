@@ -1,0 +1,137 @@
+/* The drawings behind the page openings (ADR-0020). Quiet by design: they
+   sit on the empty side of the opening, fade out before the words begin and
+   use the three tones of the project drawings. Values are tokens. */
+
+.art {
+  position: relative;
+  z-index: -1;
+  block-size: 220px;
+  margin-block-start: var(--space-7);
+  color: var(--paper-100);
+  pointer-events: none;
+}
+
+.sheet {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.caption {
+  max-inline-size: 46ch;
+  margin-block-start: var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-note);
+}
+
+@media (width >= 1000px) {
+  .art {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 44% 0;
+    block-size: auto;
+    margin: 0;
+    padding-block: var(--space-7);
+    padding-inline-end: max(var(--space-5), calc((100vw - var(--studio-max)) / 4));
+    mask-image: linear-gradient(to right, transparent, black 34%);
+  }
+
+  .caption {
+    position: absolute;
+    inset-block-end: var(--space-5);
+    inset-inline-end: max(var(--studio-gutter), calc((100vw - var(--studio-max)) / 2));
+    margin: 0;
+    max-inline-size: 38ch;
+    text-align: end;
+    text-wrap: balance;
+  }
+}
+
+.line,
+.faint,
+.dashed,
+.mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line {
+  stroke-opacity: 0.34;
+}
+
+.faint {
+  stroke-opacity: 0.15;
+}
+
+.dashed {
+  stroke-dasharray: 3 6;
+  stroke-opacity: 0.4;
+}
+
+.mark {
+  stroke: var(--brass-400);
+  stroke-width: 1.5;
+}
+
+.dot {
+  fill: currentColor;
+  fill-opacity: 0.3;
+}
+
+.dotInk {
+  fill: currentColor;
+  fill-opacity: 0.6;
+}
+
+.dotMark,
+.fillMark {
+  fill: var(--brass-400);
+}
+
+.fillInk {
+  fill: currentColor;
+  fill-opacity: 0.5;
+}
+
+.fillFaint {
+  fill: currentColor;
+  fill-opacity: 0.2;
+}
+
+.year {
+  fill: var(--stone-400);
+  font-size: 13px;
+}
+
+.knockout {
+  fill: var(--bg);
+}
+
+.plate {
+  color: color-mix(in srgb, var(--paper-100) 84%, var(--bg));
+}
+
+/* The drawing comes up once, slowly, after the words. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion='off'])) .art {
+    animation: art-in 1400ms var(--ease-emphasized) both;
+  }
+}
+
+@keyframes art-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@media print {
+  .art,
+  .caption {
+    display: none;
+  }
+}

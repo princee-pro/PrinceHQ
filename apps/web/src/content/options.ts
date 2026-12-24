@@ -30,6 +30,13 @@ export const PROJECT_CATEGORIES: Option[] = [
   { label: 'AI and machine learning', value: 'ai-ml' },
 ]
 
+/** The same categories where space is short: menus, tabs and search filters (ADR-0020). */
+export const PROJECT_CATEGORIES_SHORT: Option[] = [
+  { label: 'Data & Analytics', value: 'data-science' },
+  { label: 'Software', value: 'software-engineering' },
+  { label: 'AI & ML', value: 'ai-ml' },
+]
+
 // ADR-0019: what kind of work a project is, so a design is never read as a finished system.
 export const PROJECT_NATURES: Option[] = [
   { label: 'Independent engineering', value: 'independent-engineering' },
@@ -52,6 +59,15 @@ export const SKILL_GROUPS: Option[] = [
   { label: 'Software and full-stack engineering', value: 'software' },
   { label: 'Cloud, DevOps and engineering tools', value: 'cloud-devops' },
   { label: 'Databases, data engineering and APIs', value: 'data-engineering' },
+]
+
+/** The same groups in tabs. */
+export const SKILL_GROUPS_SHORT: Option[] = [
+  { label: 'AI & ML', value: 'ai-ml' },
+  { label: 'Data & Analytics', value: 'data-science' },
+  { label: 'Software', value: 'software' },
+  { label: 'Cloud & DevOps', value: 'cloud-devops' },
+  { label: 'Databases & APIs', value: 'data-engineering' },
 ]
 
 export const CREDENTIAL_KINDS: Option[] = [

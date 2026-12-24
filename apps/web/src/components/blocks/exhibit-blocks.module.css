@@ -1,15 +1,38 @@
+/* A record, block by block: the heading on the left stays while its content
+   passes on the right. In a narrow column the two are stacked. */
 .blocks {
+  container-type: inline-size;
   display: grid;
-  gap: var(--space-8);
+  gap: clamp(var(--space-8), 7vw, var(--space-9));
 }
 
 .block {
   display: grid;
-  gap: var(--space-5);
-  scroll-margin-top: var(--space-6);
+  gap: var(--space-5) var(--band-gap);
+}
+
+.block > * {
+  min-inline-size: 0;
 }
 
 .heading {
-  font-size: var(--font-size-title);
-  letter-spacing: var(--letter-spacing-display);
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+  text-wrap: balance;
+}
+
+@container (width > 960px) {
+  section.block {
+    grid-template-columns: minmax(0, 3.6fr) minmax(0, 8.4fr);
+    align-items: start;
+    padding-block-start: var(--space-5);
+    border-block-start: var(--hairline) solid var(--line);
+  }
+
+  .heading {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + 52px + var(--space-5));
+  }
 }

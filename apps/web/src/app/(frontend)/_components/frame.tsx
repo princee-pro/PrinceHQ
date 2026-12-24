@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
-import { type CurrentPlace, SiteHeader } from '@/components/studio'
+import { SiteHeader } from '@/components/studio'
 import type { NavSection } from '@/content/navigation'
-import { getProfiles, listNotes } from '@/server/public-data'
+import { getMenu, getProfiles } from '@/server/public-data'
 
 import styles from '../layout.module.css'
 
@@ -14,31 +14,15 @@ export const FALLBACK_SITE_NAME = 'PrinceHQ'
  * server knows the visitor's place and marks it with aria-current: the root
  * layout cannot know the path without making every page dynamic.
  *
- * `bleed` gives the page the full width (the homepage); otherwise <main> is
- * the centred container the inner pages were built for (unchanged until S2).
+ * `bleed` gives the page the full width; otherwise <main> is the centred
+ * container of the pages that are one form or one document.
  */
-export async function Frame({
-  section,
-  path,
-  bleed = false,
-  children,
-}: {
-  section: NavSection | null
-  /** The path of the section's index page, e.g. /projects. */
-  path: string | null
-  bleed?: boolean
-  children: ReactNode
-}) {
-  const [profiles, notes] = await Promise.all([getProfiles(), listNotes()])
-  const place: CurrentPlace = { section, path }
+export async function Frame({ section, bleed = false, children }: { section: NavSection | null; bleed?: boolean; children: ReactNode }) {
+  const [profiles, menu] = await Promise.all([getProfiles(), getMenu()])
   return (
     <>
-      <SiteHeader
-        place={place}
-        profiles={profiles.filter((profile) => profile.placements.includes('header'))}
-        hidden={notes.length === 0 ? ['writing'] : []}
-      />
-      <main id="main" tabIndex={-1} className={bleed ? styles.bleed : styles.main}>
+      <SiteHeader section={section} menu={menu} profiles={profiles.filter((profile) => profile.placements.includes('header'))} />
+      <main id="main" tabIndex={-1} className={bleed ? styles.bleed : styles.main} data-place={section ?? undefined}>
         {children}
       </main>
     </>

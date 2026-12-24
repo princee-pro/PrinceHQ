@@ -17,6 +17,37 @@ test('the map lights the path of the focused entry, and clears when focus leaves
   await close()
 })
 
+test('holding two entries shows only what connects both, and the address remembers them', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/education')
+  await page.waitForSelector('html[data-enhanced]')
+  const map = page.locator('[data-map-shell]')
+  const pins = map.locator('[data-map-node^="s-"] [data-map-pin]')
+  await pins.first().click()
+  await expect(pins.first()).toHaveAttribute('aria-pressed', 'true')
+  expect(new URL(page.url()).searchParams.get('hold')).toMatch(/^s-/)
+  const status = map.locator('[data-map-status]')
+  await expect(status).toContainText(/connects to|has no path/)
+  await map.getByRole('button', { name: 'Show only the path' }).click()
+  const visible = await map.locator('[data-map-node]:visible').count()
+  expect(visible).toBe(await map.locator('[data-map-node][data-lit]').count())
+  await page.reload()
+  await page.waitForSelector('html[data-enhanced]')
+  await expect(page.locator('[data-map-pin][aria-pressed="true"]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Clear' }).click()
+  expect(new URL(page.url()).search).toBe('')
+  await close()
+})
+
+test('the months of the journey say what was going on', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/experience')
+  await page.waitForSelector('html[data-enhanced]')
+  const months = page.locator('[data-journey-range]')
+  await months.focus()
+  await months.press('Home')
+  await expect(page.locator('[data-journey-output]')).toContainText(/January \d{4}: /)
+  await close()
+})
+
 for (const path of ['/projects/no-such-page', '/work/no-such-page', '/education/no-such-school', '/skills/no-such-skill', '/education/demo-degree/no-such-subject']) {
   test(`${path} answers 404 with a page to read, without JavaScript`, async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440, '/', { javaScriptEnabled: false })
@@ -28,7 +59,7 @@ for (const path of ['/projects/no-such-page', '/work/no-such-page', '/education/
 }
 
 test('an old link to a school leads to its new page', async ({ browser }) => {
-  const { page, close } = await openPage(browser, 1440, '/record/demo-degree')
+  const { page, close } = await openPage(browser, 1440, '/experience/demo-degree')
   expect(new URL(page.url()).pathname).toBe('/education/demo-degree')
   await close()
 })
@@ -54,7 +85,7 @@ test('the library shows one kind of project at a time, without JavaScript', asyn
 for (const width of [320, 390, 768, 1440] as const) {
   test(`no horizontal overflow at ${width} px`, async ({ browser }) => {
     const { page, close } = await openPage(browser, width, '/education')
-    for (const path of ['/education', '/education/demo-degree', '/skills', '/skills/demo-skill-systems', '/archive/demo-course-one', '/projects', '/projects/demo-public-flagship', '/record', '/record/demo-engineer', '/cv', '/about']) {
+    for (const path of ['/education', '/education/demo-degree', '/research', '/search', '/search?q=demo', '/credentials', '/contact', '/skills', '/skills/demo-skill-systems', '/credentials/demo-course-one', '/projects', '/projects/demo-public-flagship', '/experience', '/experience/demo-engineer', '/cv', '/about']) {
       await page.goto(path)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
     }
@@ -63,7 +94,7 @@ for (const width of [320, 390, 768, 1440] as const) {
 }
 
 test('the journey keeps lit what ran at the same time as the focused entry', async ({ browser }) => {
-  const { page, close } = await openPage(browser, 1440, '/record')
+  const { page, close } = await openPage(browser, 1440, '/experience')
   await page.waitForSelector('html[data-enhanced]')
   const role = page.locator('[data-map-node="w-demo-engineer"]')
   await role.locator('a').focus()
@@ -75,9 +106,9 @@ test('the journey keeps lit what ran at the same time as the focused entry', asy
 })
 
 test('a role page: its dates, what ran beside it, and the way to its project', async ({ browser }) => {
-  const { page, close } = await openPage(browser, 1440, '/record/demo-engineer')
+  const { page, close } = await openPage(browser, 1440, '/experience/demo-engineer')
   await expect(page.locator('dl').first()).toContainText('January 2023 to June 2024')
   await expect(page.locator('section[aria-labelledby="beside-title"]')).toContainText('Demo Degree (synthetic)')
-  await expect(page.locator('section[aria-labelledby="connected-title"] a')).toHaveAttribute('href', '/projects/demo-public-flagship')
+  await expect(page.locator('section[aria-labelledby="connected-title"] li a')).toHaveAttribute('href', '/projects/demo-public-flagship')
   await close()
 })

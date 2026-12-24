@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Not found' }
  */
 export default function NotFound() {
   return (
-    <Frame section={null} path={null}>
+    <Frame section={null}>
       <div className={styles.page}>
         <h1 className={styles.title}>Not found</h1>
         <EmptyState
@@ -22,7 +22,7 @@ export default function NotFound() {
           action={<Link href="/">Go to the homepage</Link>}
         >
           <p>
-            The search may find what you were looking for: <a href="/ask">search everything</a>.
+            The search may find what you were looking for: <a href="/search">search everything</a>.
           </p>
         </EmptyState>
       </div>

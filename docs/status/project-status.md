@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-23 by the lead architect (S2 and S3-A merged; release v0.2.0; the owner's CV of 22 December is the authority for all profile content, ADR-0018; next: S4, `content/cv-alignment-plan.md`).
+**Last updated:** 2026-12-24 by the lead architect (S4-A and S4-B merged; S5-A adds plain names, two levels of navigation, page openings, connection maps and the search, ADR-0020; next: rooms with pages of their own for the DHS research, AXIIS and FXIL).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work

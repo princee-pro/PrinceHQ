@@ -16,14 +16,42 @@
 .trail {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-2) var(--space-3);
   margin-block-end: var(--space-6);
   color: var(--fg-muted);
   font-size: var(--text-md);
 }
 
+.trail li + li::before {
+  content: '/';
+  margin-inline-end: var(--space-3);
+  color: var(--control-line-dark);
+}
+
 .trail a {
+  text-decoration: none;
+}
+
+.trail a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.3em;
+}
+
+/* With a drawing: the words keep the left side, the drawing takes the right. */
+.openingDrawn {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+@media (width >= 1000px) {
+  .openingDrawn {
+    display: grid;
+    align-items: center;
+    min-block-size: min(660px, calc(100svh - var(--header-height) - 52px));
+  }
 }
 
 .h1 {
@@ -49,12 +77,54 @@
   line-height: var(--leading-hero-lede);
 }
 
+/* Headings that link to themselves */
+.linked {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.anchor {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--control-min);
+  block-size: var(--control-min);
+  color: var(--fg-muted);
+  opacity: 0;
+  transition: opacity var(--dur-micro-2) var(--ease-standard), color var(--dur-micro-2) var(--ease-standard);
+}
+
+.anchor svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.linked:hover .anchor,
+.anchor:focus-visible {
+  opacity: 1;
+}
+
+.anchor:hover,
+.anchor[data-copied] {
+  color: var(--accent);
+}
+
+@media (hover: none) {
+  .anchor {
+    opacity: 0.7;
+  }
+}
+
 /* Bands */
 .band {
   padding-block: var(--method-space);
 }
 
 .linen {
+  /* The quiet text colour that reads at 4.5:1 on linen. */
+  --fg-muted: var(--stone-650);
+
   background: var(--paper-200);
 }
 
@@ -199,17 +269,23 @@
     transition: stroke var(--dur-micro-3) var(--ease-standard), opacity var(--dur-micro-3) var(--ease-standard);
   }
 
-  .map li {
-    transition: opacity var(--dur-micro-3) var(--ease-standard);
+  .map li :is(a, span) {
+    transition: color var(--dur-micro-3) var(--ease-standard);
   }
 
-  /* One path is lit: the rest steps back. */
-  .map[data-map-active] li:not([data-lit]) {
-    opacity: 0.32;
+  .mapSkills [data-map-pin],
+  .mapProjects [data-map-pin] {
+    order: -1;
+    margin-inline: -26px 0;
+  }
+
+  /* One path is lit: the rest steps back, and stays readable (4.5:1 or better). */
+  .map[data-map-active] li:not([data-lit]) :is(a, span) {
+    color: var(--fg-muted);
   }
 
   .map[data-map-active] path:not([data-lit]) {
-    opacity: 0.16;
+    opacity: 0.3;
   }
 
   .map path[data-lit] {
@@ -217,8 +293,187 @@
     stroke-width: 2;
   }
 
-  .map li[data-lit='self'] {
-    color: var(--brass-400);
+  /* Folded to one path: the lists take the height they need. */
+  .map[data-map-only] .mapList {
+    grid-auto-rows: minmax(var(--map-row), auto);
+    align-content: start;
+    min-block-size: 0;
+  }
+
+  .mapNear {
+    --map-rows: 6;
+  }
+
+  .mapNear .mapProjects .mapList a,
+  .mapNear .mapProjects .mapList span {
+    font-size: var(--text-item);
+  }
+
+  [data-surface='paper'] .mapLines path {
+    stroke: var(--control-line-paper);
+  }
+
+  [data-surface='paper'] .map path[data-lit],
+  [data-surface='paper'].map path[data-lit] {
+    stroke: var(--brass-700);
+  }
+}
+
+.map li[data-lit] :is(a, span) {
+  color: var(--fg);
+}
+
+.map li[data-lit='self'] :is(a, span) {
+  color: var(--accent);
+}
+
+.map li[data-map-off],
+.map path[data-map-off] {
+  display: none;
+}
+
+/* The circle beside an entry: hold it (created by the enhancement layer). */
+.map [data-map-pin] {
+  position: relative;
+  flex: none;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.map [data-map-pin]::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1.5px solid var(--control-line-dark);
+  border-radius: 50%;
+  transition: border-color var(--dur-micro-1) var(--ease-standard), background var(--dur-micro-1) var(--ease-standard);
+}
+
+.map li:hover [data-map-pin]::before,
+.map [data-map-pin]:focus-visible::before {
+  border-color: var(--accent);
+}
+
+.map [data-map-pin][aria-pressed='true']::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* The controls above the map */
+.mapTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-5);
+  margin-block-end: var(--space-7);
+}
+
+.mapTools[hidden] {
+  display: none;
+}
+
+.mapFind {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-label);
+}
+
+.mapFind :is(input, select) {
+  inline-size: min(280px, 100%);
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-3);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-md);
+  background: var(--bg);
+  border: var(--hairline) solid var(--control-line-dark);
+  border-radius: var(--radius-1);
+}
+
+.mapFind select {
+  max-inline-size: 260px;
+}
+
+.mapButton {
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-4);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-md);
+  background: none;
+  border: var(--hairline) solid var(--control-line-dark);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+
+.mapButton:hover:not(:disabled),
+.mapButton[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.mapButton[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.mapButton:disabled {
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+.mapStatus {
+  flex-basis: 100%;
+  min-block-size: 3em;
+  max-inline-size: var(--measure);
+  font-family: var(--font-serif);
+  font-size: var(--text-item);
+  line-height: var(--leading-note);
+}
+
+/* Below 1000 px there are no lines, so the lists carry the map: the skills
+   first; hold one and its courses and projects join it. */
+@media (width < 1000px) {
+  .mapList li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .mapNear .mapSources,
+  .mapNear .mapProjects,
+  .map[data-map-held] .mapSources,
+  .map[data-map-held] .mapProjects {
+    display: block;
+  }
+
+  .map[data-map-held] {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .map[data-map-held] li:not([data-lit]) {
+    display: none;
+  }
+
+  .mapNear {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .map [data-map-pin] {
+    inline-size: var(--control-min);
+    block-size: var(--control-min);
+  }
+
+  .map [data-map-pin]::before {
+    inset: 15px;
+  }
+
+  .mapStatus {
+    min-block-size: 0;
   }
 }
 

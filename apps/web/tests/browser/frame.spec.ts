@@ -77,24 +77,64 @@ test.describe('header', () => {
     await close()
   })
 
-  test('above 1080 px: five plain links, then Search and Contact; the current wing is marked', async ({ browser }) => {
+  test('above 1080 px: the links, then Search and Contact; the current page is marked', async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440, '/projects')
     const nav = page.locator('[data-header] nav[aria-label="Main"]')
-    const links = await nav.locator('a[href]').evaluateAll((anchors) =>
+    const links = await nav.locator('[data-menu-hover] > a, li:not(details li) > a').evaluateAll((anchors) =>
       anchors.map((anchor) => [anchor.textContent?.trim(), anchor.getAttribute('href')]),
     )
     expect(links).toEqual([
       ['Projects', '/projects'],
-      ['Record', '/record'],
+      ['Research', '/research'],
+      ['Experience', '/experience'],
       ['Education', '/education'],
       ['Writing', '/writing'],
       ['About', '/about'],
+      ['CV', '/cv'],
     ])
-    expect(await nav.locator('details').count()).toBe(0)
     await expect(nav.locator('a[aria-current]')).toHaveText('Projects')
     await expect(page.locator('[data-header] [data-palette-open]')).toBeVisible()
     // getByRole leaves out the closed mobile menu's own Contact link.
     await expect(page.locator('[data-header]').getByRole('link', { name: 'Contact', exact: true })).toBeVisible()
+    await close()
+  })
+
+  for (const javaScript of [true, false]) {
+    test(`a panel opens from its arrow and closes ${javaScript ? 'with Escape, giving the focus back' : 'from the arrow'} (${javaScript ? 'with' : 'without'} JavaScript)`, async ({ browser }) => {
+      const { page, close } = await openPage(browser, 1440, '/about', { javaScriptEnabled: javaScript })
+      if (javaScript) await page.waitForSelector('html[data-enhanced]')
+      const toggle = page.locator('summary[aria-label="More in Projects"]')
+      const panel = page.locator('[data-menu-hover]', { has: toggle }).locator('details')
+      await toggle.focus()
+      await page.keyboard.press('Enter')
+      await expect(panel).toHaveAttribute('open', '')
+      const project = panel.getByRole('link', { name: /Demo Flagship/ }).first()
+      await expect(project).toBeVisible()
+      if (javaScript) {
+        await page.keyboard.press('Escape')
+        await expect(toggle).toBeFocused()
+      } else {
+        await page.keyboard.press('Enter')
+      }
+      await expect(panel).not.toHaveAttribute('open', '')
+      await close()
+    })
+  }
+
+  test('a panel opens under a resting mouse and closes after it has left', async ({ browser }) => {
+    const { page, close } = await openPage(browser, 1440, '/about')
+    await page.waitForSelector('html[data-enhanced]')
+    const entry = page.locator('[data-menu-hover]').first()
+    await entry.locator('> a').hover()
+    await expect(entry.locator('details')).toHaveAttribute('open', '')
+    await page.mouse.move(700, 880)
+    await expect(entry.locator('details')).not.toHaveAttribute('open', '')
+    await close()
+  })
+
+  test('a page below a header link marks that link', async ({ browser }) => {
+    const { page, close } = await openPage(browser, 1440, '/skills')
+    await expect(page.locator('[data-header] nav[aria-label="Main"] a[aria-current]')).toHaveText('Education')
     await close()
   })
 
@@ -162,5 +202,34 @@ test('back to top: appears after one screen, returns to the top and moves focus 
   await button.click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   expect(await page.evaluate(() => document.activeElement?.id)).toBe('main')
+  await close()
+})
+
+test('the section tabs stay under the header and mark the part being read', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/experience')
+  await page.waitForSelector('html[data-enhanced]')
+  const tabs = page.locator('nav[data-tabs="spy"]')
+  await tabs.getByRole('link', { name: 'Education' }).click()
+  await expect(page).toHaveURL(/#studies$/)
+  await expect(tabs.locator('[aria-current="location"]')).toHaveText('Education')
+  // The heading is not under the bars, and the bar sits right below the header.
+  const [heading, bar] = await Promise.all([page.locator('#studies').boundingBox(), tabs.boundingBox()])
+  expect(bar?.y).toBe(headerHeight(1440))
+  expect(heading?.y ?? 0).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0))
+  await close()
+})
+
+test('the old addresses lead to the new ones, with their query', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/ask?q=demo')
+  expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/search?q=demo')
+  for (const [from, to] of [
+    ['/record', '/experience'],
+    ['/record/demo-engineer', '/experience/demo-engineer'],
+    ['/archive', '/credentials'],
+    ['/correspondence', '/contact'],
+  ]) {
+    await page.goto(from)
+    expect(new URL(page.url()).pathname, from).toBe(to)
+  }
   await close()
 })

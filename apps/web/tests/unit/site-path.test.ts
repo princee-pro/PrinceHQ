@@ -12,8 +12,8 @@ describe('view on site', () => {
     expect(sitePath('projects', live)).toBe('/projects/an-entry')
     expect(sitePath('notes', live)).toBe('/writing/an-entry')
     expect(sitePath('education', live)).toBe('/education/an-entry')
-    expect(sitePath('experience', live)).toBe('/record/an-entry')
-    expect(sitePath('credentials', { ...live, exhibit: true })).toBe('/archive/an-entry')
+    expect(sitePath('experience', live)).toBe('/experience/an-entry')
+    expect(sitePath('credentials', { ...live, exhibit: true })).toBe('/credentials/an-entry')
   })
 
   it('never links a draft, a private record or a record without a page', () => {

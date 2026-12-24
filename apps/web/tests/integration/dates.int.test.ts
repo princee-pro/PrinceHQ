@@ -114,7 +114,7 @@ describe('ADR-0018: public periods', () => {
     expect(standalone.map((credential) => credential.period)).toEqual([null])
     const studies = studiesOf(await listEducation(), programs)
     expect(studies.map((study) => study.title)).toEqual(['Dated Programme', 'Dated School B', 'Dated School A'])
-    expect(studies[0].href).toBe('/archive/dated-programme')
+    expect(studies[0].href).toBe('/credentials/dated-programme')
   })
 })
 
@@ -132,10 +132,12 @@ describe('ADR-0019: a project shows no dates', () => {
     expectNoPeriod((await getLearning()).projects)
   })
 
-  it('search results carry no period', async () => {
-    const results = await searchPublicRecords('Dated')
-    expect(results.length).toBeGreaterThan(0)
-    expectNoPeriod(results)
+  it('a project carries no period in the search; a role shows its public dates', async () => {
+    const results = (await searchPublicRecords('Dated')).results
+    const projects = results.filter((result) => result.group === 'projects' || result.group === 'actions')
+    expect(projects.length).toBeGreaterThan(0)
+    expectNoPeriod(projects)
+    expect(results.find((result) => result.group === 'experience')?.note).toBe('April 2019 to August 2020')
   })
 
   it('note publication dates are still public', async () => {

@@ -6,5 +6,6 @@
 export { EmptyState } from './EmptyState'
 export { SearchPalette } from './SearchPalette'
 export { Container, Measure, Section, SectionHead, Split, type Surface, VisuallyHidden } from './Section'
+export { SectionTabs, type Tab } from './SectionTabs'
 export { SiteFooter } from './SiteFooter'
-export { BackToTop, type CurrentPlace, MobileMenu, NavMenu, SiteHeader, SkipLink } from './SiteHeader'
+export { BackToTop, MobileMenu, NavMenu, SiteHeader, SkipLink } from './SiteHeader'
