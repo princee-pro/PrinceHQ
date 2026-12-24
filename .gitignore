@@ -40,6 +40,7 @@ dumps/
 /uploads/
 # Payload uploads on local disk (P1-01). Media never enters Git.
 apps/web/media/
+apps/web/files/
 
 # --- Dependencies and build output -------------------------------------------
 node_modules/

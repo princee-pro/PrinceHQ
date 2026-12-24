@@ -168,6 +168,30 @@
   }
 }
 
+.download {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  inline-size: fit-content;
+  min-block-size: var(--control-lg);
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  color: var(--button-fg);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  background: var(--button-bg);
+  border-radius: var(--radius-1);
+}
+
+.download span {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.download:hover {
+  background: var(--button-bg-hover);
+}
+
 .print:hover {
   background: var(--button-bg-hover);
 }

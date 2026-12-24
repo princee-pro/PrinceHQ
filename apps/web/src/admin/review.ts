@@ -21,6 +21,7 @@ export type ReviewGlobal = (typeof REVIEW_GLOBALS)[number]
 export const COLLECTION_LABEL: Record<ReviewCollection, string> = {
   projects: 'Projects',
   rooms: 'Room pages',
+  materials: 'Materials',
   notes: 'Notes',
   education: 'Education',
   experience: 'Experience',
@@ -44,6 +45,7 @@ export const GLOBAL_LABEL: Record<ReviewGlobal, string> = {
 const TITLE_FIELD: Record<ReviewCollection, string> = {
   projects: 'title',
   rooms: 'title',
+  materials: 'title',
   notes: 'title',
   education: 'title',
   experience: 'role',

@@ -8,11 +8,13 @@ import {
   labelFor,
   WORK_MODES,
 } from '@/content/options'
+import { fileSize } from '@/content/materials'
 import { groupSkills } from '@/content/skill-groups'
 import { byCompletion, programmesByCompletion } from '@/content/record'
 import {
   getAbout,
   getContactPublic,
+  getCvMaterial,
   getProfile,
   getProfiles,
   getSiteSettings,
@@ -45,7 +47,7 @@ function credentialLine(credential: PublicCredential): string {
 // address: contact goes through the contact page. Dates are the owner's own
 // (ADR-0018); entries follow the owner's order, education the latest first.
 export default async function CvPage() {
-  const [profile, settings, about, contact, profiles, experience, education, credentials, skills] = await Promise.all([
+  const [profile, settings, about, contact, profiles, experience, education, credentials, skills, file] = await Promise.all([
     getProfile(),
     getSiteSettings(),
     getAbout(),
@@ -55,6 +57,7 @@ export default async function CvPage() {
     listEducation(),
     listCredentialsGrouped(),
     listSkills(),
+    getCvMaterial(),
   ])
   const name = settings?.ownerName ?? profile?.name ?? 'Curriculum vitae'
   const location = about?.location ?? profile?.location ?? null
@@ -69,6 +72,14 @@ export default async function CvPage() {
     <>
       <div className={styles.screenOnly}>
         <Breadcrumb trail={[{ label: 'Experience', href: '/experience' }]} />
+        {file?.download ? (
+          <a className={styles.download} href={file.download.url} download={file.download.name}>
+            Download my CV
+            <span>
+              {[file.download.type, fileSize(file.download.bytes), file.date ? formatDate(file.date) : null].filter(Boolean).join(', ')}
+            </span>
+          </a>
+        ) : null}
         {/* Shown by the enhancement layer, which makes it work. */}
         <button className={styles.print} type="button" data-print-page="" hidden>
           Print or save as PDF

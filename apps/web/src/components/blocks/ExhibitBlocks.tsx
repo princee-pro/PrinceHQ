@@ -7,6 +7,7 @@ import { Evidence } from './Evidence'
 import styles from './exhibit-blocks.module.css'
 import { Figure } from './Figure'
 import { InterfaceStudy } from './InterfaceStudy'
+import { MaterialCard } from './MaterialCard'
 import { Metrics } from './Metrics'
 import { Narrative } from './Narrative'
 import { Pipeline } from './Pipeline'
@@ -17,7 +18,10 @@ import { Timeline } from './Timeline'
 
 export type { SpecimenFact }
 
-function renderBlock(block: PublicBlock, facts: SpecimenFact[]): ReactNode {
+/** Who wrote the page and where it lives, for the references a material offers. */
+export type CiteAs = { author: string; path: string }
+
+function renderBlock(block: PublicBlock, facts: SpecimenFact[], citeAs: CiteAs | null): ReactNode {
   switch (block.type) {
     case 'narrative':
       return <Narrative block={block} />
@@ -47,11 +51,13 @@ function renderBlock(block: PublicBlock, facts: SpecimenFact[]): ReactNode {
       return <DataTable block={block} />
     case 'standings':
       return <Standings block={block} />
+    case 'material':
+      return <MaterialCard material={block.material} citeAs={citeAs} />
   }
 }
 
-/** An exhibit a visitor can work, or a drawing, takes the whole width. */
-const isWide = (block: PublicBlock): boolean => block.type === 'interfaceStudy'
+/** An exhibit a visitor can work, a drawing or a material takes the whole width. */
+const isWide = (block: PublicBlock): boolean => block.type === 'interfaceStudy' || block.type === 'material'
 
 /** Table-of-contents entries: every block with a heading. */
 export function tocEntries(blocks: PublicBlock[]): { id: string; label: string }[] {
@@ -62,7 +68,7 @@ export function tocEntries(blocks: PublicBlock[]): { id: string; label: string }
  * An exhibit, block by block. `facts` are the record's own metadata, shown by
  * a specimen block (status, discipline, stack; never a period, ADR-0013).
  */
-export function ExhibitBlocks({ blocks, facts = [] }: { blocks: PublicBlock[]; facts?: SpecimenFact[] }) {
+export function ExhibitBlocks({ blocks, facts = [], citeAs = null }: { blocks: PublicBlock[]; facts?: SpecimenFact[]; citeAs?: CiteAs | null }) {
   if (blocks.length === 0) return null
   return (
     <div className={styles.blocks}>
@@ -72,11 +78,11 @@ export function ExhibitBlocks({ blocks, facts = [] }: { blocks: PublicBlock[]; f
             <h2 id={`${block.id}-title`} className={styles.heading}>
               {block.heading}
             </h2>
-            {renderBlock(block, facts)}
+            {renderBlock(block, facts, citeAs)}
           </section>
         ) : (
           <div key={block.id} id={block.id} className={`${styles.block} ${isWide(block) ? styles.wide : ''}`} data-reveal="">
-            {renderBlock(block, facts)}
+            {renderBlock(block, facts, citeAs)}
           </div>
         ),
       )}

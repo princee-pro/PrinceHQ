@@ -303,6 +303,21 @@ const table: Block = {
   ],
 }
 
+const material: Block = {
+  slug: 'material',
+  labels: { singular: 'Material', plural: 'Materials' },
+  fields: [
+    heading,
+    {
+      name: 'material',
+      type: 'relationship',
+      relationTo: 'materials',
+      required: true,
+      admin: { description: 'Presents it with its version, its contents, its limits and, when you offer it, the download. It shows only while it is published and public.' },
+    },
+  ],
+}
+
 const standings: Block = {
   slug: 'standings',
   labels: { singular: 'Where it stands', plural: 'Where it stands' },
@@ -323,7 +338,7 @@ const standings: Block = {
   ],
 }
 
-export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, layers, decisions, table, standings]
+export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, layers, decisions, table, standings, material]
 
 export function blocksField(description = 'The exhibit, block by block.', blocks: Block[] = EXHIBIT_BLOCKS): Field {
   return { name: 'blocks', type: 'blocks', blocks, admin: { description } }

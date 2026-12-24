@@ -59,6 +59,8 @@ The table above is the long-term model. This is what exists in `apps/web/src` to
 | --- | --- |
 | Projects | `gallery` (flagship, collection, laboratory), `labStatus` (idea, experiment, paused), `tier`, `status`, `discipline` (several), `role`, period, `summary`, `body`, `cover`, `skills`, `stack`, `organizations`, `links`, `blocks` |
 | Rooms (ADR-0021) | `project`, `slug` (unique in its project), `order`, `navLabel`, `lede`, `state`, `drawing`, `blocks` (with `layers`, `decisions`, `table`, `standings`). Public only while its project is |
+| Materials (ADR-0024) | `kind`, `project`, `summary`, `version`, `versionDate`, `facts`, `contents`, `limits`, `terms`, `file`, three checks, `offerDownload`, the checked fingerprint. The block `material` presents it |
+| Files (ADR-0024) | The upload and its `sha256`. Private: no public read exists; the only way out is `/downloads/<material>` |
 | Credentials | `kind` (program, course, single), `parent`, `issuer`, `status`, `completedOn`, `credentialId` with `publishCredentialId`, `verificationUrl`, `exhibit` (own page in the Archive), `syllabus`, `skills`, `relatedProjects` |
 | Experience | `role`, `engagementType`, `organization` with `organizationConfidential`, `orgUrl`, `orgLogo`, period, `location`, `mode`, `titles`, `summary`, `methods`, `stack`, `blocks`, `confidentiality`, `referencesOnRequest` |
 | Education | `level`, `programme`, `faculty`, `institution`, `status`, period, `modules`, `roles` |

@@ -7,8 +7,9 @@ import { learningStyles, PageOpening, PreviousNext } from '@/components/learning
 import { roomOpening } from '@/components/openings'
 import styles from '@/components/projects/projects.module.css'
 import { RoomTabs } from '@/components/projects/RoomTabs'
-import { getProjectBySlug, listRooms, listRoomsInFull } from '@/server/public-data'
+import { getAuthor, getProjectBySlug, listRooms, listRoomsInFull } from '@/server/public-data'
 
+import { CitePage } from '../../../_components/CitePage'
 import { missing } from '../../../_components/missing'
 
 export const revalidate = 60
@@ -35,11 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** One page of a project's room (ADR-0021). Its tabs are the pages of the room, its parts are blocks. */
 export default async function RoomPage({ params }: Props) {
   const { slug, page } = await params
-  const { project, pages, at } = await load(slug, page)
+  const [{ project, pages, at }, author] = await Promise.all([load(slug, page), getAuthor()])
   const room = pages[at]
   if (!project || !room) missing()
 
   const home = `/projects/${project.slug}`
+  const citeAs = author ? { author, path: `${home}/${room.slug}` } : null
   const step = (index: number) => {
     if (index === -1) return { title: 'Overview', href: home }
     const other = pages[index]
@@ -58,9 +60,12 @@ export default async function RoomPage({ params }: Props) {
       <RoomTabs project={project} rooms={pages} current={room.slug} />
       <section className={`${learningStyles.band} ${learningStyles.raised}`} data-surface="dark" aria-label={room.title}>
         <div className={learningStyles.wrap}>
-          <ExhibitBlocks blocks={room.blocks} />
+          <ExhibitBlocks blocks={room.blocks} citeAs={citeAs} />
         </div>
       </section>
+      {citeAs && project.nature === 'research' ? (
+        <CitePage author={citeAs.author} year={room.textYear} title={`${project.title}: ${room.title}`} path={citeAs.path} />
+      ) : null}
       <PreviousNext label={`Pages of ${project.title}`} previous={step(at - 1)} next={step(at + 1) ?? { title: 'All projects', href: '/projects' }} />
     </article>
   )

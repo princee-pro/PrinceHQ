@@ -53,6 +53,8 @@ function blocksText(blocks: PublicBlock[]): string {
           return [heading, ...block.items.map((item) => [item.question, `${item.choice}.`, item.why, item.price, ...item.others].filter(Boolean).join(' '))].join(' ')
         case 'table':
           return [heading, ...block.table.rows.map((row) => `${row.join('. ')}.`), block.note ?? ''].join(' ')
+        case 'material':
+          return [heading, block.material.title, block.material.summary ?? '', ...block.material.contents.map((item) => `${item.part}. ${item.says ?? ''}`), ...block.material.limits].join(' ')
         case 'standings':
           return [heading, ...block.items.map((item) => `${item.part}. ${item.note ?? ''}`)].join(' ')
         default:

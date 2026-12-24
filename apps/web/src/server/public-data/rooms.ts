@@ -4,7 +4,8 @@ import type { Room } from '@/payload-types'
 
 import { type PublicBlock, toPublicBlocks } from './blocks'
 import { assertPublic, type PublicRecord, publicRelation } from './eligibility'
-import { ANONYMOUS, DEPTH, ELIGIBILITY_FIELDS, LIST_LIMIT, MEDIA_SELECT, payloadClient, PROJECT_REF_SELECT, RECORD_ORDER, SLUG_PATTERN, text } from './values'
+import { MATERIAL_SELECT } from './materials'
+import { ANONYMOUS, DEPTH, ELIGIBILITY_FIELDS, LIST_LIMIT, MEDIA_SELECT, payloadClient, PROJECT_REF_SELECT, RECORD_ORDER, SLUG_PATTERN, text, yearOf } from './values'
 
 // The pages of the project rooms (ADR-0021). A page is public when it is
 // published and public itself AND its project is: a room can never outlive or
@@ -23,7 +24,7 @@ export type PublicRoomCard = {
   drawing: NonNullable<Room['drawing']>
   searchTerms: string | null
 }
-export type PublicRoom = PublicRoomCard & { blocks: PublicBlock[] }
+export type PublicRoom = PublicRoomCard & { blocks: PublicBlock[]; textYear: number }
 
 const CARD_SELECT = {
   title: true,
@@ -64,13 +65,13 @@ export async function listRoomsInFull(): Promise<PublicRoom[]> {
     limit: LIST_LIMIT,
     pagination: false,
     sort: [RECORD_ORDER, 'title'],
-    select: { ...CARD_SELECT, blocks: true },
-    populate: { projects: PROJECT_REF_SELECT, media: MEDIA_SELECT },
+    select: { ...CARD_SELECT, blocks: true, updatedAt: true },
+    populate: { projects: PROJECT_REF_SELECT, media: MEDIA_SELECT, materials: MATERIAL_SELECT },
   })
   return result.docs.flatMap((doc) => {
     const record = assertPublic(doc, 'room')
     const card = toCard(record)
-    return card ? [{ ...card, blocks: toPublicBlocks(record.blocks) }] : []
+    return card ? [{ ...card, blocks: toPublicBlocks(record.blocks), textYear: yearOf(record.updatedAt) }] : []
   })
 }
 

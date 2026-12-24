@@ -10,7 +10,9 @@ import { Credentials } from './collections/Credentials'
 import { DecisionRecords } from './collections/DecisionRecords'
 import { Education } from './collections/Education'
 import { Experience } from './collections/Experience'
+import { Files } from './collections/Files'
 import { Inquiries } from './collections/Inquiries'
+import { Materials } from './collections/Materials'
 import { Media } from './collections/Media'
 import { Notes } from './collections/Notes'
 import { Organizations } from './collections/Organizations'
@@ -77,6 +79,7 @@ export default buildConfig({
   collections: [
     Projects,
     Rooms,
+    Materials,
     Notes,
     Education,
     Experience,
@@ -86,6 +89,7 @@ export default buildConfig({
     Inquiries,
     DecisionRecords,
     Media,
+    Files,
     Users,
   ],
   globals: [SiteSettings, Navigation, Home, Profile, About, Wings, Contact, Profiles],

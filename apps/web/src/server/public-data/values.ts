@@ -59,6 +59,9 @@ export async function payloadClient(): Promise<Reader> {
 export const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value : null)
 export const number = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
+/** The year a record's own text last changed. Only for a citation: it is not a date of the thing described (ADR-0019, ADR-0024). */
+export const yearOf = (value: unknown): number => new Date(typeof value === 'string' ? value : Date.now()).getUTCFullYear()
+
 /** A stored start and end as a public period: months, never days, and nothing without a start. */
 export function toPeriod(start: unknown, end: unknown, precision: unknown, edge: { precision?: unknown; unknown?: unknown } = {}): Period | null {
   const from = text(start)
