@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 
 import { describe, expect, it } from 'vitest'
 
-import CeilingCache from '../../cache-handler.mjs'
+import CeilingCache, { withoutClientRuntime } from '../../cache-handler.mjs'
 
 // ADR-0010 D2: after a failed regeneration, Next.js must not re-serve the old
 // HTML with a fresh timestamp.
@@ -43,6 +43,24 @@ describe('cache handler', () => {
     const after = await read(cache, '/example-fresh')
     expect(after.value.html).toBe('<p>New</p>')
     expect(after.lastModified).toBeGreaterThan(first.lastModified)
+  })
+
+  it('leaves Next.js’s client runtime out of the stored page, and nothing else (ADR-0023)', async () => {
+    const ours = '<script type="module" src="/enhance/index.js" defer=""></script>'
+    const data = '<script type="application/ld+json">{"@type":"Person"}</script>'
+    const next = [
+      '<link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/a.js"/>',
+      '<script src="/_next/static/chunks/b.js" async="" integrity="sha256-x"></script>',
+      '<script src="/_next/static/chunks/c.js" noModule=""></script>',
+      '<script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"a":1})</script>',
+      '<script>(self.__next_f=self.__next_f||[]).push([0])</script>',
+      '<script>self.__next_f.push([1,"the page again \\u003c/script>"])</script>',
+    ]
+    const kept = `<link rel="stylesheet" href="/_next/static/chunks/a.css"/><link rel="preload" href="/_next/static/media/a.woff2" as="font"/><p>self.__next_f is only text here</p>`
+    expect(withoutClientRuntime(`${kept}${next.join('')}${ours}${data}`)).toBe(`${kept}${ours}${data}`)
+
+    await cache.set('/example-lean', page(`${kept}${next.join('')}`), { cacheControl: { revalidate: 60, expire: 300 } })
+    expect((await read(cache, '/example-lean')).value.html).toBe(kept)
   })
 
   it('still matches how the installed Next.js retains a failed regeneration', () => {

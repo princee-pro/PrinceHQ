@@ -2,6 +2,8 @@
 // published, public record with a slug has a page; a credential needs its
 // own exhibit too. Anything else has none, so the admin shows no link.
 
+import type { PreviewCollection, PreviewGlobal } from '@/content/preview'
+
 export type SiteCollection = 'projects' | 'notes' | 'education' | 'experience' | 'credentials' | 'rooms'
 
 const BASE: Record<SiteCollection, string> = {
@@ -14,9 +16,15 @@ const BASE: Record<SiteCollection, string> = {
 }
 
 /** The edit view's "View on site" slot, for a collection config (beforeDocumentControls). */
-export const viewOnSiteControl = (collection: SiteCollection) => ({
+export const viewOnSiteControl = (collection: SiteCollection | PreviewCollection) => ({
   path: '/admin/components/ViewOnSite#ViewOnSite',
   serverProps: { collection },
+})
+
+/** The edit view's "Preview" button of a global (ADR-0022). */
+export const previewGlobalControl = (global: PreviewGlobal) => ({
+  path: '/admin/components/ViewOnSite#PreviewGlobalControl',
+  serverProps: { global },
 })
 
 export function sitePath(collection: SiteCollection, doc: Record<string, unknown> | null | undefined): string | null {

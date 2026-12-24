@@ -61,13 +61,6 @@
   font-size: var(--text-md);
 }
 
-.kinds a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--control-min);
-  text-underline-offset: 0.3em;
-}
-
 /* Flagships: one full-width row each */
 .flagships {
   border-block-start: var(--hairline) solid var(--line);
@@ -161,18 +154,60 @@
   gap: 0 var(--space-6);
 }
 
-.kinds a {
-  text-decoration: none;
+.kinds legend {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
 }
 
-.kinds a:hover,
-.kinds a[aria-current] {
+.kinds label {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  cursor: pointer;
+}
+
+.kinds input {
+  position: absolute;
+  opacity: 0;
+}
+
+.kinds label:hover span,
+.kinds input:checked + span {
   text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
-.kinds a[aria-current] {
+.kinds input:checked + span {
   text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
+}
+
+.kinds input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* The library shows one kind, and no shelf that would be empty */
+.library {
+  display: contents;
+}
+
+.library:has(input[value='independent-engineering']:checked) [data-nature]:not([data-nature='independent-engineering']),
+.library:has(input[value='independent-engineering']:checked) section:has([data-nature]):not(:has([data-nature='independent-engineering'])),
+.library:has(input[value='research']:checked) [data-nature]:not([data-nature='research']),
+.library:has(input[value='research']:checked) section:has([data-nature]):not(:has([data-nature='research'])),
+.library:has(input[value='design-study']:checked) [data-nature]:not([data-nature='design-study']),
+.library:has(input[value='design-study']:checked) section:has([data-nature]):not(:has([data-nature='design-study'])),
+.library:has(input[value='experiment']:checked) [data-nature]:not([data-nature='experiment']),
+.library:has(input[value='experiment']:checked) section:has([data-nature]):not(:has([data-nature='experiment'])),
+.library:has(input[value='educational']:checked) [data-nature]:not([data-nature='educational']),
+.library:has(input[value='educational']:checked) section:has([data-nature]):not(:has([data-nature='educational'])),
+.library:has(input[value='initiative']:checked) [data-nature]:not([data-nature='initiative']),
+.library:has(input[value='initiative']:checked) section:has([data-nature]):not(:has([data-nature='initiative'])) {
+  display: none;
 }
 
 .shelf {

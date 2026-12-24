@@ -3,6 +3,59 @@
    which are unlayered and so win over these layers. */
 @layer reset, tokens, base, enhance;
 
+/* While our fonts load, system fonts stand in, scaled to the same width and
+   line height, so nothing moves when they arrive (ADR-0023). The numbers are
+   measured from the font files with English letter frequencies. Arial and
+   Liberation Sans share their widths, as do Times New Roman and Liberation
+   Serif; Android has Roboto and Noto Serif. */
+@font-face {
+  font-family: 'Geist Stand-in';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  font-weight: 100 500;
+  ascent-override: 95.39%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+  size-adjust: 105.36%;
+}
+
+@font-face {
+  font-family: 'Geist Stand-in';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 501 900;
+  ascent-override: 98.59%;
+  descent-override: 28.94%;
+  line-gap-override: 0%;
+  size-adjust: 101.93%;
+}
+
+@font-face {
+  font-family: 'Geist Stand-in Android';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 501 900;
+  ascent-override: 92.77%;
+  descent-override: 27.23%;
+  line-gap-override: 0%;
+  size-adjust: 108.33%;
+}
+
+@font-face {
+  font-family: 'Newsreader Stand-in';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif');
+  ascent-override: 69.67%;
+  descent-override: 25.12%;
+  line-gap-override: 0%;
+  size-adjust: 105.5%;
+}
+
+@font-face {
+  font-family: 'Newsreader Stand-in Android';
+  src: local('Noto Serif'), local('NotoSerif');
+  ascent-override: 83.4%;
+  descent-override: 30.07%;
+  line-gap-override: 0%;
+  size-adjust: 88.13%;
+}
+
 @layer reset {
   *,
   *::before,

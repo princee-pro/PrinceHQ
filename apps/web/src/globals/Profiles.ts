@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { ADMIN_GROUP } from '@/admin/groups'
+import { previewGlobalControl } from '@/admin/site-path'
 import { PROFILE_PLACEMENTS } from '@/content/options'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
@@ -12,6 +13,7 @@ export const Profiles: GlobalConfig = {
   label: 'Public profiles',
   admin: {
     group: ADMIN_GROUP.correspondence,
+    components: { elements: { beforeDocumentControls: [previewGlobalControl('profiles')] } },
     description: 'Links to public profiles. Feeds the header, the footer, Correspondence and the CV.',
   },
   // The Profile global already generates the "Profile" interface.

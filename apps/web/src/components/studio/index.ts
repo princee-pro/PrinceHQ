@@ -4,6 +4,7 @@
 // sections live in src/components/home (S2).
 
 export { EmptyState } from './EmptyState'
+export { PreviewBar } from './PreviewBar'
 export { SearchPalette } from './SearchPalette'
 export { Container, Measure, Section, SectionHead, Split, type Surface, VisuallyHidden } from './Section'
 export { SectionTabs, type Tab } from './SectionTabs'

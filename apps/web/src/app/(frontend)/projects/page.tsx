@@ -11,7 +11,7 @@ import { labelFor, PROJECT_CATEGORIES, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES
 import { standing } from '@/content/projects'
 import { getWings, listHomeProjects, listProjects, listRooms, type PublicProjectCard, type PublicRoomCard } from '@/server/public-data'
 
-import { optionValue, type SearchParams } from '../_components/query'
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Projects',
@@ -42,7 +42,7 @@ function Flagship({ project, rooms }: { project: PublicProjectCard; rooms: Publi
 
 function Entry({ project }: { project: PublicProjectCard }) {
   return (
-    <li className={styles.entry}>
+    <li className={styles.entry} data-nature={project.nature ?? 'none'}>
       {project.figure ? (
         <div className={styles.entryFigure}>
           <ProjectFigure figure={project.figure} />
@@ -59,23 +59,23 @@ function Entry({ project }: { project: PublicProjectCard }) {
 
 /**
  * Every project (ADR-0019): the flagships, then the library by category. The
- * kind filter is a query string, so it works without JavaScript.
+ * kind filter is a set of radio buttons and a stylesheet, so it works without
+ * JavaScript and the page is one static file (ADR-0023). With the enhancement
+ * layer the choice is also in the address: /projects?kind=research.
  */
-export default async function ProjectsPage({ searchParams }: { searchParams: SearchParams }) {
-  const nature = optionValue(await searchParams, 'kind', PROJECT_NATURES)
+export default async function ProjectsPage() {
   const [wings, all, detailed, rooms] = await Promise.all([getWings(), listProjects(), listHomeProjects(), listRooms()])
   const flagships = all.filter((project) => project.gallery === 'flagship')
   const library = all.filter((project) => project.gallery !== 'flagship')
   const kinds = PROJECT_NATURES.filter((option) => library.some((project) => project.nature === option.value))
-  const shown = nature ? library.filter((project) => project.nature === nature) : library
   const shelves = [
     ...PROJECT_CATEGORIES.map((category) => ({
       id: category.value,
       title: category.label,
       lede: ABOUT[category.value],
-      projects: shown.filter((project) => project.category === category.value),
+      projects: library.filter((project) => project.category === category.value),
     })),
-    { id: 'more', title: 'Also in progress', lede: undefined, projects: shown.filter((project) => !project.category) },
+    { id: 'more', title: 'Also in progress', lede: undefined, projects: library.filter((project) => !project.category) },
   ].filter((shelf) => shelf.projects.length > 0)
 
   return (
@@ -95,13 +95,13 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
         label="On this page"
         here={{ title: 'Projects', href: '#main' }}
         tabs={[
-          ...(flagships.length > 0 && !nature ? [{ label: 'Flagships', href: '#flagships-title' }] : []),
+          ...(flagships.length > 0 ? [{ label: 'Flagships', href: '#flagships-title' }] : []),
           ...(kinds.length > 1 ? [{ label: 'Library', href: '#kinds-title' }] : []),
           ...shelves.map((shelf) => ({ label: labelFor(PROJECT_CATEGORIES_SHORT, shelf.id) || shelf.title, href: `#${shelf.id}` })),
         ]}
       />
 
-      {flagships.length > 0 && !nature ? (
+      {flagships.length > 0 ? (
         <Band id="flagships-title" title="Flagships" tone="raised" lede="The larger systems, both still being built. Everything else on this page is smaller on purpose.">
           <ul className={styles.flagships}>
             {flagships.map((project) => (
@@ -111,18 +111,24 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
         </Band>
       ) : null}
 
+      <div className={styles.library}>
       {kinds.length > 1 ? (
         <Band id="kinds-title" title="The library" surface="paper" lede="A design study is a system I have worked out on paper: the problem, the architecture, the limits. It is not running software, and its page says so.">
-          <nav className={styles.kinds} aria-label="Show one kind of project">
-            <Link href="/projects#kinds-title" aria-current={nature ? undefined : 'true'}>
-              Everything ({library.length})
-            </Link>
+          <fieldset className={styles.kinds} data-choice-query="kind">
+            <legend>Show one kind of project</legend>
+            <label>
+              <input type="radio" name="kind" value="" defaultChecked />
+              <span>Everything ({library.length})</span>
+            </label>
             {kinds.map((option) => (
-              <Link key={option.value} href={`/projects?kind=${option.value}#kinds-title`} aria-current={nature === option.value ? 'true' : undefined}>
-                {option.label} ({library.filter((project) => project.nature === option.value).length})
-              </Link>
+              <label key={option.value}>
+                <input type="radio" name="kind" value={option.value} />
+                <span>
+                  {option.label} ({library.filter((project) => project.nature === option.value).length})
+                </span>
+              </label>
             ))}
-          </nav>
+          </fieldset>
         </Band>
       ) : null}
 
@@ -135,6 +141,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
           </ul>
         </Band>
       ))}
+      </div>
     </>
   )
 }

@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { ADMIN_GROUP } from '@/admin/groups'
+import { previewGlobalControl } from '@/admin/site-path'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { LANGUAGE_LEVELS } from '@/content/options'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
@@ -11,6 +12,7 @@ export const About: GlobalConfig = {
   slug: 'about',
   admin: {
     group: ADMIN_GROUP.museum,
+    components: { elements: { beforeDocumentControls: [previewGlobalControl('about')] } },
     description: 'Your portrait, story, languages and interests. Feeds /about.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },

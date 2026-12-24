@@ -76,9 +76,8 @@ test('the old project addresses lead to the new ones', async ({ browser }) => {
 
 test('the library shows one kind of project at a time, without JavaScript', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440, '/projects', { javaScriptEnabled: false })
-  await page.getByRole('navigation', { name: 'Show one kind of project' }).getByRole('link', { name: /^Design study/ }).click()
-  expect(new URL(page.url()).searchParams.get('kind')).toBe('design-study')
-  await expect(page.locator('main h3')).toHaveText(['Demo Project With A Private Skill (synthetic)'])
+  await page.getByRole('group', { name: 'Show one kind of project' }).getByText(/^Design study/).click()
+  await expect(page.locator('main ul:not([class*="flagships"]) h3:visible')).toHaveText(['Demo Project With A Private Skill (synthetic)'])
   await close()
 })
 

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
-import { BackToTop, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
+import { BackToTop, PreviewBar, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
 import { bandProject } from '@/content/home'
-import { getHome, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
+import { getHome, getPreviewSummary, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME } from './_components/frame'
 import { GeistMono, GeistSans, NewsreaderItalic, NewsreaderText } from './fonts'
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * enhancement layer; a reduced-motion request always wins over them.
  */
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [settings, profile, projects, home] = await Promise.all([getSiteSettings(), getProfile(), listHomeProjects(), getHome()])
+  const [settings, profile, projects, home, preview] = await Promise.all([getSiteSettings(), getProfile(), listHomeProjects(), getHome(), getPreviewSummary()])
   const siteName = settings?.siteName ?? FALLBACK_SITE_NAME
   const ownerName = settings?.ownerName ?? profile?.name ?? siteName
   // The footer's source link: the PrinceHQ project's repository (S2).
@@ -50,6 +50,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         />
         <BackToTop />
         <SearchPalette />
+        {preview ? <PreviewBar summary={preview} /> : null}
         {/* The one enhancement module (DESIGN.md §5.1): external, so the CSP stays
             script-src 'self'. A module script is deferred by definition; `defer`
             states it. Every feature works without it. */}

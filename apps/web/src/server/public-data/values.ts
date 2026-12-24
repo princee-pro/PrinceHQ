@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import { machineDate, type Period } from '@/content/format'
 import { HERO_SIZES, type MediaVariant, mediaPath, SERVABLE_TYPES } from '@/content/media'
 
+import { getPreview, previewReader, type Reader } from '../preview'
 import { type PublicRecord, publicRelation, publicRelations } from './eligibility'
 
 // Shared pieces of the public-data module (ADR-0008 R2): the anonymous read
@@ -44,8 +45,15 @@ export type PublicOrganization = { name: string; website: string | null }
 export type PublicMedia = { alt: string; url: string | null; width: number | null; height: number | null }
 export type PublicRef = { slug: string; title: string }
 
-export async function payloadClient() {
-  return getPayload({ config })
+/**
+ * Where every read of this module goes through. For the owner's preview
+ * (ADR-0022) it reads the saved changes instead; the checks that follow are
+ * the same for both.
+ */
+export async function payloadClient(): Promise<Reader> {
+  const payload = await getPayload({ config })
+  const preview = await getPreview()
+  return preview ? previewReader(payload, preview) : payload
 }
 
 export const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value : null)

@@ -12,7 +12,7 @@ import { RoomTabs } from '@/components/projects/RoomTabs'
 import { SectionTabs } from '@/components/studio'
 import { numberInWords, plainList } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
-import { labelFor, PROJECT_CATEGORIES, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
+import { labelFor, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
 import { readNext, standing, stateOf } from '@/content/projects'
 import { getLearning, getProjectBySlug, listProjects, listProjectSlugs, listRooms, type PublicProject } from '@/server/public-data'
 

@@ -334,7 +334,10 @@ a {
   color: var(--color-text-on-ink);
 }
 
+// Two buttons beside the status line: never broken over two lines.
 .phq-view-on-site {
+  flex: none;
+  white-space: nowrap;
   margin-right: var(--space-3);
 }
 

@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { fieldIsLoggedIn, isLoggedIn, readPublishedGlobal } from '@/access'
 import { ADMIN_GROUP } from '@/admin/groups'
+import { previewGlobalControl } from '@/admin/site-path'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 // Contact channels for Correspondence (P2-01 section 10).
@@ -18,6 +19,7 @@ export const Contact: GlobalConfig = {
   slug: 'contact',
   admin: {
     group: ADMIN_GROUP.correspondence,
+    components: { elements: { beforeDocumentControls: [previewGlobalControl('contact')] } },
     description: 'What the contact page offers. Each channel is off until you turn it on here. The message form and your profiles are always there.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },

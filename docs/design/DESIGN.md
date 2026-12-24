@@ -297,7 +297,7 @@ One compact system, in `apps/web/src/components/studio/`. A page is composed fro
 | INP | ≤ 200 ms |
 | CLS | ≤ 0.1 |
 | Hero portrait | AVIF or WebP; ≤ 180 KB at 1440 px wide, ≤ 90 KB at 390 px; explicit dimensions; `fetchpriority="high"` |
-| Fonts | Only Geist 400 and 600 preloaded; Newsreader italic loaded on demand |
+| Fonts | Geist and the upright Newsreader preloaded; Geist Mono and the italic on demand; a measured stand-in while they load (ADR-0023) |
 | Enhancement JavaScript | ≤ 25 KB compressed; nothing that blocks rendering |
 | Excluded | WebGL, video backgrounds and canvas loops, unless an ADR shows the need |
 

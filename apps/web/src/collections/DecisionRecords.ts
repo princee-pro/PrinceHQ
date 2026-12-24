@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { ADMIN_GROUP } from '@/admin/groups'
+import { viewOnSiteControl } from '@/admin/site-path'
 import { DECISION_STATUSES } from '@/content/options'
 import { contentFields, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
@@ -16,6 +17,7 @@ export const DecisionRecords: CollectionConfig = {
     description: 'Decision records. Feeds the Colophon and search.',
     useAsTitle: 'title',
     defaultColumns: ['number', 'title', 'decisionStatus', 'visibility', '_status'],
+    components: { edit: { beforeDocumentControls: [viewOnSiteControl('decision-records')] } },
   },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
