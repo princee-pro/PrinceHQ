@@ -106,9 +106,16 @@
   font-weight: var(--weight-medium);
 }
 
+.contents b {
+  /* The number hangs in the margin, so a long name does not run under it. */
+  padding-inline-start: 2.2em;
+  text-indent: -2.2em;
+}
+
 .contents b::before {
   display: inline-block;
   inline-size: 2.2em;
+  text-indent: 0;
   color: var(--fg-muted);
   content: counter(part);
 }

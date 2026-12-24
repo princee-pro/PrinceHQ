@@ -18,6 +18,8 @@ export type NavSection =
   | 'search'
   | 'contact'
   | 'colophon'
+  | 'exhibits'
+  | 'words'
 
 export type NavEntry = {
   key: NavSection
@@ -41,6 +43,8 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { key: 'about', label: 'About', href: '/about', note: 'Who I am and how I got here.' },
   { key: 'cv', label: 'CV', href: '/cv', note: 'One page to read, print or save as a PDF.', parent: 'experience' },
   { key: 'colophon', label: 'How this site works', href: '/colophon', note: 'The team, the rules and the decisions behind PrinceHQ.', parent: 'about' },
+  { key: 'exhibits', label: 'Things to try', href: '/exhibits', note: 'Exhibits you can work yourself, one lesson each.', parent: 'projects' },
+  { key: 'words', label: 'In plain words', href: '/words', note: 'The technical words this site uses, explained.', parent: 'projects' },
 ]
 
 /** The header, until the owner arranges it. */

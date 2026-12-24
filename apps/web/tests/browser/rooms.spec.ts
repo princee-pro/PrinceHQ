@@ -109,3 +109,63 @@ for (const width of [320, 390, 768] as const) {
     })
   }
 }
+
+test('the last one on the shelf: sold twice, then never again with the rule', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, EXHIBITS)
+  const room = page.locator(`${lab('realmall-last-one')}[data-live]`)
+  await expect(room.getByRole('status')).toContainText('sold two of the only one')
+  await room.getByRole('slider').focus()
+  await page.keyboard.press('End')
+  await expect(room.getByRole('status')).toContainText('This time it works')
+  await page.keyboard.press('Home')
+  await room.getByRole('checkbox', { name: 'Look and take in one move' }).check()
+  await expect(room.getByRole('status')).toContainText('One object, one owner')
+  await close()
+})
+
+test('publishing and reading: the first no ends the questions, and skipping the screen changes nothing', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, EXHIBITS)
+  const desk = page.locator(`${lab('renz-desk')}[data-live]`)
+  await desk.getByRole('radio', { name: 'Someone who may publish them' }).check()
+  await expect(desk.getByRole('status')).toContainText('can never stand in for finished work')
+  await desk.getByRole('radio', { name: 'A photograph, rights written down' }).check()
+  await expect(desk.getByRole('status')).toContainText('Published.')
+  await desk.getByRole('checkbox', { name: /second factor/ }).uncheck()
+  await desk.getByRole('checkbox', { name: /skip the screen/ }).check()
+  await expect(desk.getByRole('status')).toContainText('Skipping the screen made no difference')
+  await expect(desk.locator('[data-answer="unasked"]')).toHaveCount(3)
+  const reader = page.locator(`${lab('princehq-reader')}[data-live]`)
+  await expect(reader.getByRole('status')).toContainText('Page not found')
+  await reader.getByRole('radio', { name: 'published and public' }).check()
+  await expect(reader.getByRole('status')).toContainText('Here it is')
+  await close()
+})
+
+test('the scale weighs what this page really sent, and finds no cookie', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, EXHIBITS)
+  const scale = page.locator(`${lab('princehq-scale')}[data-live]`)
+  await scale.getByRole('button', { name: 'Weigh it' }).click()
+  await expect(scale.getByRole('status')).toContainText('Everything came from this address, and this page has set no cookie')
+  for (const kind of ['page', 'style', 'script', 'font']) await expect(scale.locator(`[data-kind="${kind}"] b`), kind).toHaveText(/^\d+ KB$/)
+  await close()
+})
+
+test('things to try leads to each exhibit where it stands', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/exhibits')
+  await page.getByRole('link', { name: 'One key, used once' }).click()
+  await expect(page).toHaveURL(new RegExp(`${EXHIBITS}#`))
+  const target = await page.evaluate(() => document.querySelector(location.hash)?.querySelector('[data-lab]')?.getAttribute('data-lab'))
+  expect(target).toBe('fxil-ledger')
+  await close()
+})
+
+test('a page explains the technical words it uses, and no others', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 390, '/projects/demo-flagship-two/demo-blocks')
+  await page.getByText('One technical word on this page, explained').click()
+  await expect(page.locator('details dl').first()).toContainText('A synthetic word with a synthetic meaning.')
+  await expect(page.locator('main')).not.toContainText('Unused word')
+  await page.getByRole('link', { name: 'Every word I explain' }).click()
+  await expect(page.locator('#example-term')).toContainText('Used in Every block of a room (synthetic)')
+  await expect(page.locator('#unused-word')).not.toContainText('Used in')
+  await close()
+})

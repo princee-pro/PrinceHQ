@@ -12,7 +12,7 @@ import { PREVIEW_COLLECTIONS } from '@/content/preview'
 // anything is read or written.
 
 export const REVIEW_COLLECTIONS = PREVIEW_COLLECTIONS
-export const REVIEW_GLOBALS = ['site-settings', 'navigation', 'home', 'profile', 'about', 'wings', 'contact', 'profiles'] as const
+export const REVIEW_GLOBALS = ['site-settings', 'navigation', 'home', 'profile', 'about', 'wings', 'contact', 'profiles', 'words'] as const
 
 export type ReviewCollection = (typeof REVIEW_COLLECTIONS)[number]
 export type ReviewGlobal = (typeof REVIEW_GLOBALS)[number]
@@ -39,6 +39,7 @@ export const GLOBAL_LABEL: Record<ReviewGlobal, string> = {
   wings: 'Wings',
   contact: 'Contact',
   profiles: 'Public profiles',
+  words: 'Words, explained',
 }
 
 /** Each collection's useAsTitle field. */

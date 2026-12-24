@@ -17,6 +17,10 @@ export const EXHIBIT_NAMES = [
   'dhs-decomposition',
   'dhs-timing',
   'dhs-gate',
+  'realmall-last-one',
+  'renz-desk',
+  'princehq-reader',
+  'princehq-scale',
 ] as const
 
 export type ExhibitName = (typeof EXHIBIT_NAMES)[number]

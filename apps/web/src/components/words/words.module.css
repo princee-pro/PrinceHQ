@@ -1,0 +1,80 @@
+/* Technical words in plain language (S6-C) */
+.onPage {
+  margin-block-end: var(--space-5);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.onPage summary {
+  min-block-size: var(--control-min);
+  color: var(--accent);
+  font-size: var(--text-md);
+  line-height: var(--control-min);
+  cursor: pointer;
+}
+
+.onPage > p {
+  padding-block: var(--space-4) var(--space-5);
+  font-size: var(--text-md);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-5) var(--space-7);
+  padding-block: var(--space-4);
+}
+
+.list dt {
+  font-weight: var(--weight-medium);
+}
+
+.list dd {
+  margin-block-start: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-note);
+}
+
+.glossary > div {
+  display: grid;
+  gap: var(--space-2) var(--band-gap);
+  padding-block: var(--space-5);
+  border-block-start: var(--hairline) solid var(--line);
+  scroll-margin-block-start: 140px;
+}
+
+.glossary > div:target {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%);
+}
+
+.glossary dt {
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+}
+
+.glossary dt span {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+}
+
+.glossary dd {
+  max-inline-size: var(--method-measure);
+  font-size: var(--text-item);
+  line-height: var(--leading-note);
+}
+
+.used {
+  margin-block-start: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+@media (width >= 900px) {
+  .glossary > div {
+    grid-template-columns: 5fr 7fr;
+  }
+}

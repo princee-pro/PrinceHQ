@@ -318,6 +318,45 @@ const material: Block = {
   ],
 }
 
+const turns: Block = {
+  slug: 'turns',
+  labels: { singular: 'Where I changed my mind', plural: 'Where I changed my mind' },
+  fields: [
+    heading,
+    {
+      name: 'items',
+      type: 'array',
+      required: true,
+      minRows: 1,
+      labels: { singular: 'Change', plural: 'Changes' },
+      fields: [
+        { name: 'before', type: 'textarea', required: true, admin: { description: 'What you thought first.' } },
+        { name: 'happened', type: 'textarea', required: true, admin: { description: 'What happened.' } },
+        { name: 'after', type: 'textarea', required: true, admin: { description: 'What you do now.' } },
+      ],
+    },
+  ],
+}
+
+const questions: Block = {
+  slug: 'questions',
+  labels: { singular: 'Ask me about this', plural: 'Ask me about this' },
+  fields: [
+    heading,
+    {
+      name: 'items',
+      type: 'array',
+      required: true,
+      minRows: 1,
+      labels: { singular: 'Question', plural: 'Questions' },
+      fields: [
+        { name: 'question', type: 'text', required: true, admin: { description: 'As an engineer would ask it in an interview.' } },
+        { name: 'answer', type: 'textarea', required: true, admin: { description: 'Your short answer. It opens on request.' } },
+      ],
+    },
+  ],
+}
+
 const standings: Block = {
   slug: 'standings',
   labels: { singular: 'Where it stands', plural: 'Where it stands' },
@@ -338,7 +377,7 @@ const standings: Block = {
   ],
 }
 
-export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, layers, decisions, table, standings, material]
+export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, layers, decisions, table, standings, material, turns, questions]
 
 export function blocksField(description = 'The exhibit, block by block.', blocks: Block[] = EXHIBIT_BLOCKS): Field {
   return { name: 'blocks', type: 'blocks', blocks, admin: { description } }

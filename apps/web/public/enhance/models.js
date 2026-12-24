@@ -140,3 +140,60 @@ export function luckyBest(count) {
 
 /** A line through `values`, as an SVG path on a sheet. @param {number[]} values @param {{ x: (index: number) => number, y: (value: number) => number }} scale */
 export const linePath = (values, { x, y }) => `M${values.map((value, index) => `${x(index).toFixed(1)} ${y(value).toFixed(1)}`).join('L')}`
+
+// ---------------------------------------------------------------------------
+// The last one on the shelf: two buyers, one object, and an order that takes a
+// moment. All times in milliseconds, invented.
+
+export const ORDER = { looks: 20, writes: 120, longest: 200 }
+
+/**
+ * Two buyers press the button `delay` milliseconds apart. `together` is true
+ * when looking at the shelf and taking the object are one move that nobody
+ * can step into.
+ * @param {number} delay @param {boolean} together
+ */
+export function lastOne(delay, together) {
+  const first = { from: 0, looks: ORDER.looks, writes: ORDER.writes, sees: 1, sold: true }
+  // In one move, the second has to wait until the first is finished.
+  const waits = together ? Math.max(0, first.writes - (delay + ORDER.looks)) : 0
+  const looks = delay + ORDER.looks + waits
+  const sees = looks >= first.writes ? 0 : 1
+  const second = { from: delay, looks, writes: sees === 1 ? delay + ORDER.writes : looks, sees, sold: sees === 1, waits }
+  return { first, second, sold: 1 + (second.sold ? 1 : 0) }
+}
+
+// ---------------------------------------------------------------------------
+// Questions asked in order, and the first "no" ends it. Each check: what is
+// asked, whether it passes, and what is said when it does not.
+
+/** @typedef {{ asks: string, pass: boolean, says: string }} Check */
+
+/**
+ * May this be published? The order in which the RENZ database asks.
+ * @param {{ who: number, factor: boolean, picture: number }} state
+ * who: 1 prepares, 2 may publish. picture: 1 own photograph, 2 an artist's impression, 3 rights unknown.
+ * @returns {Check[]}
+ */
+export const publishChecks = ({ who, factor, picture }) => [
+  { asks: 'Did this person confirm a second factor recently?', pass: factor, says: 'Refused. A password alone does not publish anything. The second factor has to be fresh as well.' },
+  { asks: 'May this person publish?', pass: who === 2, says: 'Refused. Preparing a page and publishing it are two different rights, and this person has the first one.' },
+  { asks: 'Is the picture what it claims to be?', pass: picture !== 2, says: 'Refused. An artist’s impression can never stand in for finished work. No role can switch this off, not even the owner’s.' },
+  { asks: 'Are the rights to it confirmed?', pass: picture !== 3, says: 'Refused. Nobody has written down who took this photograph or that it may be shown. Not knowing counts as no.' },
+]
+
+/**
+ * Who gets to read this sentence? The rules of this site, as public-data applies them.
+ * @param {{ state: number, home: boolean, who: number }} state
+ * state: 1 draft, 2 published and private, 3 published and public.
+ * home: whether the project it belongs to is public. who: 1 a visitor, 2 me on the public address, 3 me previewing it in the Control Room.
+ * @returns {Check[]}
+ */
+export const readChecks = ({ state, home, who }) => {
+  const mine = who === 3
+  return [
+    { asks: 'Is it published?', pass: state !== 1 || mine, says: 'Page not found. It is a draft. The page does not say “you may not see this”, because that would already tell you something is there.' },
+    { asks: 'Is it public?', pass: state === 3 || mine, says: 'Page not found. Published and public are two switches on purpose: a record can be finished and still be nobody’s business.' },
+    { asks: 'Is everything it belongs to public?', pass: home || mine, says: 'Page not found. A page inside a private project is private, whatever its own switch says.' },
+  ]
+}

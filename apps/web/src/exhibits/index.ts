@@ -8,6 +8,7 @@ import { AxiisConsole } from './axiis-console/AxiisConsole'
 import { AxiisGenerations, AxiisModels, AxiisRequest } from './labs/axiis'
 import { DhsDecomposition, DhsGate, DhsTiming, DhsWeights } from './labs/dhs'
 import { FxilFills, FxilLedger, FxilOverfit } from './labs/fxil'
+import { PrincehqReader, PrincehqScale, RealmallLastOne, RenzDesk } from './labs/projects'
 import { FxilPipeline } from './fxil-pipeline/FxilPipeline'
 import { PrincehqLedger } from './princehq-ledger/PrincehqLedger'
 
@@ -27,6 +28,10 @@ const exhibits = new Map<string, ComponentType<ExhibitProps>>([
   ['dhs-decomposition', DhsDecomposition],
   ['dhs-timing', DhsTiming],
   ['dhs-gate', DhsGate],
+  ['realmall-last-one', RealmallLastOne],
+  ['renz-desk', RenzDesk],
+  ['princehq-reader', PrincehqReader],
+  ['princehq-scale', PrincehqScale],
 ])
 
 export type { ExhibitProps, HeadingLevel } from './heading'

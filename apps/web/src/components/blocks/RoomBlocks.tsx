@@ -146,3 +146,41 @@ export function Standings({ block }: { block: Of<'standings'> }) {
     </div>
   )
 }
+
+/** Where the owner changed his mind: what he thought, what happened, what he does now. */
+export function Turns({ block }: { block: Of<'turns'> }) {
+  return (
+    <ol className={styles.list}>
+      {block.items.map((item) => (
+        <li key={item.before} className={`${styles.row} ${styles.turn}`}>
+          {[
+            { label: 'I thought', words: item.before },
+            { label: 'Then', words: item.happened },
+            { label: 'Now', words: item.after },
+          ].map((part) => (
+            <div key={part.label}>
+              <b>{part.label}</b>
+              <p>{part.words}</p>
+            </div>
+          ))}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Questions an engineer would ask, with the short answer on request. */
+export function Questions({ block }: { block: Of<'questions'> }) {
+  return (
+    <ul className={styles.list}>
+      {block.items.map((item) => (
+        <li key={item.question} className={styles.row}>
+          <details className={styles.question}>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        </li>
+      ))}
+    </ul>
+  )
+}

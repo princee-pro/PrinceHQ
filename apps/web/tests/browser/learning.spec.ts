@@ -84,7 +84,7 @@ test('the library shows one kind of project at a time, without JavaScript', asyn
 for (const width of [320, 390, 768, 1440] as const) {
   test(`no horizontal overflow at ${width} px`, async ({ browser }) => {
     const { page, close } = await openPage(browser, width, '/education')
-    for (const path of ['/education', '/education/demo-degree', '/research', '/search', '/search?q=demo', '/credentials', '/contact', '/skills', '/skills/demo-skill-systems', '/credentials/demo-course-one', '/projects', '/projects/demo-public-flagship', '/experience', '/experience/demo-engineer', '/cv', '/about']) {
+    for (const path of ['/education', '/education/demo-degree', '/research', '/search', '/search?q=demo', '/credentials', '/contact', '/skills', '/skills/demo-skill-systems', '/credentials/demo-course-one', '/projects', '/projects/demo-public-flagship', '/experience', '/experience/demo-engineer', '/cv', '/about', '/exhibits', '/words']) {
       await page.goto(path)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
     }

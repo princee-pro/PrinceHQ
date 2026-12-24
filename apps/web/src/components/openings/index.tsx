@@ -412,9 +412,96 @@ function split(): Opening {
   }
 }
 
+/** Shelves of objects, and the place one of them has just left. */
+function shelf(): Opening {
+  const next = sequence(23)
+  return {
+    caption: 'Shelves, and one empty place. The bright outline is the object somebody has just taken.',
+    drawing: (
+      <Sheet>
+        {range(5).map((row) => {
+          const floor = 110 + row * 90
+          return (
+            <g key={row}>
+              <path className={styles.line} d={`M${LEFT} ${floor}H760`} />
+              {range(10).map((place) => {
+                const [width, height] = [24 + next() * 24, 26 + next() * 40]
+                const x = LEFT + 22 + place * 59
+                const taken = row === 2 && place === 6
+                return <path key={place} className={taken ? styles.mark : styles.faint} d={taken ? `M${x} ${floor}v-58h42v58` : `M${x.toFixed(1)} ${floor}v${(-height).toFixed(1)}h${width.toFixed(1)}v${height.toFixed(1)}`} />
+              })}
+            </g>
+          )
+        })}
+      </Sheet>
+    ),
+  }
+}
+
+/** Versions of one page, and the copy that was fixed. */
+function pages(): Opening {
+  return {
+    caption: 'Draft behind draft of the same page. The bright one is the copy that was fixed. The others can go on changing.',
+    drawing: (
+      <Sheet>
+        {range(9).map((version) => {
+          const [x, y] = [250 + version * 38, 40 + version * 18]
+          const fixed = version === 5
+          return (
+            <g key={version}>
+              <path className={fixed ? styles.mark : version < 5 ? styles.faint : styles.line} d={`M${x} ${y}h210v270h-210Z`} />
+              {fixed ? range(7).map((line) => <path key={line} className={styles.line} d={`M${x + 24} ${y + 40 + line * 28}h${line % 3 === 2 ? 96 : 162}`} />) : null}
+            </g>
+          )
+        })}
+      </Sheet>
+    ),
+  }
+}
+
+/** One square for each kilobyte of script, before and after (ADR-0023). */
+function weight(): Opening {
+  const squares = (count: number, x: number) => range(count).map((square) => `M${x + (square % 12) * 22} ${466 - Math.floor(square / 12) * 28}h15v-15h-15Z`).join('')
+  return {
+    caption: 'One square for each kilobyte of script on the homepage: 168 before, 24 after.',
+    drawing: (
+      <Sheet>
+        <path className={styles.line} d={squares(168, LEFT + 10)} />
+        <path className={styles.mark} d={squares(24, 500)} />
+        <path className={styles.dashed} d="M150 478H764" />
+      </Sheet>
+    ),
+  }
+}
+
+/** The way that was planned, and the way that was taken. */
+function turns(): Opening {
+  return {
+    caption: 'The dashed line is the way I had planned. The bright one is the way I went.',
+    drawing: (
+      <Sheet>
+        <path className={styles.dashed} d="M150 440L740 90" />
+        {range(6).map((ring) => (
+          <circle key={ring} className={styles.faint} cx="740" cy="90" r={14 + ring * 15} />
+        ))}
+        <path className={styles.mark} d="M150 440H300a28 28 0 0 0 28 -28V250a28 28 0 0 1 28 -28H470a28 28 0 0 1 28 28V330a28 28 0 0 0 28 28H612a28 28 0 0 0 28 -28V118a28 28 0 0 1 28 -28H740" />
+        {[
+          [328, 330],
+          [414, 222],
+          [498, 290],
+          [640, 210],
+        ].map(([x, y]) => (
+          <circle key={x} className={styles.dotInk} cx={x} cy={y} r="4" />
+        ))}
+        <circle className={styles.dotMark} cx="740" cy="90" r="6" />
+      </Sheet>
+    ),
+  }
+}
+
 /** The drawing the owner chose for a room, or its project's own. */
 export function roomOpening(drawing: string, figure: ProjectFigureKey | null): Opening | null {
-  const made: Record<string, () => Opening> = { requests, quotes, chain, tries, field, orders, fork, memory, boundary, parts, split }
+  const made: Record<string, () => Opening> = { requests, quotes, chain, tries, field, orders, fork, memory, boundary, parts, split, shelf, pages, weight, turns }
   if (drawing === 'none') return null
   return made[drawing]?.() ?? (figure ? projectOpening(figure) : null)
 }
@@ -552,6 +639,56 @@ export function contactOpening(): Opening {
         <path className={styles.line} d={`M${at(0, 60)}L${at(0, 178)}`} />
         <path className={styles.mark} d={`M${at(2, 60)}L${at(2, 178)}M${at(0, 150)}A150 150 0 0 1 ${at(2, 150)}`} />
         <circle className={styles.dotMark} cx="560" cy="260" r="4" />
+      </Sheet>
+    ),
+  }
+}
+
+/** Handles on rails, one of them being moved. */
+export function exhibitsOpening(): Opening {
+  const next = sequence(11)
+  return {
+    caption: 'Handles on rails. The bright one is waiting for you.',
+    drawing: (
+      <Sheet>
+        {range(13).map((rail) => {
+          const y = 40 + rail * 36
+          const at = LEFT + 60 + next() * 520
+          const mine = rail === 6
+          return (
+            <g key={rail}>
+              <path className={styles.faint} d={`M${LEFT} ${y}H760`} />
+              <path className={mine ? styles.mark : styles.line} d={`M${LEFT} ${y}H${at.toFixed(1)}`} />
+              <circle className={mine ? styles.dotMark : styles.dotInk} cx={at.toFixed(1)} cy={y} r={mine ? 11 : 6} />
+            </g>
+          )
+        })}
+      </Sheet>
+    ),
+  }
+}
+
+/** Lines of writing; one word is taken out and said again, shorter. */
+export function wordsOpening(): Opening {
+  const next = sequence(17)
+  const line = (y: number, from: number, to: number) => {
+    const parts: string[] = []
+    let x = from
+    while (x < to) {
+      const length = Math.min(to - x, 18 + next() * 74)
+      parts.push(`M${x.toFixed(1)} ${y}h${length.toFixed(1)}`)
+      x += length + 12
+    }
+    return parts.join('')
+  }
+  return {
+    caption: 'A page full of words. One of them is taken out and said again, shorter.',
+    drawing: (
+      <Sheet>
+        {range(12).map((row) => (
+          <path key={row} className={row === 5 ? styles.line : styles.faint} d={row === 5 ? `${line(64 + row * 34, LEFT, 350)}${line(64 + row * 34, 520, 740)}` : line(64 + row * 34, LEFT, 740)} />
+        ))}
+        <path className={styles.mark} d="M362 234h146M435 234v48M400 282h70" />
       </Sheet>
     ),
   }

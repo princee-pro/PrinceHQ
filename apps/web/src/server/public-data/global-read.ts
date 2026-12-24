@@ -9,7 +9,7 @@ import { ANONYMOUS, MEDIA_SELECT, payloadClient } from './values'
 // its own function, so no page can ask for a private field such as the
 // Contact global's email address.
 
-export type GlobalSlug = 'profile' | 'site-settings' | 'wings' | 'contact' | 'profiles' | 'about' | 'home' | 'navigation'
+export type GlobalSlug = 'profile' | 'site-settings' | 'wings' | 'contact' | 'profiles' | 'about' | 'home' | 'navigation' | 'words'
 
 export async function findPublishedGlobal(
   slug: GlobalSlug,

@@ -195,6 +195,11 @@ export const ROOM_DRAWINGS: Option[] = [
   { label: 'One block, and three', value: 'parts' },
   { label: 'Two groups, two rounds', value: 'split' },
   { label: 'No drawing', value: 'none' },
+  // New ones go last: they are enum values in the database.
+  { label: 'Shelves with one empty place', value: 'shelf' },
+  { label: 'Drafts of a page, one of them fixed', value: 'pages' },
+  { label: 'Kilobytes, before and after', value: 'weight' },
+  { label: 'The planned way, and the way taken', value: 'turns' },
 ]
 
 export const EVIDENCE_KINDS: Option[] = [

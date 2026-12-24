@@ -6,7 +6,7 @@
  * needs no script (choices shown by CSS) is not listed here.
  */
 import { all, find, on } from './core.js'
-import { EDGE, linePath, luckyBest, runningTotal, sharpe, strategies, survey, TOWN, trades, TRADES, WEEKS } from './models.js'
+import { EDGE, lastOne, linePath, luckyBest, ORDER, publishChecks, readChecks, runningTotal, sharpe, strategies, survey, TOWN, trades, TRADES, WEEKS } from './models.js'
 
 /** @typedef {import('./core.js').Cleanup} Cleanup */
 
@@ -395,6 +395,126 @@ function axiisGenerations(lab) {
   return on(input, 'input', draw)
 }
 
+/** @param {HTMLElement} lab */
+function realmallLastOne(lab) {
+  const part = partsOf(lab)
+  const input = part('in', HTMLInputElement)
+  const rule = part('rule', HTMLInputElement)
+  const out = part('out', HTMLElement)
+  const says = part('says', HTMLElement)
+  const x = (/** @type {number} */ time) => 90 + (time / (ORDER.longest + ORDER.writes)) * 520
+  const buyers = [...lab.querySelectorAll('[data-buyer]')]
+  const draw = () => {
+    const delay = Number(input.value)
+    const { first, second, sold } = lastOne(delay, rule.checked)
+    out.textContent = String(delay)
+    buyers.forEach((buyer, index) => {
+      const person = index === 0 ? first : second
+      const y = index === 0 ? 70 : 170
+      const set = (/** @type {string} */ name, /** @type {Record<string, string | number>} */ values) => {
+        for (const [key, value] of Object.entries(values)) buyer.querySelector(`[data-${name}]`)?.setAttribute(key, String(value))
+      }
+      set('press', { cx: x(person.from) })
+      set('wait', { d: `M${x(person.from)} ${y}H${x(person.looks)}` })
+      set('look', { cx: x(person.looks) })
+      set('busy', { d: `M${x(person.looks)} ${y}H${x(person.writes)}` })
+      set('sees', { x: x(person.looks) })
+      set('end', { x: x(person.writes) + 12 })
+      const [sees, end] = [buyer.querySelector('[data-sees]'), buyer.querySelector('[data-end]')]
+      if (sees) sees.textContent = person.sees === 1 ? 'sees one' : 'sees none'
+      if (end) end.textContent = person.sold ? 'sold' : 'told no'
+    })
+    says.textContent = rule.checked
+      ? second.waits > 0
+        ? `Eric waits ${second.waits} milliseconds, which nobody can feel. Then he sees an empty shelf and is told so. One object, one owner, however close together they press.`
+        : 'Aline was finished before Eric looked, so he sees an empty shelf. The rule changed nothing this time. It is there for the other times.'
+      : sold === 2
+        ? 'Both looked before anything was written down, both saw one, and both were told yes. The shop has sold two of the only one it had.'
+        : 'This time it works. That is what makes the mistake dangerous: test it slowly, by hand, and it always works.'
+  }
+  draw()
+  return all([on(input, 'input', draw), on(rule, 'change', draw)])
+}
+
+/**
+ * An exhibit that asks questions in order, and stops at the first "no".
+ * @param {HTMLElement} lab
+ * @param {() => { checks: import('./models.js').Check[], done: string, note?: string }} answer
+ */
+function questions(lab, answer) {
+  const part = partsOf(lab)
+  const says = part('says', HTMLElement)
+  const rows = [...part('checks', HTMLElement).children]
+  const draw = () => {
+    const { checks, done, note = '' } = answer()
+    const stop = checks.findIndex((check) => !check.pass)
+    rows.forEach((row, index) => {
+      const said = stop === -1 || index < stop ? 'yes' : index === stop ? 'no' : 'unasked'
+      row.setAttribute('data-answer', said)
+      const word = row.querySelector('[data-word]')
+      if (word) word.textContent = said === 'unasked' ? 'not asked any more' : said
+    })
+    says.textContent = `${stop === -1 ? done : checks[stop].says}${note ? ` ${note}` : ''}`
+  }
+  draw()
+  return on(lab, 'change', draw)
+}
+/** @param {HTMLElement} lab @param {string} name */
+const chosen = (lab, name) => Number(lab.querySelector(`input[name="${name}"]:checked`)?.getAttribute('value') ?? 1)
+/** @param {HTMLElement} lab @param {string} name */
+const ticked = (lab, name) => lab.querySelector(`input[name="${name}"]:checked`) !== null
+
+/** @param {HTMLElement} lab */
+const renzDesk = (lab) =>
+  questions(lab, () => ({
+    checks: publishChecks({ who: chosen(lab, 'renz-who'), factor: ticked(lab, 'renz-factor'), picture: chosen(lab, 'renz-picture') }),
+    done: 'Published. Visitors get a fixed copy of the page as it is now. The draft can go on changing, and they will not notice until somebody publishes again.',
+    note: ticked(lab, 'renz-direct') ? 'Skipping the screen made no difference: the rule is in the database, and the button was only its polite face.' : '',
+  }))
+
+/** @param {HTMLElement} lab */
+const princehqReader = (lab) =>
+  questions(lab, () => {
+    const [state, who, home] = [chosen(lab, 'phq-state'), chosen(lab, 'phq-who'), ticked(lab, 'phq-home')]
+    const open = state === 3 && home
+    return {
+      checks: readChecks({ state, home, who }),
+      done: open ? 'Here it is. Every page you have opened on this site has passed these three questions.' : 'I see it as it would look, in the real design, with a bar across the page that says so. The preview is made for me alone and is never stored.',
+      note: who === 2 && !open ? 'Being signed in changes nothing here. The public address does not know me either.' : '',
+    }
+  })
+
+/** @param {HTMLElement} lab */
+function princehqScale(lab) {
+  const part = partsOf(lab)
+  const says = part('says', HTMLElement)
+  const list = part('scale', HTMLElement)
+  const kindOf = (/** @type {string} */ url) => (/\.css(\?|$)/.test(url) ? 'style' : /\.js(\?|$)/.test(url) ? 'script' : /\.woff2?(\?|$)/.test(url) ? 'font' : /\.(webp|avif|png|jpe?g|svg|ico)(\?|$)|^\/media\//.test(url) ? 'picture' : '')
+  const weigh = () => {
+    /** @type {Record<string, number>} */
+    const bytes = { page: 0, style: 0, script: 0, font: 0, picture: 0 }
+    let elsewhere = 0
+    for (const entry of [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]) {
+      if (!(entry instanceof PerformanceResourceTiming)) continue
+      const url = new URL(entry.name, window.location.href)
+      if (url.origin !== window.location.origin) elsewhere += 1
+      const kind = entry.entryType === 'navigation' ? 'page' : kindOf(url.pathname)
+      if (kind) bytes[kind] += entry.encodedBodySize
+    }
+    const most = Math.max(...Object.values(bytes), 1)
+    for (const row of list.children) {
+      const size = bytes[row.getAttribute('data-kind') ?? ''] ?? 0
+      row.querySelector('[data-bar]')?.setAttribute('width', String((size / most) * 100))
+      const words = row.querySelector('[data-kb]')
+      if (words) words.textContent = size === 0 ? 'none' : `${Math.max(1, Math.round(size / 1000))} KB`
+    }
+    const total = Object.values(bytes).reduce((sum, value) => sum + value, 0)
+    const cookies = document.cookie === '' ? 0 : document.cookie.split(';').length
+    says.textContent = `${Math.round(total / 1000)} KB in all. ${elsewhere === 0 ? 'Everything came from this address' : `${elsewhere} ${elsewhere === 1 ? 'file' : 'files'} came from somewhere else`}, and ${cookies === 0 ? 'this page has set no cookie that a script can read' : `there ${cookies === 1 ? 'is one cookie' : `are ${cookies} cookies`} a script can read`}. Nothing here follows you.`
+  }
+  return on(part('weigh', HTMLButtonElement), 'click', weigh)
+}
+
 /** @type {Record<string, (lab: HTMLElement) => Cleanup | undefined>} */
 const LABS = {
   'dhs-weights': dhsWeights,
@@ -403,6 +523,10 @@ const LABS = {
   'fxil-ledger': fxilLedger,
   'axiis-request': axiisRequest,
   'axiis-generations': axiisGenerations,
+  'realmall-last-one': realmallLastOne,
+  'renz-desk': renzDesk,
+  'princehq-reader': princehqReader,
+  'princehq-scale': princehqScale,
 }
 
 export function labs() {
