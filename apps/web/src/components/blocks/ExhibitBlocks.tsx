@@ -11,6 +11,7 @@ import { Metrics } from './Metrics'
 import { Narrative } from './Narrative'
 import { Pipeline } from './Pipeline'
 import { Principles } from './Principles'
+import { DataTable, Decisions, Layers, Standings } from './RoomBlocks'
 import { Specimen, type SpecimenFact } from './Specimen'
 import { Timeline } from './Timeline'
 
@@ -38,8 +39,19 @@ function renderBlock(block: PublicBlock, facts: SpecimenFact[]): ReactNode {
       return <Evidence block={block} />
     case 'timeline':
       return <Timeline block={block} />
+    case 'layers':
+      return <Layers block={block} />
+    case 'decisions':
+      return <Decisions block={block} />
+    case 'table':
+      return <DataTable block={block} />
+    case 'standings':
+      return <Standings block={block} />
   }
 }
+
+/** An exhibit a visitor can work, or a drawing, takes the whole width. */
+const isWide = (block: PublicBlock): boolean => block.type === 'interfaceStudy'
 
 /** Table-of-contents entries: every block with a heading. */
 export function tocEntries(blocks: PublicBlock[]): { id: string; label: string }[] {
@@ -56,14 +68,14 @@ export function ExhibitBlocks({ blocks, facts = [] }: { blocks: PublicBlock[]; f
     <div className={styles.blocks}>
       {blocks.map((block) =>
         block.heading ? (
-          <section key={block.id} id={block.id} className={styles.block} aria-labelledby={`${block.id}-title`} data-reveal="">
+          <section key={block.id} id={block.id} className={`${styles.block} ${isWide(block) ? styles.wide : ''}`} aria-labelledby={`${block.id}-title`} data-reveal="">
             <h2 id={`${block.id}-title`} className={styles.heading}>
               {block.heading}
             </h2>
             {renderBlock(block, facts)}
           </section>
         ) : (
-          <div key={block.id} id={block.id} className={styles.block} data-reveal="">
+          <div key={block.id} id={block.id} className={`${styles.block} ${isWide(block) ? styles.wide : ''}`} data-reveal="">
             {renderBlock(block, facts)}
           </div>
         ),

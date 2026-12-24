@@ -16,6 +16,14 @@ describe('view on site', () => {
     expect(sitePath('credentials', { ...live, exhibit: true })).toBe('/credentials/an-entry')
   })
 
+  it('links a page of a room under its project, and only while that project is public (ADR-0021)', () => {
+    const project = { ...live, slug: 'a-project' }
+    expect(sitePath('rooms', { ...live, project })).toBe('/projects/a-project/an-entry')
+    expect(sitePath('rooms', { ...live, project: { ...project, visibility: 'private' } })).toBeNull()
+    expect(sitePath('rooms', { ...live, project: 7 })).toBeNull()
+    expect(sitePath('rooms', { ...live, project: null })).toBeNull()
+  })
+
   it('never links a draft, a private record or a record without a page', () => {
     expect(sitePath('projects', { ...live, _status: 'draft' })).toBeNull()
     expect(sitePath('projects', { ...live, visibility: 'private' })).toBeNull()

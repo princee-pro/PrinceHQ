@@ -301,6 +301,66 @@
   }
 
   /*
+   * A flagship's own colours, on its own pages only (§2.4, ADR-0021). The
+   * core palette is re-pointed inside the room, so every component follows;
+   * the paper bands become raised night, because the room is one place.
+   */
+  [data-identity='axiis'] {
+    --ink-950: var(--axiis-bg);
+    --ink-925: #0f0e19;
+    --ink-900: var(--axiis-surface);
+    --ink-800: #1e1c2e;
+    --ink-700: var(--axiis-line);
+    --stone-400: var(--axiis-muted);
+    --stone-600: #7f7aa3;
+    --brass-400: var(--axiis-violet);
+    --brass-700: var(--axiis-violet);
+    --control-line-dark: #625e80;
+    --rule-dark: var(--axiis-rule);
+    --works: var(--axiis-teal);
+    --gate: var(--axiis-amber);
+  }
+
+  [data-identity='fxil'] {
+    --ink-950: var(--fxil-bg);
+    --ink-925: #1b1e18;
+    --ink-900: var(--fxil-surface);
+    --ink-800: #2b2f26;
+    --ink-700: var(--fxil-olive-700);
+    --stone-400: var(--fxil-olive-300);
+    --stone-600: var(--fxil-olive);
+    --brass-400: var(--fxil-brass);
+    --brass-700: var(--fxil-brass);
+    --control-line-dark: #6d715e;
+    --rule-dark: var(--fxil-rule);
+    --works: #a9c08a;
+    --gate: var(--fxil-brass);
+  }
+
+  [data-identity] {
+    --color-ink: var(--ink-950);
+    --color-text-on-ink: var(--paper-100);
+    --color-muted: var(--stone-400);
+    --color-line: var(--ink-700);
+    --color-accent: var(--brass-400);
+  }
+
+  [data-identity] [data-surface='paper'] {
+    --bg: var(--ink-900);
+    --bg-raised: var(--ink-800);
+    --bg-overlay: var(--ink-800);
+    --fg: var(--paper-100);
+    --fg-muted: var(--stone-400);
+    --line: var(--ink-700);
+    --line-strong: var(--stone-400);
+    --accent: var(--brass-400);
+    --focus: var(--brass-400);
+    --control-line-paper: var(--control-line-dark);
+    --paper-200: var(--ink-925);
+    --stone-650: var(--stone-400);
+  }
+
+  /*
    * Legacy aliases. The pages that S2 has not redesigned yet, the museum
    * components, the exhibit blocks and the admin (src/app/(payload)) still
    * use these names. They point at the Strata / Studio values; S2 removes

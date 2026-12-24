@@ -165,6 +165,38 @@ export const STAGE_STATUSES: Option[] = [
   { label: 'Not authorised', value: 'not-authorised' },
 ]
 
+/** ADR-0021: how far one part of a system has got. The word is always written out. */
+export const PART_STATES: Option[] = [
+  { label: 'Works', value: 'works' },
+  { label: 'In development', value: 'in-development' },
+  { label: 'Experimental', value: 'experimental' },
+  { label: 'Planned', value: 'planned' },
+  { label: 'Ruled out', value: 'ruled-out' },
+]
+
+/** ADR-0021: a flagship's own colours, inside its own rooms only (DESIGN.md §2.4). */
+export const PROJECT_IDENTITIES: Option[] = [
+  { label: 'AXIIS: night violet', value: 'axiis' },
+  { label: 'FXIL: olive and brass', value: 'fxil' },
+]
+
+/** ADR-0021: the drawing a room opens with. */
+export const ROOM_DRAWINGS: Option[] = [
+  { label: 'The project’s own drawing', value: 'project' },
+  { label: 'Requests on their way through layers', value: 'requests' },
+  { label: 'Two prices and the space between them', value: 'quotes' },
+  { label: 'A chain of records', value: 'chain' },
+  { label: 'Many tries, one best', value: 'tries' },
+  { label: 'A field of answers', value: 'field' },
+  { label: 'Two orders in time', value: 'orders' },
+  { label: 'Decisions and what they turned down', value: 'fork' },
+  { label: 'Ten lines of memory', value: 'memory' },
+  { label: 'A line nothing crosses', value: 'boundary' },
+  { label: 'One block, and three', value: 'parts' },
+  { label: 'Two groups, two rounds', value: 'split' },
+  { label: 'No drawing', value: 'none' },
+]
+
 export const EVIDENCE_KINDS: Option[] = [
   { label: 'Repository', value: 'repository' },
   { label: 'Document', value: 'document' },

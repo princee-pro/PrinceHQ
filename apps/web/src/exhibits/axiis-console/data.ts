@@ -24,7 +24,7 @@ export const overview: Panel = {
   title: 'Overview',
   caption: 'Illustrative states show how the console surfaces the condition of each module.',
   notes: [
-    'AXIIS is a sovereign personal AI system. It plans, remembers and acts across one person’s devices under governed autonomy.',
+    'AXIIS is a personal AI system. It plans, remembers and acts for one person, and asks before anything that matters.',
     'The project began as Jarvis AI, conceived as a personal autonomous intelligence operating system. It was renamed Axis and then AXIIS.',
   ],
   entries: [

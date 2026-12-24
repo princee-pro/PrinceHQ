@@ -1,10 +1,15 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { EXHIBIT_NAMES } from '@/content/exhibit-names'
+
 import { EXHIBIT_KEYS, getExhibit } from '../index'
 
 const reconstructionLabel = 'Interface study: a reconstruction for illustration, not a screenshot.'
-const expectedKeys = ['axiis-console', 'axiis-architecture', 'fxil-pipeline', 'princehq-ledger']
+const drawnKeys = ['axiis-console', 'axiis-architecture', 'fxil-pipeline', 'princehq-ledger']
+// ADR-0021: the exhibits a visitor can work.
+const labKeys = ['axiis-request', 'axiis-models', 'axiis-generations', 'fxil-fills', 'fxil-overfit', 'fxil-ledger', 'dhs-weights', 'dhs-decomposition', 'dhs-timing', 'dhs-gate']
+const expectedKeys = [...drawnKeys, ...labKeys]
 const forbiddenStrings = /127\.0\.0\.1|localhost|D:\\|:800|api_key/i
 // Names of private projects and providers are kept out of this public repository.
 // They arrive through PRINCEHQ_PRIVATE_TERMS (comma-separated): a repository secret in CI,
@@ -22,7 +27,8 @@ function renderExhibit(key: string): string {
 }
 
 describe('flagship exhibit registry', () => {
-  it('lists all four exhibits and returns null for unknown keys', () => {
+  it('lists every exhibit, offers each one by name in the Control Room, and returns null for unknown keys', () => {
+    expect([...EXHIBIT_NAMES].sort()).toEqual([...EXHIBIT_KEYS].sort())
     expect([...EXHIBIT_KEYS].sort()).toEqual([...expectedKeys].sort())
     expect(getExhibit('')).toBeNull()
     expect(getExhibit('constructor')).toBeNull()
@@ -39,7 +45,7 @@ describe('flagship exhibit registry', () => {
   })
 
   it('gives every rendered SVG an accessible title and an associated description', () => {
-    const html = expectedKeys.map(renderExhibit).join('')
+    const html = drawnKeys.map(renderExhibit).join('')
     const images = [...html.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)]
     expect(images.length).toBeGreaterThan(0)
 
@@ -55,6 +61,31 @@ describe('flagship exhibit registry', () => {
       expect(html.match(/<p id="([^"]+)">[^<]+<\/p>/g)?.some(
         (paragraph) => paragraph.startsWith(`<p id="${descriptionId}">`),
       )).toBe(true)
+    }
+  })
+})
+
+describe('the exhibits a visitor can work (ADR-0021)', () => {
+  it.each(labKeys)('%s names its script, says what it is made of, and explains itself in words', (key) => {
+    const html = renderExhibit(key)
+    expect(html).toContain(`data-lab="${key}"`)
+    // The drawing is skipped by assistive technology, so the words must carry the point.
+    for (const [, attributes] of html.matchAll(/<svg\b([^>]*)>/g)) expect(attributes).toContain('aria-hidden="true"')
+    expect(html).toMatch(/invented|chance|illustration|simplified|example|not data|notebook’s own/i)
+    expect(html.replace(/<[^>]+>/g, ' ').split(/\s+/).length).toBeGreaterThan(60)
+    // Styles belong to the stylesheet: the CSP refuses inline ones.
+    expect(html).not.toMatch(/\sstyle="/)
+  })
+
+  it('gives every control a name', () => {
+    for (const key of labKeys) {
+      const html = renderExhibit(key)
+      for (const [input] of html.matchAll(/<input\b[^>]*>/g)) {
+        const at = html.indexOf(input)
+        const inLabel = html.lastIndexOf('<label', at) > html.lastIndexOf('</label>', at)
+        expect(inLabel || /aria-label=/.test(input), `${key}: ${input}`).toBe(true)
+      }
+      for (const [, words] of html.matchAll(/<button\b[^>]*>([^<]*)<\/button>/g)) expect(words.trim()).not.toBe('')
     }
   })
 })

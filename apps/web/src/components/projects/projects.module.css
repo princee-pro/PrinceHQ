@@ -119,6 +119,26 @@
   font-size: var(--text-md);
 }
 
+/* The pages inside a project, in one line */
+.inside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  font-size: var(--text-md);
+}
+
+.inside a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.3em;
+}
+
+.inside a:hover {
+  text-decoration-color: var(--accent);
+}
+
 @media (width >= 1000px) {
   .flagship {
     grid-template-columns: 5fr 7fr;
@@ -197,7 +217,56 @@
   }
 }
 
-/* A project's page */
+/* A project's page, and the pages of its room (ADR-0021) */
+.room {
+  background: var(--ink-950);
+}
+
+.roomState {
+  margin-block-start: var(--space-6);
+}
+
+/* The doors: each page of the room with its own first sentence. */
+.doors {
+  display: grid;
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.doors li {
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.doors a {
+  display: grid;
+  gap: var(--space-2) var(--band-gap);
+  padding-block: var(--space-5);
+  text-decoration: none;
+}
+
+.doors b {
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.doors span {
+  max-inline-size: var(--note-measure);
+  color: var(--fg-muted);
+  line-height: var(--leading-note);
+}
+
+.doors a:hover b {
+  color: var(--accent);
+}
+
+@media (width >= 1000px) {
+  .doors a {
+    grid-template-columns: 5fr 7fr;
+    align-items: baseline;
+  }
+}
+
 .question {
   max-inline-size: 26ch;
   margin-block-end: var(--band-title-gap);

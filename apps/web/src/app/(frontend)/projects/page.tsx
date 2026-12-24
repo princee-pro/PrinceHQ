@@ -5,10 +5,11 @@ import { Band, PageOpening } from '@/components/learning'
 import { projectsOpening } from '@/components/openings'
 import { ProjectFigure } from '@/components/projects/ProjectFigure'
 import styles from '@/components/projects/projects.module.css'
+import { RoomLinks } from '@/components/projects/RoomLinks'
 import { SectionTabs } from '@/components/studio'
 import { labelFor, PROJECT_CATEGORIES, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
 import { standing } from '@/content/projects'
-import { getWings, listHomeProjects, listProjects, type PublicProjectCard } from '@/server/public-data'
+import { getWings, listHomeProjects, listProjects, listRooms, type PublicProjectCard, type PublicRoomCard } from '@/server/public-data'
 
 import { optionValue, type SearchParams } from '../_components/query'
 
@@ -23,7 +24,7 @@ const ABOUT: Record<string, string> = {
   'ai-ml': 'Models that have to show their evidence, and know when to hand the decision to a person.',
 }
 
-function Flagship({ project }: { project: PublicProjectCard }) {
+function Flagship({ project, rooms }: { project: PublicProjectCard; rooms: PublicRoomCard[] }) {
   return (
     <li className={styles.flagship}>
       <div>{project.figure ? <ProjectFigure figure={project.figure} /> : null}</div>
@@ -33,6 +34,7 @@ function Flagship({ project }: { project: PublicProjectCard }) {
         </h3>
         {project.summary ? <p>{project.summary}</p> : null}
         {standing(project) ? <span className={styles.state}>{standing(project)}</span> : null}
+        <RoomLinks rooms={rooms} project={project} />
       </div>
     </li>
   )
@@ -61,7 +63,7 @@ function Entry({ project }: { project: PublicProjectCard }) {
  */
 export default async function ProjectsPage({ searchParams }: { searchParams: SearchParams }) {
   const nature = optionValue(await searchParams, 'kind', PROJECT_NATURES)
-  const [wings, all, detailed] = await Promise.all([getWings(), listProjects(), listHomeProjects()])
+  const [wings, all, detailed, rooms] = await Promise.all([getWings(), listProjects(), listHomeProjects(), listRooms()])
   const flagships = all.filter((project) => project.gallery === 'flagship')
   const library = all.filter((project) => project.gallery !== 'flagship')
   const kinds = PROJECT_NATURES.filter((option) => library.some((project) => project.nature === option.value))
@@ -103,7 +105,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
         <Band id="flagships-title" title="Flagships" tone="raised" lede="The larger systems, both still being built. Everything else on this page is smaller on purpose.">
           <ul className={styles.flagships}>
             {flagships.map((project) => (
-              <Flagship key={project.slug} project={project} />
+              <Flagship key={project.slug} project={project} rooms={rooms} />
             ))}
           </ul>
         </Band>

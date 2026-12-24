@@ -1,0 +1,618 @@
+/* The exhibits a visitor can work (ADR-0021). One frame for all: the stage,
+   the controls, and one sentence that says what just happened. Values are
+   tokens, so an exhibit takes the colours of the room it stands in. */
+
+.lab {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-6);
+  color: var(--fg);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2) var(--band-gap);
+}
+
+.title {
+  max-inline-size: 24ch;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+  text-wrap: balance;
+}
+
+.intro {
+  max-inline-size: var(--method-measure);
+  font-family: var(--font-serif);
+  font-size: var(--text-reading);
+  line-height: var(--leading-note);
+}
+
+/* What it is made of. Always visible: nobody should take it for a finding. */
+.basis {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.floor {
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+}
+
+@container (width > 860px) {
+  .head {
+    grid-template-columns: 5fr 7fr;
+    align-items: end;
+  }
+
+  .floor {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  .basis {
+    grid-column: 1 / -1;
+  }
+}
+
+.stage svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+/* In one column the controls come first, so what they change appears below the finger. */
+@container (width <= 860px) {
+  .first {
+    order: -1;
+  }
+}
+
+/* The one sentence. It changes with the exhibit and is announced. */
+.says {
+  min-block-size: 5.6em;
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-lede);
+}
+
+.says b {
+  font-weight: var(--weight-semibold);
+}
+
+/* Ink */
+.ink,
+.quiet,
+.mark,
+.dash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.quiet {
+  stroke-opacity: 0.32;
+}
+
+.dash {
+  stroke-dasharray: 4 5;
+  stroke-opacity: 0.6;
+}
+
+.mark {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.fillInk {
+  fill: currentColor;
+}
+
+.fillQuiet {
+  fill: currentColor;
+  fill-opacity: 0.28;
+}
+
+.fillMark {
+  fill: var(--accent);
+}
+
+.text {
+  fill: var(--fg);
+  font-size: 14px;
+}
+
+.textQuiet {
+  fill: var(--fg-muted);
+  font-size: 13px;
+}
+
+/* Words stay readable where a moving line passes behind them. */
+.text,
+.textQuiet {
+  paint-order: stroke;
+  stroke: var(--band-bg, var(--bg));
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+/* On a phone the drawing shrinks and its words must not. */
+@container (width < 560px) {
+  .text {
+    font-size: 23px;
+  }
+
+  .textQuiet {
+    font-size: 21px;
+  }
+
+  .compare :is(.text, .textQuiet) {
+    font-size: 15px;
+  }
+}
+
+/* Controls */
+.control {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.control b {
+  font-weight: inherit;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.control input[type='range'] {
+  inline-size: 100%;
+  min-block-size: var(--control-min);
+  accent-color: var(--accent);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.button {
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-5);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-md);
+  background: none;
+  border: var(--hairline) solid var(--control-line-dark);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.button:disabled {
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+.primary {
+  color: var(--ink-950);
+  font-weight: var(--weight-medium);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Controls that need the enhancement layer are hidden until it runs. */
+.lab:not([data-live]) .needsScript {
+  display: none;
+}
+
+/* Choices: radio buttons as ruled rows. They work without scripts. */
+.choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.choices legend {
+  padding-block-end: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: 54px;
+  padding-block: var(--space-2);
+  border-block-end: var(--hairline) solid var(--line);
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.choice:hover {
+  color: var(--accent);
+}
+
+.choice:has(input:checked) {
+  font-weight: var(--weight-medium);
+}
+
+/* Panels shown by a choice (:has), one at a time. */
+.panel {
+  display: none;
+}
+
+.lab:has(input[value='1']:checked) .panel[data-for='1'],
+.lab:has(input[value='2']:checked) .panel[data-for='2'],
+.lab:has(input[value='3']:checked) .panel[data-for='3'],
+.lab:has(input[value='4']:checked) .panel[data-for='4'] {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.verdict dt {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.verdict dd {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-note);
+}
+
+/* The gate (dhs-gate) */
+.gate {
+  counter-reset: closed 4;
+}
+
+.lab:has([name='g1']:checked) .gateBar[data-bar='1'],
+.lab:has([name='g2']:checked) .gateBar[data-bar='2'],
+.lab:has([name='g3']:checked) .gateBar[data-bar='3'],
+.lab:has([name='g4']:checked) .gateBar[data-bar='4'] {
+  opacity: 0.18;
+  transform: translateY(-116px);
+}
+
+.gateBar {
+  transition: transform var(--dur-reveal-2) var(--ease-emphasized), opacity var(--dur-reveal-2) var(--ease-emphasized);
+}
+
+.gatePath {
+  stroke-dasharray: 4 6;
+  opacity: 0.35;
+}
+
+.whenOpen {
+  display: none;
+}
+
+.lab:has([name='g1']:checked):has([name='g2']:checked):has([name='g3']:checked):has([name='g4']:checked) .whenOpen {
+  display: block;
+}
+
+.lab:has([name='g1']:checked):has([name='g2']:checked):has([name='g3']:checked):has([name='g4']:checked) .whenShut {
+  display: none;
+}
+
+.lab:has([name='g1']:checked):has([name='g2']:checked):has([name='g3']:checked):has([name='g4']:checked) .gatePath {
+  stroke: var(--accent);
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+/* The chain of models (axiis-models): the first one that answers is lit. */
+.models {
+  display: grid;
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.model {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  padding-block: var(--space-4);
+  border-block-end: var(--hairline) solid var(--line);
+  cursor: pointer;
+}
+
+.model input {
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.model b {
+  font-size: var(--text-stage);
+  font-weight: var(--weight-medium);
+}
+
+.model small {
+  grid-column: 2 / -1;
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.answers {
+  color: var(--works, var(--accent));
+  font-size: var(--text-md);
+  visibility: hidden;
+}
+
+.model:has(input:not(:checked)) b {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.model[data-model='1']:has(input:checked) .answers,
+.models:not(:has([data-model='1'] input:checked)) .model[data-model='2']:has(input:checked) .answers,
+.models:not(:has([data-model='1'] input:checked)):not(:has([data-model='2'] input:checked)) .model[data-model='3']:has(input:checked) .answers,
+.models:not(:has([data-model='1'] input:checked)):not(:has([data-model='2'] input:checked)):not(:has([data-model='3'] input:checked)) .model[data-model='4'] .answers {
+  visibility: visible;
+}
+
+.model[data-model='4'] {
+  cursor: default;
+}
+
+.dot {
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1.5px solid var(--fg-muted);
+  border-radius: 50%;
+}
+
+.onlyLocal,
+.onlyRules,
+.withHosted {
+  display: none;
+}
+
+.lab:has([data-model='1'] input:checked) .withHosted,
+.lab:not(:has([data-model='1'] input:checked)):has([data-model='2'] input:checked) .withHosted {
+  display: block;
+}
+
+.lab:not(:has([data-model='1'] input:checked)):not(:has([data-model='2'] input:checked)):has([data-model='3'] input:checked) .onlyLocal {
+  display: block;
+}
+
+.lab:not(:has([data-model='1'] input:checked)):not(:has([data-model='2'] input:checked)):not(:has([data-model='3'] input:checked)) .onlyRules {
+  display: block;
+}
+
+/* The request (axiis-request) */
+.steps {
+  display: grid;
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 2px var(--space-4);
+  align-items: start;
+  padding-block: var(--space-4);
+  border-block-end: var(--hairline) solid var(--line);
+  transition: opacity var(--dur-micro-3) var(--ease-standard);
+}
+
+.step::before {
+  content: '';
+  inline-size: 14px;
+  block-size: 14px;
+  margin: 5px 0 0 5px;
+  border: 1.5px solid var(--fg-muted);
+  border-radius: 50%;
+}
+
+.step b {
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+}
+
+.step p {
+  grid-column: 2;
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-note);
+}
+
+.lab[data-live] .step:not([data-at]) p {
+  display: none;
+}
+
+.step[data-at='done']::before {
+  background: var(--works, var(--accent));
+  border-color: var(--works, var(--accent));
+}
+
+.step[data-at='now']::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.step[data-at='now'] p,
+.step[data-at='wait'] p {
+  color: var(--fg);
+}
+
+.step[data-at='wait']::before,
+.step[data-at='stop']::before {
+  background: var(--gate, var(--accent));
+  border-color: var(--gate, var(--accent));
+  border-radius: 0;
+}
+
+.step[data-at='wait'] b,
+.step[data-at='stop'] b {
+  color: var(--gate, var(--accent));
+}
+
+.step[data-at='skip'] {
+  opacity: 0.5;
+}
+
+/* Two generations (axiis-generations) */
+.compareFrame {
+  overflow-x: auto;
+}
+
+.compare svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.compare {
+  position: relative;
+  display: grid;
+  min-inline-size: 700px;
+  gap: var(--space-6);
+}
+
+.lab[data-live] .compare > * {
+  grid-area: 1 / 1;
+}
+
+.lab[data-live] .compare > :last-child {
+  background: var(--band-bg, var(--bg));
+  clip-path: inset(0 0 0 calc(var(--cut, 0.5) * 100%));
+}
+
+.lab[data-live] .compare::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--cut, 0.5) * 100%);
+  inline-size: 2px;
+  background: var(--accent);
+}
+
+.lab[data-live] .plateName {
+  display: none;
+}
+
+.plateName {
+  margin-block-end: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--fg);
+}
+
+.words summary {
+  min-block-size: var(--control-min);
+  color: var(--accent);
+  font-size: var(--text-md);
+  line-height: var(--control-min);
+  cursor: pointer;
+}
+
+.words p {
+  max-inline-size: var(--method-measure);
+  margin-block-end: var(--space-4);
+  font-size: var(--text-md);
+  line-height: var(--leading-note);
+}
+
+/* The ledger (fxil-ledger) */
+.ledger {
+  display: grid;
+  border-block-start: var(--hairline) solid var(--line);
+  font-size: var(--text-md);
+}
+
+.entry {
+  display: grid;
+  gap: 2px var(--space-5);
+  padding-block: var(--space-3);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.entry b {
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+}
+
+.entry span {
+  color: var(--fg-muted);
+}
+
+.entry code {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.entry[data-broken] b,
+.entry[data-broken] code {
+  color: var(--danger);
+}
+
+.entry[data-broken] code::after {
+  content: ' does not match';
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--space-2) var(--space-6);
+  justify-content: start;
+}
+
+.numbers dt {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+.numbers dd {
+  margin: 0;
+  font-size: var(--text-stage);
+  font-variant-numeric: tabular-nums;
+}
+
+.pick {
+  cursor: crosshair;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gateBar,
+  .step {
+    transition: none;
+  }
+}

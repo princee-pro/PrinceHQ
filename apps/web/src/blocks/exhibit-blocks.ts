@@ -1,7 +1,9 @@
 import type { Block, Field } from 'payload'
 
+import { EXHIBIT_NAMES } from '@/content/exhibit-names'
 import { diagramGraphErrors, metricsWithoutSource } from '@/content/exhibit-rules'
-import { DIAGRAM_BASES, EVIDENCE_KINDS, PERIOD_PRECISIONS, STAGE_STATUSES } from '@/content/options'
+import { DIAGRAM_BASES, EVIDENCE_KINDS, PART_STATES, PERIOD_PRECISIONS, STAGE_STATUSES } from '@/content/options'
+import { tableErrors } from '@/content/table-text'
 
 // The exhibit system (P2-01 section 3). Offered on Projects, Experience,
 // Notes and the About global. Every block may carry a heading, which becomes
@@ -143,7 +145,8 @@ const interfaceStudy: Block = {
       name: 'exhibitKey',
       type: 'text',
       required: true,
-      admin: { description: 'The key of an exhibit component, for example axiis-console.' },
+      admin: { description: `Which exhibit to show. One of: ${EXHIBIT_NAMES.join(', ')}.` },
+      validate: (value: string | null | undefined) => (EXHIBIT_NAMES.some((name) => name === value) ? true : `There is no exhibit with this name. Use one of: ${EXHIBIT_NAMES.join(', ')}.`),
     },
     { name: 'caption', type: 'textarea' },
   ],
@@ -235,6 +238,93 @@ export const EXHIBIT_BLOCKS: Block[] = [
   timeline,
 ]
 
-export function blocksField(description = 'The exhibit, block by block.'): Field {
-  return { name: 'blocks', type: 'blocks', blocks: EXHIBIT_BLOCKS, admin: { description } }
+// ---------------------------------------------------------------------------
+// Blocks of the project rooms (ADR-0021). Offered on Rooms only, so the other
+// collections do not grow tables they would never fill.
+
+const layers: Block = {
+  slug: 'layers',
+  labels: { singular: 'Layers', plural: 'Layers' },
+  fields: [
+    heading,
+    {
+      name: 'items',
+      type: 'array',
+      required: true,
+      minRows: 1,
+      labels: { singular: 'Layer', plural: 'Layers, from the top down' },
+      fields: [
+        { name: 'name', type: 'text', required: true },
+        { name: 'state', type: 'select', options: PART_STATES, admin: { description: 'How far it has got. Leave it empty when the whole page is about a design.' } },
+        { name: 'plain', type: 'textarea', required: true, admin: { description: 'What it does, for someone who has never written code.' } },
+        { name: 'technical', type: 'textarea', admin: { description: 'The same thing for an engineer. Opens on request.' } },
+        { name: 'refuses', type: 'textarea', admin: { description: 'What it will not do.' } },
+      ],
+    },
+  ],
+}
+
+const decisions: Block = {
+  slug: 'decisions',
+  labels: { singular: 'Decisions', plural: 'Decisions' },
+  fields: [
+    heading,
+    {
+      name: 'items',
+      type: 'array',
+      required: true,
+      minRows: 1,
+      labels: { singular: 'Decision', plural: 'Decisions' },
+      fields: [
+        { name: 'question', type: 'text', required: true, admin: { description: 'What had to be decided, as a question.' } },
+        { name: 'choice', type: 'text', required: true },
+        { name: 'others', type: 'textarea', admin: { description: 'What else was possible. One per line.' } },
+        { name: 'why', type: 'textarea', required: true },
+        { name: 'price', type: 'textarea', admin: { description: 'What it costs. Every decision has a price.' } },
+      ],
+    },
+  ],
+}
+
+const table: Block = {
+  slug: 'table',
+  labels: { singular: 'Table', plural: 'Tables' },
+  fields: [
+    heading,
+    { name: 'caption', type: 'text', required: true, admin: { description: 'What the table shows. Read by screen readers.' } },
+    {
+      name: 'rows',
+      type: 'textarea',
+      required: true,
+      validate: (value: unknown) => tableErrors(value) ?? true,
+      admin: { description: 'One row per line, cells separated by |. The first line holds the column names. The first cell of a row names the row.' },
+    },
+    { name: 'note', type: 'textarea' },
+  ],
+}
+
+const standings: Block = {
+  slug: 'standings',
+  labels: { singular: 'Where it stands', plural: 'Where it stands' },
+  fields: [
+    heading,
+    {
+      name: 'items',
+      type: 'array',
+      required: true,
+      minRows: 1,
+      labels: { singular: 'Part', plural: 'Parts' },
+      fields: [
+        { name: 'part', type: 'text', required: true },
+        { name: 'state', type: 'select', required: true, defaultValue: 'planned', options: PART_STATES },
+        { name: 'note', type: 'textarea', admin: { description: 'What exactly works, or what is missing.' } },
+      ],
+    },
+  ],
+}
+
+export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, layers, decisions, table, standings]
+
+export function blocksField(description = 'The exhibit, block by block.', blocks: Block[] = EXHIBIT_BLOCKS): Field {
+  return { name: 'blocks', type: 'blocks', blocks, admin: { description } }
 }

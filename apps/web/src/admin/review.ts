@@ -11,6 +11,7 @@ import type { Payload, TypedUser } from 'payload'
 
 export const REVIEW_COLLECTIONS = [
   'projects',
+  'rooms',
   'notes',
   'education',
   'experience',
@@ -19,7 +20,7 @@ export const REVIEW_COLLECTIONS = [
   'skills',
   'decision-records',
 ] as const
-export const REVIEW_GLOBALS = ['site-settings', 'home', 'profile', 'about', 'wings', 'contact', 'profiles'] as const
+export const REVIEW_GLOBALS = ['site-settings', 'navigation', 'home', 'profile', 'about', 'wings', 'contact', 'profiles'] as const
 
 export type ReviewCollection = (typeof REVIEW_COLLECTIONS)[number]
 export type ReviewGlobal = (typeof REVIEW_GLOBALS)[number]
@@ -27,6 +28,7 @@ export type ReviewGlobal = (typeof REVIEW_GLOBALS)[number]
 /** The same labels as the admin navigation. */
 export const COLLECTION_LABEL: Record<ReviewCollection, string> = {
   projects: 'Projects',
+  rooms: 'Room pages',
   notes: 'Notes',
   education: 'Education',
   experience: 'Experience',
@@ -37,6 +39,7 @@ export const COLLECTION_LABEL: Record<ReviewCollection, string> = {
 }
 export const GLOBAL_LABEL: Record<ReviewGlobal, string> = {
   'site-settings': 'Site settings',
+  navigation: 'Navigation and search',
   home: 'Homepage',
   profile: 'Profile',
   about: 'About',
@@ -48,6 +51,7 @@ export const GLOBAL_LABEL: Record<ReviewGlobal, string> = {
 /** Each collection's useAsTitle field. */
 const TITLE_FIELD: Record<ReviewCollection, string> = {
   projects: 'title',
+  rooms: 'title',
   notes: 'title',
   education: 'title',
   experience: 'role',

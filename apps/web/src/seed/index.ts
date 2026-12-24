@@ -6,6 +6,7 @@ import { getPayload, type CollectionSlug, type Payload, type RequiredDataFromCol
 import sharp from 'sharp'
 
 import { DEFAULT_SECTIONS } from '@/content/home'
+import { EXHIBIT_NAMES } from '@/content/exhibit-names'
 import { MEDIA_STATIC_DIR } from '@/content/media'
 
 import { endpointId, PRODUCTION_ENDPOINT_ID } from '../../scripts/check-env.mjs'
@@ -903,6 +904,61 @@ async function seedImage(payload: Payload, image: SeedImage): Promise<number> {
   return (await write).id
 }
 
+/** S5-B cases (ADR-0021): a room with every exhibit a visitor can work and every block of the rooms, and a private page of it. */
+async function seedRooms(payload: Payload): Promise<void> {
+  const { docs } = await payload.find({ collection: 'projects', where: { slug: { equals: 'demo-flagship-two' } }, limit: 1, depth: 0, select: { slug: true } })
+  const project = docs[0]?.id
+  if (!project) return
+  const room = (slug: string, data: Record<string, unknown>) =>
+    upsert(payload, 'rooms', { and: [{ project: { equals: project } }, { slug: { equals: slug } }] }, { project, slug, visibility: 'public', ...published, ...data } as never)
+  await payload.update({ collection: 'projects', id: project, data: { identity: 'axiis' }, ...quiet })
+  await room('demo-exhibits', {
+    title: 'Every exhibit (synthetic)',
+    navLabel: 'Exhibits',
+    order: 1,
+    lede: 'A synthetic page with each exhibit once.',
+    drawing: 'requests',
+    blocks: EXHIBIT_NAMES.filter((key) => !['axiis-console', 'fxil-pipeline', 'princehq-ledger'].includes(key)).map((exhibitKey) => ({ blockType: 'interfaceStudy', exhibitKey })),
+  })
+  await room('demo-blocks', {
+    title: 'Every block of a room (synthetic)',
+    navLabel: 'Blocks',
+    order: 2,
+    state: 'in-development',
+    drawing: 'fork',
+    searchTerms: 'synthetic-room-word',
+    blocks: [
+      {
+        blockType: 'layers',
+        heading: 'Layers (synthetic)',
+        items: [
+          { name: 'Demo layer one', state: 'works', plain: 'A synthetic plain sentence.', technical: 'A synthetic technical sentence.', refuses: 'do anything real.' },
+          { name: 'Demo layer two', state: 'planned', plain: 'Another synthetic sentence.' },
+        ],
+      },
+      {
+        blockType: 'decisions',
+        heading: 'Decisions (synthetic)',
+        items: [
+          { question: 'A synthetic question?', choice: 'A synthetic choice', others: 'One synthetic option\nAnother synthetic option', why: 'A synthetic reason.', price: 'A synthetic price.' },
+          { question: 'A second synthetic question?', choice: 'A second synthetic choice', why: 'A second synthetic reason.' },
+        ],
+      },
+      { blockType: 'table', heading: 'Table (synthetic)', caption: 'A synthetic table', rows: 'Part | Before | After\nShape | One | Three\nScreen | Web', note: 'A synthetic note.' },
+      {
+        blockType: 'standings',
+        heading: 'Where it stands (synthetic)',
+        items: [
+          { part: 'Demo part one', state: 'works', note: 'Synthetic.' },
+          { part: 'Demo part two', state: 'experimental' },
+          { part: 'Demo part three', state: 'ruled-out', note: 'Synthetic.' },
+        ],
+      },
+    ],
+  })
+  await room('demo-private-room', { title: 'Private room (synthetic)', order: 3, visibility: 'private', blocks: [] })
+}
+
 async function seedHome(payload: Payload): Promise<void> {
   const placeholder = await seedImage(payload, PLACEHOLDER)
   const projects = await payload.find({
@@ -965,6 +1021,7 @@ const payload = await getPayload({ config })
 try {
   await refuseNonSyntheticDatabase(payload)
   await seedCollections(payload)
+  await seedRooms(payload)
   await seedGlobals(payload)
   await seedHome(payload)
   // Totals let a second run show that nothing was duplicated.
@@ -972,6 +1029,7 @@ try {
     'organizations',
     'skills',
     'projects',
+    'rooms',
     'credentials',
     'education',
     'experience',
