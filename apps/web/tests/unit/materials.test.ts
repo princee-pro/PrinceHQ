@@ -42,6 +42,7 @@ describe('a citation (ADR-0024)', () => {
     expect(entry).toContain('@misc{owner2025method,')
     expect(entry).toContain('title = {Method \\& 50\\% of it},')
     expect(entry).toContain('url = {https://example.com/projects/x}')
+    expect(citationBibtex({ ...parts, title: 'A \\input{x} #1_a' })).toContain('title = {A inputx \\#1\\_a},')
   })
 })
 

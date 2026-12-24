@@ -14,7 +14,9 @@ export function citationText({ author, year, title, version, kind, site, url }: 
   return `${authorName(author)} (${year}). ${title}${version ? ` (${version})` : ''} [${kind}]. ${site}. ${url}`
 }
 
-const escape = (value: string) => value.replace(/[{}\\]/g, '').replace(/[&%$#_]/g, '\\$&')
+/** In one pass: braces and backslashes would change the entry and are left out, the rest is escaped. */
+const TEX: Record<string, string> = { '{': '', '}': '', '\\': '', '&': '\\&', '%': '\\%', $: '\\$', '#': '\\#', _: '\\_', '~': '\\textasciitilde ', '^': '\\textasciicircum ' }
+const escape = (value: string) => value.replace(/[{}\\&%$#_~^]/g, (sign) => TEX[sign])
 
 /** The same for reference software. */
 export function citationBibtex({ author, year, title, version, kind, site, url }: Citation): string {
