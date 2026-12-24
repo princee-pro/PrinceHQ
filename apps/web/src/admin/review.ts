@@ -2,6 +2,8 @@ import 'server-only'
 
 import type { Payload, TypedUser } from 'payload'
 
+import { PREVIEW_COLLECTIONS } from '@/content/preview'
+
 // The review queue (P2-03 section 1.4). Every read and every write here runs
 // as the logged-in user, with overrideAccess: false; nothing in this module
 // ever bypasses access control. The server action (review-actions.ts) and
@@ -9,17 +11,7 @@ import type { Payload, TypedUser } from 'payload'
 // request headers itself, so an unauthenticated call is refused before
 // anything is read or written.
 
-export const REVIEW_COLLECTIONS = [
-  'projects',
-  'rooms',
-  'notes',
-  'education',
-  'experience',
-  'credentials',
-  'organizations',
-  'skills',
-  'decision-records',
-] as const
+export const REVIEW_COLLECTIONS = PREVIEW_COLLECTIONS
 export const REVIEW_GLOBALS = ['site-settings', 'navigation', 'home', 'profile', 'about', 'wings', 'contact', 'profiles'] as const
 
 export type ReviewCollection = (typeof REVIEW_COLLECTIONS)[number]

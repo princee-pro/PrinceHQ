@@ -48,6 +48,27 @@ export function isPrivilegedPath(pathname: string): boolean {
   return path.startsWith('/admin') || path.startsWith('/api')
 }
 
+/** Public addresses that are not pages. A preview never reaches them (ADR-0022). */
+export const PUBLIC_ROUTES = ['/media', '/search-index.json', '/contact/email', '/contact/whatsapp', '/downloads'] as const
+
+/** Next.js's draft cookies. Without them a request can only ever get the published page. */
+export const DRAFT_COOKIES = ['__prerender_bypass', '__next_preview_data'] as const
+
+/** Whether a request may be a preview: a page, on an admin host. The session is checked later. */
+export function mayPreview(host: string | null | undefined, method: string, pathname: string, config: BoundaryConfig): boolean {
+  if (!config.adminHosts.has((host ?? '').trim().toLowerCase())) return false
+  const path = normalizePath(pathname)
+  if (path === null || (method !== 'GET' && method !== 'HEAD')) return false
+  return !PUBLIC_ROUTES.some((route) => path === route || path.startsWith(`${route}/`))
+}
+
+/** The cookie header without the draft cookies, or null when it had none. */
+export function withoutDraftCookies(cookie: string | null): string | null {
+  if (!cookie) return null
+  const kept = cookie.split(';').filter((item) => !DRAFT_COOKIES.some((name) => item.trim().startsWith(`${name}=`)))
+  return kept.length === cookie.split(';').length ? null : kept.join(';').trim()
+}
+
 export function shouldBlock(host: string | null | undefined, pathname: string, config: BoundaryConfig): boolean {
   if (!isPrivilegedPath(pathname)) return false
   const normalizedHost = (host ?? '').trim().toLowerCase()

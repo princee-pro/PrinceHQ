@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { ADMIN_GROUP } from '@/admin/groups'
+import { previewGlobalControl } from '@/admin/site-path'
 import { NAV_ENTRIES } from '@/content/navigation'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
@@ -12,6 +13,7 @@ export const Navigation: GlobalConfig = {
   label: 'Navigation and search',
   admin: {
     group: ADMIN_GROUP.museum,
+    components: { elements: { beforeDocumentControls: [previewGlobalControl('navigation')] } },
     description: 'The names and order of the header links, the searches offered to a visitor, and the words that mean the same thing.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },

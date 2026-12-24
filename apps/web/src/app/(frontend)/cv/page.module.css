@@ -155,8 +155,17 @@
   cursor: pointer;
 }
 
+/* Its place is kept until the script that makes it work has run, so nothing
+   moves; without scripts it is not there at all. */
 .print[hidden] {
-  display: none;
+  display: block;
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  .print[hidden] {
+    display: none;
+  }
 }
 
 .print:hover {

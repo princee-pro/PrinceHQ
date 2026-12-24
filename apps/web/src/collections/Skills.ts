@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { ADMIN_GROUP } from '@/admin/groups'
+import { viewOnSiteControl } from '@/admin/site-path'
 import { DISCIPLINES, SKILL_GROUPS, SKILL_KINDS } from '@/content/options'
 import { contentFields, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
@@ -15,6 +16,7 @@ export const Skills: CollectionConfig = {
     description: 'Skills and tools. Feeds "Skills and tools" on /about, the CV and the stack lines of exhibits.',
     useAsTitle: 'name',
     defaultColumns: ['name', 'kind', 'discipline', 'visibility', '_status'],
+    components: { edit: { beforeDocumentControls: [viewOnSiteControl('skills')] } },
   },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [

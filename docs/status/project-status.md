@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-24 by the lead architect (S4-A and S4-B merged; S5-A merged: plain names, two levels of navigation, page openings, connection maps and the search, ADR-0020; S5-B adds project rooms with pages of their own and ten exhibits a visitor can work, ADR-0021; next: previewing changes in the Control Room, and rooms for the other projects).
+**Last updated:** 2026-12-24 by the lead architect (S4-A and S4-B merged; S5-A merged: plain names, two levels of navigation, page openings, connection maps and the search, ADR-0020; S5-B merged: project rooms with pages of their own and exhibits a visitor can work, ADR-0021; S6-A adds the owner's preview of the real site before publishing, ADR-0022, and pages without unused browser code or shifting text, ADR-0023; next: materials with a checked download, citations, and rooms for the other projects).
 **Current phase:** T2, Experience. **G0:** passed 2026-12-11 (ADR-0011 F1). **Next gate:** G1. **Process:** ADR-0012 (light process). **Dates and content branch:** ADR-0013.
 
 ## Completed work

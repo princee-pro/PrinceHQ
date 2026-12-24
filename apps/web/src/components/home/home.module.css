@@ -699,7 +699,7 @@
 .rule {
   margin: var(--space-7) 0 0;
   padding: var(--space-5) 0 0 var(--space-5);
-  font-family: var(--font-serif);
+  font-family: var(--font-serif-italic);
   font-size: var(--text-rule);
   font-style: italic;
   font-weight: var(--weight-regular);

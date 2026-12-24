@@ -2,6 +2,7 @@ import type { Field, GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { ADMIN_GROUP } from '@/admin/groups'
+import { previewGlobalControl } from '@/admin/site-path'
 import {
   DEFAULT_ACTIONS,
   DEFAULT_METHOD,
@@ -54,6 +55,7 @@ export const Home: GlobalConfig = {
   label: 'Homepage',
   admin: {
     group: ADMIN_GROUP.museum,
+    components: { elements: { beforeDocumentControls: [previewGlobalControl('home')] } },
     description:
       'The homepage: the hero, the portrait, the featured projects, the copy of each band, the order of the sections and the motion. Feeds / and the motion of every page.',
   },

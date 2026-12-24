@@ -1,13 +1,20 @@
 import localFont from 'next/font/local'
 
-export { GeistSans } from 'geist/font/sans'
-
 // Self-hosted through next/font (ADR-0007 §4): no third-party font requests.
-// DESIGN.md §7: only Geist 400 and 600 are preloaded. Geist Sans is one
-// variable file that carries both weights, so it is the only preload; Geist
-// Mono and Newsreader load when a page first uses them.
+// DESIGN.md §7: Geist Sans is one variable file with both weights. It and the
+// upright Newsreader are preloaded; Geist Mono and the italic load when a page
+// first uses them.
 
-// The geist package's own GeistMono declaration, with preloading turned off.
+// The geist package's own declarations, with our measured stand-in for the
+// sans (global.css) and no preloading for the mono.
+export const GeistSans = localFont({
+  src: '../../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2',
+  variable: '--font-geist-sans',
+  weight: '100 900',
+  adjustFontFallback: false,
+  fallback: ['Geist Stand-in', 'Geist Stand-in Android'],
+})
+
 export const GeistMono = localFont({
   src: '../../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2',
   variable: '--font-geist-mono',
@@ -30,9 +37,10 @@ export const NewsreaderItalic = localFont({
   preload: false,
 })
 
-// Studio II (S2): Newsreader for ledes and long text, upright 400. The
-// installed package ships static files without the optical-size axis the
-// reference asks for (a variable package would be a new dependency).
+// Studio II (S2): Newsreader for ledes and long text, upright 400. Italics use
+// NewsreaderItalic through --font-serif-italic. It opens every page since
+// ADR-0020, so it is preloaded; while it loads, a system serif stands in with
+// the same measurements (global.css), so no line moves (ADR-0023).
 export const NewsreaderText = localFont({
   src: [
     {
@@ -40,14 +48,10 @@ export const NewsreaderText = localFont({
       weight: '400',
       style: 'normal',
     },
-    {
-      path: '../../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-italic.woff2',
-      weight: '400',
-      style: 'italic',
-    },
   ],
   variable: '--font-newsreader-text',
   display: 'swap',
-  adjustFontFallback: 'Times New Roman',
-  preload: false,
+  adjustFontFallback: false,
+  fallback: ['Newsreader Stand-in', 'Newsreader Stand-in Android', 'Georgia', 'serif'],
+  preload: true,
 })

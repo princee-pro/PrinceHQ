@@ -1,9 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
-import { readBoundaryConfig, shouldBlock } from './server/host-boundary'
+import { mayPreview, readBoundaryConfig, shouldBlock, withoutDraftCookies } from './server/host-boundary'
 
 // ADR-0008 R4: on a host that is not an admin host, /admin and /api/* answer
-// 404 (except PUBLIC_API_ALLOWLIST). ADR-0008 R7: admin responses get a
+// 404 (except PUBLIC_API_ALLOWLIST). ADR-0022: the owner's preview reaches
+// pages on an admin host only. ADR-0008 R7: admin responses get a
 // per-request nonce policy and are never cached.
 
 // React's development build needs eval; production never gets it.
@@ -26,8 +27,10 @@ function adminPolicy(nonce: string): string {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+  const host = request.headers.get('host')
+  const boundary = readBoundaryConfig()
 
-  if (shouldBlock(request.headers.get('host'), pathname, readBoundaryConfig())) {
+  if (shouldBlock(host, pathname, boundary)) {
     return new NextResponse('Not Found', {
       status: 404,
       headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
@@ -49,6 +52,18 @@ export function proxy(request: NextRequest) {
     response.headers.set('content-security-policy', policy)
     response.headers.set('cache-control', 'no-store')
     return response
+  }
+
+  // ADR-0022: only a page on an admin host can be a preview. Everything else
+  // loses the draft cookie here, before Next.js looks at it.
+  if (!mayPreview(host, request.method, pathname, boundary)) {
+    const cookie = withoutDraftCookies(request.headers.get('cookie'))
+    if (cookie !== null) {
+      const requestHeaders = new Headers(request.headers)
+      if (cookie === '') requestHeaders.delete('cookie')
+      else requestHeaders.set('cookie', cookie)
+      return NextResponse.next({ request: { headers: requestHeaders } })
+    }
   }
 
   return NextResponse.next()

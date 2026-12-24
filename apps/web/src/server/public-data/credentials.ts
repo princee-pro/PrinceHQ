@@ -1,10 +1,10 @@
 import 'server-only'
 
-import type { Payload } from 'payload'
 
 import type { Period } from '@/content/format'
 import type { Credential } from '@/payload-types'
 
+import type { Reader } from '../preview'
 import { assertPublic, type PublicRecord, publicRelation, publicRelations } from './eligibility'
 import {
   ANONYMOUS,
@@ -85,7 +85,7 @@ const CREDENTIAL_SELECT = {
   ...ELIGIBILITY_FIELDS,
 } as const
 
-async function readCredentialIds(payload: Payload, records: PublicRecord[]): Promise<Map<number, string | null>> {
+async function readCredentialIds(payload: Reader, records: PublicRecord[]): Promise<Map<number, string | null>> {
   const ids = records.filter((record) => record.publishCredentialId === true).map((record) => Number(record.id))
   if (ids.length === 0) return new Map()
 
