@@ -16,6 +16,7 @@ import type { PublicHomeProject } from './projects'
 import { listHomeProjects } from './projects'
 import type { PublicEducation, PublicExperience } from './record'
 import { listEducation, listExperience } from './record'
+import { listRoomsInFull, type PublicRoom } from './rooms'
 import type { PublicDecisionRecord, PublicNoteCard } from './writing'
 import { listDecisionRecords, listNotes } from './writing'
 
@@ -43,6 +44,7 @@ type SearchProject = Omit<PublicHomeProject, 'role' | 'tagline' | 'headline' | '
 
 export type SearchIndexInput = {
   projects: SearchProject[]
+  rooms: PublicRoom[]
   notes: PublicNoteCard[]
   credentials: PublicCredentialGroups
   experience: PublicExperience[]
@@ -79,7 +81,7 @@ function actions(contact: SearchIndexInput['contact'], projects: SearchProject[]
 }
 
 export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
-  const { projects, notes, credentials, experience, education, decisions, skills, pages, contact } = input
+  const { projects, rooms, notes, credentials, experience, education, decisions, skills, pages, contact } = input
   const credentialList = [
     ...credentials.programs.map((credential) => ({ credential, note: `${credential.courses.length > 0 ? `${credential.courses.length} courses` : 'Programme'}` })),
     ...credentials.programs.flatMap((program) => program.courses.map((credential) => ({ credential, note: 'Course' }))),
@@ -100,6 +102,19 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
         near: skillRefs([...project.skills, ...project.stack]),
       }),
     ),
+    ...rooms.map((room) => {
+      const project = projects.find((candidate) => candidate.slug === room.project)
+      return entry({
+        title: room.title,
+        group: project?.nature === 'research' ? 'research' : 'projects',
+        url: `/projects/${room.project}/${room.slug}`,
+        note: room.projectTitle,
+        summary: oneLine(room.lede),
+        terms: oneLine(joined(room.label, room.searchTerms, room.blocks.map((block) => block.heading ?? '')), 300),
+        figure: project?.figure ?? null,
+        near: [{ title: room.projectTitle, url: `/projects/${room.project}` }, ...rooms.filter((other) => other.project === room.project && other !== room).map((other) => ({ title: other.title, url: `/projects/${other.project}/${other.slug}` }))].slice(0, NEAR_LIMIT),
+      })
+    }),
     ...experience.map((role) =>
       entry({
         title: role.organization ? `${role.organization.name}: ${role.role}` : role.role,
@@ -168,8 +183,9 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
 }
 
 export async function listSearchIndex(): Promise<SearchIndexEntry[]> {
-  const [projects, notes, credentials, experience, education, decisions, learning, menu, contact] = await Promise.all([
+  const [projects, rooms, notes, credentials, experience, education, decisions, learning, menu, contact] = await Promise.all([
     listHomeProjects(),
+    listRoomsInFull(),
     listNotes(),
     listCredentialsGrouped(),
     listExperience(),
@@ -181,6 +197,7 @@ export async function listSearchIndex(): Promise<SearchIndexEntry[]> {
   ])
   return buildSearchIndex({
     projects,
+    rooms,
     notes,
     credentials,
     experience,

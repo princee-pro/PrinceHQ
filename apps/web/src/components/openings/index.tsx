@@ -4,6 +4,7 @@ import { ProjectFigure } from '@/components/projects/ProjectFigure'
 import { numberInWords } from '@/content/format'
 import type { Journey } from '@/content/journey'
 import type { LearningMap } from '@/content/learning-map'
+import { linePath, normal, runningTotal, sequence, strategies, WEEKS } from '../../../public/enhance/models.js'
 import { busiestSkill, contours, guilloche, intervals, projectLinks, skillPairs } from '@/content/openings'
 import { PROJECT_FIGURES, type ProjectFigureKey } from '@/content/project-figures'
 
@@ -128,6 +129,294 @@ export function projectOpening(figure: ProjectFigureKey): Opening {
       </Sheet>
     ),
   }
+}
+
+// ---------------------------------------------------------------------------
+// The rooms (ADR-0021): one drawing per subject, chosen in the Control Room.
+
+/** Requests cross the layers of AXIIS; one waits at the gate. */
+function requests(): Opening {
+  const layers = [90, 175, 260, 345, 430]
+  const next = sequence(7)
+  const paths = range(26).map((index) => {
+    const start = LEFT + 20 + index * 24
+    const stops = index % 9 === 4
+    const depth = stops ? 3 : 2 + Math.floor(next() * 4)
+    let x = start
+    let d = `M${x} 30`
+    for (const y of layers.slice(0, depth)) {
+      const to = Math.max(LEFT, Math.min(W - 12, x + (next() - 0.5) * 70))
+      d += `C${x} ${y - 30} ${to} ${y - 55} ${to} ${y}`
+      x = to
+    }
+    return { d: stops ? d : `${d}V${layers[Math.min(depth, 4)] + (depth > 4 ? 60 : 0)}`, stops, x, y: layers[depth - 1] }
+  })
+  return {
+    caption: 'Requests on their way down through the layers. The bright ones have reached the gate, and wait there for a person.',
+    drawing: (
+      <Sheet>
+        {layers.map((y, index) => (
+          <path key={y} className={index === 2 ? styles.line : styles.faint} d={`M${LEFT} ${y}H${W}`} strokeWidth={index === 2 ? 3 : undefined} />
+        ))}
+        {paths.map((path, index) => (
+          <path key={index} className={path.stops ? styles.mark : styles.line} d={path.d} />
+        ))}
+        {paths.filter((path) => path.stops).map((path) => (
+          <circle key={path.x} className={styles.dotMark} cx={path.x} cy={path.y} r="6" />
+        ))}
+      </Sheet>
+    ),
+  }
+}
+
+/** A bid, an ask, and the space between them. */
+function quotes(): Opening {
+  const next = sequence(21)
+  let price = 0
+  const steps = range(110).map(() => {
+    price = price * 0.985 + normal(next) * 13
+    return { price, half: 9 + Math.abs(normal(next)) * 7 }
+  })
+  const x = (index: number) => LEFT + (index / (steps.length - 1)) * (W - LEFT)
+  const y = (value: number) => 260 - value * 1.5
+  const stairs = (value: (step: (typeof steps)[number]) => number) => steps.map((step, index) => `${index === 0 ? 'M' : 'H'}${x(index).toFixed(1)}${index === 0 ? ' ' : 'V'}${y(value(step)).toFixed(1)}`).join('')
+  return {
+    caption: 'What buyers pay above, what sellers get below. The bright line runs between them: the price in most charts, at which nobody traded.',
+    drawing: (
+      <Sheet fit="xMaxYMid slice">
+        {steps.map((step, index) => (
+          <path key={index} className={styles.faint} d={`M${x(index).toFixed(1)} ${y(step.price + step.half).toFixed(1)}V${y(step.price - step.half).toFixed(1)}`} />
+        ))}
+        <path className={styles.line} d={stairs((step) => step.price + step.half)} />
+        <path className={styles.line} d={stairs((step) => step.price - step.half)} />
+        <path className={styles.mark} d={stairs((step) => step.price)} />
+      </Sheet>
+    ),
+  }
+}
+
+/** Records that each hold the mark of the one before. */
+function chain(): Opening {
+  const place = (index: number) => ({ x: LEFT + 30 + (index % 4) * 158, y: 60 + Math.floor(index / 4) * 150 })
+  const next = sequence(3)
+  return {
+    caption: 'Each record carries the fingerprint of the one before it. Change one, and every record after it stops matching.',
+    drawing: (
+      <Sheet>
+        {range(12).map((index) => {
+          const { x, y } = place(index)
+          const after = place(index + 1)
+          const broken = index >= 9
+          return (
+            <g key={index}>
+              <rect className={broken ? styles.dashed : styles.line} x={x} y={y} width="112" height="96" />
+              {range(4).map((row) => (
+                <path key={row} className={styles.faint} d={`M${x + 12} ${y + 18 + row * 14}h${40 + next() * 46}`} />
+              ))}
+              <path className={index === 8 ? styles.mark : styles.line} d={`M${x + 12} ${y + 82}${range(11).map((bit) => `m${bit === 0 ? 0 : 8} 0v${-4 - Math.floor(next() * 9)}M${x + 12 + bit * 8} ${y + 82}`).join('')}`} />
+              {index < 11 ? <path className={broken ? styles.dashed : styles.line} d={index % 4 === 3 ? `M${x + 56} ${y + 96}v27H${after.x + 56}v27` : `M${x + 112} ${y + 48}h46`} /> : null}
+            </g>
+          )
+        })}
+      </Sheet>
+    ),
+  }
+}
+
+/** Fifty lines of pure chance; the best of them is always gold. */
+function tries(): Opening {
+  const all = strategies(50, 12).map((returns) => runningTotal(returns))
+  const best = all.reduce((top, line) => (line[WEEKS.shown] > top[WEEKS.shown] ? line : top))
+  const x = (index: number) => LEFT + (index / (WEEKS.shown + WEEKS.kept)) * (W - LEFT)
+  const y = (value: number) => 236 - value * 6.6
+  return {
+    caption: 'Fifty lines drawn by chance. The bright one is the best of them up to the dashed line. After it, nothing is left of the talent.',
+    drawing: (
+      <Sheet fit="xMaxYMid slice">
+        {all.filter((line) => line !== best).map((line, index) => (
+          <path key={index} className={styles.faint} d={linePath(line, { x, y })} />
+        ))}
+        <path className={styles.dashed} d={`M${x(WEEKS.shown)} 40V420`} />
+        <path className={styles.mark} d={linePath(best, { x, y })} />
+      </Sheet>
+    ),
+  }
+}
+
+/** A field of people; the asked ones stand for circles of different sizes. */
+function field(): Opening {
+  const next = sequence(9)
+  const asked = range(9).map((index) => ({ x: LEFT + 60 + ((index * 217) % 590), y: 60 + ((index * 151) % 410), r: 18 + next() * 62 }))
+  return {
+    caption: 'A few people are asked, and each one answers for many. The circles are how many. Counting answers without them is counting the wrong thing.',
+    drawing: (
+      <Sheet fit="xMaxYMid slice">
+        {range(20).flatMap((row) => range(26).map((column) => <circle key={`${row}-${column}`} className={styles.dot} cx={LEFT + column * 26} cy={12 + row * 26} r="1.6" />))}
+        {asked.map(({ x, y, r }) => (
+          <g key={x}>
+            <circle className={styles.line} cx={x} cy={y} r={r.toFixed(1)} />
+            <circle className={styles.dotMark} cx={x} cy={y} r="4" />
+          </g>
+        ))}
+      </Sheet>
+    ),
+  }
+}
+
+/** The same two events, in both orders. */
+function orders(): Opening {
+  return {
+    caption: 'The same two events in both orders. A survey that asks once sees only the right-hand edge, where the two lives look alike.',
+    drawing: (
+      <Sheet>
+        {[170, 350].map((y, row) => (
+          <g key={y}>
+            <path className={styles.line} d={`M${LEFT} ${y}H740`} />
+            {range(30).map((tick) => (
+              <path key={tick} className={styles.faint} d={`M${LEFT + tick * 20} ${y - 5}v10`} />
+            ))}
+            {[330, 540].map((x, index) => {
+              const first = (index + row) % 2 === 0
+              return first ? <circle key={x} className={styles.dotMark} cx={x} cy={y} r="13" /> : <rect key={x} className={styles.fillInk} x={x - 12} y={y - 12} width="24" height="24" />
+            })}
+            <path className={styles.line} d={`M352 ${y - 34}C400 ${y - 70} 470 ${y - 70} 518 ${y - 34}m-14 -2l14 2l-4 -14`} />
+          </g>
+        ))}
+        <path className={styles.dashed} d="M740 90V430" />
+      </Sheet>
+    ),
+  }
+}
+
+/** A path of decisions; what was turned down ends where it was turned down. */
+function fork(): Opening {
+  const next = sequence(17)
+  const step = (W - LEFT - 40) / 7
+  let y = 260
+  let taken = `M${LEFT} ${y}`
+  const refused: string[] = []
+  const at: { x: number; y: number }[] = []
+  for (const index of range(7)) {
+    const x = LEFT + index * step
+    const side = index % 2 === 0 ? -1 : 1
+    const to = y + side * (26 + next() * 40)
+    at.push({ x: x + 14, y })
+    taken += `H${x + 14}C${x + 46} ${y} ${x + 40} ${to.toFixed(1)} ${x + step - 6} ${to.toFixed(1)}`
+    for (const branch of range(index % 3 === 1 ? 3 : 2)) {
+      const far = y - side * (46 + branch * 44 + next() * 34)
+      refused.push(`M${x + 14} ${y.toFixed(1)}C${x + 50} ${y.toFixed(1)} ${x + 36} ${far.toFixed(1)} ${x + 62 + next() * 26} ${far.toFixed(1)}v-5v10`)
+    }
+    y = to
+  }
+  return {
+    caption: 'Each fork is a decision. The bright line was taken. The others end where they were turned down.',
+    drawing: (
+      <Sheet>
+        {refused.map((d) => (
+          <path key={d} className={styles.line} d={d} />
+        ))}
+        <path className={styles.mark} d={`${taken}H${W}`} />
+        {at.map((point) => (
+          <circle key={point.x} className={styles.dotMark} cx={point.x} cy={point.y.toFixed(1)} r="4" />
+        ))}
+      </Sheet>
+    ),
+  }
+}
+
+/** Ten kinds of memory along time, and one of them reached again. */
+function memory(): Opening {
+  const next = sequence(5)
+  const rows = range(10).map((row) => ({ y: 62 + row * 44, marks: range(5 + Math.floor(next() * 22)).map(() => LEFT + 20 + next() * (W - LEFT - 40)) }))
+  const [from, to] = [{ x: 760, y: rows[7].y }, { x: 316, y: rows[3].y }]
+  return {
+    caption: 'Ten kinds of memory as ten lines, the oldest on the left. The bright line is something old, found again.',
+    drawing: (
+      <Sheet>
+        {rows.map(({ y, marks }) => (
+          <g key={y}>
+            <path className={styles.faint} d={`M${LEFT} ${y}H${W}`} />
+            {marks.map((x) => (
+              <path key={x} className={styles.line} d={`M${x.toFixed(1)} ${y - 8}v16`} />
+            ))}
+          </g>
+        ))}
+        <path className={styles.mark} d={`M${from.x} ${from.y}C${from.x - 140} ${from.y} ${to.x + 200} ${to.y} ${to.x} ${to.y}`} />
+        <circle className={styles.dotMark} cx={from.x} cy={from.y} r="4" />
+        <circle className={styles.dotMark} cx={to.x} cy={to.y} r="6" />
+      </Sheet>
+    ),
+  }
+}
+
+/** Everything may be tried on one side of the line; nothing crosses it. */
+function boundary(): Opening {
+  const next = sequence(29)
+  const wall = 690
+  return {
+    caption: 'Many ways to ask for the same thing. At the line every one of them turns back.',
+    drawing: (
+      <Sheet>
+        {range(22).map((index) => {
+          const y = 44 + index * 20
+          const reach = wall - 6 - (index === 12 ? 0 : next() * 90)
+          const bend = 14 + next() * 26
+          return <path key={index} className={index === 12 ? styles.mark : styles.line} d={`M${LEFT + next() * 80} ${y}H${(reach - bend).toFixed(1)}a7 7 0 0 1 0 14H${(reach - bend - 40 - next() * 120).toFixed(1)}`} />
+        })}
+        <path className={styles.fillInk} d={`M${wall} 24h5v472h-5Z`} />
+      </Sheet>
+    ),
+  }
+}
+
+/** One block, and the same block as three with one line between them. */
+function parts(): Opening {
+  const grid = (x: number, y: number, columns: number, rows: number) => (
+    <path
+      className={styles.line}
+      d={`${range(columns + 1).map((column) => `M${x + column * 22} ${y}v${rows * 22}`).join('')}${range(rows + 1).map((row) => `M${x} ${y + row * 22}h${columns * 22}`).join('')}`}
+    />
+  )
+  return {
+    caption: 'One block, and the same block as three. What passes between them has to use the bright line.',
+    drawing: (
+      <Sheet>
+        {grid(LEFT + 30, 172, 8, 8)}
+        <path className={styles.dashed} d="M384 260H450" />
+        {grid(520, 62, 9, 3)}
+        {grid(520, 216, 9, 4)}
+        {grid(520, 392, 9, 3)}
+        <path className={styles.mark} d="M619 128V216M619 304V392" />
+      </Sheet>
+    ),
+  }
+}
+
+/** Two rounds, two groups: the line between the groups moves. */
+function split(): Opening {
+  const [top, height] = [70, 380]
+  const [first, second] = [top + height * 0.7, top + height * 0.5]
+  return {
+    caption: 'Two rounds of a survey. The bright line divides two groups. When it moves, the total moves, even if nobody’s life changed.',
+    drawing: (
+      <Sheet>
+        {range(39).map((line) => {
+          const share = line / 38
+          return <path key={line} className={styles.faint} d={`M262 ${(top + share * height).toFixed(1)}C420 ${(top + share * height).toFixed(1)} 520 ${(share <= 0.7 ? top + (share / 0.7) * height * 0.5 : second + ((share - 0.7) / 0.3) * height * 0.5).toFixed(1)} 678 ${(share <= 0.7 ? top + (share / 0.7) * height * 0.5 : second + ((share - 0.7) / 0.3) * height * 0.5).toFixed(1)}`} />
+        })}
+        <path className={styles.fillFaint} d={`M216 ${top}h46V${first}h-46ZM678 ${top}h46V${second}h-46Z`} />
+        <path className={styles.fillInk} d={`M216 ${first}h46V${top + height}h-46ZM678 ${second}h46V${top + height}h-46Z`} />
+        <path className={styles.mark} d={`M216 ${first}H262C420 ${first} 520 ${second} 678 ${second}H724`} />
+      </Sheet>
+    ),
+  }
+}
+
+/** The drawing the owner chose for a room, or its project's own. */
+export function roomOpening(drawing: string, figure: ProjectFigureKey | null): Opening | null {
+  const made: Record<string, () => Opening> = { requests, quotes, chain, tries, field, orders, fork, memory, boundary, parts, split }
+  if (drawing === 'none') return null
+  return made[drawing]?.() ?? (figure ? projectOpening(figure) : null)
 }
 
 /** The owner's own periods, side by side. With `focus`, one of them is the subject, and what ran beside it stays bright. */

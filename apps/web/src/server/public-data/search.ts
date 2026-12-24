@@ -8,6 +8,7 @@ import type { PublicBlock } from './blocks'
 import { listCredentialsGrouped } from './credentials'
 import { listProjectsInFull } from './projects'
 import { listEducation, listExperience } from './record'
+import { listRoomsInFull } from './rooms'
 import { getSearchWords, listSearchIndex, type SearchIndexEntry } from './search-index'
 import { listDecisionRecords, listNotesInFull } from './writing'
 
@@ -46,6 +47,14 @@ function blocksText(blocks: PublicBlock[]): string {
           return [heading, ...block.entries.map((entry) => `${entry.title} ${entry.description ?? ''}`)].join(' ')
         case 'diagram':
           return [heading, block.title, block.description ?? ''].join(' ')
+        case 'layers':
+          return [heading, ...block.items.map((item) => [item.name, item.plain, item.technical, item.refuses].filter(Boolean).join(' '))].join(' ')
+        case 'decisions':
+          return [heading, ...block.items.map((item) => [item.question, `${item.choice}.`, item.why, item.price, ...item.others].filter(Boolean).join(' '))].join(' ')
+        case 'table':
+          return [heading, ...block.table.rows.map((row) => `${row.join('. ')}.`), block.note ?? ''].join(' ')
+        case 'standings':
+          return [heading, ...block.items.map((item) => `${item.part}. ${item.note ?? ''}`)].join(' ')
         default:
           return heading
       }
@@ -55,8 +64,9 @@ function blocksText(blocks: PublicBlock[]): string {
 
 /** The words of each page, by its address. */
 async function pageTexts(): Promise<Map<string, string>> {
-  const [projects, notes, credentials, experience, education, decisions] = await Promise.all([
+  const [projects, rooms, notes, credentials, experience, education, decisions] = await Promise.all([
     listProjectsInFull(),
+    listRoomsInFull(),
     listNotesInFull(),
     listCredentialsGrouped(),
     listExperience(),
@@ -66,6 +76,7 @@ async function pageTexts(): Promise<Map<string, string>> {
   const all = [...credentials.programs, ...credentials.programs.flatMap((program) => program.courses), ...credentials.standalone]
   return new Map([
     ...projects.map((project): [string, string] => [`/projects/${project.slug}`, [project.summary, project.question, richTextToPlain(project.body), blocksText(project.blocks)].filter(Boolean).join(' ')]),
+    ...rooms.map((room): [string, string] => [`/projects/${room.project}/${room.slug}`, blocksText(room.blocks)]),
     ...notes.map((note): [string, string] => [`/writing/${note.slug}`, `${richTextToPlain(note.body)} ${blocksText(note.blocks)}`]),
     ...all.flatMap((credential): [string, string][] => (credential.slug ? [[`/credentials/${credential.slug}`, [credential.narrative, credential.syllabus.join('. ')].filter(Boolean).join(' ')]] : [])),
     ...experience.flatMap((entry): [string, string][] => (entry.slug ? [[`/experience/${entry.slug}`, [entry.summary, ...entry.methods, blocksText(entry.blocks)].filter(Boolean).join(' ')]] : [])),

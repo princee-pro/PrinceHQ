@@ -2,13 +2,14 @@ import type { CollectionConfig } from 'payload'
 
 import { ADMIN_GROUP } from '@/admin/groups'
 import { viewOnSiteControl } from '@/admin/site-path'
-import { blocksField } from '@/blocks/exhibit-blocks'
+import { blocksField, ROOM_BLOCKS } from '@/blocks/exhibit-blocks'
 import {
   DISCIPLINES,
   GALLERIES,
   LAB_STATUSES,
   LINK_KINDS,
   PROJECT_CATEGORIES,
+  PROJECT_IDENTITIES,
   PROJECT_NATURES,
   PROJECT_STATUSES,
   PROJECT_TIERS,
@@ -93,6 +94,12 @@ export const Projects: CollectionConfig = {
       options: [...PROJECT_FIGURES],
       admin: { description: 'The line drawing that stands for the project in the library and at the top of its page.' },
     },
+    {
+      name: 'identity',
+      type: 'select',
+      options: PROJECT_IDENTITIES,
+      admin: { description: 'Its own colours, on its own pages only. For a flagship.' },
+    },
     // S2: the homepage's words for the project.
     {
       name: 'tagline',
@@ -152,7 +159,7 @@ export const Projects: CollectionConfig = {
       maxRows: 4,
       admin: { description: 'What to read after this project, in your order. Empty: the projects that share the most skills with it.' },
     },
-    blocksField(),
+    blocksField('The project’s first page, block by block. Deeper pages are made under Project pages.', ROOM_BLOCKS),
     ...contentFields,
   ],
 }

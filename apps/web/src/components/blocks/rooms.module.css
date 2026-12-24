@@ -1,0 +1,302 @@
+/* The blocks of the project rooms (ADR-0021): layers, decisions, tables and
+   standings. Ruled rows, no cards. Values are tokens. */
+
+.list {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.row {
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+/* How far a part has got: always a word, with a mark that repeats it. */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.state::before {
+  content: '';
+  flex: none;
+  inline-size: 11px;
+  block-size: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.state[data-state='works'],
+.state[data-state='in-development'] {
+  color: var(--fg);
+}
+
+.state[data-state='works']::before {
+  background: var(--works, var(--accent));
+  border-color: var(--works, var(--accent));
+}
+
+.state[data-state='in-development']::before {
+  background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+  border-color: var(--accent);
+}
+
+.state[data-state='experimental']::before {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+.state[data-state='ruled-out']::before {
+  background: linear-gradient(135deg, transparent 42%, currentColor 42%, currentColor 58%, transparent 58%);
+  border-radius: 0;
+}
+
+/* Layers: a stack. Each one says what it does; the engineer's version opens. */
+.layer {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-5);
+}
+
+.layerHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+}
+
+.layerName {
+  font-size: var(--text-stage);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-row);
+}
+
+.plain {
+  max-inline-size: var(--measure);
+  font-family: var(--font-serif);
+  font-size: var(--text-reading);
+  line-height: var(--leading-note);
+}
+
+.more summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--accent);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.more[open] summary {
+  margin-block-end: var(--space-2);
+}
+
+.more p {
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-5);
+  font-size: var(--text-item);
+  line-height: var(--leading-note);
+  border-inline-start: 2px solid var(--accent);
+}
+
+.refuses {
+  max-inline-size: var(--measure);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.refuses b {
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+
+/* Decisions */
+.decision summary {
+  display: grid;
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-5);
+  list-style: none;
+  cursor: pointer;
+}
+
+.decision summary::-webkit-details-marker {
+  display: none;
+}
+
+.question {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.choice {
+  font-size: var(--text-stage);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-row);
+}
+
+.decision summary:hover .choice {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.decision[open] .choice {
+  color: var(--accent);
+}
+
+.reasons {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+  padding-block-end: var(--space-6);
+}
+
+.reasons dt {
+  margin-block-end: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.reasons dd {
+  max-inline-size: 58ch;
+  margin: 0;
+  line-height: var(--leading-note);
+}
+
+.others li + li {
+  margin-block-start: var(--space-1);
+}
+
+@container (width > 700px) {
+  .reasons {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Tables: the whole table on a wide screen, a list of rows on a narrow one. */
+.tableFigure {
+  container-type: inline-size;
+  margin: 0;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  line-height: var(--leading-note);
+}
+
+.table caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.table :is(th, td) {
+  padding: var(--space-4) var(--space-5) var(--space-4) 0;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.table thead th {
+  color: var(--fg-muted);
+  font-weight: var(--weight-regular);
+}
+
+.table tbody th {
+  min-inline-size: 12ch;
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+}
+
+@container (width <= 700px) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table :is(tbody th, td) {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    padding-block: var(--space-4);
+    border-block-start: var(--hairline) solid var(--line);
+  }
+
+  .table :is(tbody th, td) {
+    padding: 0 0 var(--space-3);
+    border: 0;
+  }
+
+  .table td::before {
+    content: attr(data-column);
+    display: block;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .table td:empty {
+    display: none;
+  }
+}
+
+.note {
+  max-inline-size: var(--measure);
+  margin-block-start: var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+/* Standings: grouped by how far things have got. */
+.standings {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+}
+
+.group h3 {
+  font-weight: inherit;
+}
+
+.group .state {
+  font-size: var(--text-item);
+}
+
+.part {
+  display: grid;
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-3);
+}
+
+.part b {
+  font-weight: var(--weight-medium);
+}
+
+.part span {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-note);
+}
+
+@container (width > 700px) {
+  .part {
+    grid-template-columns: 5fr 7fr;
+  }
+}

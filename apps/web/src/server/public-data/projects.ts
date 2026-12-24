@@ -64,6 +64,8 @@ export type PublicProject = PublicProjectCard & {
   blocks: PublicBlock[]
   /** The owner's words for the parts of the drawing, in the drawing's order; empty for the site's own. */
   figureParts: { label: string; text: string; href: string | null }[]
+  /** A flagship's own colours, on its own pages. */
+  identity: NonNullable<Project['identity']> | null
   /** What the owner wants read next, in order. */
   related: PublicRef[]
 }
@@ -148,6 +150,7 @@ const PROJECT_SELECT = {
   blocks: true,
   figureParts: true,
   related: true,
+  identity: true,
 } as const
 
 function toProject(record: PublicRecord): PublicProject {
@@ -167,6 +170,7 @@ function toProject(record: PublicRecord): PublicProject {
       return label && words ? [{ label, text: words, href: safeHref(row.href) }] : []
     }),
     related: publicRelations(record.related).map(toRef),
+    identity: (record.identity as Project['identity']) ?? null,
   }
 }
 

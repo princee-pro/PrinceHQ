@@ -12,6 +12,8 @@ for (const path of [
   '/projects',
   '/projects/demo-public-flagship',
   '/projects/demo-cabinet-data',
+  '/projects/demo-flagship-two/demo-exhibits',
+  '/projects/demo-flagship-two/demo-blocks',
   '/experience',
   '/experience/demo-engineer',
   '/about',

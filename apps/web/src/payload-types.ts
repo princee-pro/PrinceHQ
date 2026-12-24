@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     projects: Project;
+    rooms: Room;
     notes: Note;
     education: Education;
     experience: Experience;
@@ -86,6 +87,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    rooms: RoomsSelect<false> | RoomsSelect<true>;
     notes: NotesSelect<false> | NotesSelect<true>;
     education: EducationSelect<false> | EducationSelect<true>;
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
@@ -245,6 +247,10 @@ export interface Project {
       )
     | null;
   /**
+   * Its own colours, on its own pages only. For a flagship.
+   */
+  identity?: ('axiis' | 'fxil') | null;
+  /**
    * One line for "On my desk now" on the homepage, at most 90 characters.
    */
   tagline?: string | null;
@@ -305,7 +311,7 @@ export interface Project {
    */
   related?: (number | Project)[] | null;
   /**
-   * The exhibit, block by block.
+   * The project’s first page, block by block. Deeper pages are made under Project pages.
    */
   blocks?:
     | (
@@ -445,7 +451,7 @@ export interface Project {
              */
             heading?: string | null;
             /**
-             * The key of an exhibit component, for example axiis-console.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
              */
             exhibitKey: string;
             caption?: string | null;
@@ -508,6 +514,97 @@ export interface Project {
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              name: string;
+              /**
+               * How far it has got. Leave it empty when the whole page is about a design.
+               */
+              state?: ('works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out') | null;
+              /**
+               * What it does, for someone who has never written code.
+               */
+              plain: string;
+              /**
+               * The same thing for an engineer. Opens on request.
+               */
+              technical?: string | null;
+              /**
+               * What it will not do.
+               */
+              refuses?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'layers';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * What had to be decided, as a question.
+               */
+              question: string;
+              choice: string;
+              /**
+               * What else was possible. One per line.
+               */
+              others?: string | null;
+              why: string;
+              /**
+               * What it costs. Every decision has a price.
+               */
+              price?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'decisions';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * What the table shows. Read by screen readers.
+             */
+            caption: string;
+            /**
+             * One row per line, cells separated by |. The first line holds the column names. The first cell of a row names the row.
+             */
+            rows: string;
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              part: string;
+              state: 'works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out';
+              /**
+               * What exactly works, or what is missing.
+               */
+              note?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'standings';
           }
       )[]
     | null;
@@ -652,6 +749,372 @@ export interface Organization {
    */
   slug?: string | null;
   website?: string | null;
+  /**
+   * Only published and public records ever reach the public site.
+   */
+  visibility: 'private' | 'public';
+  verification: 'unverified' | 'verified';
+  /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * Which owner resources support this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Pages inside a project, for example the architecture or the decisions of AXIIS. Ordered by "order" within their project.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rooms".
+ */
+export interface Room {
+  id: number;
+  title: string;
+  /**
+   * The project this page belongs to. It shows only while that project is public too.
+   */
+  project: number | Project;
+  /**
+   * The last part of the address: lower-case letters, digits and hyphens. Two pages of one project cannot share it.
+   */
+  slug: string;
+  /**
+   * Position within its section on the public site. Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * The name in the tabs: one to three words. Empty: the title.
+   */
+  navLabel?: string | null;
+  /**
+   * One or two sentences under the title.
+   */
+  lede?: string | null;
+  /**
+   * How far the thing on this page has got. Shown under the title. Leave it empty for a page that covers several.
+   */
+  state?: ('works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out') | null;
+  drawing?:
+    | (
+        | 'project'
+        | 'requests'
+        | 'quotes'
+        | 'chain'
+        | 'tries'
+        | 'field'
+        | 'orders'
+        | 'fork'
+        | 'memory'
+        | 'boundary'
+        | 'parts'
+        | 'split'
+        | 'none'
+      )
+    | null;
+  /**
+   * The page, block by block. A heading on a block makes it a part of the page.
+   */
+  blocks?:
+    | (
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            body: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            dropCap?: boolean | null;
+            /**
+             * Optional quotation set beside the text.
+             */
+            pullQuote?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'narrative';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * Catalogue ID, for example PHQ-001. Status, discipline and stack come from the record.
+             */
+            specimenId?: string | null;
+            /**
+             * Additional rows.
+             */
+            rows?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'specimen';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * The diagram title, read by screen readers.
+             */
+            title: string;
+            description?: string | null;
+            /**
+             * Printed under the diagram, so a design is never taken for a running system.
+             */
+            basis?: ('verified' | 'conceptual') | null;
+            /**
+             * { "nodes": [{ "id": "a", "label": "A", "group": "core" }], "edges": [{ "from": "a", "to": "b", "label": "calls" }] }
+             */
+            graph:
+              | {
+                  [k: string]: unknown;
+                }
+              | unknown[]
+              | string
+              | number
+              | boolean
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'diagram';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            stages: {
+              name: string;
+              status: 'done' | 'in-progress' | 'planned' | 'not-authorised';
+              description?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pipeline';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              statement: string;
+              /**
+               * One line: why.
+               */
+              rationale?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'principles';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            image?: (number | null) | Media;
+            caption?: string | null;
+            credit?: string | null;
+            /**
+             * Labels the plate "Interface study (reconstruction)".
+             */
+            reconstruction?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'figure';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
+             */
+            exhibitKey: string;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'interfaceStudy';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              value: number;
+              unit?: string | null;
+              label: string;
+              /**
+               * Required. A URL or a document reference. A metric without a source is never shown.
+               */
+              source: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'metrics';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              label: string;
+              /**
+               * https:// URL, or a path on this site.
+               */
+              url: string;
+              kind: 'repository' | 'document' | 'verification' | 'decision-record';
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'evidence';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
+              date: string;
+              precision?: ('month' | 'year') | null;
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeline';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              name: string;
+              /**
+               * How far it has got. Leave it empty when the whole page is about a design.
+               */
+              state?: ('works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out') | null;
+              /**
+               * What it does, for someone who has never written code.
+               */
+              plain: string;
+              /**
+               * The same thing for an engineer. Opens on request.
+               */
+              technical?: string | null;
+              /**
+               * What it will not do.
+               */
+              refuses?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'layers';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * What had to be decided, as a question.
+               */
+              question: string;
+              choice: string;
+              /**
+               * What else was possible. One per line.
+               */
+              others?: string | null;
+              why: string;
+              /**
+               * What it costs. Every decision has a price.
+               */
+              price?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'decisions';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * What the table shows. Read by screen readers.
+             */
+            caption: string;
+            /**
+             * One row per line, cells separated by |. The first line holds the column names. The first cell of a row names the row.
+             */
+            rows: string;
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            items: {
+              part: string;
+              state: 'works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out';
+              /**
+               * What exactly works, or what is missing.
+               */
+              note?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'standings';
+          }
+      )[]
+    | null;
   /**
    * Only published and public records ever reach the public site.
    */
@@ -845,7 +1308,7 @@ export interface Note {
              */
             heading?: string | null;
             /**
-             * The key of an exhibit component, for example axiis-console.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
              */
             exhibitKey: string;
             caption?: string | null;
@@ -1237,7 +1700,7 @@ export interface Experience {
              */
             heading?: string | null;
             /**
-             * The key of an exhibit component, for example axiis-console.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
              */
             exhibitKey: string;
             caption?: string | null;
@@ -1528,6 +1991,10 @@ export interface PayloadLockedDocument {
         value: number | Project;
       } | null)
     | ({
+        relationTo: 'rooms';
+        value: number | Room;
+      } | null)
+    | ({
         relationTo: 'notes';
         value: number | Note;
       } | null)
@@ -1631,6 +2098,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   summary?: T;
   question?: T;
   figure?: T;
+  identity?: T;
   tagline?: T;
   stateNote?: T;
   headline?: T;
@@ -1786,6 +2254,282 @@ export interface ProjectsSelect<T extends boolean = true> {
                     precision?: T;
                     title?: T;
                     description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        layers?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    name?: T;
+                    state?: T;
+                    plain?: T;
+                    technical?: T;
+                    refuses?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        decisions?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    choice?: T;
+                    others?: T;
+                    why?: T;
+                    price?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        table?:
+          | T
+          | {
+              heading?: T;
+              caption?: T;
+              rows?: T;
+              note?: T;
+              id?: T;
+              blockName?: T;
+            };
+        standings?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    part?: T;
+                    state?: T;
+                    note?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  visibility?: T;
+  verification?: T;
+  searchTerms?: T;
+  sources?: T;
+  internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rooms_select".
+ */
+export interface RoomsSelect<T extends boolean = true> {
+  title?: T;
+  project?: T;
+  slug?: T;
+  order?: T;
+  navLabel?: T;
+  lede?: T;
+  state?: T;
+  drawing?: T;
+  blocks?:
+    | T
+    | {
+        narrative?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              dropCap?: T;
+              pullQuote?: T;
+              id?: T;
+              blockName?: T;
+            };
+        specimen?:
+          | T
+          | {
+              heading?: T;
+              specimenId?: T;
+              rows?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        diagram?:
+          | T
+          | {
+              heading?: T;
+              title?: T;
+              description?: T;
+              basis?: T;
+              graph?: T;
+              id?: T;
+              blockName?: T;
+            };
+        pipeline?:
+          | T
+          | {
+              heading?: T;
+              stages?:
+                | T
+                | {
+                    name?: T;
+                    status?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        principles?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    statement?: T;
+                    rationale?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        figure?:
+          | T
+          | {
+              heading?: T;
+              image?: T;
+              caption?: T;
+              credit?: T;
+              reconstruction?: T;
+              id?: T;
+              blockName?: T;
+            };
+        interfaceStudy?:
+          | T
+          | {
+              heading?: T;
+              exhibitKey?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        metrics?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    value?: T;
+                    unit?: T;
+                    label?: T;
+                    source?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        evidence?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    kind?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        timeline?:
+          | T
+          | {
+              heading?: T;
+              entries?:
+                | T
+                | {
+                    date?: T;
+                    precision?: T;
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        layers?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    name?: T;
+                    state?: T;
+                    plain?: T;
+                    technical?: T;
+                    refuses?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        decisions?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    choice?: T;
+                    others?: T;
+                    why?: T;
+                    price?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        table?:
+          | T
+          | {
+              heading?: T;
+              caption?: T;
+              rows?: T;
+              note?: T;
+              id?: T;
+              blockName?: T;
+            };
+        standings?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    part?: T;
+                    state?: T;
+                    note?: T;
                     id?: T;
                   };
               id?: T;
@@ -2877,7 +3621,7 @@ export interface About {
              */
             heading?: string | null;
             /**
-             * The key of an exhibit component, for example axiis-console.
+             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate.
              */
             exhibitKey: string;
             caption?: string | null;

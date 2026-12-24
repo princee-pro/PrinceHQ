@@ -98,6 +98,8 @@ A project's colours appear only inside that project's own showcase and pages. Th
 | FXIL | `--fxil-bg #171915`, `--fxil-brass #D9A441` (7.87), plus muted olive neutrals derived in `tokens.css` |
 | PrinceHQ | The site's own palette |
 
+An identity is used inside that project's own pages only (ADR-0021). It redefines the palette's tokens on the article; the header, the footer and every component stay the same. Words never name a colour that depends on the room.
+
 ### 2.5 Typography
 
 All fonts are self-hosted through `next/font`: Geist, Geist Mono and Newsreader.
@@ -226,6 +228,16 @@ One compact system, in `apps/web/src/components/studio/`. A page is composed fro
 - **Three tones:** faint (the setting), line (the ink), brass (the one point). One brass element per drawing.
 - **The words come first.** The drawing keeps to the right 56% and fades out before the text. Below 1000 px it follows the text as a strip.
 - **It is still.** One quiet arrival, none for reduced motion.
+- **A title never runs into it.** From 1000 px the title keeps to the left 53%.
+
+### 4.3 Rooms and exhibits (ADR-0021)
+- **One idea per page, one lesson per exhibit.** If an exhibit needs a manual, it teaches two things.
+- **What it is made of comes first.** "Forty invented trades", "an illustration of the design", "the rules are the real registry's". Under the title, always visible.
+- **Simple first, technical on request.** The plain sentence is the default; "For engineers" is folded under it.
+- **Stage, controls, one sentence.** On a wide screen the drawing is left and the controls right. In one column, what a control changes appears below it.
+- **The sentence says what happened,** with the number that matters. It is announced; the drawing is not.
+- **States have a sign and a word.** Filled, half, dotted, open, struck.
+- **Words over a moving line** get an outline in the colour of the band.
 
 ## 5. Interaction and motion
 
@@ -325,5 +337,6 @@ All of these are typed fields or allowed variants. Nothing injects arbitrary CSS
 | --- | --- | --- |
 | 2026-12-15 | First version, from the owner's Strata / Studio directive | Lead architect |
 | 2026-12-24 | §4.1 navigation, §4.2 page openings, §9 navigation and search (ADR-0020) | Lead architect |
+| 2026-12-24 | §2.4 where an identity applies, §4.3 rooms and exhibits (ADR-0021) | Lead architect |
 | 2026-12-18 | §0: the Studio II reference is binding (ADR-0017) | Lead architect |
 | 2026-12-17 | §3.1 showcases, §3.2 surface sequence, §3.3 header name, evidence location and references (after S1-V and D0) | Lead architect |

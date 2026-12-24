@@ -16,7 +16,8 @@ export async function ViewOnSite({ collection, id, payload, user }: Props) {
     collection,
     id,
     draft: false,
-    depth: 0,
+    // A room page needs its project's address.
+    depth: collection === 'rooms' ? 1 : 0,
     user,
     overrideAccess: false,
     disableErrors: true,

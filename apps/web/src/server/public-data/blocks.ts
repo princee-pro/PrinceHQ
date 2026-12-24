@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { type DiagramGraph, hasSource, parseDiagramGraph } from '@/content/exhibit-rules'
+import { parseTable, type TextTable } from '@/content/table-text'
 import type { Project } from '@/payload-types'
 
 import { type PublicRecord, publicRelation, sanitizeRichText } from './eligibility'
@@ -40,6 +41,11 @@ export type PublicBlock =
       /** In date order, without their dates (ADR-0013: the public site shows no such dates). */
       entries: { title: string; description: string | null }[]
     })
+  // The rooms (ADR-0021).
+  | (BlockBase & { type: 'layers'; items: { name: string; state: string | null; plain: string; technical: string | null; refuses: string | null }[] })
+  | (BlockBase & { type: 'decisions'; items: { question: string; choice: string; others: string[]; why: string; price: string | null }[] })
+  | (BlockBase & { type: 'table'; caption: string; table: TextTable; note: string | null })
+  | (BlockBase & { type: 'standings'; items: { part: string; state: string; note: string | null }[] })
 
 const rows = (value: unknown): PublicRecord[] =>
   Array.isArray(value) ? value.filter((row): row is PublicRecord => typeof row === 'object' && row !== null) : []
@@ -139,6 +145,38 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         .sort((a, b) => a.date.localeCompare(b.date))
         .map(({ title, description }) => ({ title, description }))
       return entries.length > 0 ? { ...base, type: 'timeline', entries } : null
+    }
+    case 'layers': {
+      const items = rows(raw.items).flatMap((row) => {
+        const name = text(row.name)
+        const plain = text(row.plain)
+        return name && plain ? [{ name, state: text(row.state), plain, technical: text(row.technical), refuses: text(row.refuses) }] : []
+      })
+      return items.length > 0 ? { ...base, type: 'layers', items } : null
+    }
+    case 'decisions': {
+      const items = rows(raw.items).flatMap((row) => {
+        const question = text(row.question)
+        const choice = text(row.choice)
+        const why = text(row.why)
+        const others = (text(row.others) ?? '').split('\n').map((line) => line.trim()).filter(Boolean)
+        return question && choice && why ? [{ question, choice, others, why, price: text(row.price) }] : []
+      })
+      return items.length > 0 ? { ...base, type: 'decisions', items } : null
+    }
+    case 'table': {
+      const parsed = parseTable(raw.rows)
+      const caption = text(raw.caption)
+      return parsed && caption ? { ...base, type: 'table', caption, table: parsed, note: text(raw.note) } : null
+    }
+    case 'standings': {
+      // A part without a state would read as finished: it is left out.
+      const items = rows(raw.items).flatMap((row) => {
+        const part = text(row.part)
+        const state = text(row.state)
+        return part && state ? [{ part, state, note: text(row.note) }] : []
+      })
+      return items.length > 0 ? { ...base, type: 'standings', items } : null
     }
     default:
       return null

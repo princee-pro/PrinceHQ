@@ -52,6 +52,10 @@
     align-items: center;
     min-block-size: min(660px, calc(100svh - var(--header-height) - 52px));
   }
+
+  .openingDrawn :is(.h1, .h1Long) {
+    max-inline-size: min(22ch, 53%);
+  }
 }
 
 .h1 {
@@ -129,6 +133,8 @@
 }
 
 .raised {
+  --band-bg: var(--ink-925);
+
   background: var(--ink-925);
 }
 

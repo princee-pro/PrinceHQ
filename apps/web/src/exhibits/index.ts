@@ -5,6 +5,9 @@ import type { ComponentType } from 'react'
 import type { ExhibitProps } from './heading'
 import { AxiisArchitecture } from './axiis-architecture/AxiisArchitecture'
 import { AxiisConsole } from './axiis-console/AxiisConsole'
+import { AxiisGenerations, AxiisModels, AxiisRequest } from './labs/axiis'
+import { DhsDecomposition, DhsGate, DhsTiming, DhsWeights } from './labs/dhs'
+import { FxilFills, FxilLedger, FxilOverfit } from './labs/fxil'
 import { FxilPipeline } from './fxil-pipeline/FxilPipeline'
 import { PrincehqLedger } from './princehq-ledger/PrincehqLedger'
 
@@ -13,6 +16,17 @@ const exhibits = new Map<string, ComponentType<ExhibitProps>>([
   ['axiis-architecture', AxiisArchitecture],
   ['fxil-pipeline', FxilPipeline],
   ['princehq-ledger', PrincehqLedger],
+  // ADR-0021: exhibits a visitor can work.
+  ['axiis-request', AxiisRequest],
+  ['axiis-models', AxiisModels],
+  ['axiis-generations', AxiisGenerations],
+  ['fxil-fills', FxilFills],
+  ['fxil-overfit', FxilOverfit],
+  ['fxil-ledger', FxilLedger],
+  ['dhs-weights', DhsWeights],
+  ['dhs-decomposition', DhsDecomposition],
+  ['dhs-timing', DhsTiming],
+  ['dhs-gate', DhsGate],
 ])
 
 export type { ExhibitProps, HeadingLevel } from './heading'

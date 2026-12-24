@@ -23,15 +23,24 @@
   text-wrap: balance;
 }
 
+/* An exhibit to work needs the whole width: its heading sits above it. */
+.wide {
+  grid-column: 1 / -1;
+}
+
 @container (width > 960px) {
-  section.block {
+  section.block:not(.wide) {
     grid-template-columns: minmax(0, 3.6fr) minmax(0, 8.4fr);
     align-items: start;
+  }
+
+  section.block,
+  .wide {
     padding-block-start: var(--space-5);
     border-block-start: var(--hairline) solid var(--line);
   }
 
-  .heading {
+  section.block:not(.wide) .heading {
     position: sticky;
     inset-block-start: calc(var(--header-height) + 52px + var(--space-5));
   }

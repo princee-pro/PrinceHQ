@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { cache } from 'react'
 
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
@@ -7,12 +8,13 @@ import { Band, ConnectionMap, Facts, learningStyles, PageOpening, PreviousNext, 
 import { projectOpening } from '@/components/openings'
 import { FigureExplorer } from '@/components/projects/FigureExplorer'
 import styles from '@/components/projects/projects.module.css'
+import { RoomTabs } from '@/components/projects/RoomTabs'
 import { SectionTabs } from '@/components/studio'
-import { plainList } from '@/content/format'
+import { numberInWords, plainList } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { labelFor, PROJECT_CATEGORIES, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
 import { readNext, standing, stateOf } from '@/content/projects'
-import { getLearning, getProjectBySlug, listProjects, listProjectSlugs, type PublicProject } from '@/server/public-data'
+import { getLearning, getProjectBySlug, listProjects, listProjectSlugs, listRooms, type PublicProject } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
 
@@ -47,7 +49,7 @@ export default async function ProjectPage({ params }: Props) {
   const project = await loadProject((await params).slug)
   if (!project) missing()
 
-  const [learning, all] = await Promise.all([getLearning(), listProjects()])
+  const [learning, all, rooms] = await Promise.all([getLearning(), listProjects(), listRooms(project.slug)])
   const facts = projectFacts(project)
   const toc = tocEntries(project.blocks)
   const skills = [...new Map([...project.skills, ...project.stack].map((skill) => [skill.slug, skill])).values()]
@@ -61,7 +63,7 @@ export default async function ProjectPage({ params }: Props) {
   const category = project.category ? { label: labelFor(PROJECT_CATEGORIES_SHORT, project.category), href: `/projects#${project.category}` } : null
 
   return (
-    <article>
+    <article className={styles.room} data-identity={project.identity ?? undefined}>
       <PageOpening
         trail={[{ label: 'Projects', href: '/projects' }, ...(shelf ? [shelf] : category ? [category] : [])]}
         title={project.title}
@@ -71,17 +73,21 @@ export default async function ProjectPage({ params }: Props) {
         {facts.length > 0 ? <Facts facts={facts} /> : null}
       </PageOpening>
 
-      <SectionTabs
-        label="On this page"
-        here={{ title: project.title, href: '#main' }}
-        tabs={[
-          ...(project.question || project.figure ? [{ label: 'The question', href: '#question-title' }] : []),
-          ...toc.map((entry) => ({ label: entry.label, href: `#${entry.id}` })),
-          ...(project.links.length > 0 ? [{ label: 'Links', href: '#links-title' }] : []),
-          ...(skills.length > 0 ? [{ label: 'Connections', href: '#connections-title' }] : []),
-          ...(next.length > 0 ? [{ label: 'Read next', href: '#next-title' }] : []),
-        ]}
-      />
+      {rooms.length > 0 ? (
+        <RoomTabs project={project} rooms={rooms} current={null} />
+      ) : (
+        <SectionTabs
+          label="On this page"
+          here={{ title: project.title, href: '#main' }}
+          tabs={[
+            ...(project.question || project.figure ? [{ label: 'The question', href: '#question-title' }] : []),
+            ...toc.map((entry) => ({ label: entry.label, href: `#${entry.id}` })),
+            ...(project.links.length > 0 ? [{ label: 'Links', href: '#links-title' }] : []),
+            ...(skills.length > 0 ? [{ label: 'Connections', href: '#connections-title' }] : []),
+            ...(next.length > 0 ? [{ label: 'Read next', href: '#next-title' }] : []),
+          ]}
+        />
+      )}
 
       {project.question || project.figure ? (
         <section className={`${learningStyles.band} ${learningStyles.raised}`} data-surface="dark" aria-labelledby="question-title">
@@ -101,6 +107,21 @@ export default async function ProjectPage({ params }: Props) {
             <ExhibitBlocks blocks={project.blocks} facts={facts} />
           </div>
         </section>
+      ) : null}
+
+      {rooms.length > 0 ? (
+        <Band id="rooms-title" title="Go further in" tone="raised" lede={`${project.title} has ${rooms.length === 1 ? 'one more page' : `${numberInWords(rooms.length)} more pages`}. Start anywhere.`}>
+          <ol className={styles.doors}>
+            {rooms.map((room) => (
+              <li key={room.slug}>
+                <Link href={`/projects/${project.slug}/${room.slug}`}>
+                  <b>{room.title}</b>
+                  {room.lede ? <span>{room.lede}</span> : null}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Band>
       ) : null}
 
       {project.links.length > 0 ? (

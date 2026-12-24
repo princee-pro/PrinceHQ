@@ -15,6 +15,7 @@ import { Media } from './collections/Media'
 import { Notes } from './collections/Notes'
 import { Organizations } from './collections/Organizations'
 import { Projects } from './collections/Projects'
+import { Rooms } from './collections/Rooms'
 import { Skills } from './collections/Skills'
 import { Users } from './collections/Users'
 import { About } from './globals/About'
@@ -75,6 +76,7 @@ export default buildConfig({
   // a group, Payload lists collections and globals in this order.
   collections: [
     Projects,
+    Rooms,
     Notes,
     Education,
     Experience,

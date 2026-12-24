@@ -1,3 +1,4 @@
+import { normal, sequence } from '../../public/enhance/models.js'
 import type { LearningMap } from './learning-map'
 
 // The geometry of the page openings (ADR-0020): every page opens with a
@@ -5,21 +6,6 @@ import type { LearningMap } from './learning-map'
 // Pure functions, no randomness: the same records always draw the same lines.
 
 export type Point = [number, number]
-
-/** A repeatable sequence of numbers in [0, 1). */
-export function sequence(seed: number): () => number {
-  let state = seed >>> 0
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let value = state
-    value = Math.imul(value ^ (value >>> 15), value | 1)
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61)
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-/** A standard normal value from a sequence (Box and Muller). */
-export const normal = (next: () => number): number => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next())
 
 /** Twenty 95% intervals around one true value. Exactly the ones that do not contain it are marked. */
 export function intervals(count = 20, seed = 11): { at: number; half: number; misses: boolean }[] {

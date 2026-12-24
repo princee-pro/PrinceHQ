@@ -2,7 +2,7 @@
 // published, public record with a slug has a page; a credential needs its
 // own exhibit too. Anything else has none, so the admin shows no link.
 
-export type SiteCollection = 'projects' | 'notes' | 'education' | 'experience' | 'credentials'
+export type SiteCollection = 'projects' | 'notes' | 'education' | 'experience' | 'credentials' | 'rooms'
 
 const BASE: Record<SiteCollection, string> = {
   projects: '/projects',
@@ -10,6 +10,7 @@ const BASE: Record<SiteCollection, string> = {
   education: '/education',
   experience: '/experience',
   notes: '/writing',
+  rooms: '/projects',
 }
 
 /** The edit view's "View on site" slot, for a collection config (beforeDocumentControls). */
@@ -23,5 +24,11 @@ export function sitePath(collection: SiteCollection, doc: Record<string, unknown
   const slug = typeof doc.slug === 'string' && doc.slug !== '' ? doc.slug : null
   if (!slug) return null
   if (collection === 'credentials' && doc.exhibit !== true) return null
+  if (collection === 'rooms') {
+    // A room page lives under its project, and only while the project is public (ADR-0021).
+    const project = doc.project as Record<string, unknown> | null
+    const home = typeof project === 'object' ? sitePath('projects', project) : null
+    return home ? `${home}/${encodeURIComponent(slug)}` : null
+  }
   return `${BASE[collection]}/${encodeURIComponent(slug)}`
 }

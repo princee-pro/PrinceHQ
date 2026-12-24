@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { Band, ConnectionMap, PageOpening, Row, learningStyles as styles } from '@/components/learning'
 import { researchOpening } from '@/components/openings'
 import { ProjectFigure } from '@/components/projects/ProjectFigure'
+import { RoomLinks } from '@/components/projects/RoomLinks'
 import projects from '@/components/projects/projects.module.css'
 import { SectionTabs } from '@/components/studio'
 import { neighbourhood } from '@/content/learning-map'
 import { standing } from '@/content/projects'
-import { getLearning, getWings, listHomeProjects, type PublicHomeProject } from '@/server/public-data'
+import { getLearning, getWings, listHomeProjects, listRooms, type PublicHomeProject } from '@/server/public-data'
 
 export const revalidate = 60
 
@@ -25,7 +26,7 @@ const isResearch = (project: PublicHomeProject): boolean => project.nature === '
  * entry is a project the owner filed under research.
  */
 export default async function ResearchPage() {
-  const [wings, all, learning] = await Promise.all([getWings(), listHomeProjects(), getLearning()])
+  const [wings, all, learning, rooms] = await Promise.all([getWings(), listHomeProjects(), getLearning(), listRooms()])
   const research = all.filter(isResearch)
   const open = research.filter((project) => project.nature !== 'design-study')
   const designs = research.filter((project) => project.nature === 'design-study')
@@ -66,6 +67,7 @@ export default async function ResearchPage() {
                   </h3>
                   <p>{project.summary}</p>
                   <span className={projects.state}>{[project.title, standing(project)].filter(Boolean).join('. ')}</span>
+                  <RoomLinks rooms={rooms} project={project} />
                 </div>
               </li>
             ))}
