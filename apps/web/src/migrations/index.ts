@@ -7,7 +7,7 @@ import * as migration_20261223_141110_s4_alignment from './20261223_141110_s4_al
 import * as migration_20261224_132939_s5a_wayfinding from './20261224_132939_s5a_wayfinding';
 import * as migration_20261224_141001_s5b_rooms from './20261224_141001_s5b_rooms';
 import * as migration_20261224_164531_s6b_materials from './20261224_164531_s6b_materials';
-import * as migration_20261224_165906_s6c_words from './20261224_165906_s6c_words';
+import * as migration_20261224_171425_s6c_words from './20261224_171425_s6c_words';
 
 export const migrations = [
   {
@@ -56,8 +56,8 @@ export const migrations = [
     name: '20261224_164531_s6b_materials',
   },
   {
-    up: migration_20261224_165906_s6c_words.up,
-    down: migration_20261224_165906_s6c_words.down,
-    name: '20261224_165906_s6c_words'
+    up: migration_20261224_171425_s6c_words.up,
+    down: migration_20261224_171425_s6c_words.down,
+    name: '20261224_171425_s6c_words'
   },
 ];

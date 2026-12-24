@@ -167,7 +167,7 @@ export default async function ProjectPage({ params }: Props) {
         </Band>
       ) : null}
 
-      {citeAs && project.nature === 'research' ? (
+      {citeAs && project.nature === 'research' && !project.blocks.some((block) => block.type === 'material') ? (
         <CitePage author={citeAs.author} year={project.textYear} title={project.title} path={citeAs.path} />
       ) : null}
 

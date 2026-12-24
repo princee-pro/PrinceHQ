@@ -4,6 +4,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_words_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__words_v_version_status" AS ENUM('draft', 'published');
+  ALTER TYPE "public"."enum_rooms_drawing" ADD VALUE 'shelf';
+  ALTER TYPE "public"."enum_rooms_drawing" ADD VALUE 'pages';
+  ALTER TYPE "public"."enum_rooms_drawing" ADD VALUE 'weight';
+  ALTER TYPE "public"."enum_rooms_drawing" ADD VALUE 'turns';
+  ALTER TYPE "public"."enum__rooms_v_version_drawing" ADD VALUE 'shelf';
+  ALTER TYPE "public"."enum__rooms_v_version_drawing" ADD VALUE 'pages';
+  ALTER TYPE "public"."enum__rooms_v_version_drawing" ADD VALUE 'weight';
+  ALTER TYPE "public"."enum__rooms_v_version_drawing" ADD VALUE 'turns';
   ALTER TYPE "public"."enum_navigation_items_page" ADD VALUE 'exhibits';
   ALTER TYPE "public"."enum_navigation_items_page" ADD VALUE 'words';
   ALTER TYPE "public"."enum__navigation_v_version_items_page" ADD VALUE 'exhibits';
@@ -283,6 +291,18 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "words" CASCADE;
   DROP TABLE "_words_v_version_words" CASCADE;
   DROP TABLE "_words_v" CASCADE;
+  ALTER TABLE "rooms" ALTER COLUMN "drawing" SET DATA TYPE text;
+  ALTER TABLE "rooms" ALTER COLUMN "drawing" SET DEFAULT 'project'::text;
+  DROP TYPE "public"."enum_rooms_drawing";
+  CREATE TYPE "public"."enum_rooms_drawing" AS ENUM('project', 'requests', 'quotes', 'chain', 'tries', 'field', 'orders', 'fork', 'memory', 'boundary', 'parts', 'split', 'none');
+  ALTER TABLE "rooms" ALTER COLUMN "drawing" SET DEFAULT 'project'::"public"."enum_rooms_drawing";
+  ALTER TABLE "rooms" ALTER COLUMN "drawing" SET DATA TYPE "public"."enum_rooms_drawing" USING "drawing"::"public"."enum_rooms_drawing";
+  ALTER TABLE "_rooms_v" ALTER COLUMN "version_drawing" SET DATA TYPE text;
+  ALTER TABLE "_rooms_v" ALTER COLUMN "version_drawing" SET DEFAULT 'project'::text;
+  DROP TYPE "public"."enum__rooms_v_version_drawing";
+  CREATE TYPE "public"."enum__rooms_v_version_drawing" AS ENUM('project', 'requests', 'quotes', 'chain', 'tries', 'field', 'orders', 'fork', 'memory', 'boundary', 'parts', 'split', 'none');
+  ALTER TABLE "_rooms_v" ALTER COLUMN "version_drawing" SET DEFAULT 'project'::"public"."enum__rooms_v_version_drawing";
+  ALTER TABLE "_rooms_v" ALTER COLUMN "version_drawing" SET DATA TYPE "public"."enum__rooms_v_version_drawing" USING "version_drawing"::"public"."enum__rooms_v_version_drawing";
   ALTER TABLE "navigation_items" ALTER COLUMN "page" SET DATA TYPE text;
   DROP TYPE "public"."enum_navigation_items_page";
   CREATE TYPE "public"."enum_navigation_items_page" AS ENUM('projects', 'research', 'experience', 'education', 'skills', 'credentials', 'writing', 'about', 'cv', 'colophon');

@@ -998,6 +998,10 @@ export interface Room {
         | 'parts'
         | 'split'
         | 'none'
+        | 'shelf'
+        | 'pages'
+        | 'weight'
+        | 'turns'
       )
     | null;
   /**

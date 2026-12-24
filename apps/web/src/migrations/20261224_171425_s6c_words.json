@@ -42029,7 +42029,11 @@
         "boundary",
         "parts",
         "split",
-        "none"
+        "none",
+        "shelf",
+        "pages",
+        "weight",
+        "turns"
       ]
     },
     "public.enum_rooms_visibility": {
@@ -42141,7 +42145,11 @@
         "boundary",
         "parts",
         "split",
-        "none"
+        "none",
+        "shelf",
+        "pages",
+        "weight",
+        "turns"
       ]
     },
     "public.enum__rooms_v_version_visibility": {
@@ -43492,6 +43500,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "7c99dc46-fa0d-4ce9-a8e0-14d612e5cad5",
+  "id": "e38bd579-2fd4-4e64-a963-1b58db90062e",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

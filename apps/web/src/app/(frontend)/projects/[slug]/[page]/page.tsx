@@ -66,7 +66,7 @@ export default async function RoomPage({ params }: Props) {
           <ExhibitBlocks blocks={room.blocks} citeAs={citeAs} />
         </div>
       </section>
-      {citeAs && project.nature === 'research' ? (
+      {citeAs && project.nature === 'research' && !room.blocks.some((block) => block.type === 'material') ? (
         <CitePage author={citeAs.author} year={room.textYear} title={`${project.title}: ${room.title}`} path={citeAs.path} />
       ) : null}
       <PreviousNext label={`Pages of ${project.title}`} previous={step(at - 1)} next={step(at + 1) ?? { title: 'All projects', href: '/projects' }} />
