@@ -193,9 +193,9 @@ export function DhsTiming({ headingLevel }: ExhibitProps = {}) {
                   the day of the survey
                 </text>
                 <path className={styles.dash} d="M600 40V184" />
-                {index === 3 ? <path className={styles.dash} d="M60 80H470V140H60Z" /> : null}
+                {index === 3 ? <path className={styles.dash} d="M60 80H400V140H60Z" /> : null}
                 {index === 3 ? (
-                  <text className={styles.textQuiet} x="265" y="115" textAnchor="middle">
+                  <text className={styles.textQuiet} x="230" y="115" textAnchor="middle">
                     not asked
                   </text>
                 ) : null}

@@ -216,6 +216,13 @@
   border-color: var(--accent);
 }
 
+/* A used button steps back: muted words on the accent could not be read. */
+.primary:disabled {
+  color: var(--fg-muted);
+  background: none;
+  border-color: var(--line);
+}
+
 /* Controls that need the enhancement layer are hidden until it runs. */
 .lab:not([data-live]) .needsScript {
   display: none;
