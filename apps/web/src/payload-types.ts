@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     projects: Project;
     rooms: Room;
+    materials: Material;
     notes: Note;
     education: Education;
     experience: Experience;
@@ -78,6 +79,7 @@ export interface Config {
     inquiries: Inquiry;
     'decision-records': DecisionRecord;
     media: Media;
+    files: File;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -88,6 +90,7 @@ export interface Config {
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     rooms: RoomsSelect<false> | RoomsSelect<true>;
+    materials: MaterialsSelect<false> | MaterialsSelect<true>;
     notes: NotesSelect<false> | NotesSelect<true>;
     education: EducationSelect<false> | EducationSelect<true>;
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
@@ -97,6 +100,7 @@ export interface Config {
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'decision-records': DecisionRecordsSelect<false> | DecisionRecordsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    files: FilesSelect<false> | FilesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -606,6 +610,19 @@ export interface Project {
             blockName?: string | null;
             blockType: 'standings';
           }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * Presents it with its version, its contents, its limits and, when you offer it, the download. It shows only while it is published and public.
+             */
+            material: number | Material;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'material';
+          }
       )[]
     | null;
   /**
@@ -766,6 +783,126 @@ export interface Organization {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * A notebook, a document or a CV that a page can present: what it is, its version, its limits, and a download when you allow it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "materials".
+ */
+export interface Material {
+  id: number;
+  title: string;
+  /**
+   * Lower-case letters, digits and hyphens. Part of the public URL.
+   */
+  slug: string;
+  kind: 'notebook' | 'document' | 'cv';
+  /**
+   * The project it belongs to. Its page is where "Preview" opens.
+   */
+  project?: (number | null) | Project;
+  /**
+   * What it is, in two or three sentences.
+   */
+  summary?: string | null;
+  /**
+   * For example: Public method edition 0.1
+   */
+  version?: string | null;
+  /**
+   * Shown as month and year, and used in the citation.
+   */
+  versionDate?: string | null;
+  facts?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  contents?:
+    | {
+        part: string;
+        /**
+         * One sentence: what this part does.
+         */
+        says?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  limits?:
+    | {
+        limit: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What a reader may do with it.
+   */
+  terms?: string | null;
+  /**
+   * Stays private until the switch below is on. If you change the file, the three checks start again.
+   */
+  file?: (number | null) | File;
+  checkedPrivacy?: boolean | null;
+  checkedLicence?: boolean | null;
+  checkedPublication?: boolean | null;
+  /**
+   * Your switch. It works only with a file and all three checks, and you can turn it off at any time: the download stops at once.
+   */
+  offerDownload?: boolean | null;
+  fileName?: string | null;
+  fileBytes?: number | null;
+  /**
+   * The fingerprint of the file you checked.
+   */
+  checkedSha256?: string | null;
+  /**
+   * Only published and public records ever reach the public site.
+   */
+  visibility: 'private' | 'public';
+  verification: 'unverified' | 'verified';
+  /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * Which owner resources support this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Files behind the materials: a notebook, a PDF. A file is never public by itself. A material offers it after its three checks.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files".
+ */
+export interface File {
+  id: number;
+  /**
+   * The fingerprint of the file. It is worked out here, and a material remembers the one it was checked with.
+   */
+  sha256?: string | null;
+  /**
+   * For yourself. Never public.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * Pages inside a project, for example the architecture or the decisions of AXIIS. Ordered by "order" within their project.
@@ -1112,6 +1249,19 @@ export interface Room {
             id?: string | null;
             blockName?: string | null;
             blockType: 'standings';
+          }
+        | {
+            /**
+             * Optional. Becomes an entry in the table of contents.
+             */
+            heading?: string | null;
+            /**
+             * Presents it with its version, its contents, its limits and, when you offer it, the download. It shows only while it is published and public.
+             */
+            material: number | Material;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'material';
           }
       )[]
     | null;
@@ -1995,6 +2145,10 @@ export interface PayloadLockedDocument {
         value: number | Room;
       } | null)
     | ({
+        relationTo: 'materials';
+        value: number | Material;
+      } | null)
+    | ({
         relationTo: 'notes';
         value: number | Note;
       } | null)
@@ -2029,6 +2183,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'files';
+        value: number | File;
       } | null)
     | ({
         relationTo: 'users';
@@ -2318,6 +2476,14 @@ export interface ProjectsSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        material?:
+          | T
+          | {
+              heading?: T;
+              material?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   visibility?: T;
   verification?: T;
@@ -2535,7 +2701,65 @@ export interface RoomsSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        material?:
+          | T
+          | {
+              heading?: T;
+              material?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
+  visibility?: T;
+  verification?: T;
+  searchTerms?: T;
+  sources?: T;
+  internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "materials_select".
+ */
+export interface MaterialsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  kind?: T;
+  project?: T;
+  summary?: T;
+  version?: T;
+  versionDate?: T;
+  facts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  contents?:
+    | T
+    | {
+        part?: T;
+        says?: T;
+        id?: T;
+      };
+  limits?:
+    | T
+    | {
+        limit?: T;
+        id?: T;
+      };
+  terms?: T;
+  file?: T;
+  checkedPrivacy?: T;
+  checkedLicence?: T;
+  checkedPublication?: T;
+  offerDownload?: T;
+  fileName?: T;
+  fileBytes?: T;
+  checkedSha256?: T;
   visibility?: T;
   verification?: T;
   searchTerms?: T;
@@ -3104,6 +3328,25 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files_select".
+ */
+export interface FilesSelect<T extends boolean = true> {
+  sha256?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

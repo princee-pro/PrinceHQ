@@ -18,6 +18,7 @@
  *   choiceQuery fieldset[data-choice-query]  a radio choice kept in the address (ADR-0023)
  *   maps        [data-map]             paths, holding, filters, months (map.js)
  *   labs        [data-lab]             the exhibits a visitor can work (labs.js, loaded only where there is one)
+ *   cite        details[data-cite]     a reference, completed and copied (ADR-0024)
  *   reveal      [data-reveal]          IntersectionObserver; visible until this module runs
  *   magnetic    [data-magnetic]        4–8 px pull of [data-magnetic-target]
  *   spotlight   [data-spotlight]       a soft light under the pointer
@@ -253,6 +254,43 @@ function choiceQuery() {
 }
 
 // ---------------------------------------------------------------------------
+// cite: a reference with the address the reader is using, until the site has
+// one of its own, and a button that copies it (ADR-0024).
+
+function cite() {
+  const forms = find('details[data-cite]', HTMLDetailsElement)
+  const cleanups = forms.flatMap((form) => {
+    const path = form.dataset.cite ?? ''
+    for (const text of form.querySelectorAll('[data-cite-text]')) {
+      const words = text.textContent ?? ''
+      const at = path === '' ? -1 : words.lastIndexOf(path)
+      if (at >= 0) text.textContent = words.slice(0, at) + window.location.origin + words.slice(at)
+    }
+    form.dataset.cite = ''
+    if (!navigator.clipboard) return []
+    return Array.from(form.querySelectorAll('button[data-cite-copy]')).flatMap((button) => {
+      if (!(button instanceof HTMLButtonElement)) return []
+      button.hidden = false
+      let timer = 0
+      return [
+        on(button, 'click', () => {
+          void navigator.clipboard.writeText(button.previousElementSibling?.textContent ?? '').then(
+            () => {
+              button.textContent = 'Copied'
+              window.clearTimeout(timer)
+              timer = window.setTimeout(() => {
+                button.textContent = 'Copy'
+              }, 1800)
+            },
+            () => undefined,
+          )
+        }),
+      ]
+    })
+  })
+  return all(cleanups)
+}
+
 // print: "Save my CV as a PDF" opens the page and its print dialog.
 
 function print() {
@@ -514,7 +552,7 @@ function lightbox() {
 // Start, and start again when the motion or pointer preferences change.
 
 /** @type {Record<string, () => Cleanup | undefined>} */
-const CONTROLLERS = { header, menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, print, reveal, magnetic, spotlight, tilt, cursor, drift }
+const CONTROLLERS = { header, menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
 
 /** @type {Cleanup[]} */
 const running = []

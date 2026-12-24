@@ -7,6 +7,7 @@ import sharp from 'sharp'
 
 import { DEFAULT_SECTIONS } from '@/content/home'
 import { EXHIBIT_NAMES } from '@/content/exhibit-names'
+import { FILES_STATIC_DIR } from '@/content/materials'
 import { MEDIA_STATIC_DIR } from '@/content/media'
 
 import { endpointId, PRODUCTION_ENDPOINT_ID } from '../../scripts/check-env.mjs'
@@ -77,6 +78,8 @@ function richText(...paragraphs: string[]) {
     root: { type: 'root', version: 1, format: '', indent: 0, direction: 'ltr', children: paragraphs.map(paragraph) },
   } as const
 }
+
+const bySlug = (slug: string): Where => ({ slug: { equals: slug } })
 
 /** The first day of a month ("2024-03") or a year ("2024"), as Payload stores dates. */
 const on = (when: string) => new Date(`${when.length === 4 ? `${when}-01` : when}-01T00:00:00.000Z`).toISOString()
@@ -205,7 +208,6 @@ function everyBlock() {
 }
 
 async function seedCollections(payload: Payload): Promise<void> {
-  const bySlug = (slug: string): Where => ({ slug: { equals: slug } })
   const byTitle = (title: string): Where => ({ title: { equals: title } })
   const byName = (name: string): Where => ({ name: { equals: name } })
 
@@ -904,6 +906,60 @@ async function seedImage(payload: Payload, image: SeedImage): Promise<number> {
   return (await write).id
 }
 
+/** One file per name; the bytes are synthetic and written here. */
+async function seedFile(payload: Payload, name: string, words: string): Promise<number> {
+  const found = (await payload.find({ collection: 'files', where: { filename: { equals: name } }, limit: 1, depth: 0, pagination: false })).docs[0]
+  if (found?.filename && existsSync(path.resolve(FILES_STATIC_DIR, found.filename))) return found.id
+  if (found) await payload.delete({ collection: 'files', id: found.id })
+  const data = Buffer.from(words)
+  return (await payload.create({ collection: 'files', data: {}, file: { data, mimetype: 'text/plain', name, size: data.length }, ...quiet })).id
+}
+
+const CHECKED = { checkedPrivacy: true, checkedLicence: true, checkedPublication: true, offerDownload: true }
+
+/** S6-B cases (ADR-0024): a material that is offered, one whose checks are missing, and a CV file. */
+async function seedMaterials(payload: Payload, project: number): Promise<{ offered: number; described: number }> {
+  const file = await seedFile(payload, 'seed-demo-method.md', '# A synthetic method\n\nSeed data for local development.\n')
+  const offered = await upsert(payload, 'materials', bySlug('demo-method'), {
+    title: 'A synthetic method (synthetic)',
+    slug: 'demo-method',
+    kind: 'notebook',
+    project,
+    summary: 'A synthetic notebook, described before it is offered.',
+    version: 'Synthetic edition 0.1',
+    versionDate: on('2025-03'),
+    facts: [{ label: 'Runs on', value: 'Nothing (synthetic)' }, { label: 'Data inside', value: 'None (synthetic)' }],
+    contents: [{ part: 'A first part (synthetic)', says: 'It says nothing real.' }, { part: 'A second part (synthetic)' }],
+    limits: [{ limit: 'It is not a real notebook.' }],
+    terms: 'Synthetic terms.',
+    file,
+    ...CHECKED,
+    visibility: 'public',
+    ...published,
+  })
+  const described = await upsert(payload, 'materials', bySlug('demo-unchecked'), {
+    title: 'A material nobody checked yet (synthetic)',
+    slug: 'demo-unchecked',
+    kind: 'document',
+    project,
+    summary: 'It has a file, but not its three checks.',
+    file,
+    visibility: 'public',
+    ...published,
+  })
+  await upsert(payload, 'materials', bySlug('demo-cv-file'), {
+    title: 'CV of the demo owner (synthetic)',
+    slug: 'demo-cv-file',
+    kind: 'cv',
+    versionDate: on('2025-04'),
+    file: await seedFile(payload, 'seed-demo-cv.txt', 'A synthetic CV of nobody.\n'),
+    ...CHECKED,
+    visibility: 'public',
+    ...published,
+  })
+  return { offered, described }
+}
+
 /** S5-B cases (ADR-0021): a room with every exhibit a visitor can work and every block of the rooms, and a private page of it. */
 async function seedRooms(payload: Payload): Promise<void> {
   const { docs } = await payload.find({ collection: 'projects', where: { slug: { equals: 'demo-flagship-two' } }, limit: 1, depth: 0, select: { slug: true } })
@@ -912,6 +968,7 @@ async function seedRooms(payload: Payload): Promise<void> {
   const room = (slug: string, data: Record<string, unknown>) =>
     upsert(payload, 'rooms', { and: [{ project: { equals: project } }, { slug: { equals: slug } }] }, { project, slug, visibility: 'public', ...published, ...data } as never)
   await payload.update({ collection: 'projects', id: project, data: { identity: 'axiis' }, ...quiet })
+  const materials = await seedMaterials(payload, project)
   await room('demo-exhibits', {
     title: 'Every exhibit (synthetic)',
     navLabel: 'Exhibits',
@@ -954,6 +1011,8 @@ async function seedRooms(payload: Payload): Promise<void> {
           { part: 'Demo part three', state: 'ruled-out', note: 'Synthetic.' },
         ],
       },
+      { blockType: 'material', heading: 'Take it with you (synthetic)', material: materials.offered },
+      { blockType: 'material', material: materials.described },
     ],
   })
   await room('demo-private-room', { title: 'Private room (synthetic)', order: 3, visibility: 'private', blocks: [] })
@@ -1030,6 +1089,7 @@ try {
     'skills',
     'projects',
     'rooms',
+    'materials',
     'credentials',
     'education',
     'experience',

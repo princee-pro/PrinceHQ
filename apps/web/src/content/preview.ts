@@ -4,6 +4,7 @@
 export const PREVIEW_COLLECTIONS = [
   'projects',
   'rooms',
+  'materials',
   'notes',
   'education',
   'experience',
@@ -43,7 +44,7 @@ const BASE: Partial<Record<PreviewCollection, string>> = {
   skills: '/skills',
 }
 /** Whose page can only be named with its project in hand. */
-export const needsProject = (collection: string): boolean => collection === 'rooms'
+export const needsProject = (collection: string): boolean => collection === 'rooms' || collection === 'materials'
 
 /** Records without a page of their own, and the page that shows them. */
 const SHOWN_ON: Partial<Record<PreviewCollection, string>> = { organizations: '/experience', 'decision-records': '/colophon' }
@@ -55,9 +56,11 @@ export function recordPage(collection: PreviewCollection, doc: Record<string, un
   if (SHOWN_ON[collection]) return SHOWN_ON[collection]
   if (!slug) return null
   if (collection === 'credentials' && doc.exhibit !== true) return '/credentials'
-  if (collection === 'rooms') {
+  if (collection === 'rooms' || collection === 'materials') {
     const project = doc.project as Record<string, unknown> | null | undefined
-    return typeof project === 'object' && project !== null && typeof project.slug === 'string' ? `/projects/${encodeURIComponent(project.slug)}/${slug}` : null
+    const home = typeof project === 'object' && project !== null && typeof project.slug === 'string' ? `/projects/${encodeURIComponent(project.slug)}` : null
+    if (collection === 'rooms') return home ? `${home}/${slug}` : null
+    return doc.kind === 'cv' ? '/cv' : home
   }
   return `${BASE[collection]}/${slug}`
 }

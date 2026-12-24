@@ -5,6 +5,7 @@ import { parseTable, type TextTable } from '@/content/table-text'
 import type { Project } from '@/payload-types'
 
 import { type PublicRecord, publicRelation, sanitizeRichText } from './eligibility'
+import { type PublicMaterial, toMaterial } from './materials'
 import { httpUrl, number, type PublicMedia, safeHref, text, toMedia } from './values'
 
 // Exhibit blocks (P2-01 section 3) as they may leave the public-data module.
@@ -46,6 +47,8 @@ export type PublicBlock =
   | (BlockBase & { type: 'decisions'; items: { question: string; choice: string; others: string[]; why: string; price: string | null }[] })
   | (BlockBase & { type: 'table'; caption: string; table: TextTable; note: string | null })
   | (BlockBase & { type: 'standings'; items: { part: string; state: string; note: string | null }[] })
+  // ADR-0024.
+  | (BlockBase & { type: 'material'; material: PublicMaterial })
 
 const rows = (value: unknown): PublicRecord[] =>
   Array.isArray(value) ? value.filter((row): row is PublicRecord => typeof row === 'object' && row !== null) : []
@@ -177,6 +180,10 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         return part && state ? [{ part, state, note: text(row.note) }] : []
       })
       return items.length > 0 ? { ...base, type: 'standings', items } : null
+    }
+    case 'material': {
+      const record = publicRelation(raw.material)
+      return record ? { ...base, type: 'material', material: toMaterial(record) } : null
     }
     default:
       return null

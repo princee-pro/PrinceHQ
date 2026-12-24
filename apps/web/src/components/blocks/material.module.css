@@ -1,0 +1,142 @@
+/* A notebook or a document a visitor can read about and take (ADR-0024). */
+.material {
+  display: grid;
+  gap: var(--space-7) var(--band-gap);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-snug);
+}
+
+.edition,
+.file,
+.terms {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.edition {
+  margin-block-start: var(--space-2);
+}
+
+.summary {
+  max-inline-size: var(--method-measure);
+  margin-block-start: var(--space-5);
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-note);
+}
+
+.take {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  justify-items: start;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-lg);
+  padding-inline: var(--space-6);
+  color: var(--button-fg);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  background: var(--button-bg);
+  border-radius: var(--radius-1);
+}
+
+.download:hover {
+  background: var(--button-bg-hover);
+}
+
+.check summary {
+  min-block-size: var(--control-min);
+  color: var(--accent);
+  font-size: var(--text-md);
+  line-height: var(--control-min);
+  cursor: pointer;
+}
+
+.check p {
+  font-size: var(--text-md);
+}
+
+.check code {
+  display: block;
+  margin-block-start: var(--space-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-5) var(--space-6);
+  padding-block: var(--space-5);
+  border-block: var(--hairline) solid var(--line);
+}
+
+.facts dt {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.part h4 {
+  margin-block-end: var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heading);
+}
+
+.contents {
+  counter-reset: part;
+}
+
+.contents li {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  padding-block: var(--space-3);
+  border-block-start: var(--hairline) solid var(--line);
+  counter-increment: part;
+}
+
+.contents b {
+  font-weight: var(--weight-medium);
+}
+
+.contents b::before {
+  display: inline-block;
+  inline-size: 2.2em;
+  color: var(--fg-muted);
+  content: counter(part);
+}
+
+.contents span {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.limits li {
+  padding-block: var(--space-3);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+@media (width >= 1000px) {
+  .cite {
+    grid-column: 1 / -1;
+  }
+
+  .material {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .facts {
+    grid-column: 1 / -1;
+  }
+
+  .contents li {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}

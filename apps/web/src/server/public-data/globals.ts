@@ -83,6 +83,12 @@ export async function getSiteSettings(): Promise<PublicSiteSettings | null> {
   }
 }
 
+/** Whose site this is, as he signs his work. */
+export async function getAuthor(): Promise<string | null> {
+  const [settings, profile] = await Promise.all([getSiteSettings(), getProfile()])
+  return settings?.ownerName ?? profile?.name ?? null
+}
+
 export type PublicWingText = { label: string | null; intro: string | null; drawing: boolean }
 export type PublicWings = Record<WingKey | 'atrium', PublicWingText> & {
   team: { member: string; responsibility: string }[]

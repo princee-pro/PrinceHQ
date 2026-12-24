@@ -5,6 +5,7 @@ import type { Project } from '@/payload-types'
 
 import { type PublicBlock, type RichTextData, toPublicBlocks } from './blocks'
 import { assertPublic, type PublicRecord, publicRelation, publicRelations, sanitizeRichText } from './eligibility'
+import { MATERIAL_SELECT } from './materials'
 import {
   ANONYMOUS,
   DEPTH,
@@ -27,6 +28,7 @@ import {
   toOrganization,
   toRef,
   toSkills,
+  yearOf,
 } from './values'
 
 export type Gallery = Project['gallery']
@@ -68,6 +70,8 @@ export type PublicProject = PublicProjectCard & {
   identity: NonNullable<Project['identity']> | null
   /** What the owner wants read next, in order. */
   related: PublicRef[]
+  /** The year its text last changed: for a citation, not a date of the project (ADR-0019). */
+  textYear: number
 }
 
 const CARD_SELECT = {
@@ -151,6 +155,7 @@ const PROJECT_SELECT = {
   figureParts: true,
   related: true,
   identity: true,
+  updatedAt: true,
 } as const
 
 function toProject(record: PublicRecord): PublicProject {
@@ -171,6 +176,7 @@ function toProject(record: PublicRecord): PublicProject {
     }),
     related: publicRelations(record.related).map(toRef),
     identity: (record.identity as Project['identity']) ?? null,
+    textYear: yearOf(record.updatedAt),
   }
 }
 
@@ -185,7 +191,7 @@ export async function getProjectBySlug(slug: string): Promise<PublicProject | nu
     pagination: false,
     where: { slug: { equals: slug } },
     select: PROJECT_SELECT,
-    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT, projects: PROJECT_REF_SELECT },
+    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT, projects: PROJECT_REF_SELECT, materials: MATERIAL_SELECT },
   })
   const doc = result.docs[0]
   return doc ? toProject(assertPublic(doc, 'project')) : null
@@ -202,7 +208,7 @@ export async function listProjectsInFull(): Promise<PublicProject[]> {
     pagination: false,
     sort: [RECORD_ORDER, 'title'],
     select: PROJECT_SELECT,
-    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT, projects: PROJECT_REF_SELECT },
+    populate: { skills: SKILL_SELECT, organizations: ORGANIZATION_SELECT, media: MEDIA_SELECT, projects: PROJECT_REF_SELECT, materials: MATERIAL_SELECT },
   })
   return result.docs.map((doc) => toProject(assertPublic(doc, 'project')))
 }

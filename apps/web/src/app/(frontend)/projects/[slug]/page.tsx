@@ -14,8 +14,9 @@ import { numberInWords, plainList } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { labelFor, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
 import { readNext, standing, stateOf } from '@/content/projects'
-import { getLearning, getProjectBySlug, listProjects, listProjectSlugs, listRooms, type PublicProject } from '@/server/public-data'
+import { getAuthor, getLearning, getProjectBySlug, listProjects, listProjectSlugs, listRooms, type PublicProject } from '@/server/public-data'
 
+import { CitePage } from '../../_components/CitePage'
 import { missing } from '../../_components/missing'
 
 export const revalidate = 60
@@ -49,7 +50,8 @@ export default async function ProjectPage({ params }: Props) {
   const project = await loadProject((await params).slug)
   if (!project) missing()
 
-  const [learning, all, rooms] = await Promise.all([getLearning(), listProjects(), listRooms(project.slug)])
+  const [learning, all, rooms, author] = await Promise.all([getLearning(), listProjects(), listRooms(project.slug), getAuthor()])
+  const citeAs = author ? { author, path: `/projects/${project.slug}` } : null
   const facts = projectFacts(project)
   const toc = tocEntries(project.blocks)
   const skills = [...new Map([...project.skills, ...project.stack].map((skill) => [skill.slug, skill])).values()]
@@ -104,7 +106,7 @@ export default async function ProjectPage({ params }: Props) {
         <section className={learningStyles.band} data-surface="dark" aria-label="The project in detail">
           <div className={learningStyles.wrap}>
             {project.body ? <Prose data={project.body} /> : null}
-            <ExhibitBlocks blocks={project.blocks} facts={facts} />
+            <ExhibitBlocks blocks={project.blocks} facts={facts} citeAs={citeAs} />
           </div>
         </section>
       ) : null}
@@ -160,6 +162,10 @@ export default async function ProjectPage({ params }: Props) {
             ))}
           </ul>
         </Band>
+      ) : null}
+
+      {citeAs && project.nature === 'research' ? (
+        <CitePage author={citeAs.author} year={project.textYear} title={project.title} path={citeAs.path} />
       ) : null}
 
       <PreviousNext label="Neighbouring projects" previous={neighbour(position - 1)} next={neighbour(position + 1)} />
