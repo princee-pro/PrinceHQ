@@ -10,6 +10,8 @@ export type JourneyBar = JourneyEntry & {
   /** Months from the start of the axis, and how many months it covers (at least one). */
   start: number
   length: number
+  /** Months after that in which it was still going on for some of the time, but the record does not say until when. Drawn dashed. */
+  soft: number
   /** The entries that ran in at least one of the same months. */
   overlaps: string[]
 }
@@ -32,16 +34,26 @@ export function buildJourney(entries: JourneyEntry[], today: Date): Journey {
   if (entries.length === 0) return { years: [], months: 0, bars: [] }
   const now = today.getUTCFullYear() * 12 + today.getUTCMonth()
   const spans = entries.map((entry) => {
-    const from = monthOf(entry.period.start, 'start')
-    return { entry, from, to: Math.max(from, entry.period.end === null ? now : monthOf(entry.period.end, 'end')) }
+    const { start, end, endPrecision, endUnknown } = entry.period
+    const from = monthOf(start, 'start')
+    if (endUnknown) {
+      // It ended before the next one of its kind began: that much the record does say.
+      const next = Math.min(...entries.filter((other) => other.kind === entry.kind).map((other) => monthOf(other.period.start, 'start')).filter((month) => month > from))
+      return { entry, from, to: from, last: Number.isFinite(next) ? next - 1 : from }
+    }
+    const last = Math.max(from, end === null ? now : monthOf(end, 'end'))
+    // "Until 2022" is certain up to the end of 2021.
+    const to = end !== null && endPrecision === 'year' ? Math.max(from, monthOf(end, 'start') - 1) : last
+    return { entry, from, to, last }
   })
   const firstYear = Math.floor(Math.min(...spans.map(({ from }) => from)) / 12)
-  const lastYear = Math.floor(Math.max(...spans.map(({ to }) => to)) / 12)
+  const lastYear = Math.floor(Math.max(...spans.map(({ last }) => last)) / 12)
   const bars = spans
-    .map(({ entry, from, to }) => ({
+    .map(({ entry, from, to, last }) => ({
       ...entry,
       start: from - firstYear * 12,
       length: to - from + 1,
+      soft: last - to,
       overlaps: spans.filter((other) => other.entry.id !== entry.id && other.from <= to && other.to >= from).map((other) => other.entry.id),
     }))
     .sort((a, b) => a.start - b.start || b.length - a.length || a.title.localeCompare(b.title))

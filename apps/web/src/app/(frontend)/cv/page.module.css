@@ -140,3 +140,25 @@
     break-after: avoid;
   }
 }
+
+.print {
+  min-block-size: var(--control-lg);
+  margin-block-end: var(--space-5);
+  padding-inline: var(--space-5);
+  color: var(--button-fg);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  background: var(--button-bg);
+  border: 0;
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+
+.print[hidden] {
+  display: none;
+}
+
+.print:hover {
+  background: var(--button-bg-hover);
+}

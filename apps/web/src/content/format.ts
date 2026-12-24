@@ -19,21 +19,27 @@ export function formatDate(iso: string, precision: Precision = 'month'): string 
   return precision === 'year' ? String(date.getUTCFullYear()) : MONTH_YEAR.format(date)
 }
 
-/** A public period (ADR-0018): "2025-05" to "2026-11", or a year; an empty end means it goes on. */
-export type Period = { start: string; end: string | null; precision: Precision }
+/**
+ * A public period (ADR-0018): "2025-05" to "2026-11", or a year; an empty end
+ * means it goes on. `endPrecision` when only the year of the end is known.
+ * `endUnknown` when it ended and the owner has not settled the date (S5): the
+ * site then says when it began, and claims nothing about the end.
+ */
+export type Period = { start: string; end: string | null; precision: Precision; endPrecision?: Precision; endUnknown?: true }
 
-/** "May 2025 to November 2026", "September 2025 to present", "2021". */
+/** "May 2025 to November 2026", "September 2025 to present", "2021", "From January 2018". */
 export function formatPeriod(period: Period): string {
   const start = formatDate(period.start, period.precision)
+  if (period.endUnknown) return `From ${start}`
   if (period.end === null) return `${start} to present`
-  const end = formatDate(period.end, period.precision)
+  const end = formatDate(period.end, period.endPrecision ?? period.precision)
   return start === end ? start : `${start} to ${end}`
 }
 
 /** Latest first: what still goes on, then by end, then by start. */
 export function byPeriod(a: Period | null, b: Period | null): number {
   if (!a || !b) return Number(!a) - Number(!b)
-  const end = (period: Period) => period.end ?? '9999'
+  const end = (period: Period) => (period.endUnknown ? period.start : (period.end ?? '9999'))
   return end(b).localeCompare(end(a)) || b.start.localeCompare(a.start)
 }
 

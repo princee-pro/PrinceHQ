@@ -52,6 +52,7 @@ export type PublicCredential = {
   certificate: PublicImage | null
   syllabus: string[]
   skills: PublicSkill[]
+  searchTerms: string | null
 }
 export type PublicProgram = PublicCredential & { courses: PublicCredential[] }
 export type PublicCredentialGroups = { programs: PublicProgram[]; standalone: PublicCredential[] }
@@ -80,6 +81,7 @@ const CREDENTIAL_SELECT = {
   certificateImage: true,
   syllabus: true,
   skills: true,
+  searchTerms: true,
   ...ELIGIBILITY_FIELDS,
 } as const
 
@@ -124,6 +126,7 @@ function toCredential(record: PublicRecord, credentialIds: Map<number, string | 
     certificate: toImage(record.certificateImage),
     syllabus: textList(record.syllabus, 'topic'),
     skills: toSkills(record.skills),
+    searchTerms: text(record.searchTerms),
   }
 }
 

@@ -57,7 +57,7 @@ export function smallPage(title: string, body: string, status = 200): Response {
 <body>
 <main>
 ${body}
-<p><a href="/correspondence">Back to Contact</a></p>
+<p><a href="/contact">Back to Contact</a></p>
 </main>
 </body>
 </html>
@@ -80,7 +80,7 @@ function unavailable(): Response {
   return smallPage('Not available', '<h1>Not available</h1><p>This channel is not open at the moment.</p>', 404)
 }
 
-/** POST /correspondence/email: the address and a mailto: link, in a no-store, noindex page. */
+/** POST /contact/email: the address and a mailto: link, in a no-store, noindex page. */
 export async function revealEmail(request: Request): Promise<Response> {
   if (!allowCorrespondence('email', clientKeyFrom(request.headers))) return tooMany()
   const email = await readChannel('email')
@@ -92,7 +92,7 @@ export async function revealEmail(request: Request): Promise<Response> {
   )
 }
 
-/** POST /correspondence/whatsapp: a 303 redirect to wa.me (the public CSP allows it in form-action). */
+/** POST /contact/whatsapp: a 303 redirect to wa.me (the public CSP allows it in form-action). */
 export async function redirectToWhatsApp(request: Request): Promise<Response> {
   if (!allowCorrespondence('whatsapp', clientKeyFrom(request.headers))) return tooMany()
   const digits = await readChannel('whatsapp')

@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Band, PageOpening } from '@/components/learning'
+import { projectsOpening } from '@/components/openings'
 import { ProjectFigure } from '@/components/projects/ProjectFigure'
 import styles from '@/components/projects/projects.module.css'
-import { PROJECT_CATEGORIES, PROJECT_NATURES } from '@/content/options'
+import { SectionTabs } from '@/components/studio'
+import { labelFor, PROJECT_CATEGORIES, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
 import { standing } from '@/content/projects'
-import { getWings, listProjects, type PublicProjectCard } from '@/server/public-data'
+import { getWings, listHomeProjects, listProjects, type PublicProjectCard } from '@/server/public-data'
 
 import { optionValue, type SearchParams } from '../_components/query'
 
@@ -59,7 +61,7 @@ function Entry({ project }: { project: PublicProjectCard }) {
  */
 export default async function ProjectsPage({ searchParams }: { searchParams: SearchParams }) {
   const nature = optionValue(await searchParams, 'kind', PROJECT_NATURES)
-  const [wings, all] = await Promise.all([getWings(), listProjects()])
+  const [wings, all, detailed] = await Promise.all([getWings(), listProjects(), listHomeProjects()])
   const flagships = all.filter((project) => project.gallery === 'flagship')
   const library = all.filter((project) => project.gallery !== 'flagship')
   const kinds = PROJECT_NATURES.filter((option) => library.some((project) => project.nature === option.value))
@@ -80,16 +82,22 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
         trail={[]}
         title="Projects"
         lede={wings.work.intro ?? 'What I am building, what I am researching, and what I have designed and not built yet. Each page says which of the three it is.'}
-      >
-        <nav className={styles.contents} aria-label="On this page">
-          {flagships.length > 0 ? <a href="#flagships-title">Flagships</a> : null}
-          {shelves.map((shelf) => (
-            <a key={shelf.id} href={`#${shelf.id}`}>
-              {shelf.title}
-            </a>
-          ))}
-        </nav>
-      </PageOpening>
+        art={
+          wings.work.drawing
+            ? projectsOpening(detailed.map((project) => ({ slug: project.slug, figure: project.figure, skills: [...project.skills, ...project.stack].map((skill) => skill.slug) })))
+            : null
+        }
+      />
+
+      <SectionTabs
+        label="On this page"
+        here={{ title: 'Projects', href: '#main' }}
+        tabs={[
+          ...(flagships.length > 0 && !nature ? [{ label: 'Flagships', href: '#flagships-title' }] : []),
+          ...(kinds.length > 1 ? [{ label: 'Library', href: '#kinds-title' }] : []),
+          ...shelves.map((shelf) => ({ label: labelFor(PROJECT_CATEGORIES_SHORT, shelf.id) || shelf.title, href: `#${shelf.id}` })),
+        ]}
+      />
 
       {flagships.length > 0 && !nature ? (
         <Band id="flagships-title" title="Flagships" tone="raised" lede="The larger systems, both still being built. Everything else on this page is smaller on purpose.">

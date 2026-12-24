@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { openPage } from './support'
@@ -102,4 +103,43 @@ test('the fallback link to full search is at least 44 px high', async ({ browser
   const box = await fallback.boundingBox()
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
   await close()
+})
+
+test('filters keep one kind of result, a miss offers a way on, and the last pages are remembered on the device only', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/projects/demo-public-flagship')
+  await page.waitForSelector('html[data-enhanced]')
+  await page.goto('/about')
+  await page.waitForSelector('html[data-enhanced]')
+  await page.keyboard.press('/')
+  const dialog = page.locator('dialog[data-palette]')
+  await expect(dialog.getByText('Read last, on this device')).toBeVisible()
+  await expect(dialog.locator('[data-option]').first()).toHaveAttribute('href', '/projects/demo-public-flagship')
+
+  const input = dialog.locator('[data-palette-input]')
+  await input.fill('demo')
+  await expect(dialog.locator('[data-palette-preview]')).toBeVisible()
+  await dialog.getByRole('button', { name: /^Projects/ }).click()
+  await expect(dialog.locator('[data-group-label]')).toHaveText(['Projects'])
+  await expect(input).toBeFocused()
+  await input.press('Alt+ArrowLeft')
+  expect(await dialog.locator('[data-group-label]').count()).toBeGreaterThanOrEqual(1)
+
+  await input.fill('zzzzqq')
+  await expect(dialog.getByText('Nothing here matches')).toBeVisible()
+  await close()
+})
+
+test('axe: the open palette has no serious or critical violation', async ({ browser }) => {
+  for (const width of [390, 1440] as const) {
+    const { page, close } = await openPage(browser, width)
+    await page.waitForSelector('html[data-enhanced]')
+    await page.keyboard.press('Control+K')
+    for (const query of ['', 'demo', 'zzzzqq']) {
+      await page.locator('[data-palette-input]').fill(query)
+      await page.waitForTimeout(300)
+      const results = await new AxeBuilder({ page }).include('dialog[data-palette]').analyze()
+      expect(results.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical').map(({ id, nodes }) => [id, nodes[0].html.slice(0, 160)]), `“${query}” at ${width}`).toEqual([])
+    }
+    await close()
+  }
 })

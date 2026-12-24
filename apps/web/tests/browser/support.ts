@@ -1,6 +1,6 @@
 import { test, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
 
-import { CONTACT_HREF, isNavGroup, PRIMARY_NAV, SEARCH_HREF } from '../../src/content/navigation'
+import { CONTACT_HREF, NAV_ENTRIES, SEARCH_HREF } from '../../src/content/navigation'
 
 // Shared pieces of the browser checks (ADR-0016, DESIGN.md §10).
 
@@ -17,7 +17,7 @@ export type Width = keyof typeof VIEWPORTS
 
 /** Every destination of the main navigation, as the mobile menu must offer it. */
 export const MENU_DESTINATIONS: string[] = [
-  ...PRIMARY_NAV.flatMap((entry) => (isNavGroup(entry) ? entry.links.map((link) => link.href) : [entry.href])),
+  ...NAV_ENTRIES.map((entry) => entry.href),
   SEARCH_HREF,
   CONTACT_HREF,
 ]

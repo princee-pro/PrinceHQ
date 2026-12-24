@@ -55,6 +55,7 @@ export type PublicExperience = {
   blocks: PublicBlock[]
   confidentiality: string | null
   referencesOnRequest: boolean
+  searchTerms: string | null
   projects: PublicRef[]
   education: { title: string; href: string }[]
   credentials: { title: string; href: string }[]
@@ -81,6 +82,9 @@ export type PublicEducation = {
   institution: PublicOrganization | null
   status: Education['status']
   period: Period | null
+  /** The CV is a selection: a school may be on the site and not on the CV. */
+  onCv: boolean
+  searchTerms: string | null
   overview: string | null
   modules: PublicModule[]
   roles: string[]
@@ -106,6 +110,7 @@ const EXPERIENCE_SELECT = {
   relatedProjects: true,
   relatedEducation: true,
   relatedCredentials: true,
+  searchTerms: true,
   ...PERIOD_FIELDS,
   ...ELIGIBILITY_FIELDS,
 } as const
@@ -122,6 +127,10 @@ const EDUCATION_SELECT = {
   // Spelled out: with `modules: true` Payload leaves a nested relationship empty.
   modules: { name: true, summary: true, topics: true, skills: true, projects: true },
   roles: true,
+  endPrecision: true,
+  endUnknown: true,
+  showOnCv: true,
+  searchTerms: true,
   ...PERIOD_FIELDS,
   ...ELIGIBILITY_FIELDS,
 } as const
@@ -168,9 +177,10 @@ function toExperience(record: PublicRecord): PublicExperience {
     confidentiality: text(record.confidentiality),
     referencesOnRequest: record.referencesOnRequest === true,
     period: toPeriod(record.startDate, record.endDate, record.periodPrecision),
+    searchTerms: text(record.searchTerms),
     projects: publicRelations(record.relatedProjects).map(toRef),
     education: toLinks(record.relatedEducation, '/education'),
-    credentials: toLinks(record.relatedCredentials, '/archive', (credential) => credential.exhibit === true),
+    credentials: toLinks(record.relatedCredentials, '/credentials', (credential) => credential.exhibit === true),
   }
 }
 
@@ -200,7 +210,9 @@ function toEducation(record: PublicRecord): PublicEducation {
     faculty: text(record.faculty),
     institution: institution ? toOrganization(institution) : null,
     status: record.status as Education['status'],
-    period: toPeriod(record.startDate, record.endDate, record.periodPrecision),
+    period: toPeriod(record.startDate, record.endDate, record.periodPrecision, { precision: record.endPrecision, unknown: record.endUnknown }),
+    onCv: record.showOnCv !== false,
+    searchTerms: text(record.searchTerms),
     overview: text(record.overview),
     modules: toModules(record.modules),
     roles: textList(record.roles, 'role'),
@@ -237,7 +249,7 @@ export async function listEducation(): Promise<PublicEducation[]> {
   return result.docs.map((doc) => toEducation(assertPublic(doc, 'education')))
 }
 
-/** A role or an education entry by slug: /record/[slug] and /education/[slug]. Experience first. */
+/** A role or an education entry by slug: /experience/[slug] and /education/[slug]. Experience first. */
 export async function getRecordEntryBySlug(slug: string): Promise<PublicExperience | PublicEducation | null> {
   if (!SLUG_PATTERN.test(slug)) return null
   const payload = await payloadClient()
@@ -280,6 +292,7 @@ export type PublicStudy = {
   programme: string | null
   status: string
   period: Period | null
+  onCv: boolean
 }
 
 /** Schools and the programmes marked "list in Education", latest first. A programme stays one record. */
@@ -293,17 +306,19 @@ export function studiesOf(education: PublicEducation[], programmes: PublicProgra
       programme: entry.programme,
       status: labelFor(EDUCATION_STATUSES, entry.status),
       period: entry.period,
+      onCv: entry.onCv,
     })),
     ...programmes
       .filter((programme) => programme.listInEducation)
       .map((programme) => ({
         key: `credential-${programme.id}`,
         title: programme.title,
-        href: programme.exhibit && programme.slug ? `/archive/${programme.slug}` : null,
+        href: programme.exhibit && programme.slug ? `/credentials/${programme.slug}` : null,
         institution: programme.issuer?.name ?? null,
         programme: programme.courses.length > 0 ? plural(programme.courses.length, 'course') : null,
         status: labelFor(CREDENTIAL_STATUSES, programme.status),
         period: programme.period,
+        onCv: true,
       })),
   ].sort((a, b) => byPeriod(a.period, b.period))
 }

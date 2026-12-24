@@ -21,26 +21,6 @@ export function richTextToPlain(value: unknown): string {
   return parts.join('').replace(/\s+/g, ' ').trim()
 }
 
-/** The search terms of a query: lower-case words of two characters or more. */
-export function queryTerms(query: string): string[] {
-  return [
-    ...new Set(
-      query
-        .slice(0, MAX_QUERY_LENGTH)
-        .toLowerCase()
-        .split(/[^\p{L}\p{N}]+/u)
-        .filter((term) => term.length >= 2),
-    ),
-  ]
-}
-
-/** How well a text matches: the number of terms it contains (0 means no match: every term must appear). */
-export function matchScore(haystack: string, terms: string[]): number {
-  if (terms.length === 0) return 0
-  const lower = haystack.toLowerCase()
-  return terms.every((term) => lower.includes(term)) ? terms.length : 0
-}
-
 /** A short excerpt around the first term found, with ellipses where cut. */
 export function makeExcerpt(source: string, terms: string[]): string {
   const clean = source.replace(/\s+/g, ' ').trim()
@@ -49,8 +29,18 @@ export function makeExcerpt(source: string, terms: string[]): string {
     const index = lower.indexOf(term)
     return index >= 0 && (first < 0 || index < first) ? index : first
   }, -1)
-  if (at < 0) return clean.slice(0, EXCERPT_RADIUS * 2) + (clean.length > EXCERPT_RADIUS * 2 ? '…' : '')
-  const start = Math.max(0, at - EXCERPT_RADIUS)
-  const end = Math.min(clean.length, at + EXCERPT_RADIUS)
+  if (at < 0) return clean.length <= EXCERPT_RADIUS * 2 ? clean : `${clean.slice(0, clean.lastIndexOf(' ', EXCERPT_RADIUS * 2))}…`
+  // Cut between words, never inside one.
+  const from = Math.max(0, at - EXCERPT_RADIUS)
+  const start = from === 0 ? 0 : Math.min(at, clean.indexOf(' ', from) + 1)
+  const until = Math.min(clean.length, at + EXCERPT_RADIUS)
+  const end = until === clean.length ? until : Math.max(at + 1, clean.lastIndexOf(' ', until))
   return `${start > 0 ? '…' : ''}${clean.slice(start, end).trim()}${end < clean.length ? '…' : ''}`
+}
+
+/** One line: the first sentence-sized piece of a summary, without line breaks. */
+export function oneLine(value: string | null | undefined, max = 140): string | null {
+  const flat = value?.replace(/\s+/g, ' ').trim()
+  if (!flat) return null
+  return flat.length <= max ? flat : `${flat.slice(0, max - 1).trimEnd()}…`
 }

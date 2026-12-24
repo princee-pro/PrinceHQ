@@ -39,7 +39,7 @@ describe('isPrivilegedPath', () => {
     },
   )
 
-  it.each(['/', '/record', '/projects/example-flagship-a', '/_next/static/chunk.js', '/favicon.ico'])('%s is public', (path) => {
+  it.each(['/', '/experience', '/projects/example-flagship-a', '/_next/static/chunk.js', '/favicon.ico'])('%s is public', (path) => {
     expect(isPrivilegedPath(path)).toBe(false)
   })
 
@@ -64,7 +64,7 @@ describe('shouldBlock', () => {
     [null, '/api/users', true],
     [undefined, '/admin', true],
     ['public.example', '/', false],
-    ['public.example', '/record', false],
+    ['public.example', '/experience', false],
     ['public.example', '/projects/example-flagship-a', false],
     [null, '/', false],
   ] as const)('host %s, path %s -> blocked %s', (host, path, blocked) => {

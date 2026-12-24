@@ -13,6 +13,7 @@ export type PublicNoteCard = {
   summary: string | null
   publishedOn: string | null
   tags: string[]
+  searchTerms: string | null
 }
 export type PublicNote = PublicNoteCard & { body: RichTextData | null; blocks: PublicBlock[] }
 
@@ -32,6 +33,7 @@ const NOTE_CARD_SELECT = {
   summary: true,
   publishedOn: true,
   tags: true,
+  searchTerms: true,
   ...ELIGIBILITY_FIELDS,
 } as const
 const NOTE_SELECT = { ...NOTE_CARD_SELECT, body: true, blocks: true } as const
@@ -43,6 +45,7 @@ function toNoteCard(record: PublicRecord): PublicNoteCard {
     kind: record.kind as Note['kind'],
     summary: text(record.summary),
     publishedOn: text(record.publishedOn),
+    searchTerms: text(record.searchTerms),
     tags: Array.isArray(record.tags) ? record.tags.flatMap((tag) => (text(tag) ? [String(tag)] : [])) : [],
   }
 }

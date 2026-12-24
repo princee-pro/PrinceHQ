@@ -58,7 +58,18 @@ export const internalFields: Field[] = [
   },
 ]
 
-export const contentFields: Field[] = [visibilityField, verificationField, ...internalFields]
+/** ADR-0020: the owner's own words for finding a record. Everything published is searchable without it. */
+export const searchTermsField: Field = {
+  name: 'searchTerms',
+  type: 'text',
+  maxLength: 300,
+  admin: {
+    position: 'sidebar',
+    description: 'Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.',
+  },
+}
+
+export const contentFields: Field[] = [visibilityField, verificationField, searchTermsField, ...internalFields]
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 

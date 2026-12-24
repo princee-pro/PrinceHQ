@@ -29,8 +29,8 @@ if (!out) throw new Error('usage: node scripts/capture-evidence.mjs <output fold
 mkdirSync(out, { recursive: true })
 
 const VIEWPORTS = { 320: 720, 390: 844, 768: 1024, 1440: 900, 1920: 1080 }
-const CREDENTIAL = '/archive/demo-course-one'
-const PROGRAMME = '/archive/demo-program'
+const CREDENTIAL = '/credentials/demo-course-one'
+const PROGRAMME = '/credentials/demo-program'
 const browser = await chromium.launch({ channel: 'msedge' })
 const report = { axe: [], tabOrder: {} }
 

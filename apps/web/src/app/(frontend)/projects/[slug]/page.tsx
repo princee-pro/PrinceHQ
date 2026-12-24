@@ -3,12 +3,15 @@ import { cache } from 'react'
 
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
 import { Prose } from '@/components/blocks/Prose'
-import { Band, Facts, learningStyles, PageOpening, PreviousNext, Row, SkillLinks } from '@/components/learning'
-import { TableOfContents } from '@/components/museum'
-import { ProjectFigure } from '@/components/projects/ProjectFigure'
+import { Band, ConnectionMap, Facts, learningStyles, PageOpening, PreviousNext, Row } from '@/components/learning'
+import { projectOpening } from '@/components/openings'
+import { FigureExplorer } from '@/components/projects/FigureExplorer'
 import styles from '@/components/projects/projects.module.css'
-import { labelFor, PROJECT_CATEGORIES, PROJECT_NATURES } from '@/content/options'
-import { stateOf } from '@/content/projects'
+import { SectionTabs } from '@/components/studio'
+import { plainList } from '@/content/format'
+import { neighbourhood } from '@/content/learning-map'
+import { labelFor, PROJECT_CATEGORIES, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
+import { readNext, standing, stateOf } from '@/content/projects'
 import { getLearning, getProjectBySlug, listProjects, listProjectSlugs, type PublicProject } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
@@ -18,9 +21,6 @@ export const revalidate = 60
 type Props = { params: Promise<{ slug: string }> }
 
 const loadProject = cache(getProjectBySlug)
-
-/** Courses shown under "Where the skills came from". The skill pages list them all. */
-const SOURCE_LIMIT = 6
 
 export async function generateStaticParams() {
   return (await listProjectSlugs()).map((slug) => ({ slug }))
@@ -51,18 +51,14 @@ export default async function ProjectPage({ params }: Props) {
   const facts = projectFacts(project)
   const toc = tocEntries(project.blocks)
   const skills = [...new Map([...project.skills, ...project.stack].map((skill) => [skill.slug, skill])).values()]
-  const needed = new Set(skills.map((skill) => skill.slug))
-  const shared = (source: { skills: string[] }) => source.skills.filter((slug) => needed.has(slug)).length
-  const sources = learning.sources
-    .filter((source) => source.href && shared(source) > 0)
-    .sort((a, b) => shared(b) - shared(a))
-    .slice(0, SOURCE_LIMIT)
+  const near = neighbourhood(skills, learning.sources, learning.uses, { leave: [project.slug] })
+  const next = readNext({ ...project, skills }, all, project.related.map((related) => related.slug))
 
   const siblings = all.filter((item) => (project.gallery === 'flagship' ? item.gallery === 'flagship' : item.gallery !== 'flagship' && item.category === project.category))
   const position = siblings.findIndex((item) => item.slug === project.slug)
   const neighbour = (at: number) => (siblings[at] ? { title: siblings[at].title, href: `/projects/${siblings[at].slug}` } : null)
   const shelf = project.gallery === 'flagship' ? { label: 'Flagships', href: '/projects#flagships-title' } : null
-  const category = project.category ? { label: labelFor(PROJECT_CATEGORIES, project.category), href: `/projects#${project.category}` } : null
+  const category = project.category ? { label: labelFor(PROJECT_CATEGORIES_SHORT, project.category), href: `/projects#${project.category}` } : null
 
   return (
     <article>
@@ -70,33 +66,39 @@ export default async function ProjectPage({ params }: Props) {
         trail={[{ label: 'Projects', href: '/projects' }, ...(shelf ? [shelf] : category ? [category] : [])]}
         title={project.title}
         lede={project.summary}
+        art={project.figure ? projectOpening(project.figure) : null}
       >
         {facts.length > 0 ? <Facts facts={facts} /> : null}
       </PageOpening>
 
+      <SectionTabs
+        label="On this page"
+        here={{ title: project.title, href: '#main' }}
+        tabs={[
+          ...(project.question || project.figure ? [{ label: 'The question', href: '#question-title' }] : []),
+          ...toc.map((entry) => ({ label: entry.label, href: `#${entry.id}` })),
+          ...(project.links.length > 0 ? [{ label: 'Links', href: '#links-title' }] : []),
+          ...(skills.length > 0 ? [{ label: 'Connections', href: '#connections-title' }] : []),
+          ...(next.length > 0 ? [{ label: 'Read next', href: '#next-title' }] : []),
+        ]}
+      />
+
       {project.question || project.figure ? (
         <section className={`${learningStyles.band} ${learningStyles.raised}`} data-surface="dark" aria-labelledby="question-title">
-          <div className={`${learningStyles.wrap} ${styles.head}`} data-reveal="">
-            <div>
-              <h2 id="question-title" className={styles.question}>
-                {project.question ?? 'The idea, drawn'}
-              </h2>
-            </div>
-            {project.figure ? <ProjectFigure figure={project.figure} caption /> : null}
+          <div className={learningStyles.wrap} data-reveal="">
+            <h2 id="question-title" className={styles.question}>
+              {project.question ?? 'The idea, drawn'}
+            </h2>
+            {project.figure ? <FigureExplorer figure={project.figure} parts={project.figureParts} /> : null}
           </div>
         </section>
       ) : null}
 
       {project.blocks.length > 0 || project.body ? (
         <section className={learningStyles.band} data-surface="dark" aria-label="The project in detail">
-          <div className={`${learningStyles.wrap} ${styles.body}`}>
-            <aside className={styles.aside}>
-              <TableOfContents entries={toc} />
-            </aside>
-            <div>
-              {project.body ? <Prose data={project.body} /> : null}
-              <ExhibitBlocks blocks={project.blocks} facts={facts} />
-            </div>
+          <div className={learningStyles.wrap}>
+            {project.body ? <Prose data={project.body} /> : null}
+            <ExhibitBlocks blocks={project.blocks} facts={facts} />
           </div>
         </section>
       ) : null}
@@ -116,17 +118,23 @@ export default async function ProjectPage({ params }: Props) {
       ) : null}
 
       {skills.length > 0 ? (
-        <Band id="skills-title" title="Skills it calls on" surface="paper" lede="Each one opens onto the courses that taught it and the other projects that use it.">
-          <SkillLinks skills={skills} label="Skills it calls on" />
+        <Band
+          id="connections-title"
+          title="What it is connected to"
+          surface="paper"
+          lede="The skills it calls on, the courses that taught them, and where else I use them. Point at anything to follow its line."
+        >
+          <ConnectionMap map={near} titles={{ left: 'Where I learned them', middle: 'Skills it calls on', right: 'Also used in' }} />
         </Band>
       ) : null}
 
-      {sources.length > 0 ? (
-        <Band id="learned-title" title="Where I learned them" surface="paper" tone="linen">
+      {next.length > 0 ? (
+        <Band id="next-title" title="Read next" surface="paper" tone="linen">
           <ul className={learningStyles.rows}>
-            {sources.map((source) => (
-              <Row key={source.id} title={source.title} href={source.href} meta={source.from}>
-                {source.topics.length > 0 ? <p>{source.topics.slice(0, 2).join('. ')}.</p> : null}
+            {next.map(({ project: other, shared }) => (
+              <Row key={other.slug} title={other.title} href={`/projects/${other.slug}`} meta={standing(other)}>
+                {other.question ?? other.summary ? <p>{other.question ?? other.summary}</p> : null}
+                {shared.length > 0 ? <p className={learningStyles.rowMeta}>Both need {plainList(shared.slice(0, 4))}.</p> : null}
               </Row>
             ))}
           </ul>

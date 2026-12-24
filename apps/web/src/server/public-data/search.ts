@@ -1,25 +1,35 @@
 import 'server-only'
 
-import { labelFor, PROJECT_CATEGORIES, PROJECT_NATURES } from '@/content/options'
-import { makeExcerpt, matchScore, queryTerms, richTextToPlain } from '@/content/text-search'
+import type { SearchGroup } from '@/content/search-groups'
+import { makeExcerpt, richTextToPlain } from '@/content/text-search'
 
+import { rank, suggest, wordsOf } from '../../../public/enhance/search.js'
 import type { PublicBlock } from './blocks'
 import { listCredentialsGrouped } from './credentials'
 import { listProjectsInFull } from './projects'
 import { listEducation, listExperience } from './record'
+import { getSearchWords, listSearchIndex, type SearchIndexEntry } from './search-index'
 import { listDecisionRecords, listNotesInFull } from './writing'
 
-// "Ask the record" (P2-01 section 1): a plain search across published and
-// public records. It searches only what the public-data module already
-// returns, so it can never find a private field. No AI model yet.
+// The search page (P2-01 section 1, ADR-0020): the palette's own index and
+// ranking (public/enhance/search.js), with the full text of every page added
+// to it. It searches only what the public-data module already returns, so it
+// can never find a private field. No AI model, no outside service.
 
-export type SearchResult = { kind: string; title: string; href: string; excerpt: string }
+export type SearchResult = SearchIndexEntry & { excerpt: string }
+export type SearchAnswer = {
+  results: SearchResult[]
+  /** How many results each group has, before the group filter. */
+  counts: Partial<Record<SearchGroup, number>>
+  /** True when no page has every word, and these have some of them. */
+  partial: boolean
+  /** The words to mark in the results. */
+  words: string[]
+  /** When nothing was found: the closest titles. */
+  close: SearchIndexEntry[]
+}
 
-type Candidate = { kind: string; title: string; href: string; summary: string | null; body: string }
-
-const MAX_RESULTS = 30
-
-const names = (skills: { name: string }[]): string => skills.map((skill) => skill.name).join(' ')
+const MAX_RESULTS = 60
 
 function blocksText(blocks: PublicBlock[]): string {
   return blocks
@@ -43,10 +53,8 @@ function blocksText(blocks: PublicBlock[]): string {
     .join(' ')
 }
 
-export async function searchPublicRecords(query: string): Promise<SearchResult[]> {
-  const terms = queryTerms(query)
-  if (terms.length === 0) return []
-
+/** The words of each page, by its address. */
+async function pageTexts(): Promise<Map<string, string>> {
   const [projects, notes, credentials, experience, education, decisions] = await Promise.all([
     listProjectsInFull(),
     listNotesInFull(),
@@ -55,66 +63,44 @@ export async function searchPublicRecords(query: string): Promise<SearchResult[]
     listEducation(),
     listDecisionRecords(),
   ])
-
-  const candidates: Candidate[] = [
-    ...projects.map((project) => ({
-      kind: project.gallery === 'flagship' ? 'Flagship' : labelFor(PROJECT_NATURES, project.nature) || 'Project',
-      title: project.title,
-      href: `/projects/${project.slug}`,
-      summary: project.summary,
-      body: `${project.question ?? ''} ${labelFor(PROJECT_CATEGORIES, project.category)} ${richTextToPlain(project.body)} ${blocksText(project.blocks)} ${names([...project.skills, ...project.stack])}`,
-    })),
-    ...notes.map((note) => ({
-      kind: 'Writing',
-      title: note.title,
-      href: `/writing/${note.slug}`,
-      summary: note.summary,
-      body: `${richTextToPlain(note.body)} ${blocksText(note.blocks)} ${note.tags.join(' ')}`,
-    })),
-    ...[...credentials.programs, ...credentials.programs.flatMap((program) => program.courses), ...credentials.standalone].map(
-      (credential) => ({
-        kind: 'Credential',
-        title: credential.title,
-        href: credential.exhibit && credential.slug ? `/archive/${credential.slug}` : '/archive',
-        summary: credential.issuer?.name ?? null,
-        body: [credential.narrative, ...credential.syllabus, names(credential.skills)].filter(Boolean).join(' '),
-      }),
+  const all = [...credentials.programs, ...credentials.programs.flatMap((program) => program.courses), ...credentials.standalone]
+  return new Map([
+    ...projects.map((project): [string, string] => [`/projects/${project.slug}`, [project.summary, project.question, richTextToPlain(project.body), blocksText(project.blocks)].filter(Boolean).join(' ')]),
+    ...notes.map((note): [string, string] => [`/writing/${note.slug}`, `${richTextToPlain(note.body)} ${blocksText(note.blocks)}`]),
+    ...all.flatMap((credential): [string, string][] => (credential.slug ? [[`/credentials/${credential.slug}`, [credential.narrative, credential.syllabus.join('. ')].filter(Boolean).join(' ')]] : [])),
+    ...experience.flatMap((entry): [string, string][] => (entry.slug ? [[`/experience/${entry.slug}`, [entry.summary, ...entry.methods, blocksText(entry.blocks)].filter(Boolean).join(' ')]] : [])),
+    ...education.flatMap((entry): [string, string][] =>
+      entry.slug
+        ? [
+            [`/education/${entry.slug}`, [entry.overview, entry.faculty].filter(Boolean).join(' ')],
+            ...entry.modules.flatMap((module): [string, string][] => (module.slug ? [[`/education/${entry.slug}/${module.slug}`, [module.summary, module.topics.join('. ')].filter(Boolean).join(' ')]] : [])),
+          ]
+        : [],
     ),
-    ...experience.map((entry) => ({
-      kind: 'Record',
-      title: entry.role,
-      href: entry.slug ? `/record/${entry.slug}` : '/record',
-      summary: entry.summary,
-      body: `${entry.titles.join(' ')} ${entry.methods.join(' ')} ${names(entry.stack)} ${blocksText(entry.blocks)}`,
-    })),
-    ...education.map((entry) => ({
-      kind: 'Record',
-      title: entry.title,
-      href: entry.slug ? `/education/${entry.slug}` : '/education',
-      summary: entry.programme,
-      body: `${entry.faculty ?? ''} ${entry.overview ?? ''} ${entry.modules.map((module) => [module.name, module.summary, ...module.topics].join(' ')).join(' ')}`,
-    })),
-    ...decisions.map((record) => ({
-      kind: 'Decision record',
-      title: `ADR-${String(record.number).padStart(4, '0')}: ${record.title}`,
-      href: `/colophon#${record.slug}`,
-      summary: record.summary,
-      body: richTextToPlain(record.body),
-    })),
-  ]
+    ...decisions.map((record): [string, string] => [`/colophon#${record.slug}`, `${record.summary ?? ''} ${richTextToPlain(record.body)}`]),
+  ])
+}
 
-  return candidates
-    .map((candidate) => {
-      const haystack = `${candidate.title} ${candidate.summary ?? ''} ${candidate.body}`
-      return { candidate, score: matchScore(haystack, terms), haystack }
-    })
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score || a.candidate.title.localeCompare(b.candidate.title))
-    .slice(0, MAX_RESULTS)
-    .map(({ candidate }) => ({
-      kind: candidate.kind,
-      title: candidate.title,
-      href: candidate.href,
-      excerpt: makeExcerpt(`${candidate.summary ?? ''} ${candidate.body}`.trim() || candidate.title, terms),
-    }))
+export async function searchPublicRecords(query: string, group: SearchGroup | null = null): Promise<SearchAnswer> {
+  const words = wordsOf(query)
+  if (words.length === 0) return { results: [], counts: {}, partial: false, words, close: [] }
+  const [index, texts, { meanings }] = await Promise.all([listSearchIndex(), pageTexts(), getSearchWords()])
+  const entries = index.map((entry) => ({ ...entry, body: entry.group === 'actions' ? null : (texts.get(entry.url) ?? null) }))
+  const { hits, partial } = rank(entries, query, meanings)
+  const found = hits.map(({ entry }) => entry as (typeof entries)[number])
+  const counts: SearchAnswer['counts'] = {}
+  for (const entry of found) counts[entry.group] = (counts[entry.group] ?? 0) + 1
+  return {
+    results: found
+      .filter((entry) => !group || entry.group === group)
+      .slice(0, MAX_RESULTS)
+      .map(({ body, ...entry }) => {
+        const source = [entry.summary, body].filter(Boolean).join(' ')
+        return { ...entry, excerpt: source ? makeExcerpt(source, words) : '' }
+      }),
+    counts,
+    partial,
+    words,
+    close: found.length === 0 ? (suggest(entries, query) as SearchIndexEntry[]) : [],
+  }
 }

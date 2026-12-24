@@ -1,36 +1,18 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
-import {
-  CONTACT_HREF,
-  HEADER_NAV,
-  isNavGroup,
-  linkPath,
-  type NavLink,
-  type NavSection,
-  PRIMARY_NAV,
-  SEARCH_HREF,
-} from '@/content/navigation'
+import { ProjectFigure } from '@/components/projects/ProjectFigure'
+import { CONTACT_HREF, markedEntry, type NavEntry, type NavSection, SEARCH_HREF } from '@/content/navigation'
+import type { MenuLink, PublicMenu } from '@/server/public-data'
 
 import styles from './frame.module.css'
-import { ArrowUpIcon, MenuIcon, SearchIcon } from './icons'
+import { ArrowUpIcon, ChevronIcon, MenuIcon, SearchIcon } from './icons'
+import nav from './nav.module.css'
 
-/** The header's name below 420 px (DESIGN.md §3.3); the full name stays in the title and the footer. */
+/** The header's name; the full name stays in the title and the footer. */
 export const SHORT_SITE_NAME = 'PrinceHQ'
 
-/** Where the visitor is: the site section, and the path of the section's index page. */
-export type CurrentPlace = { section: NavSection | null; path: string | null }
-
 type ProfileLink = { network: string; url: string }
-
-/** A section with nothing published yet is not linked: no visitor is sent to an empty page. */
-const visible = <T extends { section: NavSection }>(items: T[], hidden: readonly NavSection[]): T[] =>
-  items.filter((item) => !hidden.includes(item.section))
-
-/** `aria-current` for a link: "true" marks the visitor's section (the page may be a detail page in it). */
-function currentFor(link: NavLink, place: CurrentPlace): 'true' | undefined {
-  if (!place.path || link.href.includes('#')) return undefined
-  return linkPath(link.href) === place.path ? 'true' : undefined
-}
 
 export function SkipLink() {
   return (
@@ -40,25 +22,118 @@ export function SkipLink() {
   )
 }
 
-/** The header's links (Studio II, S2): plain links from 1080 px. */
-export function NavMenu({ place, hidden = [] }: { place: CurrentPlace; hidden?: readonly NavSection[] }) {
+// ---------------------------------------------------------------------------
+// The panels under the header links (ADR-0020). A label is always a link to
+// its page; the arrow beside it opens the panel. Without scripts the arrow is
+// a <details>; with them the panel also opens for a pointer resting there.
+
+function PanelList({ title, href, links }: { title: string; href?: string; links: MenuLink[] }) {
   return (
-    <nav className={styles.nav} aria-label="Main">
-      <ul className={styles.navList}>
-        {visible(HEADER_NAV, hidden).map((item) => (
-          <li key={item.label}>
-            <Link className={styles.navLink} href={item.href} aria-current={place.section === item.section ? 'true' : undefined}>
-              {item.label}
+    <div className={nav.group}>
+      <p className={nav.groupTitle}>{href ? <Link href={href}>{title}</Link> : title}</p>
+      <ul>
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link className={nav.item} href={link.href}>
+              <span>{link.title}</span>
+              {link.detail ? <small>{link.detail}</small> : null}
             </Link>
           </li>
         ))}
+      </ul>
+    </div>
+  )
+}
+
+const pageLink = (entry: NavEntry): MenuLink => ({ title: entry.label, href: entry.href, detail: entry.note })
+
+function ProjectsPanel({ menu }: { menu: PublicMenu }) {
+  return (
+    <div className={`${nav.panelGrid} ${nav.projects}`}>
+      {menu.flagships.length > 0 ? (
+        <ul className={nav.flagships} aria-label="Flagships">
+          {menu.flagships.map((project) => (
+            <li key={project.href}>
+              <Link href={project.href}>
+                {project.figure ? <ProjectFigure figure={project.figure} /> : null}
+                <span>{project.title}</span>
+                {project.detail ? <small>{project.detail}</small> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {menu.shelves.map((shelf) => (
+        <PanelList key={shelf.title} title={shelf.title} href={shelf.href} links={shelf.links.map((link) => ({ ...link, detail: null }))} />
+      ))}
+    </div>
+  )
+}
+
+/** Pages that belong with a header entry but are not in the header. */
+const childrenOf = (menu: PublicMenu, key: NavSection): MenuLink[] => menu.navigation.more.filter((entry) => entry.parent === key).map(pageLink)
+
+function panelFor(key: NavSection, menu: PublicMenu): ReactNode {
+  if (key === 'projects' && (menu.flagships.length > 0 || menu.shelves.length > 0)) return <ProjectsPanel menu={menu} />
+  if (key === 'experience' && menu.roles.length > 0) {
+    return (
+      <div className={nav.panelGrid}>
+        <PanelList title="Roles" links={menu.roles} />
+        <PanelList
+          title="In one look"
+          links={[{ title: 'The journey', href: '/experience#journey', detail: 'Study, work and training on one line of time.' }, ...childrenOf(menu, 'experience')]}
+        />
+      </div>
+    )
+  }
+  if (key === 'education' && menu.studies.length > 0) {
+    return (
+      <div className={nav.panelGrid}>
+        <PanelList title="Where I studied" links={menu.studies} />
+        <PanelList
+          title="What it adds up to"
+          links={[{ title: 'The learning map', href: '/education#map', detail: 'From the course, to the skill, to the project.' }, ...childrenOf(menu, 'education')]}
+        />
+      </div>
+    )
+  }
+  return null
+}
+
+export function NavMenu({ section, menu }: { section: NavSection | null; menu: PublicMenu }) {
+  const marked = markedEntry(menu.navigation.header, section)
+  return (
+    <nav className={nav.nav} aria-label="Main">
+      <ul className={nav.list}>
+        {menu.navigation.header.map((entry) => {
+          const panel = panelFor(entry.key, menu)
+          return (
+            <li key={entry.key} className={nav.entry} data-menu-hover={panel ? '' : undefined}>
+              <Link className={nav.link} href={entry.href} aria-current={marked === entry.key ? 'true' : undefined}>
+                {entry.label}
+              </Link>
+              {panel ? (
+                <details className={nav.details} data-menu="">
+                  <summary className={nav.toggle} aria-label={`More in ${entry.label}`}>
+                    <ChevronIcon className={nav.chevron} />
+                  </summary>
+                  <div className={nav.panel}>
+                    <div className={nav.panelInner}>{panel}</div>
+                  </div>
+                </details>
+              ) : null}
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )
 }
 
 /** Below 1080 px: one disclosure with the whole map of the site. */
-export function MobileMenu({ place, profiles, hidden = [] }: { place: CurrentPlace; profiles: ProfileLink[]; hidden?: readonly NavSection[] }) {
+export function MobileMenu({ section, menu, profiles }: { section: NavSection | null; menu: PublicMenu; profiles: ProfileLink[] }) {
+  const { header, more } = menu.navigation
+  const current = (key: NavSection) => (section === key ? 'true' : undefined)
   return (
     <details className={styles.mobile} data-menu="" data-menu-modal="">
       <summary className={styles.menuButton}>
@@ -67,61 +142,45 @@ export function MobileMenu({ place, profiles, hidden = [] }: { place: CurrentPla
       </summary>
       <div className={styles.mobilePanel}>
         <nav aria-label="Menu">
-          {visible(PRIMARY_NAV, hidden).map((entry) => (
-            <div key={entry.label} className={styles.mobileGroup}>
-              {isNavGroup(entry) ? (
-                <>
-                  <p className={styles.mobileTitle}>{entry.label}</p>
-                  <ul>
-                    {entry.links.map((link) => (
-                      <li key={link.href}>
-                        <Link className={styles.mobileLink} href={link.href} aria-current={currentFor(link, place)}>
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                <Link
-                  className={styles.mobileLink}
-                  href={entry.href}
-                  aria-current={place.section === entry.section ? 'true' : undefined}
-                >
+          <ul className={nav.mobileMain}>
+            {header.map((entry) => (
+              <li key={entry.key}>
+                <Link href={entry.href} aria-current={current(entry.key)}>
+                  <span>{entry.label}</span>
+                  <small>{entry.note}</small>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className={nav.mobileMore}>
+            {more.map((entry) => (
+              <li key={entry.key}>
+                <Link href={entry.href} aria-current={current(entry.key)}>
                   {entry.label}
                 </Link>
-              )}
-            </div>
-          ))}
-          <div className={styles.mobileGroup}>
-            <Link
-              className={styles.mobileLink}
-              href={SEARCH_HREF}
-              aria-current={place.section === 'search' ? 'true' : undefined}
-            >
-              Search
-            </Link>
-            <Link
-              className={styles.mobileLink}
-              href={CONTACT_HREF}
-              aria-current={place.section === 'contact' ? 'true' : undefined}
-            >
-              Contact
-            </Link>
-          </div>
+              </li>
+            ))}
+            <li>
+              <Link href={SEARCH_HREF} aria-current={current('search')}>
+                Search
+              </Link>
+            </li>
+            <li>
+              <Link href={CONTACT_HREF} aria-current={current('contact')}>
+                Contact
+              </Link>
+            </li>
+          </ul>
           {profiles.length > 0 ? (
-            <div className={styles.mobileGroup}>
-              <p className={styles.mobileTitle}>Elsewhere</p>
-              <ul className={styles.mobileProfiles}>
-                {profiles.map((profile) => (
-                  <li key={`${profile.network}-${profile.url}`}>
-                    <a href={profile.url} rel="me noopener noreferrer">
-                      {profile.network}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className={nav.mobileProfiles} aria-label="Elsewhere">
+              {profiles.map((profile) => (
+                <li key={`${profile.network}-${profile.url}`}>
+                  <a href={profile.url} rel="me noopener noreferrer">
+                    {profile.network}
+                  </a>
+                </li>
+              ))}
+            </ul>
           ) : null}
         </nav>
       </div>
@@ -130,45 +189,36 @@ export function MobileMenu({ place, profiles, hidden = [] }: { place: CurrentPla
 }
 
 /**
- * The site header (DESIGN.md §5.2, Studio II reference): brand, the five
- * links, search and contact. Without JavaScript every part works: the menu
- * is a <details>, Search is a link to /ask. The enhancement layer opens the search palette instead, marks the
- * header as scrolled after 24 px and draws the progress line.
+ * The site header (DESIGN.md §5.2, ADR-0020): brand, the owner's links with
+ * their panels, search and contact. Without JavaScript every part works. The
+ * enhancement layer opens the search palette instead of /search, opens a
+ * panel under a resting pointer, marks the header as scrolled after 24 px
+ * and draws the progress line.
  */
-export function SiteHeader({ place, profiles, hidden }: { place: CurrentPlace; profiles: ProfileLink[]; hidden?: readonly NavSection[] }) {
+export function SiteHeader({ section, menu, profiles }: { section: NavSection | null; menu: PublicMenu; profiles: ProfileLink[] }) {
   return (
     <header className={styles.header} data-header="">
       <div className={styles.bar}>
-        <Link className={styles.brand} href="/" aria-current={place.section === 'home' ? 'page' : undefined}>
-          {/* The reference's brand; the owner's full name is the hero's. */}
+        <Link className={styles.brand} href="/" aria-current={section === 'home' ? 'page' : undefined}>
           <span className={styles.brandName}>{SHORT_SITE_NAME}</span>
         </Link>
-        <NavMenu place={place} hidden={hidden} />
+        <NavMenu section={section} menu={menu} />
         <div className={styles.tools}>
           {/* The visible label is the accessible name (WCAG 2.5.3): the shortcut hint
               is aria-hidden, and the enhancement layer, which makes the shortcut work,
               announces it with aria-keyshortcuts. Below 720 px the label is for
               assistive technology only and the icon shows. */}
-          <Link
-            className={styles.search}
-            href={SEARCH_HREF}
-            data-palette-open=""
-            aria-current={place.section === 'search' ? 'true' : undefined}
-          >
+          <Link className={styles.search} href={SEARCH_HREF} data-palette-open="" aria-current={section === 'search' ? 'true' : undefined}>
             <SearchIcon className={styles.icon} />
             <span className={styles.searchLabel}>Search</span>
             <kbd className={styles.kbd} data-shortcut="" aria-hidden="true">
               Ctrl K
             </kbd>
           </Link>
-          <Link
-            className={styles.contact}
-            href={CONTACT_HREF}
-            aria-current={place.section === 'contact' ? 'true' : undefined}
-          >
+          <Link className={styles.contact} href={CONTACT_HREF} aria-current={section === 'contact' ? 'true' : undefined}>
             Contact
           </Link>
-          <MobileMenu place={place} profiles={profiles} hidden={hidden} />
+          <MobileMenu section={section} menu={menu} profiles={profiles} />
         </div>
       </div>
       <span className={styles.progress} data-progress="" aria-hidden="true" />

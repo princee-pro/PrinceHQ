@@ -2,9 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Band, PageOpening, learningStyles as styles } from '@/components/learning'
+import { skillsOpening } from '@/components/openings'
+import { SectionTabs } from '@/components/studio'
 import { plural } from '@/content/format'
+import { labelFor, SKILL_GROUPS_SHORT } from '@/content/options'
 import { groupSkills } from '@/content/skill-groups'
-import { getLearning, hasEvidence, type SkillEvidence } from '@/server/public-data'
+import { getLearning, getWings, hasEvidence, type SkillEvidence } from '@/server/public-data'
 
 export const revalidate = 60
 
@@ -23,16 +26,21 @@ const evidence = ({ learnedIn, usedIn, practisedAt }: SkillEvidence): string =>
     .join(', ')
 
 export default async function SkillsPage() {
-  const { skills } = await getLearning()
+  const [{ skills, projects }, wings] = await Promise.all([getLearning(), getWings()])
   const evidenceOf = new Map(skills.map((item) => [item.skill.slug, item]))
   const groups = groupSkills(skills.map(({ skill }) => skill))
   return (
     <>
       <PageOpening
-        trail={[{ label: 'Record', href: '/record' }]}
+        trail={[]}
         title="Skills"
-        lede="No percentages and no star ratings. Each skill opens onto its evidence: the courses that taught it, the roles where I used it and the projects that need it. Where nothing is linked yet, it says so."
+        lede={
+          wings.skills.intro ??
+          'No percentages and no star ratings. Each skill opens onto its evidence: the courses that taught it, the roles where I used it and the projects that need it. Where nothing is linked yet, it says so.'
+        }
+        art={wings.skills.drawing ? skillsOpening(groups.flatMap((group) => group.skills).filter((skill, index, all) => all.findIndex((other) => other.slug === skill.slug) === index), projects) : null}
       />
+      <SectionTabs label="On this page" here={{ title: 'Skills', href: '#main' }} tabs={groups.map((group) => ({ label: labelFor(SKILL_GROUPS_SHORT, group.value) || group.label, href: `#discipline-${group.value}` }))} />
       <Band id="disciplines-title" title="By field" surface="paper" lede="A skill that belongs to several fields appears in each, and always opens the same page.">
         <div className={styles.disciplines}>
           {groups.map((group) => (

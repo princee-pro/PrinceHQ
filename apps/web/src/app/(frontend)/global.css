@@ -52,6 +52,11 @@
     scroll-padding-block-start: calc(var(--header-height) + var(--space-4));
   }
 
+  /* Section tabs sit under the header (ADR-0020): anchors land below both. */
+  html:has([data-tabs]) {
+    scroll-padding-block-start: calc(var(--header-height) + 52px + var(--space-4));
+  }
+
   body {
     min-height: 100svh;
     display: flex;
@@ -234,6 +239,24 @@ html[data-motion='off']::view-transition-group(*) {
     html[data-enhanced][data-effects~='spotlight'] [data-spotlight][data-spot-active]::after {
       opacity: 0.1;
     }
+  }
+
+  /* A short word at the foot of the screen, for example "Link copied". */
+  [data-toast] {
+    position: fixed;
+    inset-block-end: var(--space-6);
+    inset-inline-start: 50%;
+    z-index: var(--z-overlay);
+    padding: var(--space-3) var(--space-5);
+    color: var(--ink-950);
+    font-size: var(--text-md);
+    background: var(--paper-100);
+    border-radius: var(--radius-1);
+    transform: translateX(-50%);
+  }
+
+  [data-toast]:empty {
+    display: none;
   }
 
   /* Custom cursor: a brass ring beside the native cursor, fine pointers only. */

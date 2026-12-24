@@ -96,53 +96,11 @@
   text-overflow: ellipsis;
 }
 
-/* The five links: from 1080 px, as the reference. */
-.nav {
-  display: none;
-}
-
+/* The links are in nav.module.css. */
 @media (width > 67.5rem) {
-  .nav {
-    display: block;
-    margin-inline-end: var(--space-3);
-  }
-
   .bar {
     gap: var(--space-5);
   }
-}
-
-.navList {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-}
-
-.navLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--control-min);
-  /* At least 44 × 44 to point at (DESIGN.md §8), with the text where the
-     reference puts it: the extra width is padding, taken back by the margin. */
-  min-inline-size: var(--control-min);
-  padding-inline: var(--space-1);
-  margin-inline: calc(-1 * var(--space-1));
-  color: var(--bone-dim);
-  font-size: var(--text-md);
-  white-space: nowrap;
-  text-decoration: none;
-  transition: color var(--dur-micro-1) var(--ease-standard);
-}
-
-.navLink:hover,
-.navLink[aria-current] {
-  color: var(--paper-100);
-}
-
-.navLink[aria-current] {
-  text-decoration: underline var(--hairline) var(--brass-400);
-  text-underline-offset: var(--space-2);
 }
 
 /* Search and Contact, on the right; below 1080 px the menu joins them. */
@@ -323,47 +281,6 @@
   padding: var(--space-6) var(--studio-gutter) var(--space-9);
   background: var(--bg);
   border-block-start: var(--hairline) solid var(--line);
-}
-
-.mobileGroup + .mobileGroup {
-  margin-block-start: var(--space-6);
-  padding-block-start: var(--space-5);
-  border-block-start: var(--hairline) solid var(--line);
-}
-
-.mobileTitle {
-  margin-block-end: var(--space-1);
-  color: var(--fg-muted);
-  font-size: var(--text-label);
-}
-
-.mobileLink {
-  display: flex;
-  align-items: center;
-  min-block-size: var(--control-min);
-  color: var(--fg);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-tight);
-  text-decoration: none;
-}
-
-.mobileLink[aria-current] {
-  color: var(--accent);
-}
-
-.mobileProfiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-}
-
-.mobileProfiles a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--control-min);
-  color: var(--fg-muted);
-  font-size: var(--text-md);
 }
 
 /* The progress line: brass, along the header's lower edge, on long pages. */

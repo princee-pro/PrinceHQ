@@ -1,0 +1,127 @@
+/* Contact (ADR-0020). Values are tokens. */
+
+.columns {
+  display: grid;
+  gap: var(--space-8) var(--band-gap);
+}
+
+@media (width >= 1000px) {
+  .columns {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.pair {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (width >= 700px) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+}
+
+.field :is(input, select, textarea) {
+  inline-size: 100%;
+  min-block-size: var(--control-lg);
+  padding: var(--space-3) var(--space-4);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-item);
+  background: transparent;
+  border: var(--hairline) solid var(--control-line-paper);
+  border-radius: var(--radius-1);
+}
+
+.field textarea {
+  line-height: var(--leading-note);
+  resize: vertical;
+}
+
+.button {
+  min-block-size: var(--control-lg);
+  padding-inline: var(--space-6);
+  color: var(--button-fg);
+  font: inherit;
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+  background: var(--button-bg);
+  border: 0;
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+
+.button:hover {
+  color: var(--button-fg-hover);
+  background: var(--button-bg-hover);
+}
+
+.note {
+  max-inline-size: var(--measure);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.notice {
+  margin-block-end: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border-inline-start: 3px solid var(--accent);
+  background: var(--paper-200);
+}
+
+/* Off-screen, not display: none, so simple bots still fill it in. */
+.honeypot {
+  position: absolute;
+  inset-inline-start: -10000px;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-7);
+  align-content: start;
+}
+
+.side h2,
+.side h3 {
+  margin-block-end: var(--space-3);
+  font-size: var(--text-stage);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-item);
+}
+
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.links li {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-lg);
+  text-decoration: none;
+}
+
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

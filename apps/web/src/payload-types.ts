@@ -107,6 +107,7 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'site-settings': SiteSetting;
+    navigation: Navigation;
     home: Home;
     profile: Profile;
     about: About;
@@ -116,6 +117,7 @@ export interface Config {
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
     home: HomeSelect<false> | HomeSelect<true>;
     profile: ProfileSelect<false> | ProfileSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
@@ -284,6 +286,24 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
+  /**
+   * What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words for the drawing.
+   */
+  figureParts?:
+    | {
+        label: string;
+        text: string;
+        /**
+         * Optional: where to read more, for example #architecture or /skills/python.
+         */
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What to read after this project, in your order. Empty: the projects that share the most skills with it.
+   */
+  related?: (number | Project)[] | null;
   /**
    * The exhibit, block by block.
    */
@@ -497,6 +517,10 @@ export interface Project {
   visibility: 'private' | 'public';
   verification: 'unverified' | 'verified';
   /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
+  /**
    * Which owner resources support this record.
    */
   sources?: string | null;
@@ -602,6 +626,10 @@ export interface Skill {
   visibility: 'private' | 'public';
   verification: 'unverified' | 'verified';
   /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
+  /**
    * Which owner resources support this record.
    */
   sources?: string | null;
@@ -629,6 +657,10 @@ export interface Organization {
    */
   visibility: 'private' | 'public';
   verification: 'unverified' | 'verified';
+  /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
   /**
    * Which owner resources support this record.
    */
@@ -886,6 +918,10 @@ export interface Note {
   visibility: 'private' | 'public';
   verification: 'unverified' | 'verified';
   /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
+  /**
    * Which owner resources support this record.
    */
   sources?: string | null;
@@ -919,6 +955,18 @@ export interface Education {
   startDate?: string | null;
   endDate?: string | null;
   periodPrecision?: ('month' | 'year') | null;
+  /**
+   * How exactly you know the end, when it differs from the start: for example only the year.
+   */
+  endPrecision?: ('month' | 'year') | null;
+  /**
+   * It ended, but the date is not settled yet. The site then shows only when it began. Write what is uncertain under Internal.
+   */
+  endUnknown?: boolean | null;
+  /**
+   * List it on the CV page too. The CV is a selection; the site is the whole story.
+   */
+  showOnCv?: boolean | null;
   /**
    * What this education is about, in a few sentences. Opens its page. Leave a blank line between paragraphs.
    */
@@ -964,6 +1012,10 @@ export interface Education {
    */
   visibility: 'private' | 'public';
   verification: 'unverified' | 'verified';
+  /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
   /**
    * Which owner resources support this record.
    */
@@ -1262,6 +1314,10 @@ export interface Experience {
   visibility: 'private' | 'public';
   verification: 'unverified' | 'verified';
   /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
+  /**
    * Which owner resources support this record.
    */
   sources?: string | null;
@@ -1334,6 +1390,10 @@ export interface Credential {
   visibility: 'private' | 'public';
   verification: 'unverified' | 'verified';
   /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
+  /**
    * Which owner resources support this record.
    */
   sources?: string | null;
@@ -1398,6 +1458,10 @@ export interface DecisionRecord {
    */
   visibility: 'private' | 'public';
   verification: 'unverified' | 'verified';
+  /**
+   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   */
+  searchTerms?: string | null;
   /**
    * Which owner resources support this record.
    */
@@ -1583,6 +1647,15 @@ export interface ProjectsSelect<T extends boolean = true> {
         kind?: T;
         id?: T;
       };
+  figureParts?:
+    | T
+    | {
+        label?: T;
+        text?: T;
+        href?: T;
+        id?: T;
+      };
+  related?: T;
   blocks?:
     | T
     | {
@@ -1721,6 +1794,7 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   visibility?: T;
   verification?: T;
+  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -1877,6 +1951,7 @@ export interface NotesSelect<T extends boolean = true> {
   tags?: T;
   visibility?: T;
   verification?: T;
+  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -1899,6 +1974,9 @@ export interface EducationSelect<T extends boolean = true> {
   startDate?: T;
   endDate?: T;
   periodPrecision?: T;
+  endPrecision?: T;
+  endUnknown?: T;
+  showOnCv?: T;
   overview?: T;
   modules?:
     | T
@@ -1923,6 +2001,7 @@ export interface EducationSelect<T extends boolean = true> {
       };
   visibility?: T;
   verification?: T;
+  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -2104,6 +2183,7 @@ export interface ExperienceSelect<T extends boolean = true> {
   referencesOnRequest?: T;
   visibility?: T;
   verification?: T;
+  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -2140,6 +2220,7 @@ export interface CredentialsSelect<T extends boolean = true> {
   relatedProjects?: T;
   visibility?: T;
   verification?: T;
+  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -2156,6 +2237,7 @@ export interface OrganizationsSelect<T extends boolean = true> {
   website?: T;
   visibility?: T;
   verification?: T;
+  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -2175,6 +2257,7 @@ export interface SkillsSelect<T extends boolean = true> {
   kind?: T;
   visibility?: T;
   verification?: T;
+  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -2208,6 +2291,7 @@ export interface DecisionRecordsSelect<T extends boolean = true> {
   body?: T;
   visibility?: T;
   verification?: T;
+  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -2358,6 +2442,70 @@ export interface SiteSetting {
    */
   description?: string | null;
   footerNote?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The names and order of the header links, the searches offered to a visitor, and the words that mean the same thing.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  /**
+   * Drag to reorder. A page you do not list keeps its own name and stays in the menu, so nothing can be lost here. With no rows, the site uses its own order.
+   */
+  items?:
+    | {
+        page:
+          | 'projects'
+          | 'research'
+          | 'experience'
+          | 'education'
+          | 'skills'
+          | 'credentials'
+          | 'writing'
+          | 'about'
+          | 'cv'
+          | 'colophon';
+        /**
+         * Another name for it. Short: at most 18 characters. Empty keeps the usual name.
+         */
+        label?: string | null;
+        /**
+         * Show it in the header. Otherwise it is only in the menu and in search.
+         */
+        header?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Offered when someone opens the search and has typed nothing yet.
+   */
+  suggestions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * When someone types the first, the search also looks for the second. For example "resume" and "CV".
+   */
+  synonyms?:
+    | {
+        /**
+         * What a visitor may type.
+         */
+        said: string;
+        /**
+         * What the site calls it. Several words are separated by commas.
+         */
+        means: string;
+        id?: string | null;
+      }[]
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2833,6 +2981,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   collections?: {
     /**
@@ -2843,6 +2995,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   laboratory?: {
     /**
@@ -2853,6 +3009,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   work?: {
     /**
@@ -2863,6 +3023,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   archive?: {
     /**
@@ -2873,6 +3037,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   record?: {
     /**
@@ -2883,6 +3051,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   writing?: {
     /**
@@ -2893,6 +3065,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   about?: {
     /**
@@ -2903,6 +3079,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   colophon?: {
     /**
@@ -2913,6 +3093,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
     team?:
       | {
           member: string;
@@ -2936,6 +3120,10 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   ask?: {
     /**
@@ -2946,6 +3134,62 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
+  };
+  research?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
+    /**
+     * The rules your research follows. Only what you really do: each one is read as a promise.
+     */
+    rules?:
+      | {
+          rule: string;
+          why?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  education?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
+  };
+  skills?: {
+    /**
+     * Specimen label, for example "Wing A · Flagships".
+     */
+    label?: string | null;
+    /**
+     * One or two short paragraphs. Separate them with a blank line.
+     */
+    intro?: string | null;
+    /**
+     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     */
+    hideDrawing?: boolean | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -3029,6 +3273,37 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   ownerName?: T;
   description?: T;
   footerNote?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        page?: T;
+        label?: T;
+        header?: T;
+        id?: T;
+      };
+  suggestions?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  synonyms?:
+    | T
+    | {
+        said?: T;
+        means?: T;
+        id?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3301,54 +3576,63 @@ export interface WingsSelect<T extends boolean = true> {
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   collections?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   laboratory?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   work?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   archive?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   record?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   writing?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   about?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   colophon?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
         team?:
           | T
           | {
@@ -3368,12 +3652,42 @@ export interface WingsSelect<T extends boolean = true> {
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
       };
   ask?:
     | T
     | {
         label?: T;
         intro?: T;
+        hideDrawing?: T;
+      };
+  research?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+        hideDrawing?: T;
+        rules?:
+          | T
+          | {
+              rule?: T;
+              why?: T;
+              id?: T;
+            };
+      };
+  education?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+        hideDrawing?: T;
+      };
+  skills?:
+    | T
+    | {
+        label?: T;
+        intro?: T;
+        hideDrawing?: T;
       };
   _status?: T;
   updatedAt?: T;

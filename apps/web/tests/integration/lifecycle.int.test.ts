@@ -140,7 +140,7 @@ describe('case 6: revalidation hooks', () => {
       ...quiet,
     })
     await payload.delete({ collection: 'credentials', id: doc.id })
-    expect(revalidated()).toEqual(expect.arrayContaining(['/', '/record']))
+    expect(revalidated()).toEqual(expect.arrayContaining(['/', '/experience']))
   })
 
   it('a failing revalidation never blocks a withdrawal', async () => {

@@ -6,7 +6,7 @@ import { DISCIPLINES } from '@/content/options'
 import { standing } from '@/content/projects'
 import { byCompletion, programmesByCompletion } from '@/content/record'
 import { groupSkills } from '@/content/skill-groups'
-import { makeExcerpt, matchScore, queryTerms, richTextToPlain } from '@/content/text-search'
+import { makeExcerpt, richTextToPlain } from '@/content/text-search'
 import { WINGS, wing } from '@/content/wings'
 import {
   clientKeyFrom,
@@ -66,16 +66,7 @@ describe('format', () => {
 })
 
 describe('text search', () => {
-  it('splits a query into distinct lower-case terms of two characters or more', () => {
-    expect(queryTerms('Data  data, a ML-pipeline!')).toEqual(['data', 'ml', 'pipeline'])
-    expect(queryTerms('x'.repeat(500))[0]?.length).toBe(100)
-  })
 
-  it('matches only when every term appears', () => {
-    expect(matchScore('A data pipeline', ['data', 'pipeline'])).toBe(2)
-    expect(matchScore('A data store', ['data', 'pipeline'])).toBe(0)
-    expect(matchScore('anything', [])).toBe(0)
-  })
 
   it('cuts an excerpt around the first match', () => {
     const text = `${'a '.repeat(100)}needle${' b'.repeat(100)}`

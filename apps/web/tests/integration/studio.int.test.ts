@@ -182,13 +182,13 @@ describe('getHome(): the published projection', () => {
 })
 
 describe('/search-index.json: eligibility and freshness (ADR-0008 R3)', () => {
-  it('lists published, public records only, as four fields each, never stored', async () => {
+  it('lists published, public records only, as public fields only, never stored', async () => {
     const { titles, response, entries } = await searchTitles()
     expect(response.headers.get('cache-control')).toBe('no-store')
     expect(titles).toContain('Studio Public Project')
     expect(titles).not.toContain('Studio Draft Project')
     expect(titles).not.toContain('Studio Private Project')
-    for (const entry of entries) expect(Object.keys(entry).sort()).toEqual(['kind', 'summary', 'title', 'url'])
+    for (const entry of entries) expect(Object.keys(entry).sort()).toEqual(['figure', 'group', 'near', 'note', 'summary', 'terms', 'title', 'url'])
   })
 
   it('drops a record from the very next response once it is made private', async () => {

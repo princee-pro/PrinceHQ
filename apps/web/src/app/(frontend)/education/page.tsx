@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 
 import { Band, LearningMap, PageOpening, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
+import { educationOpening } from '@/components/openings'
+import { SectionTabs } from '@/components/studio'
 import { formatPeriod, plural } from '@/content/format'
 import { buildLearningMap } from '@/content/learning-map'
 import { ordered } from '@/content/record'
-import { credentialHref, getLearning } from '@/server/public-data'
+import { credentialHref, getLearning, getWings } from '@/server/public-data'
 
 export const revalidate = 60
 
@@ -13,8 +15,11 @@ export const metadata: Metadata = {
   description: 'Schools, programmes and courses, and the map from each of them to the skills and projects they fed.',
 }
 
+/** "IBM Data Science Professional Certificate" is "IBM Data Science" in a tab. */
+const shortTitle = (title: string) => title.replace(/\s+(Professional Certificate|Developer Professional Certificate|Programme|Program)$/i, '').replace(/ Developer$/, '')
+
 export default async function EducationPage() {
-  const learning = await getLearning()
+  const [learning, wings] = await Promise.all([getLearning(), getWings()])
   const map = buildLearningMap(
     learning.sources,
     learning.skills.map(({ skill }) => skill),
@@ -28,7 +33,19 @@ export default async function EducationPage() {
       <PageOpening
         trail={[]}
         title="Education"
-        lede="Where I have studied, what each course covered, and which of my projects put it to work."
+        lede={wings.education.intro ?? 'Where I have studied, what each course covered, and which of my projects put it to work.'}
+        art={wings.education.drawing && map.left.length > 0 ? educationOpening(map) : null}
+      />
+
+      <SectionTabs
+        label="On this page"
+        here={{ title: 'Education', href: '#main' }}
+        tabs={[
+          ...(map.left.length > 0 ? [{ label: 'The map', href: '#map-title' }] : []),
+          ...(learning.studies.length > 0 ? [{ label: 'Schools', href: '#schools-title' }] : []),
+          ...withCourses.map((programme) => ({ label: shortTitle(programme.title), href: `#programme-${programme.id}` })),
+          ...(others.length > 0 ? [{ label: 'More', href: '#others-title' }] : []),
+        ]}
       />
 
       {map.left.length > 0 ? (
@@ -36,7 +53,7 @@ export default async function EducationPage() {
           id="map-title"
           title="From the course to the work"
           tone="raised"
-          lede="Which course taught which skill, and which project uses it. Choose any entry to open it."
+          lede="Which course taught which skill, and which project uses it. Every name opens its page; the circle beside it holds it in place."
         >
           <LearningMap map={map} />
         </Band>

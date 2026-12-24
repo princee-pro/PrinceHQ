@@ -372,11 +372,15 @@ describe('The Record and the search', () => {
   })
 
   it('a search that matches every fixture finds only public records', async () => {
-    const results = await searchPublicRecords('Museum')
+    const results = (await searchPublicRecords('Museum')).results
     expect(results.length).toBeGreaterThan(0)
     expectNoLeaks(results)
-    expect(await searchPublicRecords(SOURCE_MARKER)).toEqual([])
-    expect(await searchPublicRecords(NOTE_MARKER)).toEqual([])
+    // The private fields hold these words. Nothing has them all, and nothing repeats them.
+    for (const marker of [SOURCE_MARKER, NOTE_MARKER]) {
+      const answer = await searchPublicRecords(marker)
+      expect(answer.partial).toBe(true)
+      expect(JSON.stringify(answer.results)).not.toContain(marker)
+    }
   })
 })
 

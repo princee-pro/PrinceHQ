@@ -52,12 +52,20 @@ export const text = (value: unknown): string | null => (typeof value === 'string
 export const number = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
 /** A stored start and end as a public period: months, never days, and nothing without a start. */
-export function toPeriod(start: unknown, end: unknown, precision: unknown): Period | null {
+export function toPeriod(start: unknown, end: unknown, precision: unknown, edge: { precision?: unknown; unknown?: unknown } = {}): Period | null {
   const from = text(start)
   if (!from) return null
   const unit = precision === 'year' ? 'year' : 'month'
+  // The date itself is not sent: a doubtful end stays in the Control Room.
+  if (edge.unknown === true) return { start: machineDate(from, unit), end: null, precision: unit, endUnknown: true }
+  const endUnit = edge.precision === 'year' || edge.precision === 'month' ? edge.precision : unit
   const until = text(end)
-  return { start: machineDate(from, unit), end: until ? machineDate(until, unit) : null, precision: unit }
+  return {
+    start: machineDate(from, unit),
+    end: until ? machineDate(until, endUnit) : null,
+    precision: unit,
+    ...(until && endUnit !== unit ? { endPrecision: endUnit } : {}),
+  }
 }
 
 export function httpUrl(value: unknown): string | null {
@@ -71,7 +79,7 @@ export function httpUrl(value: unknown): string | null {
   }
 }
 
-/** An http(s) URL, or a path on this site ("/archive/x", never "//host"). */
+/** An http(s) URL, or a path on this site ("/credentials/x", never "//host"). */
 export function safeHref(value: unknown): string | null {
   const candidate = text(value)
   if (candidate && /^\/(?!\/)[\w\-./#?=&%]*$/.test(candidate)) return candidate

@@ -108,9 +108,9 @@ describe('Inquiries', () => {
   })
 })
 
-describe('POST /correspondence/email', () => {
+describe('POST /contact/email', () => {
   it('returns a small noindex, no-store page with the address', async () => {
-    const response = await revealEmail(post('/correspondence/email', '198.51.100.1'))
+    const response = await revealEmail(post('/contact/email', '198.51.100.1'))
     const html = await response.text()
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('no-store')
@@ -123,18 +123,18 @@ describe('POST /correspondence/email', () => {
 
   it('is rate-limited', async () => {
     for (let attempt = 0; attempt < CORRESPONDENCE_LIMIT.limit; attempt += 1) {
-      expect((await revealEmail(post('/correspondence/email', '198.51.100.2'))).status).toBe(200)
+      expect((await revealEmail(post('/contact/email', '198.51.100.2'))).status).toBe(200)
     }
-    const limited = await revealEmail(post('/correspondence/email', '198.51.100.2'))
+    const limited = await revealEmail(post('/contact/email', '198.51.100.2'))
     expect(limited.status).toBe(429)
     expect(limited.headers.get('x-robots-tag')).toContain('noindex')
     expect(await limited.text()).not.toContain(CONTACT_EMAIL)
   })
 })
 
-describe('POST /correspondence/whatsapp', () => {
+describe('POST /contact/whatsapp', () => {
   it('answers 303 to wa.me with the digits, no-store and noindex', async () => {
-    const response = await redirectToWhatsApp(post('/correspondence/whatsapp', '198.51.100.3'))
+    const response = await redirectToWhatsApp(post('/contact/whatsapp', '198.51.100.3'))
     expect(response.status).toBe(303)
     expect(response.headers.get('location')).toBe(`https://wa.me/${CONTACT_WHATSAPP}`)
     expect(response.headers.get('cache-control')).toBe('no-store')
@@ -143,9 +143,9 @@ describe('POST /correspondence/whatsapp', () => {
 
   it('is rate-limited', async () => {
     for (let attempt = 0; attempt < CORRESPONDENCE_LIMIT.limit; attempt += 1) {
-      expect((await redirectToWhatsApp(post('/correspondence/whatsapp', '198.51.100.4'))).status).toBe(303)
+      expect((await redirectToWhatsApp(post('/contact/whatsapp', '198.51.100.4'))).status).toBe(303)
     }
-    const limited = await redirectToWhatsApp(post('/correspondence/whatsapp', '198.51.100.4'))
+    const limited = await redirectToWhatsApp(post('/contact/whatsapp', '198.51.100.4'))
     expect(limited.status).toBe(429)
     expect(limited.headers.get('location')).toBeNull()
   })
@@ -159,19 +159,19 @@ describe('The channels read only the published Contact global', () => {
       draft: true,
       ...quiet,
     })
-    const email = await (await revealEmail(post('/correspondence/email', '198.51.100.5'))).text()
+    const email = await (await revealEmail(post('/contact/email', '198.51.100.5'))).text()
     expect(email).toContain(CONTACT_EMAIL)
     expect(email).not.toContain('draft@example.invalid')
-    const whatsapp = await redirectToWhatsApp(post('/correspondence/whatsapp', '198.51.100.5'))
+    const whatsapp = await redirectToWhatsApp(post('/contact/whatsapp', '198.51.100.5'))
     expect(whatsapp.headers.get('location')).toBe(`https://wa.me/${CONTACT_WHATSAPP}`)
   })
 
   it('a channel the owner turned off answers 404 and gives nothing away (ADR-0018 decision 8)', async () => {
     await payload.updateGlobal({ slug: 'contact', data: { publicEmail: CONTACT_EMAIL, whatsappNumber: CONTACT_WHATSAPP, showEmail: false, showWhatsapp: false, _status: 'published' }, ...quiet })
-    const email = await revealEmail(post('/correspondence/email', '198.51.100.6'))
+    const email = await revealEmail(post('/contact/email', '198.51.100.6'))
     expect(email.status).toBe(404)
     expect(await email.text()).not.toContain(CONTACT_EMAIL)
-    const whatsapp = await redirectToWhatsApp(post('/correspondence/whatsapp', '198.51.100.6'))
+    const whatsapp = await redirectToWhatsApp(post('/contact/whatsapp', '198.51.100.6'))
     expect(whatsapp.status).toBe(404)
     expect(whatsapp.headers.get('location')).toBeNull()
   })

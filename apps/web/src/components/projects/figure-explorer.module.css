@@ -1,0 +1,116 @@
+/* A project's drawing, part by part (ADR-0020). Values are tokens. */
+
+.explorer {
+  display: grid;
+  gap: var(--space-7) var(--band-gap);
+}
+
+@media (width >= 1000px) {
+  .explorer {
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+  }
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.sheet svg {
+  inline-size: 100%;
+}
+
+.sheet figcaption {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.sheet g[data-part] {
+  pointer-events: all;
+  transition: opacity var(--dur-micro-3) var(--ease-standard);
+}
+
+/* The open part, or the one being pointed at, keeps its ink. */
+.explorer:has([data-part-item='1']:is([open], :hover)) g[data-part]:not([data-part='1']),
+.explorer:has([data-part-item='2']:is([open], :hover)) g[data-part]:not([data-part='2']),
+.explorer:has([data-part-item='3']:is([open], :hover)) g[data-part]:not([data-part='3']),
+.explorer:has([data-part-item='4']:is([open], :hover)) g[data-part]:not([data-part='4']) {
+  opacity: 0.22;
+}
+
+.explorer:has([data-part-item='1']:hover) g[data-part='1'],
+.explorer:has([data-part-item='2']:hover) g[data-part='2'],
+.explorer:has([data-part-item='3']:hover) g[data-part='3'],
+.explorer:has([data-part-item='4']:hover) g[data-part='4'],
+.explorer .sheet g[data-part]:hover {
+  opacity: 1;
+}
+
+.parts {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.parts li {
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.parts summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: 60px;
+  font-size: var(--text-stage);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-item);
+  list-style: none;
+  cursor: pointer;
+}
+
+.parts summary::-webkit-details-marker {
+  display: none;
+}
+
+.parts summary::after {
+  content: '';
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  border: solid var(--fg-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform var(--dur-micro-2) var(--ease-standard);
+}
+
+.parts details[open] summary {
+  color: var(--accent);
+}
+
+.parts details[open] summary::after {
+  border-color: var(--accent);
+  transform: translateY(4px) rotate(225deg);
+}
+
+.parts p {
+  max-inline-size: 46ch;
+  padding-block-end: var(--space-5);
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-lede);
+}
+
+.explorer:has(g[data-part='1']:hover) [data-part-item='1'] summary,
+.explorer:has(g[data-part='2']:hover) [data-part-item='2'] summary,
+.explorer:has(g[data-part='3']:hover) [data-part-item='3'] summary,
+.explorer:has(g[data-part='4']:hover) [data-part-item='4'] summary {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet g[data-part],
+  .parts summary::after {
+    transition: none;
+  }
+}
