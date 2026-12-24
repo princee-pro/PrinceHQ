@@ -241,6 +241,7 @@ One compact system, in `apps/web/src/components/studio/`. A page is composed fro
 - **Where I changed my mind** has three steps: I thought, then, now. Only the last is in full ink. **Ask me about this** is a question an engineer would ask; the answer opens.
 - **Technical words** are not marked in the text. One line above the page offers to explain the ones it uses.
 - **Questions a system asks** are listed in their order. The first "no" ends the list, and what follows says so.
+- **The CV** is a sheet of paper: when on the left, what on the right. The printed sheet is the same one, on two pages of A4, and the PDF on offer is made from it.
 - **A material** (ADR-0024) reads in this order: what it is, how to take it, the facts, what is inside, what it is not, how to cite it.
 
 ## 5. Interaction and motion

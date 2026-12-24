@@ -268,6 +268,10 @@ export interface Project {
    * The headline of its band on the homepage (AXIIS and FXIL): for example "AXIIS asks before it acts."
    */
   headline?: string | null;
+  /**
+   * What the CV says about it, in one sentence. Empty: it is not on the CV.
+   */
+  cvLine?: string | null;
   body?: {
     root: {
       type: string;
@@ -2354,6 +2358,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   tagline?: T;
   stateNote?: T;
   headline?: T;
+  cvLine?: T;
   body?: T;
   cover?: T;
   skills?: T;
@@ -3855,6 +3860,10 @@ export interface Profile {
    * City level at most.
    */
   location?: string | null;
+  /**
+   * The paragraph under your name on the CV.
+   */
+  cvSummary?: string | null;
   verification: 'unverified' | 'verified';
   /**
    * Which owner resources support this record.
@@ -4567,6 +4576,7 @@ export interface ProfileSelect<T extends boolean = true> {
   positioningLine?: T;
   nowLine?: T;
   location?: T;
+  cvSummary?: T;
   verification?: T;
   sources?: T;
   internalNotes?: T;

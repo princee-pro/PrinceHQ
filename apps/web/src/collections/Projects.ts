@@ -117,6 +117,7 @@ export const Projects: CollectionConfig = {
       type: 'text',
       admin: { description: 'The headline of its band on the homepage (AXIIS and FXIL): for example "AXIIS asks before it acts."' },
     },
+    { name: 'cvLine', type: 'textarea', maxLength: 260, admin: { description: 'What the CV says about it, in one sentence. Empty: it is not on the CV.' } },
     { name: 'body', type: 'richText' },
     { name: 'cover', type: 'upload', relationTo: 'media' },
     { name: 'skills', type: 'relationship', relationTo: 'skills', hasMany: true },

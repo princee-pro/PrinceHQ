@@ -280,6 +280,7 @@ async function seedCollections(payload: Payload): Promise<void> {
     title: 'Demo Flagship (synthetic)',
     order: 1,
     slug: 'demo-public-flagship',
+    cvLine: 'A synthetic sentence for a synthetic CV.',
     gallery: 'flagship',
     tier: 'flagship',
     status: 'prototype',

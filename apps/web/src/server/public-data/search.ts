@@ -104,7 +104,7 @@ const PAGES_PER_WORD = 4
 /** For each word of the glossary, the project pages that use it. */
 export async function wordsWithPages(words: readonly Word[]): Promise<Map<string, { title: string; href: string }[]>> {
   const [index, texts] = await Promise.all([listSearchIndex(), pageTexts()])
-  const pages = index.filter((entry) => entry.url.startsWith('/projects/')).map((entry) => ({ title: entry.title, href: entry.url, found: new Set(wordsIn(texts.get(entry.url) ?? '', words)) }))
+  const pages = index.filter((entry) => entry.url.startsWith('/projects/')).map((entry) => ({ title: entry.url.split('/').length > 3 && entry.note ? `${entry.note}: ${entry.title}` : entry.title, href: entry.url, found: new Set(wordsIn(texts.get(entry.url) ?? '', words)) }))
   return new Map(words.map((word) => [word.slug, pages.filter(({ found }) => found.has(word)).slice(0, PAGES_PER_WORD).map(({ title, href }) => ({ title, href }))]))
 }
 

@@ -46,10 +46,12 @@ export type PublicProfile = {
   positioningLine: string | null
   nowLine: string | null
   location: string | null
+  /** The paragraph under the name on the CV. */
+  cvSummary: string | null
 }
 
 export async function getProfile(): Promise<PublicProfile | null> {
-  const doc = await findPublishedGlobal('profile', { name: true, title: true, positioningLine: true, nowLine: true, location: true })
+  const doc = await findPublishedGlobal('profile', { name: true, title: true, positioningLine: true, nowLine: true, location: true, cvSummary: true })
   if (!doc) return null
   return {
     name: String(doc.name),
@@ -57,6 +59,7 @@ export async function getProfile(): Promise<PublicProfile | null> {
     positioningLine: text(doc.positioningLine),
     nowLine: text(doc.nowLine),
     location: text(doc.location),
+    cvSummary: text(doc.cvSummary),
   }
 }
 
