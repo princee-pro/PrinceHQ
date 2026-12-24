@@ -693,3 +693,36 @@ export function wordsOpening(): Opening {
     ),
   }
 }
+
+/** One sheet, and the lines that do not fit on it. */
+export function cvOpening(): Opening {
+  const next = sequence(41)
+  const [left, top, width, height] = [360, 40, 311, 440]
+  const lines = (from: number, to: number, y: number) => {
+    let d = ''
+    for (let x = from; x < to; ) {
+      const length = Math.min(to - x, 16 + next() * 60)
+      d += `M${x.toFixed(1)} ${y}h${length.toFixed(1)}`
+      x += length + 10
+    }
+    return d
+  }
+  return {
+    caption: 'One sheet of paper, and everything that did not fit on it. The rest of this site is the rest.',
+    drawing: (
+      <Sheet>
+        {range(27).map((row) => {
+          const y = 20 + row * 18.5
+          const inside = y > top + 24 && y < top + height - 14
+          return (
+            <g key={row}>
+              <path className={styles.faint} d={inside ? `${lines(LEFT - 60, left - 14, y)}${lines(left + width + 14, 790, y)}` : lines(LEFT - 60, 790, y)} />
+              {inside ? <path className={styles.line} d={lines(left + 28, left + 28 + (row % 4 === 1 ? 110 : 250), y)} /> : null}
+            </g>
+          )
+        })}
+        <path className={styles.mark} d={`M${left} ${top}h${width}v${height}h-${width}Z`} />
+      </Sheet>
+    ),
+  }
+}

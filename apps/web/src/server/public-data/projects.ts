@@ -281,3 +281,23 @@ export async function listProjectSlugs(): Promise<string[]> {
   })
   return result.docs.map((doc) => String(assertPublic(doc, 'project').slug))
 }
+
+/** The projects the owner put on his CV, in his order. */
+export async function listCvProjects(): Promise<{ slug: string; title: string; line: string }[]> {
+  const payload = await payloadClient()
+  const { docs } = await payload.find({
+    collection: 'projects',
+    ...ANONYMOUS,
+    depth: 0,
+    limit: LIST_LIMIT,
+    pagination: false,
+    sort: [RECORD_ORDER, 'title'],
+    where: { cvLine: { exists: true } },
+    select: { title: true, slug: true, cvLine: true, ...ELIGIBILITY_FIELDS },
+  })
+  return docs.flatMap((doc) => {
+    const record = assertPublic(doc, 'project')
+    const line = text(record.cvLine)
+    return line ? [{ slug: String(record.slug), title: String(record.title), line }] : []
+  })
+}

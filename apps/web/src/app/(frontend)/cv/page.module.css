@@ -1,197 +1,259 @@
-.printNote {
-  max-width: var(--measure);
-  margin-bottom: var(--space-6);
-  padding: var(--space-3) var(--space-4);
-  border: var(--rule-width) solid var(--color-line);
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
+/* The CV (S6-D): a sheet of paper on a desk. When on the left, what on the
+   right. The same sheet is printed, on A4, and is the PDF the owner offers. */
 
-.cv {
-  display: grid;
-  gap: var(--space-6);
-  max-width: 52rem;
-}
-
-.head {
-  display: grid;
-  gap: var(--space-2);
-  padding-bottom: var(--space-4);
-  border-bottom: var(--rule-width) solid var(--color-line);
-}
-
-.name {
-  font-size: var(--font-size-section);
-  letter-spacing: var(--letter-spacing-display);
-}
-
-.positioning {
-  color: var(--color-muted);
-}
-
-.contactLine,
-.meta,
-.when,
-.url {
-  color: var(--color-muted);
-  font-family: var(--font-sans);
-  font-size: var(--font-size-small);
-}
-
-.links {
+.actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
-  font-size: var(--font-size-small);
-}
-
-.section {
-  display: grid;
   gap: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: var(--rule-width) solid var(--color-line);
+  margin-block-start: var(--space-6);
 }
 
-.sectionTitle {
-  font-family: var(--font-sans);
-  font-size: var(--font-size-label);
-}
-
-.entry {
-  display: grid;
-  gap: var(--space-1);
-  break-inside: avoid;
-}
-
-.entryHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
-}
-
-.entryTitle {
-  font-size: var(--font-size-body);
-}
-
-.courses {
-  display: grid;
-  gap: var(--space-1);
-  padding-left: var(--space-5);
-  font-size: var(--font-size-small);
-  list-style: square;
-}
-
-.skills {
-  display: grid;
-  gap: var(--space-2);
-  font-size: var(--font-size-small);
-}
-
-.skills dt {
-  font-weight: var(--font-weight-medium);
-}
-
-.skills dd {
-  margin: 0;
-}
-
-.footnote {
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
-
-/* Print: A4 (global.css sets the page), no navigation, hairline rules. */
-@media print {
-  .screenOnly {
-    display: none;
-  }
-
-  .cv {
-    max-width: none;
-    gap: 5mm;
-  }
-
-  .head,
-  .section {
-    border-color: var(--color-print-ink);
-    border-width: 0.5pt;
-  }
-
-  .positioning,
-  .contactLine,
-  .meta,
-  .when,
-  .url,
-  .footnote {
-    color: var(--color-print-ink);
-  }
-
-  .name {
-    font-size: 20pt;
-  }
-
-  .section {
-    break-inside: auto;
-  }
-
-  .sectionTitle {
-    break-after: avoid;
-  }
-}
-
-.print {
+.download,
+.quiet {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   min-block-size: var(--control-lg);
-  margin-block-end: var(--space-5);
-  padding-inline: var(--space-5);
-  color: var(--button-fg);
+  padding: var(--space-3) var(--space-6);
   font: inherit;
   font-size: var(--text-md);
   font-weight: var(--weight-medium);
-  background: var(--button-bg);
-  border: 0;
+  text-decoration: none;
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-1);
   cursor: pointer;
 }
 
-/* Its place is kept until the script that makes it work has run, so nothing
-   moves; without scripts it is not there at all. */
-.print[hidden] {
-  display: block;
-  visibility: hidden;
-}
-
-@media (scripting: none) {
-  .print[hidden] {
-    display: none;
-  }
-}
-
 .download {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  inline-size: fit-content;
-  min-block-size: var(--control-lg);
-  margin-block-end: var(--space-4);
-  padding: var(--space-3) var(--space-5);
   color: var(--button-fg);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
   background: var(--button-bg);
-  border-radius: var(--radius-1);
-}
-
-.download span {
-  font-size: var(--text-sm);
-  font-weight: 400;
 }
 
 .download:hover {
   background: var(--button-bg-hover);
 }
 
-.print:hover {
-  background: var(--button-bg-hover);
+.download span {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.quiet {
+  color: var(--fg);
+  background: none;
+  border-color: var(--control-line-dark);
+}
+
+.quiet:hover {
+  border-color: var(--accent);
+}
+
+/* Its place is kept until the script that makes it work has run, so nothing
+   moves; without scripts it is not there at all. */
+.actions button[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  .actions button[hidden] {
+    display: none;
+  }
+}
+
+.desk {
+  padding-inline: var(--studio-gutter);
+}
+
+.cv {
+  --when: 100%;
+
+  max-inline-size: 1040px;
+  margin-inline: auto;
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-end: var(--space-6);
+}
+
+.name {
+  font-size: clamp(34px, 4.4vw, 58px);
+  font-weight: var(--weight-heading);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.role {
+  font-size: var(--text-lg);
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  color: var(--fg-muted);
+}
+
+.contact a {
+  color: inherit;
+}
+
+.summary {
+  max-inline-size: 68ch;
+  margin-block-start: var(--space-4);
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-lede);
+}
+
+.part {
+  padding-block: var(--space-5) var(--space-6);
+  border-block-start: 2px solid var(--fg);
+}
+
+.part h2 {
+  margin-block-end: var(--space-4);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-row);
+}
+
+.entry {
+  display: grid;
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-3);
+}
+
+.entry h3,
+.entry dt {
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+}
+
+.entry dt,
+.entry .project {
+  font-size: var(--text-md);
+}
+
+.entry h3 a {
+  color: inherit;
+  text-decoration-color: var(--line-strong);
+}
+
+.entry h3 a:hover {
+  text-decoration-color: currentColor;
+}
+
+.when,
+.place {
+  color: var(--fg-muted);
+}
+
+.entry ul {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: var(--space-2);
+}
+
+.entry li {
+  padding-inline-start: 1.1em;
+  text-indent: -1.1em;
+}
+
+.entry li::before {
+  content: '\2013\00a0\00a0';
+  color: var(--fg-muted);
+}
+
+@media (width >= 760px) {
+  .entry {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+}
+
+/* A4 (global.css sets the page). Two pages, and nothing is cut in half. */
+@media print {
+  .desk {
+    padding: 0;
+  }
+
+  .cv {
+    max-inline-size: none;
+    font-size: 8.8pt;
+    line-height: 1.38;
+  }
+
+  .head {
+    gap: 1.2mm;
+    padding-block-end: 4mm;
+  }
+
+  .name {
+    font-size: 23pt;
+  }
+
+  .role {
+    font-size: 11pt;
+  }
+
+  .contact {
+    gap: 0 4mm;
+  }
+
+  .contact,
+  .when,
+  .place,
+  .entry li::before {
+    color: var(--color-print-ink);
+  }
+
+  .summary {
+    max-inline-size: none;
+    margin-block-start: 1.5mm;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .part {
+    padding-block: 2.6mm 3mm;
+    border-block-start: 0.8pt solid var(--color-print-ink);
+  }
+
+  /* Four roles need more than one page can keep together; everything after them does not. */
+  .part + .part {
+    break-inside: avoid;
+  }
+
+  .part h2 {
+    margin-block-end: 1mm;
+    font-size: 12pt;
+    break-after: avoid;
+  }
+
+  .entry {
+    grid-template-columns: 38mm minmax(0, 1fr);
+    gap: 0 5mm;
+    padding-block: 1.1mm;
+    break-inside: avoid;
+  }
+
+  .entry h3 {
+    font-size: 9.6pt;
+  }
+
+  .entry dt,
+  .entry .project {
+    font-size: 8.8pt;
+  }
+
+  .entry ul {
+    gap: 0.3mm;
+    margin-block-start: 0.6mm;
+  }
 }

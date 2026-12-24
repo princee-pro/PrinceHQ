@@ -87,6 +87,8 @@ for (const width of [320, 390, 768, 1440] as const) {
     for (const path of ['/education', '/education/demo-degree', '/research', '/search', '/search?q=demo', '/credentials', '/contact', '/skills', '/skills/demo-skill-systems', '/credentials/demo-course-one', '/projects', '/projects/demo-public-flagship', '/experience', '/experience/demo-engineer', '/cv', '/about', '/exhibits', '/words']) {
       await page.goto(path)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
+      // Every page stands in the frame of the site: one main, the header and the footer.
+      expect(await page.evaluate(() => [document.querySelectorAll('main').length, document.querySelectorAll('header[data-header]').length, document.querySelectorAll('body footer').length > 0]), path).toEqual([1, 1, true])
     }
     await close()
   })

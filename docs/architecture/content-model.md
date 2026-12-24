@@ -62,6 +62,7 @@ The table above is the long-term model. This is what exists in `apps/web/src` to
 | Materials (ADR-0024) | `kind`, `project`, `summary`, `version`, `versionDate`, `facts`, `contents`, `limits`, `terms`, `file`, three checks, `offerDownload`, the checked fingerprint. The block `material` presents it |
 | Files (ADR-0024) | The upload and its `sha256`. Private: no public read exists; the only way out is `/downloads/<material>` |
 | Words, explained (global, S6-C) | `words`: `word`, `also`, `plain`. A project page lists the ones its own text uses; `/words` lists all, with the pages that use them |
+| CV (S6-D) | No record of its own. `projects.cvLine` puts a project on it, `education.showOnCv` a school, `profile.cvSummary` is its paragraph. The rest comes from the records |
 | Credentials | `kind` (program, course, single), `parent`, `issuer`, `status`, `completedOn`, `credentialId` with `publishCredentialId`, `verificationUrl`, `exhibit` (own page in the Archive), `syllabus`, `skills`, `relatedProjects` |
 | Experience | `role`, `engagementType`, `organization` with `organizationConfidential`, `orgUrl`, `orgLogo`, period, `location`, `mode`, `titles`, `summary`, `methods`, `stack`, `blocks`, `confidentiality`, `referencesOnRequest` |
 | Education | `level`, `programme`, `faculty`, `institution`, `status`, period, `modules`, `roles` |

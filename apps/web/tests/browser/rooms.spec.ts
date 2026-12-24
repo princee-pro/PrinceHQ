@@ -165,7 +165,7 @@ test('a page explains the technical words it uses, and no others', async ({ brow
   await expect(page.locator('details dl').first()).toContainText('A synthetic word with a synthetic meaning.')
   await expect(page.locator('main')).not.toContainText('Unused word')
   await page.getByRole('link', { name: 'Every word I explain' }).click()
-  await expect(page.locator('#example-term')).toContainText('Used in Every block of a room (synthetic)')
+  await expect(page.locator('#example-term')).toContainText('Used in Demo Flagship Two (synthetic): Every block of a room (synthetic)')
   await expect(page.locator('#unused-word')).not.toContainText('Used in')
   await close()
 })

@@ -27,6 +27,7 @@ export const Profile: GlobalConfig = {
     { name: 'positioningLine', type: 'text' },
     { name: 'nowLine', type: 'text', admin: { description: 'The "Now" line on the home page.' } },
     { name: 'location', type: 'text', admin: { description: 'City level at most.' } },
+    { name: 'cvSummary', type: 'textarea', maxLength: 600, admin: { description: 'The paragraph under your name on the CV.' } },
     verificationField,
     ...internalFields,
   ],

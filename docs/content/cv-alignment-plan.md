@@ -24,8 +24,8 @@ The CV lists two schools before university. The owner confirmed a third, and Lin
 
 | School | Stage | Dates on the site | On the CV page |
 | --- | --- | --- | --- |
-| Gabiro High School | O-Level | From January 2018. The CV's end date conflicts with the next school's start, so the site claims none | Yes |
-| Lycée du Lac Muhazi ASPEJ (one institution) | Networking, Level 4 | September 2020 to 2022 | No |
+| Gabiro High School | O-Level | January 2018 to July 2020 | Yes |
+| Lycée du Lac Muhazi ASPEJ (one institution) | Networking, Level 4 | September 2021 to 2022 | No |
 | Mount Kigali APACE | Diploma in Software Development | January 2022 to July 2025 | Yes |
 
-The open question (when Gabiro ended) is kept under Internal in the Control Room.
+These are the owner's final dates (24 December 2026). They replace the CV of 22 December, which says July 2021 for Gabiro. Nothing is said about the year between the two schools.

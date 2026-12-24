@@ -55,6 +55,13 @@ test('the CV page offers the file the owner allows', async ({ browser }) => {
   const link = page.getByRole('link', { name: /^Download my CV/ })
   await expect(link).toHaveAttribute('href', '/downloads/demo-cv-file')
   await expect(link).toContainText('April 2025')
+  const cv = page.getByRole('article', { name: /^CV of/ })
+  await expect(cv.getByRole('region', { name: 'Selected projects' })).toContainText('A synthetic sentence for a synthetic CV.')
+  await expect(cv).not.toContainText('Demo Flagship Two')
+  // Printed, only the sheet is left.
+  await page.emulateMedia({ media: 'print' })
+  await expect(link).toBeHidden()
+  await expect(cv).toBeVisible()
   await close()
 })
 
