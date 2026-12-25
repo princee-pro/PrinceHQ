@@ -15,7 +15,9 @@
  *   terms?: string | null,
  *   figure?: string | null,
  *   body?: string | null,
- *   near?: { title: string, url: string }[],
+ *   facts?: [string, string][],
+ *   links?: { label: string, items: { title: string, url: string }[] }[],
+ *   check?: { title: string, url: string } | null,
  * }} Entry
  */
 /** @typedef {[string, string][]} Meanings Pairs: what a visitor may type, and what the site calls it. */
@@ -73,6 +75,25 @@ function wordScore(text, word) {
   return 0
 }
 
+/** @type {WeakMap<Entry, { title: string, titleWords: string[], terms: string, near: string, body: string }>} */
+const prepared = new WeakMap()
+
+/** An entry as it is compared: folded once, for as long as the entry lives. @param {Entry} entry */
+function readable(entry) {
+  const known = prepared.get(entry)
+  if (known) return known
+  const title = fold(entry.title)
+  const text = {
+    title,
+    titleWords: split(title),
+    terms: fold(`${entry.terms ?? ''} ${entry.group}`),
+    near: fold(`${entry.summary ?? ''} ${entry.note ?? ''}`),
+    body: fold(entry.body ?? ''),
+  }
+  prepared.set(entry, text)
+  return text
+}
+
 /**
  * The entries that answer a query, the best first. Every word must be found,
  * by itself, by what it means here, or with one slip; if no entry has them
@@ -91,15 +112,12 @@ export function rank(entries, query, meanings = []) {
   /** @type {(Hit & { found: number })[]} */
   const scored = []
   entries.forEach((entry, order) => {
-    const title = fold(entry.title)
-    const text = {
-      title,
-      titleWords: split(title),
-      terms: fold(`${entry.terms ?? ''} ${entry.group}`),
-      near: fold(`${entry.summary ?? ''} ${entry.note ?? ''}`),
-      body: fold(entry.body ?? ''),
-    }
+    const text = readable(entry)
+    const { title } = text
     let score = title === whole ? 60 : title.startsWith(whole) ? 22 : 0
+    // Of two that match alike, a page of the site comes first, and something to do last.
+    if (entry.group === 'pages') score += 1
+    if (entry.group === 'actions') score -= 2
     if (wholeMeans.some((other) => title.includes(other) || text.terms.includes(other))) score += 40
     let found = 0
     for (const word of words) {
@@ -113,12 +131,29 @@ export function rank(entries, query, meanings = []) {
       if (best > 0) found += 1
       score += best
     }
-    if (found > 0 || score >= 40) scored.push({ entry, score, order, found: score >= 40 && found === 0 ? words.length : found })
+    if (found > 0 || score >= 38) scored.push({ entry, score, order, found: score >= 38 && found === 0 ? words.length : found })
   })
   const full = scored.filter(({ found }) => found >= words.length)
   const partial = full.length === 0 && scored.length > 0
   const hits = (partial ? scored.map((hit) => ({ ...hit, score: hit.score * (hit.found / words.length) })) : full).sort((a, b) => b.score - a.score || a.order - b.order)
-  return { hits, partial }
+  // “Explore AXIIS” adds nothing next to AXIIS itself.
+  const own = new Set(hits.filter(({ entry }) => entry.group !== 'actions').map(({ entry }) => entry.url))
+  return { hits: hits.filter(({ entry }) => entry.group !== 'actions' || !own.has(entry.url)), partial }
+}
+
+/**
+ * Why an entry is here, when its line does not show it: the first of its
+ * other words that a word of the query begins, or null when the line speaks
+ * for itself.
+ * @param {Entry} entry
+ * @param {string[]} words
+ */
+export function why(entry, words) {
+  const line = fold(`${entry.title} ${entry.summary ?? ''} ${entry.note ?? ''} ${entry.group}`)
+  if (words.some((word) => split(line).some((other) => other.startsWith(word)))) return null
+  const terms = (entry.terms ?? '').split(/[,;]\s*/)
+  const found = terms.find((term) => split(fold(term)).some((other) => words.some((word) => word.length > 1 && other.startsWith(word))))
+  return found && found.length <= 48 ? found.trim() : null
 }
 
 /** The closest titles to a query that found nothing. @param {Entry[]} entries @param {string} query @param {number} [limit] */

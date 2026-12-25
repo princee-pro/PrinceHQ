@@ -1,6 +1,8 @@
 import { revalidatePath } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook, Payload } from 'payload'
 
+import { notePublished } from './published'
+
 // Withdrawal groundwork (ADR-0008 R3). Whenever a document enters or leaves
 // the published-and-public state (or changes while in it), the public routes
 // that may show it are revalidated on demand. If this ever fails, the routes
@@ -48,6 +50,7 @@ export function revalidateAfterChange(
   isPublic: IsPublic = isPublishedAndPublic,
 ): CollectionAfterChangeHook {
   return ({ doc, previousDoc, context, req }) => {
+    notePublished()
     if (context.disableRevalidate) return doc
     const was = isPublic(previousDoc)
     const is = isPublic(doc)
@@ -63,12 +66,14 @@ export function revalidateAfterDelete(
   isPublic: IsPublic = isPublishedAndPublic,
 ): CollectionAfterDeleteHook {
   return ({ doc, context, req }) => {
+    notePublished()
     if (!context.disableRevalidate && isPublic(doc)) revalidate(targetsFor(doc), req.payload)
     return doc
   }
 }
 
 export const revalidateGlobalAfterChange: GlobalAfterChangeHook = ({ doc, previousDoc, context, req }) => {
+  notePublished()
   if (context.disableRevalidate) return doc
   if (isPublishedGlobal(doc) || isPublishedGlobal(previousDoc)) revalidate(EVERY_PUBLIC_ROUTE, req.payload)
   return doc

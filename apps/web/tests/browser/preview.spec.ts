@@ -7,7 +7,8 @@ import { expect, test } from '@playwright/test'
 test.skip(process.env.PREVIEW_TEST !== '1', 'needs a synthetic database and an owner account')
 
 const owner = { email: 'preview-test@example.com', password: 'synthetic-Password-1' }
-const CHANGE = 'A synthetic change nobody else sees'
+// New in every run: a draft left behind and published by another test would look like a leak.
+const CHANGE = `A synthetic change nobody else sees ${Date.now()}`
 
 test('the owner sees a saved change on the real page, and nobody else does', async ({ browser, baseURL }) => {
   const origin = baseURL ?? ''
@@ -41,5 +42,7 @@ test('the owner sees a saved change on the real page, and nobody else does', asy
   await expect(page).toHaveURL(/\/projects\/demo-flagship-two$/)
   await expect(page.getByText(CHANGE)).toHaveCount(0)
   await visitor.close()
+  // Nothing is left waiting for the next test to publish.
+  await context.request.patch(`/api/projects/${id}`, { data: { summary: docs[0].summary, _status: 'published' } })
   await context.close()
 })

@@ -46,7 +46,7 @@ describe('the pages of a project (ADR-0021)', () => {
 
   it('is found by its own words, under its project’s kind, and connected to its neighbours', async () => {
     const entry = (await listSearchIndex()).find(({ url }) => url === '/projects/open-project/first')
-    expect(entry).toMatchObject({ title: 'First page', group: 'research', note: 'Open project', near: [{ title: 'Open project' }, { title: 'Second page' }] })
+    expect(entry).toMatchObject({ title: 'First page', group: 'research', note: 'Open project', links: expect.arrayContaining([{ label: 'Also in Open project', items: [{ title: 'Its first page', url: '/projects/open-project' }, { title: 'Second page', url: '/projects/open-project/second' }] }]) })
     expect((await searchPublicRecords('needlework')).results.map(({ url }) => url)).toEqual(['/projects/open-project/second'])
     expect((await searchPublicRecords('secretword')).results).toEqual([])
     expect(JSON.stringify(await listSearchIndex())).not.toMatch(/Private page|Draft page|hidden/i)

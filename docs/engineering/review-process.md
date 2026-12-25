@@ -38,8 +38,8 @@ Production build on the build machine, database beside it. 149 projects, 423 pro
 | Control Room, workspace with 801 records | 0.28 s | Fine: shows 100, finds in all |
 | Control Room, index for the search | 0.25 s, 248 KB | Fine |
 | Public pages, from the cache | 5 to 20 ms | Fine |
-| Public search page | 1.5 s | **Too slow:** it reads everything for each question |
-| Public search index | 0.65 s, 456 KB | **Too slow and too large** |
-| Projects, Credentials, Writing | 20,000 to 30,000 px tall | **Too long:** needs a way to narrow down |
-
-The three verdicts in bold are open work, listed in the tracker.
+| Public search page | 1.5 s, now 0.13 s | Was too slow: it read everything for each question. Kept until something is published (ADR-0027) |
+| Public search index | 0.65 s and 456 KB, now 0.02 s, and nothing sent when unchanged | Same |
+| Projects, Credentials | 20,000 px and more, now folded after twelve | The rest of a long list is one press away, in the page |
+| The menu | listed every project | At most eight in a group, then “All 47” |
+| Writing | 30,000 px tall | Open: the page is redrawn with its first articles |

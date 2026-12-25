@@ -10,6 +10,7 @@ import { listExhibits } from './exhibits'
 import { getNavigation } from './globals'
 import { listHomeProjects } from './projects'
 import { listEducation, listExperience, studiesOf } from './record'
+import { remembered } from './remembered'
 import { listWords } from './words'
 import { listNotes } from './writing'
 
@@ -25,7 +26,11 @@ export type PublicMenu = {
   studies: MenuLink[]
 }
 
-export async function getMenu(): Promise<PublicMenu> {
+const SHELF = 8
+
+export const getMenu = (): Promise<PublicMenu> => remembered('menu', readMenu)
+
+async function readMenu(): Promise<PublicMenu> {
   const [settings, projects, experience, education, credentials, notes, exhibits, words] = await Promise.all([
     getNavigation(),
     listHomeProjects(),
@@ -43,11 +48,13 @@ export async function getMenu(): Promise<PublicMenu> {
   return {
     navigation: buildNavigation(settings.items, hidden),
     flagships: projects.filter((project) => project.gallery === 'flagship').map((project) => ({ ...link(project), detail: project.tagline ?? project.summary, figure: project.figure })),
-    shelves: PROJECT_CATEGORIES_SHORT.map((category) => ({
-      title: category.label,
-      href: `/projects#${category.value}`,
-      links: library.filter((project) => project.category === category.value).map(link),
-    })).filter((shelf) => shelf.links.length > 0),
+    shelves: PROJECT_CATEGORIES_SHORT.map((category) => {
+      const own = library.filter((project) => project.category === category.value).map(link)
+      const href = `/projects#${category.value}`
+      // A panel is read at a glance. The rest is one step further.
+      const links = own.length <= SHELF ? own : [...own.slice(0, SHELF - 1), { title: `All ${own.length}`, href, detail: null }]
+      return { title: category.label, href, links }
+    }).filter((shelf) => shelf.links.length > 0),
     roles: experience.flatMap((entry) =>
       entry.slug ? [{ title: entry.organization?.name ?? entry.role, href: `/experience/${entry.slug}`, detail: entry.period ? formatPeriod(entry.period) : null }] : [],
     ),

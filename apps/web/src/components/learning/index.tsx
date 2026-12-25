@@ -91,6 +91,25 @@ export function Band({
   )
 }
 
+/**
+ * A list that may grow long: the first entries, and the rest one press away.
+ * Everything is in the page (a <details>), so it works without scripts, and
+ * the browser's own search opens it.
+ */
+export function Folded({ className, items, limit = 12 }: { className?: string; items: ReactNode[]; limit?: number }) {
+  // Folding two entries away costs more than it saves.
+  if (items.length <= limit + 2) return <ul className={className}>{items}</ul>
+  return (
+    <>
+      <ul className={className}>{items.slice(0, limit)}</ul>
+      <details className={styles.folded}>
+        <summary>Show the other {items.length - limit}</summary>
+        <ul className={className}>{items.slice(limit)}</ul>
+      </details>
+    </>
+  )
+}
+
 /** A large linked row: a title, one line of context, a summary. */
 export function Row({ title, href, meta, children, level = 3 }: { title: string; href: string | null; meta?: string | null; children?: ReactNode; level?: 3 | 4 }) {
   const Heading = level === 3 ? 'h3' : 'h4'

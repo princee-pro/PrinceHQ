@@ -149,13 +149,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                           <Marked text={result.excerpt} words={words} />
                         </p>
                       ) : null}
-                      {result.near.length > 0 ? (
+                      {result.links[0] ? (
                         <p className={styles.near}>
-                          Connected to{' '}
-                          {result.near.slice(0, 4).map((near, index) => (
-                            <span key={near.url}>
+                          {result.links[0].label}:{' '}
+                          {result.links[0].items.map((item, index) => (
+                            <span key={item.url}>
                               {index > 0 ? ', ' : ''}
-                              <Link href={near.url}>{near.title}</Link>
+                              <Link href={item.url}>{item.title}</Link>
                             </span>
                           ))}
                         </p>

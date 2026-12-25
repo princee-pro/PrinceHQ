@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { Band, PageOpening } from '@/components/learning'
+import { Band, Folded, PageOpening } from '@/components/learning'
 import { projectsOpening } from '@/components/openings'
 import { ProjectFigure } from '@/components/projects/ProjectFigure'
 import styles from '@/components/projects/projects.module.css'
@@ -134,11 +134,12 @@ export default async function ProjectsPage() {
 
       {shelves.map((shelf, index) => (
         <Band key={shelf.id} id={shelf.id} title={shelf.title} surface="paper" tone={index % 2 === 0 ? 'linen' : undefined} lede={shelf.lede}>
-          <ul className={styles.shelf}>
-            {shelf.projects.map((project) => (
+          <Folded
+            className={styles.shelf}
+            items={shelf.projects.map((project) => (
               <Entry key={project.slug} project={project} />
             ))}
-          </ul>
+          />
         </Band>
       ))}
       </div>

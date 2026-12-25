@@ -222,6 +222,8 @@ One compact system, in `apps/web/src/components/studio/`. A page is composed fro
 - **Anchors land below both bars.** `scroll-padding` accounts for the header and the tabs.
 - **Every page ends somewhere.** A connection map, what to read next with the reason, or the neighbours in its sequence. Never a generic "you may also like".
 
+The search (ADR-0027) is useful in its first frame, is as tall as what is in it, and waits with quiet bars where results will be. The panel beside a result holds only what its line does not say, and its entries are links. A long list anywhere is folded after twelve entries, in the page itself.
+
 ### 4.2 Page openings (ADR-0020)
 - **The drawing is about its page.** It is made from the page's records, or from the mathematics of its subject. If it could sit behind another heading, it is the wrong drawing.
 - **It says what it is,** in one line at the lower right.
@@ -358,3 +360,4 @@ A workplace, not a second public site: Geist only, sentence case, 15 px, rows an
 | 2026-12-18 | §0: the Studio II reference is binding (ADR-0017) | Lead architect |
 | 2026-12-17 | §3.1 showcases, §3.2 surface sequence, §3.3 header name, evidence location and references (after S1-V and D0) | Lead architect |
 | 2026-12-25 | §9.1 the Control Room (ADR-0025, ADR-0026) | Lead architect |
+| 2026-12-25 | §4.1 the search, long lists (ADR-0027) | Lead architect |
