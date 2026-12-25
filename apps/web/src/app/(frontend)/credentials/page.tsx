@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Band, PageOpening, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
+import { Band, Folded, PageOpening, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
 import { credentialsOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { formatDate, formatPeriod, plural, siteNameOf } from '@/content/format'
@@ -109,11 +109,12 @@ export default async function CredentialsPage() {
 
       {credentials.standalone.length > 0 ? (
         <Band id="single-title" title="Single certificates">
-          <ul className={styles.rows}>
-            {credentials.standalone.map((credential) => (
+          <Folded
+            className={styles.rows}
+            items={credentials.standalone.map((credential) => (
               <CredentialRow key={credential.id} credential={credential} />
             ))}
-          </ul>
+          />
         </Band>
       ) : null}
     </>

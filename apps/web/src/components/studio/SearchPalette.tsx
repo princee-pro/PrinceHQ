@@ -6,12 +6,13 @@ import styles from './palette.module.css'
 import { VisuallyHidden } from './Section'
 
 /**
- * The command centre (ADR-0020). Server markup only: a closed <dialog> that
+ * The search (ADR-0020, ADR-0027). Server markup only: a closed <dialog> that
  * nothing opens without the enhancement layer (palette.js), which opens it
- * with Ctrl/Cmd+K, / or the header's Search link, loads /search-index.json
- * on every open and fills the lists. The form always submits to /search?q=,
- * so Enter with nothing selected, or a failed index, still reaches the full
- * search.
+ * with Ctrl/Cmd+K, / or the header's Search link. It lists the site's pages
+ * at once, from the menu that is already there, and adds everything published
+ * when /search-index.json has been read. The form always submits to
+ * /search?q=, so Enter with nothing selected, or an index that could not be
+ * read, still reaches the full search.
  */
 export function SearchPalette() {
   return (
@@ -28,7 +29,7 @@ export function SearchPalette() {
           name="q"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search, or say where to go"
+          placeholder="Find a project, skill or page"
           role="combobox"
           aria-expanded="false"
           aria-controls="palette-results"
@@ -54,9 +55,14 @@ export function SearchPalette() {
           <div id="palette-results" className={styles.results} role="listbox" aria-label="Results" data-palette-results="" hidden />
           <div className={styles.empty} data-palette-empty="" hidden />
         </div>
-        <aside className={styles.preview} data-palette-preview="" aria-hidden="true" hidden />
+        <aside className={styles.preview} data-palette-preview="" aria-label="About the chosen result" hidden />
       </div>
-      <p className={styles.status} role="status" data-palette-status="" />
+      <div className={styles.line}>
+        <p className={styles.status} role="status" data-palette-status="" />
+        <button type="button" data-palette-again="" hidden>
+          Try again
+        </button>
+      </div>
       <p className={styles.foot}>
         <span className={styles.keys}>
           <kbd>↑</kbd>
@@ -70,7 +76,7 @@ export function SearchPalette() {
           <kbd>→</kbd> next filter
         </span>
         <a href={SEARCH_HREF} data-palette-fallback="">
-          All results
+          Search on a full page
         </a>
       </p>
     </dialog>

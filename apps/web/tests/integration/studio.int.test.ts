@@ -81,7 +81,7 @@ async function expectServed(id: number, variant = 'original', type = 'image/png'
 }
 
 async function searchTitles(): Promise<{ titles: string[]; response: Response; entries: Record<string, unknown>[] }> {
-  const response = await getSearchIndex()
+  const response = await getSearchIndex(new Request('http://localhost:3000/search-index.json'))
   const { entries } = (await response.clone().json()) as { entries: Record<string, unknown>[] }
   return { titles: entries.map((entry) => String(entry.title)), response, entries }
 }
@@ -182,13 +182,24 @@ describe('getHome(): the published projection', () => {
 })
 
 describe('/search-index.json: eligibility and freshness (ADR-0008 R3)', () => {
-  it('lists published, public records only, as public fields only, never stored', async () => {
+  it('lists published, public records only, as public fields only, and has to be asked before every use', async () => {
     const { titles, response, entries } = await searchTitles()
-    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('cache-control')).toBe('private, no-cache')
     expect(titles).toContain('Studio Public Project')
     expect(titles).not.toContain('Studio Draft Project')
     expect(titles).not.toContain('Studio Private Project')
-    for (const entry of entries) expect(Object.keys(entry).sort()).toEqual(['figure', 'group', 'near', 'note', 'summary', 'terms', 'title', 'url'])
+    for (const entry of entries) expect(Object.keys(entry).sort()).toEqual(['check', 'facts', 'figure', 'group', 'links', 'note', 'summary', 'terms', 'title', 'url'])
+  })
+
+  it('answers “unchanged” without a body, until something changes', async () => {
+    const ask = (tag: string) => getSearchIndex(new Request('http://localhost:3000/search-index.json', { headers: { 'if-none-match': tag } }))
+    const { response } = await searchTitles()
+    const tag = response.headers.get('etag') ?? ''
+    expect(tag).toMatch(/^"[\w-]{27}"$/)
+    const same = await ask(`W/${tag}`)
+    expect([same.status, await same.text()]).toEqual([304, ''])
+    await payload.update({ collection: 'projects', id: projects.withdrawn, data: { summary: 'Another sentence.' }, ...quiet })
+    expect((await ask(tag)).status).toBe(200)
   })
 
   it('drops a record from the very next response once it is made private', async () => {

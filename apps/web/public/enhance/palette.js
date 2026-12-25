@@ -1,18 +1,22 @@
 // @ts-check
 /**
- * The command centre (ADR-0020): search across everything published, grouped
- * and filtered, with a preview of the chosen result. The index is fetched
- * again on every open (ADR-0008 R3), so a record withdrawn while the page
- * stays open leaves the results at the next open. One request at a time; the
- * last results stay visible while the next index loads. If a fetch fails,
- * the old index is dropped, the palette says so, and its form and link still
- * reach /search.
+ * The search (ADR-0020, ADR-0027): everything published, grouped and
+ * filtered, with what a line cannot say beside it. It is useful from its
+ * first frame: the pages of the site come from the menu that is already in
+ * the document, and are searched like everything else until the index is here.
+ *
+ * The index is asked for again on every open (ADR-0008 R3), so a record
+ * withdrawn while the page stays open leaves the results at the next open;
+ * an index that did not change comes back without its body. One request at a
+ * time; the last results stay visible meanwhile. If it cannot be read, the
+ * old index is dropped, the pages stay, and the search says so and offers to
+ * try again.
  *
  * The last pages a visitor read are kept in their own browser and nowhere
  * else, to be offered when the search opens empty.
  */
 import { all, find, on } from './core.js'
-import { pieces, rank, suggest, wordsOf } from './search.js'
+import { pieces, rank, suggest, why, wordsOf } from './search.js'
 
 /** @typedef {import('./search.js').Entry} Entry */
 /** @typedef {{ entries: Entry[], groups: { key: string, label: string }[], meanings: [string, string][], suggestions: string[] }} Index */
@@ -20,6 +24,8 @@ import { pieces, rank, suggest, wordsOf } from './search.js'
 const RECENT = 'princehq.recent'
 const RECENT_LIMIT = 5
 const PER_GROUP = 5
+/** An index asked for this lately, by a hand on its way to the button, is not asked for again. */
+const FRESH = 4_000
 
 /** @returns {{ title: string, url: string }[]} */
 function recent() {
@@ -46,6 +52,27 @@ export function remember() {
 
 const text = (/** @type {unknown} */ value) => (typeof value === 'string' && value !== '' ? value : null)
 
+const arrayOf = (/** @type {unknown} */ value) => (Array.isArray(value) ? value : [])
+
+/** The one address that may lead elsewhere: an issuer's own page. @param {unknown} value */
+function readCheck(value) {
+  const check = /** @type {Record<string, unknown>} */ (value && typeof value === 'object' ? value : {})
+  const [title, url] = [text(check.title), text(check.url)]
+  return title && url && /^https:\/\//.test(url) ? { title, url } : null
+}
+
+/** The pages of the site, from the menu in this document. @returns {Entry[]} */
+function pagesHere() {
+  const seen = new Set()
+  return find('[data-menu-modal] nav a[href^="/"]', HTMLAnchorElement).flatMap((link) => {
+    const url = link.getAttribute('href') ?? ''
+    const title = (link.querySelector('span') ?? link).textContent?.trim() ?? ''
+    if (!title || url === '/search' || seen.has(url)) return []
+    seen.add(url)
+    return [{ title, group: 'pages', url, summary: link.querySelector('small')?.textContent?.trim() || null }]
+  })
+}
+
 /** @param {unknown} data @returns {Index} */
 function readIndex(data) {
   const raw = /** @type {Record<string, unknown>} */ (data && typeof data === 'object' ? data : {})
@@ -56,10 +83,9 @@ function readIndex(data) {
     const [title, group, url] = [text(entry.title), text(entry.group), text(entry.url)]
     // Internal pages only: a path, never another origin.
     if (!title || !group || !url || !/^\/(?!\/)/.test(url)) return []
-    return [{ title, group, url, note: text(entry.note), summary: text(entry.summary), terms: text(entry.terms), figure: text(entry.figure), near: Array.isArray(entry.near) ? entry.near : [] }]
+    return [{ title, group, url, note: text(entry.note), summary: text(entry.summary), terms: text(entry.terms), figure: text(entry.figure), facts: arrayOf(entry.facts), links: arrayOf(entry.links), check: readCheck(entry.check) }]
   })
-  const list = (/** @type {unknown} */ value) => (Array.isArray(value) ? value : [])
-  return { entries, groups: list(raw.groups), meanings: list(raw.meanings), suggestions: list(raw.suggestions).map(String) }
+  return { entries, groups: arrayOf(raw.groups), meanings: arrayOf(raw.meanings), suggestions: arrayOf(raw.suggestions).map(String) }
 }
 
 /**
@@ -117,6 +143,7 @@ export function palette() {
   const preview = part('preview', HTMLElement)
   const filters = part('filters', HTMLElement)
   const status = part('status', HTMLElement)
+  const again = part('again', HTMLButtonElement)
   const fallback = part('fallback', HTMLAnchorElement)
   const closer = part('close', HTMLButtonElement)
   const chips = [...filters.querySelectorAll('button')]
@@ -132,9 +159,11 @@ export function palette() {
   let options = []
   let active = -1
   let filter = ''
+  let readAt = Number.NEGATIVE_INFINITY
+  const here = pagesHere()
 
   const load = () =>
-    (loading ??= fetch('/search-index.json', { cache: 'no-store', headers: { accept: 'application/json' } })
+    (loading ??= fetch('/search-index.json', { cache: 'no-cache', headers: { accept: 'application/json' } })
       .then((response) => {
         if (!response.ok) throw new Error(String(response.status))
         return response.json()
@@ -142,22 +171,40 @@ export function palette() {
       .then((data) => {
         index = readIndex(data)
         failed = false
+        readAt = performance.now()
       })
       .catch(() => {
         // Never keep showing an index that could no longer be checked.
         index = null
         failed = true
+        readAt = Number.NEGATIVE_INFINITY
       })
       .finally(() => {
         loading = null
+        if (dialog.open) render()
       }))
 
-  const labelOf = (/** @type {string} */ group) => index?.groups.find((item) => item.key === group)?.label ?? group
+  /** The groups by name, from the filters the server wrote. @param {string} group */
+  const labelOf = (group) => chips.find((chip) => chip.dataset.filter === group)?.textContent?.trim() ?? group
 
-  /** @param {Entry | null} entry */
+  /** @param {string} label @param {{ title: string, url: string }[]} items */
+  const onward = (label, items) => {
+    const rows = items
+      .filter((item) => text(item?.title) && /^\/(?!\/)/.test(item?.url ?? ''))
+      .map((item) => {
+        const link = document.createElement('a')
+        link.href = item.url
+        link.textContent = item.title
+        return make('li', {}, [link])
+      })
+    return rows.length > 0 ? [make('p', { previewLabel: '' }, [label]), make('ul', {}, rows)] : []
+  }
+
+  /** What the line does not say: a drawing, facts, and where to go on. @param {Entry | null} entry */
   const show = (entry) => {
-    preview.hidden = !entry
-    if (!entry) return
+    // Before the index is here there is nothing to add to a line.
+    preview.hidden = !entry || !index || input.value.trim() === ''
+    if (!entry || preview.hidden) return
     /** @type {Node[]} */
     const nodes = []
     if (entry.figure && /^[a-z-]+$/.test(entry.figure)) {
@@ -168,14 +215,21 @@ export function palette() {
       image.height = 200
       nodes.push(image)
     }
-    nodes.push(make('p', { previewKind: '' }, [entry.note ? `${labelOf(entry.group)}. ${entry.note}` : labelOf(entry.group)]))
-    nodes.push(make('p', { previewTitle: '' }, [entry.title]))
-    if (entry.summary) nodes.push(make('p', { previewText: '' }, [entry.summary]))
-    if (entry.near && entry.near.length > 0) {
-      nodes.push(make('p', { previewKind: '' }, ['Connected to']))
-      nodes.push(make('p', { previewNear: '' }, [entry.near.map((item) => item.title).join(', ')]))
+    const rows = (entry.facts ?? []).flatMap(([name, value]) => (text(name) && text(value) ? [make('div', {}, [make('dt', {}, [name]), make('dd', {}, [value])])] : []))
+    if (rows.length > 0) nodes.push(make('dl', {}, rows))
+    for (const group of entry.links ?? []) nodes.push(...onward(group.label, arrayOf(group.items)))
+    if (entry.check) {
+      const link = document.createElement('a')
+      link.href = entry.check.url
+      link.rel = 'noopener noreferrer'
+      link.dataset.check = ''
+      link.textContent = entry.check.title
+      nodes.push(link)
     }
+    // An action, or a page with nothing listed on it: at least where it leads.
+    if (nodes.length === 0) nodes.push(make('dl', {}, [make('div', {}, [make('dt', {}, ['Opens']), make('dd', {}, [`${window.location.host}${entry.url}`])])]))
     preview.replaceChildren(...nodes)
+    preview.scrollTop = 0
   }
 
   /** @param {number} next */
@@ -214,7 +268,9 @@ export function palette() {
         const lines = make('span', { optionLines: '' }, [make('span', { optionTitle: '' }, marked(entry.title, words))])
         if (entry.summary) lines.append(make('span', { optionSummary: '' }, marked(entry.summary, words)))
         link.append(glyph(entry.group), lines)
-        if (entry.note) link.append(make('span', { optionNote: '' }, [entry.note]))
+        const reason = words.length > 0 ? why(entry, words) : null
+        if (reason) link.append(make('span', { optionNote: '' }, ['mentions ', make('mark', {}, [reason])]))
+        else if (entry.note) link.append(make('span', { optionNote: '' }, [entry.note]))
         options.push({ link, entry })
         box.append(link)
       }
@@ -254,50 +310,51 @@ export function palette() {
       }),
     ])
 
-  /** Nothing typed: where to go, what was read last, what to try. @param {Index} known */
-  const welcome = (known) => {
-    const here = window.location.pathname
-    const seen = recent().filter((item) => item.url !== here).slice(0, RECENT_LIMIT - 1)
-    const byUrl = new Map(known.entries.map((entry) => [entry.url, entry]))
-    // Only pages that are still published are offered again.
-    const read = seen.flatMap((item) => byUrl.get(item.url) ?? [])
+  /** Nothing typed: where to go, what was read last, what to try. Useful before the index is here. */
+  const welcome = () => {
+    const path = window.location.pathname
+    const seen = recent().filter((item) => item.url !== path).slice(0, RECENT_LIMIT - 1)
+    const byUrl = new Map((index?.entries ?? []).map((entry) => [entry.url, entry]))
+    // Once the index is here, only pages that are still published are offered again.
+    const read = seen.flatMap((item) => (index ? (byUrl.get(item.url) ?? []) : [{ title: item.title, group: 'pages', url: item.url }]))
     list(
       [
-        ...(read.length > 0 ? [{ label: 'Read last, on this device', entries: read }] : []),
-        { label: 'Go to', entries: known.entries.filter((entry) => entry.group === 'pages' && entry.url !== here).slice(0, read.length > 0 ? 5 : 8) },
-        { label: labelOf('actions'), entries: known.entries.filter((entry) => entry.group === 'actions') },
+        { label: 'Go to', entries: here.filter((entry) => entry.url !== path) },
+        { label: 'Read last, on this device', entries: read },
+        { label: labelOf('actions'), entries: (index?.entries ?? []).filter((entry) => entry.group === 'actions').slice(0, read.length > 2 ? 4 : 6) },
       ].filter((group) => group.entries.length > 0),
       [],
     )
-    empty.replaceChildren(...(known.suggestions.length > 0 ? [tries('Try', known.suggestions)] : []))
-    empty.hidden = known.suggestions.length === 0
-    status.textContent = ''
+    const suggestions = index?.suggestions ?? []
+    empty.replaceChildren(...(suggestions.length > 0 ? [tries('Try', suggestions)] : []))
+    empty.hidden = suggestions.length === 0
+  }
+
+  /** Where results will be, while the index is on its way. */
+  const waiting = () => {
+    const rows = [0, 1, 2].map(() => make('span', { waiting: '' }))
+    results.append(make('div', { group: '' }, rows))
+    results.hidden = false
   }
 
   const render = () => {
     const query = input.value.trim()
     fallback.href = query ? `/search?q=${encodeURIComponent(query)}${filter ? `&in=${filter}` : ''}` : '/search'
+    const reading = loading !== null && !index
+    dialog.toggleAttribute('data-reading', loading !== null)
+    dialog.toggleAttribute('data-welcome', !query)
+    again.hidden = !failed || loading !== null
     active = -1
-    if (!index) {
-      results.hidden = true
-      results.replaceChildren()
-      empty.hidden = true
-      filters.hidden = true
-      options = []
-      select(-1)
-      input.setAttribute('aria-expanded', 'false')
-      status.textContent = failed ? 'Quick search is unavailable. All results still works.' : 'Loading the index…'
-      return
-    }
-    filters.hidden = query === ''
+    filters.hidden = query === '' || !index
     if (!query) {
       filter = ''
-      welcome(index)
+      welcome()
+      status.textContent = failed && !loading ? 'Only the pages of the menu are here: the rest could not be read.' : ''
       select(options.length > 0 ? 0 : -1)
       return
     }
     const words = wordsOf(query)
-    const known = index
+    const known = index ?? { entries: here, groups: [], meanings: [], suggestions: [] }
     const { hits, partial } = rank(known.entries, query, known.meanings)
     /** @type {Map<string, Entry[]>} */
     const byGroup = new Map()
@@ -319,7 +376,11 @@ export function palette() {
       }),
       [...words, ...meant],
     )
-    if (options.length === 0) {
+    if (reading) {
+      waiting()
+      empty.hidden = true
+      status.textContent = 'Reading everything published here…'
+    } else if (options.length === 0) {
       const close = suggest(known.entries, query)
       empty.replaceChildren(
         make('p', { emptyTitle: '' }, [`Nothing here matches “${query}”.`]),
@@ -327,11 +388,11 @@ export function palette() {
         ...(known.suggestions.length > 0 ? [tries('Or try', known.suggestions.slice(0, 4))] : []),
       )
       empty.hidden = false
-      status.textContent = 'No results'
+      status.textContent = failed ? 'Only the pages of the menu were searched: the rest could not be read.' : 'No results'
     } else {
       empty.hidden = true
       const total = shown.reduce((sum, [, entries]) => sum + entries.length, 0)
-      status.textContent = `${total} result${total === 1 ? '' : 's'}${partial ? '. None has every word, so these have some of them' : ''}`
+      status.textContent = `${total} result${total === 1 ? '' : 's'}${partial ? '. None has every word, so these have some of them' : ''}${failed ? '. Only the pages of the menu were searched: the rest could not be read.' : ''}`
     }
     select(options.length > 0 ? 0 : -1)
   }
@@ -343,12 +404,10 @@ export function palette() {
     for (const menu of find('details[data-menu]', HTMLDetailsElement)) menu.open = false
     input.value = ''
     filter = ''
+    if (performance.now() - readAt > FRESH) void load()
     dialog.showModal()
     input.focus()
     render()
-    void load().then(() => {
-      if (dialog.open) render()
-    })
   }
 
   /** @param {number} step */
@@ -447,6 +506,22 @@ export function palette() {
       const link = event.target instanceof Element ? event.target.closest('[data-option]') : null
       const next = options.findIndex((option) => option.link === link)
       if (next >= 0 && next !== active) select(next)
+    }),
+    // A hand on its way to the button: the index can start now.
+    ...openers.flatMap((element) =>
+      ['pointerenter', 'focus'].map((event) =>
+        on(element, event, () => {
+          if (!loading && performance.now() - readAt > FRESH) void load()
+        }),
+      ),
+    ),
+    on(again, 'click', () => {
+      void load()
+      render()
+      input.focus()
+    }),
+    on(preview, 'click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) dialog.close()
     }),
     on(closer, 'click', () => dialog.close()),
     // A click on the backdrop lands on the dialog element itself.

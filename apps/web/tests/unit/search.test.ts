@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { makeExcerpt } from '@/content/text-search'
 
-import { type Entry, pieces, rank, slip, suggest, wordsOf } from '../../public/enhance/search.js'
+import { type Entry, pieces, rank, slip, suggest, why, wordsOf } from '../../public/enhance/search.js'
 
 const entry = (title: string, group: string, more: Partial<Entry> = {}): Entry => ({ title, group, url: `/${title}`, ...more })
 const SITE: Entry[] = [
@@ -64,5 +64,21 @@ describe('search (ADR-0020)', () => {
   it('cuts an excerpt between words', () => {
     const excerpt = makeExcerpt(`${'alpha '.repeat(40)}needle ${'omega '.repeat(40)}`, ['needle'])
     expect(excerpt.replace(/…/g, '').split(' ').every((word) => ['alpha', 'needle', 'omega', ''].includes(word))).toBe(true)
+  })
+})
+
+describe('why a result is here (ADR-0027)', () => {
+  const entry = { title: 'What it remembers', group: 'projects', url: '/projects/axiis/memory', note: 'AXIIS', summary: 'Identity should live in what is remembered.', terms: 'Memory, RAG, local models, embeddings, a very long piece of a summary that nobody would want to read in a narrow column' }
+
+  it('says so when the line does not show it', () => {
+    expect(why(entry, ['rag'])).toBe('RAG')
+    expect(why(entry, ['embed'])).toBe('embeddings')
+  })
+
+  it('says nothing when the line speaks for itself, or there is nothing short to say', () => {
+    expect(why(entry, ['remembers'])).toBeNull()
+    expect(why(entry, ['axiis', 'rag'])).toBeNull()
+    expect(why(entry, ['narrow'])).toBeNull()
+    expect(why(entry, ['nothing'])).toBeNull()
   })
 })

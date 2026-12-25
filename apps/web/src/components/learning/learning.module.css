@@ -746,3 +746,25 @@
   color: var(--fg-muted);
   font-size: var(--text-md);
 }
+
+/* A long list, folded after its first entries. */
+.folded summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  margin-block-start: var(--space-4);
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+  text-decoration: underline var(--hairline) var(--accent);
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.folded summary::-webkit-details-marker {
+  display: none;
+}
+
+.folded[open] summary {
+  display: none;
+}

@@ -75,22 +75,64 @@ test('every open fetches the index again, one request at a time, keeping the las
   const options = dialog.locator('[data-option]')
   const status = dialog.locator('[data-palette-status]')
 
-  // First open: loading, then results.
+  // First open: the pages of the site are there at once, and are searched at once.
   await page.keyboard.press('Control+K')
-  await expect(status).toHaveText('Loading the index…')
+  await expect(options.first()).toBeVisible({ timeout: 500 })
+  await expect(dialog).toHaveAttribute('data-reading', '')
+  await page.keyboard.type('proj')
+  await expect(status).toHaveText('Reading everything published here…', { timeout: 500 })
+  await expect(options.first()).toHaveAttribute('href', '/projects', { timeout: 500 })
+  await expect(dialog.locator('[data-waiting]')).toHaveCount(3, { timeout: 500 })
+  await page.keyboard.press('Escape')
   // Closed and opened again while the first request is still out: no second request.
   await page.keyboard.press('Escape')
   await page.keyboard.press('Control+K')
-  await expect(options.first()).toBeVisible()
+  await expect(dialog).not.toHaveAttribute('data-reading', '')
   expect(requests).toHaveLength(1)
 
-  // Opened again after it arrived: a new request, and the previous results
-  // meanwhile (well before the held response can arrive).
+  // Opened again a while after it arrived: a new request, and the previous
+  // results meanwhile (well before the held response can arrive).
   await page.keyboard.press('Escape')
+  await page.waitForTimeout(4_100)
   await page.keyboard.press('Control+K')
   await expect.poll(() => requests.length, { timeout: 500 }).toBe(2)
   await expect(options.first()).toBeVisible({ timeout: 500 })
-  await expect(status).not.toHaveText('Loading the index…', { timeout: 500 })
+  await page.keyboard.type('demo')
+  await expect(status).toHaveText(/results/, { timeout: 500 })
+  await close()
+})
+
+test('when the index cannot be read, the pages still answer, and trying again brings the rest', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440)
+  await page.waitForSelector('html[data-enhanced]')
+  let broken = true
+  await page.route(`**${INDEX_PATH}`, (route) => (broken ? route.fulfill({ status: 500, body: '' }) : route.continue()))
+  await page.keyboard.press('Control+K')
+  await page.keyboard.type('education')
+  const dialog = page.locator('dialog[data-palette]')
+  await expect(dialog.locator('[data-palette-status]')).toContainText('the rest could not be read')
+  await expect(dialog.locator('[data-option]').first()).toHaveAttribute('href', '/education')
+  broken = false
+  await dialog.getByRole('button', { name: 'Try again' }).click()
+  await expect(dialog.locator('[data-palette-filters]')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Try again' })).toBeHidden()
+  await expect(dialog.locator('[data-palette-input]')).toBeFocused()
+  await close()
+})
+
+test('the panel says what the line does not, and leads on', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440)
+  await page.waitForSelector('html[data-enhanced]')
+  await page.keyboard.press('Control+K')
+  await page.keyboard.type('demo flagship two')
+  const dialog = page.locator('dialog[data-palette]')
+  const panel = dialog.getByRole('complementary', { name: 'About the chosen result' })
+  await expect(panel).toBeVisible()
+  const title = (await dialog.locator('[aria-selected="true"] [data-option-title]').textContent()) ?? ''
+  await expect(panel).not.toContainText(title)
+  await panel.getByRole('link', { name: 'Every block of a room' }).click()
+  await expect(page).toHaveURL(/\/projects\/demo-flagship-two\/[\w-]+$/)
+  await expect(dialog).toBeHidden()
   await close()
 })
 
@@ -113,7 +155,7 @@ test('filters keep one kind of result, a miss offers a way on, and the last page
   await page.keyboard.press('/')
   const dialog = page.locator('dialog[data-palette]')
   await expect(dialog.getByText('Read last, on this device')).toBeVisible()
-  await expect(dialog.locator('[data-option]').first()).toHaveAttribute('href', '/projects/demo-public-flagship')
+  await expect(dialog.getByRole('group', { name: 'Read last, on this device' }).locator('[data-option]').first()).toHaveAttribute('href', '/projects/demo-public-flagship')
 
   const input = dialog.locator('[data-palette-input]')
   await input.fill('demo')

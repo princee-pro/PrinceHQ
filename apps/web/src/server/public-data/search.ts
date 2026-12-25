@@ -9,6 +9,7 @@ import type { PublicBlock } from './blocks'
 import { listCredentialsGrouped } from './credentials'
 import { listProjectsInFull } from './projects'
 import { listEducation, listExperience } from './record'
+import { remembered } from './remembered'
 import { listRoomsInFull } from './rooms'
 import { getSearchWords, listSearchIndex, type SearchIndexEntry } from './search-index'
 import { listDecisionRecords, listNotesInFull } from './writing'
@@ -70,7 +71,9 @@ export function blocksText(blocks: PublicBlock[]): string {
 }
 
 /** The words of each page, by its address. */
-async function pageTexts(): Promise<Map<string, string>> {
+const pageTexts = (): Promise<Map<string, string>> => remembered('page-texts', readPageTexts)
+
+async function readPageTexts(): Promise<Map<string, string>> {
   const [projects, rooms, notes, credentials, experience, education, decisions] = await Promise.all([
     listProjectsInFull(),
     listRoomsInFull(),
@@ -108,11 +111,17 @@ export async function wordsWithPages(words: readonly Word[]): Promise<Map<string
   return new Map(words.map((word) => [word.slug, pages.filter(({ found }) => found.has(word)).slice(0, PAGES_PER_WORD).map(({ title, href }) => ({ title, href }))]))
 }
 
+/** The index with the words of every page, kept as it is so that its words are prepared once. */
+const searchable = () =>
+  remembered('searchable', async () => {
+    const [index, texts] = await Promise.all([listSearchIndex(), pageTexts()])
+    return index.map((entry) => ({ ...entry, body: entry.group === 'actions' ? null : (texts.get(entry.url) ?? null) }))
+  })
+
 export async function searchPublicRecords(query: string, group: SearchGroup | null = null): Promise<SearchAnswer> {
   const words = wordsOf(query)
   if (words.length === 0) return { results: [], counts: {}, partial: false, words, close: [] }
-  const [index, texts, { meanings }] = await Promise.all([listSearchIndex(), pageTexts(), getSearchWords()])
-  const entries = index.map((entry) => ({ ...entry, body: entry.group === 'actions' ? null : (texts.get(entry.url) ?? null) }))
+  const [entries, { meanings }] = await Promise.all([searchable(), getSearchWords()])
   const { hits, partial } = rank(entries, query, meanings)
   const found = hits.map(({ entry }) => entry as (typeof entries)[number])
   const counts: SearchAnswer['counts'] = {}
