@@ -71,9 +71,9 @@ export const SKILL_GROUPS_SHORT: Option[] = [
 ]
 
 export const CREDENTIAL_KINDS: Option[] = [
-  { label: 'Program', value: 'program' },
-  { label: 'Course (part of a program)', value: 'course' },
-  { label: 'Single credential', value: 'single' },
+  { label: 'Programme', value: 'program' },
+  { label: 'Course in a programme', value: 'course' },
+  { label: 'Single certificate', value: 'single' },
 ]
 
 export const CREDENTIAL_STATUSES: Option[] = [
@@ -110,8 +110,8 @@ export const DISCIPLINES: Option[] = [
 
 // P2-01: the museum. Where a project hangs.
 export const GALLERIES: Option[] = [
-  { label: 'Flagship gallery', value: 'flagship' },
-  { label: 'Collections', value: 'collection' },
+  { label: 'Flagship', value: 'flagship' },
+  { label: 'Library', value: 'collection' },
   { label: 'Laboratory', value: 'laboratory' },
 ]
 

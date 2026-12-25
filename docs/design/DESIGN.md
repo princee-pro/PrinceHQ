@@ -335,6 +335,7 @@ A workplace, not a second public site: Geist only, sentence case, 15 px, rows an
 - **A button says its result** ("Publish and show it"), and asks once more, in amber, where the result is hard to take back.
 - **An empty place says how it fills.** A zero is never shown for its own sake.
 - **No number without its noun,** and no number that adds two kinds of things.
+- **A form asks in the owner's words** and says what a visitor gets (ADR-0026). A help text explains a consequence, never a column.
 
 ## 10. Verification: every frontend task
 
@@ -356,4 +357,4 @@ A workplace, not a second public site: Geist only, sentence case, 15 px, rows an
 | 2026-12-24 | §3 measured stand-ins for the fonts (ADR-0023); §4.3 the material block and the citation (ADR-0024); changes of mind, questions, technical words (S6-C) | Lead architect |
 | 2026-12-18 | §0: the Studio II reference is binding (ADR-0017) | Lead architect |
 | 2026-12-17 | §3.1 showcases, §3.2 surface sequence, §3.3 header name, evidence location and references (after S1-V and D0) | Lead architect |
-| 2026-12-25 | §9.1 the Control Room (ADR-0025) | Lead architect |
+| 2026-12-25 | §9.1 the Control Room (ADR-0025, ADR-0026) | Lead architect |

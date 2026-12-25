@@ -1,8 +1,7 @@
 import type { Field, GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
-import { previewGlobalControl } from '@/admin/site-path'
+import { deskField, editControls } from '@/admin/edit-view'
 import {
   DEFAULT_ACTIONS,
   DEFAULT_METHOD,
@@ -54,44 +53,47 @@ export const Home: GlobalConfig = {
   slug: 'home',
   label: 'Homepage',
   admin: {
-    group: ADMIN_GROUP.museum,
-    components: { elements: { beforeDocumentControls: [previewGlobalControl('home')] } },
+    components: { elements: { beforeDocumentControls: editControls({ global: 'home' }) } },
     description:
-      'The homepage: the hero, the portrait, the featured projects, the copy of each band, the order of the sections and the motion. Feeds / and the motion of every page.',
+      'The first page: its opening, the projects on it, the order of its sections, and the motion of every page.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
+    deskField,
     {
       type: 'tabs',
       tabs: [
         {
-          label: 'Hero',
+          label: 'Opening',
           fields: [
             {
               name: 'heroLede',
+              label: 'The paragraph beside your portrait',
               type: 'textarea',
               maxLength: 320,
               admin: {
                 description:
-                  'The paragraph beside the portrait, set in Newsreader. Your role line above it comes from the Profile (title and location).',
+                  'The line above it, with your title and your city, comes from Profile.',
               },
             },
             {
               name: 'positioning',
+              label: 'A shorter one',
               type: 'text',
               maxLength: 160,
-              admin: { description: "Used as the hero's paragraph only while the field above is empty. When both are empty, the Profile's positioning line is used." },
+              admin: { description: 'Used only while the paragraph above is empty.' },
             },
             {
               name: 'description',
               type: 'textarea',
               maxLength: 320,
-              admin: { description: 'Not shown since Studio II (S2): the new hero has no place for it. Kept so nothing you wrote is lost.' },
+              // No place on the page since S2. Kept, so nothing he wrote is lost.
+              admin: { hidden: true },
             },
-            action('primaryAction', 'Primary action', DEFAULT_ACTIONS.primary),
-            action('secondaryAction', 'Secondary action', DEFAULT_ACTIONS.secondary),
+            action('primaryAction', 'First button', DEFAULT_ACTIONS.primary),
+            action('secondaryAction', 'Second button', DEFAULT_ACTIONS.secondary),
           ],
         },
         {
@@ -101,7 +103,7 @@ export const Home: GlobalConfig = {
               name: 'portrait',
               type: 'upload',
               relationTo: 'media',
-              admin: { description: 'The portrait on the right of the hero. Shown only when "Show the portrait" is on and the image is public.' },
+              admin: { description: 'Shown when the switch below is on and the picture is public.' },
             },
             {
               type: 'row',
@@ -113,12 +115,13 @@ export const Home: GlobalConfig = {
             { name: 'showPortrait', type: 'checkbox', label: 'Show the portrait', defaultValue: false },
             {
               name: 'scrim',
+              label: 'The dark under your name',
               type: 'select',
               options: [...SCRIMS],
               defaultValue: DEFAULT_SCRIM,
               admin: {
                 description:
-                  'How far the dark fade under your name reaches into the portrait. Strong is the reference design; soft and standard show more of the photograph.',
+                  'How far it reaches into the portrait. Soft shows more of the photograph.',
               },
             },
           ],
@@ -128,21 +131,23 @@ export const Home: GlobalConfig = {
           fields: [
             {
               name: 'featuredProjects',
+              label: 'Projects on the homepage',
               type: 'relationship',
               relationTo: 'projects',
               hasMany: true,
               admin: {
                 description:
-                  'In this order. The first three are "On my desk now", each with its tagline and state note. When empty, the flagship-tier projects are used.',
+                  'In this order. The first three are under “On my desk now”.',
               },
             },
             {
               name: 'sections',
+              label: 'Sections, in order',
               type: 'array',
               labels: { singular: 'Section', plural: 'Sections' },
               admin: {
                 description:
-                  "The page's order. A section that is not listed, or not visible, is not shown. When empty, every section is shown in the default order.",
+                  'Drag to move one. A section that is not listed, or switched off, is not shown.',
               },
               defaultValue: DEFAULT_SECTIONS.map((section) => ({ section, visible: true })),
               fields: [
@@ -172,9 +177,8 @@ export const Home: GlobalConfig = {
               type: 'array',
               labels: { singular: 'Focus item', plural: 'Focus strip (retired)' },
               maxRows: 6,
-              admin: {
-                description: 'Not shown since Studio II (S2): "On my desk now" lists the first three featured projects instead. Kept so nothing you wrote is lost.',
-              },
+              // No place on the page since S2. Kept, so nothing he wrote is lost.
+              admin: { hidden: true },
               fields: [
                 { name: 'label', type: 'text', required: true, maxLength: 48 },
                 { name: 'line', type: 'text', maxLength: 120, admin: { description: 'One short line.' } },
@@ -184,13 +188,13 @@ export const Home: GlobalConfig = {
           ],
         },
         {
-          label: 'Band copy',
+          label: 'Texts',
           fields: [
             {
               name: 'bench',
               type: 'group',
               label: 'Also on the bench',
-              admin: { description: 'The heading and paragraph above the list of other projects. The rows come from the projects themselves.' },
+              admin: { description: 'Above the list of other projects.' },
               fields: [
                 { name: 'heading', type: 'text', maxLength: 120 },
                 { name: 'lede', type: 'textarea', maxLength: 320 },
@@ -200,7 +204,7 @@ export const Home: GlobalConfig = {
               name: 'method',
               type: 'group',
               label: 'How I work',
-              admin: { description: 'The working method, on linen. Starts with the reference copy; the section is hidden while it has no heading.' },
+              admin: { description: 'Without a heading, the section is not shown.' },
               fields: [
                 { name: 'heading', type: 'text', maxLength: 120, defaultValue: DEFAULT_METHOD.heading },
                 { name: 'lede', type: 'textarea', maxLength: 400, defaultValue: DEFAULT_METHOD.lede },
@@ -224,15 +228,17 @@ export const Home: GlobalConfig = {
             },
             {
               name: 'recordNote',
+              label: 'The note under your record',
               type: 'textarea',
               maxLength: 320,
-              admin: { description: 'Under the three columns of the record: for example, how your roles stay confidential.' },
+              admin: { description: 'For example, how your roles stay confidential.' },
             },
             {
               name: 'contactHeading',
+              label: 'The large sentence above the contact section',
               type: 'text',
               maxLength: 120,
-              admin: { description: 'The large statement of the contact band. When empty, the band is headed "Contact".' },
+              admin: { description: 'Empty: it says Contact.' },
             },
           ],
         },
@@ -241,6 +247,7 @@ export const Home: GlobalConfig = {
           fields: [
             {
               name: 'motionLevel',
+              label: 'How much moves',
               type: 'select',
               options: [...MOTION_LEVELS],
               defaultValue: DEFAULT_MOTION_LEVEL,
@@ -248,6 +255,7 @@ export const Home: GlobalConfig = {
             },
             {
               name: 'effects',
+              label: 'Effects',
               type: 'group',
               admin: { description: 'Each effect can be switched off. Calm turns off everything but the reveals.' },
               fields: EFFECTS.map((effect) => ({ name: effect.value, type: 'checkbox' as const, label: effect.label, defaultValue: true })),

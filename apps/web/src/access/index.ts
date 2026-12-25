@@ -7,6 +7,13 @@ export const isLoggedIn: Access = ({ req }) => Boolean(req.user)
 
 export const fieldIsLoggedIn: FieldAccess = ({ req }) => Boolean(req.user)
 
+/**
+ * A field a visitor may read only while the switch beside it is on. Off, and
+ * asked for without its switch, it is kept: what a page leaves out is not
+ * private by that alone (ADR-0026).
+ */
+export const whileOn = (name: string): { read: FieldAccess } => ({ read: ({ req, doc }) => Boolean(req.user) || (doc as Record<string, unknown> | undefined)?.[name] === true })
+
 export const PUBLISHED_AND_PUBLIC: Where = {
   and: [{ _status: { equals: 'published' } }, { visibility: { equals: 'public' } }],
 }

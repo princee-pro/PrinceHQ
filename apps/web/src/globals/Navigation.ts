@@ -1,8 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
-import { previewGlobalControl } from '@/admin/site-path'
+import { deskField, editControls } from '@/admin/edit-view'
 import { NAV_ENTRIES } from '@/content/navigation'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
@@ -12,16 +11,17 @@ export const Navigation: GlobalConfig = {
   slug: 'navigation',
   label: 'Menus and search',
   admin: {
-    group: ADMIN_GROUP.museum,
-    components: { elements: { beforeDocumentControls: [previewGlobalControl('navigation')] } },
-    description: 'The names and order of the header links, the searches offered to a visitor, and the words that mean the same thing.',
+    components: { elements: { beforeDocumentControls: editControls({ global: 'navigation' }) } },
+    description: 'What is in the menu, in which order and under which name, and how the search understands a visitor.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
+    deskField,
     {
       name: 'items',
+      label: 'Pages in the menu',
       type: 'array',
       labels: { singular: 'Page', plural: 'Pages' },
       admin: {
@@ -36,6 +36,7 @@ export const Navigation: GlobalConfig = {
     },
     {
       name: 'suggestions',
+      label: 'Suggested searches',
       type: 'array',
       labels: { singular: 'Suggested search', plural: 'Suggested searches' },
       maxRows: 8,
@@ -44,6 +45,7 @@ export const Navigation: GlobalConfig = {
     },
     {
       name: 'synonyms',
+      label: 'Words that mean the same',
       type: 'array',
       labels: { singular: 'Meaning', plural: 'Words that mean the same' },
       admin: { description: 'When someone types the first, the search also looks for the second. For example "resume" and "CV".' },

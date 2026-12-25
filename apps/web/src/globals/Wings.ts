@@ -1,8 +1,7 @@
 import type { Field, GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
-import { previewGlobalControl } from '@/admin/site-path'
+import { deskField, editControls } from '@/admin/edit-view'
 import { WINGS } from '@/content/wings'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
@@ -15,13 +14,15 @@ function wingGroup(key: string, name: string, extra: Field[] = []): Field {
     type: 'group',
     label: name,
     fields: [
-      { name: 'label', type: 'text', admin: { description: 'Specimen label, for example "Wing A · Flagships".' } },
-      { name: 'intro', type: 'textarea', admin: { description: 'One or two short paragraphs. Separate them with a blank line.' } },
+      // Only the pages still in the first style show it. Kept, so nothing he wrote is lost.
+      { name: 'label', type: 'text', admin: { hidden: true } },
+      { name: 'intro', type: 'textarea', label: 'The introduction under the title', admin: { description: 'One or two short paragraphs. Separate them with a blank line.' } },
       {
         name: 'hideDrawing',
         type: 'checkbox',
+        label: 'Open without its drawing',
         defaultValue: false,
-        admin: { description: 'Every page opens with a drawing made from its own records. Tick to open this one without it.' },
+        admin: { description: 'Every page opens with a drawing made from its own records.' },
       },
       ...extra,
     ],
@@ -32,7 +33,8 @@ const colophonExtras: Field[] = [
   {
     name: 'team',
     type: 'array',
-    labels: { singular: 'Team member', plural: 'Team' },
+    label: 'Who builds it',
+    labels: { singular: 'Person or agent', plural: 'Who builds it' },
     fields: [
       { name: 'member', type: 'text', required: true },
       { name: 'responsibility', type: 'text', required: true },
@@ -41,7 +43,8 @@ const colophonExtras: Field[] = [
   {
     name: 'governance',
     type: 'array',
-    labels: { singular: 'Rule', plural: 'Governance rules' },
+    label: 'The rules we work by',
+    labels: { singular: 'Rule', plural: 'The rules we work by' },
     fields: [{ name: 'rule', type: 'text', required: true }],
   },
 ]
@@ -51,6 +54,7 @@ const researchExtras: Field[] = [
   {
     name: 'rules',
     type: 'array',
+    label: 'How I try not to fool myself',
     labels: { singular: 'Rule', plural: 'How I try not to fool myself' },
     admin: { description: 'The rules your research follows. Only what you really do: each one is read as a promise.' },
     fields: [
@@ -64,15 +68,15 @@ export const Wings: GlobalConfig = {
   slug: 'wings',
   label: 'Page texts',
   admin: {
-    group: ADMIN_GROUP.museum,
-    components: { elements: { beforeDocumentControls: [previewGlobalControl('wings')] } },
-    description: "Each wing's specimen label and intro. Feeds the Atrium's floor plan and every wing's header.",
+    components: { elements: { beforeDocumentControls: editControls({ global: 'wings' }) } },
+    description: 'What each section says under its title. Empty: the site uses its own words.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
-    wingGroup('atrium', 'Atrium (floor plan)'),
+    deskField,
+    { ...wingGroup('atrium', 'Atrium (retired)'), admin: { hidden: true } } as Field,
     // Two wings that became part of Projects (ADR-0019). Their words are kept, and not shown.
     { ...wingGroup('collections', 'Collections (retired: part of Projects)'), admin: { hidden: true } } as Field,
     { ...wingGroup('laboratory', 'Laboratory (retired: part of Projects)'), admin: { hidden: true } } as Field,

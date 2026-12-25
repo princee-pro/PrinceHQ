@@ -55,7 +55,7 @@ describe('the Control Room against a database', () => {
 
   it('says what a waiting change would do', async () => {
     const waiting = await readWaiting(payload, user)
-    expect(waiting.find(({ anchor }) => anchor === `projects:${live}`)).toMatchObject({ state: 'changed', kept: false, changes: [{ label: 'Summary', before: 'A synthetic project.', after: 'A better sentence.' }], ways: [{ mode: 'publish' }] })
+    expect(waiting.find(({ anchor }) => anchor === `projects:${live}`)).toMatchObject({ state: 'changed', kept: false, changes: [{ label: 'In two sentences', before: 'A synthetic project.', after: 'A better sentence.' }], ways: [{ mode: 'publish' }] })
     expect(waiting.find(({ anchor }) => anchor === `projects:${kept}`)).toMatchObject({ state: 'draft', kept: true, ways: [{ mode: 'publish-private' }, { mode: 'publish-public', confirm: true }] })
   })
 

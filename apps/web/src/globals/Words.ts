@@ -1,8 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
-import { previewGlobalControl } from '@/admin/site-path'
+import { deskField, editControls } from '@/admin/edit-view'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 // S6-C: technical words in plain language. A page that uses one of them says
@@ -11,16 +10,17 @@ export const Words: GlobalConfig = {
   slug: 'words',
   label: 'Plain words',
   admin: {
-    group: ADMIN_GROUP.museum,
-    components: { elements: { beforeDocumentControls: [previewGlobalControl('words')] } },
+    components: { elements: { beforeDocumentControls: editControls({ global: 'words' }) } },
     description: 'Technical words in plain language. Every project page that uses one offers the explanation, and one page lists them all.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
+    deskField,
     {
       name: 'words',
+      label: 'Words',
       type: 'array',
       labels: { singular: 'Word', plural: 'Words' },
       admin: { description: 'The order does not matter: the site sorts them.' },

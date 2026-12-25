@@ -1453,3 +1453,372 @@ kbd {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// ---------------------------------------------------------------------------
+// The edit views (ADR-0026). Payload's own form, in the Control Room's type:
+// labels that can be read, switches that look like switches, one filled button.
+
+.doc-header,
+.list-header {
+  margin-top: 26px;
+}
+
+.doc-header__title,
+.list-header h1 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.field-label,
+.group-field__title,
+.array-field__title,
+.blocks-field__header h3 {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.group-field__title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.field-description,
+.tabs-field__description,
+.custom-view-description,
+.group-field .field-description {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--stone-400);
+}
+
+.input-wrapper input,
+.textarea-outer,
+.rs__control,
+.field-type input[type='text'],
+.field-type input[type='email'],
+.field-type input[type='number'],
+.field-type textarea {
+  font-size: 15px;
+}
+
+.btn {
+  border-radius: 6px;
+}
+
+// A yes-or-no is a switch. The real checkbox stays on top, so the keyboard and
+// screen readers have what they expect.
+.checkbox-input__input {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border: 1.5px solid var(--control-line-dark);
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color var(--dur-micro-2) var(--ease-standard);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--stone-400);
+    transform: translateY(-50%);
+    transition: left var(--dur-micro-2) var(--ease-standard);
+    pointer-events: none;
+  }
+
+  &:focus-within {
+    outline: var(--accessibility-outline);
+    outline-offset: 2px;
+  }
+}
+
+.checkbox-input--checked .checkbox-input__input {
+  border-color: var(--brass-400);
+  background: var(--brass-400);
+
+  &::after {
+    left: 19px;
+    background: var(--ink-950);
+  }
+}
+
+.checkbox-input__icon {
+  display: none;
+}
+
+// In a table a tick means "choose this row", so it stays a box.
+.table .checkbox-input__input {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+
+  &::after {
+    display: none;
+  }
+}
+
+.table .checkbox-input__icon {
+  display: flex;
+}
+
+.table .checkbox-input--checked .checkbox-input__input {
+  color: var(--ink-950);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkbox-input__input,
+  .checkbox-input__input::after {
+    transition: none;
+  }
+}
+
+.tabs-field__tab-button {
+  font-size: 15px;
+  letter-spacing: 0;
+  opacity: 1;
+  color: var(--stone-400);
+
+  &:hover,
+  &.tabs-field__tab-button--active {
+    color: var(--paper-100);
+  }
+
+  &.tabs-field__tab-button--active::after {
+    background: var(--brass-400);
+  }
+}
+
+// When it was made says nothing he needs while he writes.
+.doc-controls__list-item:nth-child(3) {
+  display: none;
+}
+
+.document-fields {
+  --doc-sidebar-width: 380px;
+}
+
+.table {
+  font-size: 15px;
+
+  thead,
+  thead a,
+  thead span {
+    color: var(--stone-400);
+  }
+
+  tbody tr:nth-child(odd) {
+    background: transparent;
+  }
+
+  tbody tr {
+    border-bottom: var(--hairline) solid var(--ink-700);
+  }
+
+  tbody tr:hover {
+    background: var(--ink-900);
+  }
+
+  td a {
+    color: var(--paper-100);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// The panel beside the form: src/admin/components/Desk.tsx.
+.phq-desk {
+  padding: 16px 18px 18px;
+  border-radius: 8px;
+  background: var(--ink-900);
+  font-size: 14px;
+  line-height: 1.5;
+
+  > * + * {
+    margin-top: 12px;
+  }
+
+  .phq-quiet {
+    margin-bottom: 0;
+  }
+
+  section + section {
+    margin-top: 18px;
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 6px 0;
+    border-top: var(--hairline) solid var(--ink-700);
+    color: var(--bone-dim);
+  }
+
+  li a {
+    color: var(--paper-100);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  li a + span {
+    display: block;
+    color: var(--stone-400);
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  li[data-level='broken'] {
+    color: var(--red-300);
+  }
+
+  .phq-button {
+    margin-top: 10px;
+  }
+
+  section > .phq-text-button {
+    display: block;
+  }
+
+  &__stands {
+    position: relative;
+    margin: 0;
+    padding-left: 18px;
+    font-size: 15px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid var(--stone-400);
+      border-radius: 50%;
+    }
+
+    &[data-tone='live']::before {
+      border-color: var(--green-300);
+      background: var(--green-300);
+    }
+
+    &[data-tone='waits']::before {
+      border-color: var(--amber-300);
+      background: linear-gradient(90deg, var(--amber-300) 50%, transparent 50%);
+    }
+
+    strong {
+      display: block;
+      color: var(--amber-300);
+      font-weight: 500;
+    }
+  }
+}
+
+// What a visitor gets: src/admin/components/ContactView.tsx.
+.phq-visitor {
+  &__page {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding: 18px;
+    border-radius: 6px;
+    background: var(--paper-50);
+    color: var(--ink-text);
+
+    span[data-kind='button'] {
+      padding: 7px 14px;
+      border-radius: 4px;
+      background: var(--ink-text);
+      color: var(--paper-50);
+    }
+
+    span[data-kind='link'] {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  li {
+    position: relative;
+    padding-left: 18px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 13px;
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid var(--stone-400);
+      border-radius: 50%;
+    }
+
+    &[data-open='true']::before {
+      border-color: var(--green-300);
+      background: var(--green-300);
+    }
+  }
+
+  strong {
+    display: block;
+    color: var(--paper-100);
+    font-weight: 500;
+  }
+}
+
+.document-fields__sidebar-fields .phq-desk {
+  margin-bottom: 14px;
+}
+
+// The heading of a folded row: src/admin/components/RowTitle.tsx.
+.phq-row-title {
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  > span {
+    flex: none;
+    color: var(--stone-400);
+  }
+}
+
+.phq-picker select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: var(--hairline) solid var(--ink-700);
+  border-radius: 4px;
+  background: var(--ink-900);
+  color: var(--paper-100);
+  font: inherit;
+  font-size: 15px;
+}
