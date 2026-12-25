@@ -62,6 +62,7 @@ const researchExtras: Field[] = [
 
 export const Wings: GlobalConfig = {
   slug: 'wings',
+  label: 'Page texts',
   admin: {
     group: ADMIN_GROUP.museum,
     components: { elements: { beforeDocumentControls: [previewGlobalControl('wings')] } },

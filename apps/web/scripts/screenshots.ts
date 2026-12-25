@@ -236,7 +236,7 @@ try {
   // The navigation starts closed for a new user: open it, then capture only it.
   const openNav = "document.querySelector('.nav--nav-open') || document.querySelector('.nav-toggler')?.click()"
   await shoot(cdp, `${base}/admin`, join(folder, 'admin-navigation.png'), DESKTOP, '.nav', openNav)
-  await shoot(cdp, `${base}/admin/review`, join(folder, 'admin-review.png'), DESKTOP)
+  await shoot(cdp, `${base}/admin/publishing`, join(folder, 'admin-publishing.png'), DESKTOP)
   if (projectId !== undefined) {
     await shoot(cdp, `${base}/admin/collections/projects/${projectId}`, join(folder, 'admin-project-edit.png'), DESKTOP)
   } else {

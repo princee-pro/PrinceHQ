@@ -84,6 +84,7 @@ All from the repository root, in PowerShell unless the row says otherwise.
 | `pnpm guard:test` | Tests the pre-commit guard | **Git Bash only**: it needs `sh` |
 | `pwsh -NoProfile -File apps/web/scripts/smoke-test.ps1` | Checks every public route, the host boundary, the headers, the seed's private and contact values and the POST contact channels against a running `pnpm start`. Add `-BaseUrl http://localhost:3100` for another port. | About 1 min (P2-01 estimate, not measured) |
 | `pwsh -NoProfile -File apps/web/scripts/measure.ps1 -Mode build` (or `start`, `dev`) | Memory measurement (ADR-0008 R10). The script starts and stops the command itself | As the command, plus 60 s idle |
+| `pnpm --filter web seed:grow` | After `pnpm seed`: about 1,100 invented records more, to see the site at the size of three years from now (`review-process.md`). Refuses a database with real content. Does nothing the second time | About 30 s |
 | `pnpm --filter web screenshots <base-url> <folder>` | Screenshots of the Control Room and of `/record` and `/about` (desktop and 390 px) through headless Edge (P2-03). Needs `pnpm start` with `ADMIN_HOSTS` naming the base URL's host, for example `$env:PORT = 3100; $env:ADMIN_HOSTS = 'localhost:3100'; pnpm start`, and the seed. Dev branch only (section 2) | About 30 s (P2-03) |
 | `pnpm --filter web payload migrate:create <name>` | New migration in `apps/web/src/migrations` after a schema change | Seconds |
 

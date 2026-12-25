@@ -15,6 +15,7 @@
     "test:browser": "playwright test",
     "check-env": "node scripts/check-env.mjs",
     "seed": "NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "seed:grow": "NODE_OPTIONS=--no-deprecation payload run src/seed/grow.ts",
     "import:content": "NODE_OPTIONS=--no-deprecation payload run scripts/import-content.ts --",
     "attach:certificates": "NODE_OPTIONS=--no-deprecation payload run scripts/attach-certificates.ts --",
     "screenshots": "NODE_OPTIONS=--no-deprecation payload run scripts/screenshots.ts --",

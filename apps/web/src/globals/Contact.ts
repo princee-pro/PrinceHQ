@@ -17,6 +17,7 @@ const ownerOnly = { read: fieldIsLoggedIn, create: fieldIsLoggedIn, update: fiel
 
 export const Contact: GlobalConfig = {
   slug: 'contact',
+  label: 'Contact page',
   admin: {
     group: ADMIN_GROUP.correspondence,
     components: { elements: { beforeDocumentControls: [previewGlobalControl('contact')] } },

@@ -2,7 +2,7 @@ import type { PreviewSummary } from '@/server/public-data'
 
 import styles from './preview-bar.module.css'
 
-const REVIEW = '/admin/review'
+const REVIEW = '/admin/publishing'
 const LEAVE = '/api/preview/leave'
 
 /**

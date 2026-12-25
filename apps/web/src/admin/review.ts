@@ -4,6 +4,8 @@ import type { Payload, TypedUser } from 'payload'
 
 import { PREVIEW_COLLECTIONS } from '@/content/preview'
 
+import { placeOf } from './workspaces'
+
 // The review queue (P2-03 section 1.4). Every read and every write here runs
 // as the logged-in user, with overrideAccess: false; nothing in this module
 // ever bypasses access control. The server action (review-actions.ts) and
@@ -16,31 +18,6 @@ export const REVIEW_GLOBALS = ['site-settings', 'navigation', 'home', 'profile',
 
 export type ReviewCollection = (typeof REVIEW_COLLECTIONS)[number]
 export type ReviewGlobal = (typeof REVIEW_GLOBALS)[number]
-
-/** The same labels as the admin navigation. */
-export const COLLECTION_LABEL: Record<ReviewCollection, string> = {
-  projects: 'Projects',
-  rooms: 'Room pages',
-  materials: 'Materials',
-  notes: 'Notes',
-  education: 'Education',
-  experience: 'Experience',
-  credentials: 'Credentials',
-  organizations: 'Organizations',
-  skills: 'Skills',
-  'decision-records': 'Decision records',
-}
-export const GLOBAL_LABEL: Record<ReviewGlobal, string> = {
-  'site-settings': 'Site settings',
-  navigation: 'Navigation and search',
-  home: 'Homepage',
-  profile: 'Profile',
-  about: 'About',
-  wings: 'Wings',
-  contact: 'Contact',
-  profiles: 'Public profiles',
-  words: 'Words, explained',
-}
 
 /** Each collection's useAsTitle field. */
 const TITLE_FIELD: Record<ReviewCollection, string> = {
@@ -70,7 +47,7 @@ export type ReviewItem = {
   editUrl: string
 }
 
-export const PUBLISH_MODES = ['publish', 'publish-public'] as const
+export const PUBLISH_MODES = ['publish', 'publish-public', 'publish-private'] as const
 export type PublishMode = (typeof PUBLISH_MODES)[number]
 
 export type PublishOutcome =
@@ -113,7 +90,7 @@ export async function listReviewQueue(payload: Payload, user: TypedUser): Promis
           slug: collection,
           id: doc.id,
           title: asText(record[titleField]) ?? `Untitled (${doc.id})`,
-          label: COLLECTION_LABEL[collection],
+          label: placeOf(collection).label,
           visibility,
           updatedAt: asText(record.updatedAt),
           editUrl: `/admin/collections/${collection}/${doc.id}`,
@@ -132,8 +109,8 @@ export async function listReviewQueue(payload: Payload, user: TypedUser): Promis
         kind: 'global',
         slug: global,
         id: null,
-        title: GLOBAL_LABEL[global],
-        label: 'Global',
+        title: placeOf(global).label,
+        label: 'Page',
         visibility: null,
         updatedAt: asText(doc.updatedAt),
         editUrl: `/admin/globals/${global}`,
@@ -148,8 +125,9 @@ export async function listReviewQueue(payload: Payload, user: TypedUser): Promis
  * Accepts only keys of items that are in that user's review queue right
  * now, which also rules out Users, Media, Inquiries and any id not shown.
  * "publish" keeps the live visibility (or the draft's on first publication);
- * "publish-public" sets it to public. A global has no visibility, so it takes only
- * "publish". Reports exactly which items succeeded and which failed.
+ * "publish-public" sets it to public, "publish-private" to private. A global has no
+ * visibility, so it takes only "publish". Reports exactly which items succeeded and
+ * which failed.
  */
 export async function publishFromQueue(
   payload: Payload,
@@ -173,12 +151,12 @@ export async function publishFromQueue(
   for (const key of keys) {
     const item = queue.get(key)
     if (!item) {
-      failed.push({ key, title: null, reason: 'Not in the review queue.' })
+      failed.push({ key, title: null, reason: 'It no longer waits.' })
       continue
     }
     try {
       if (item.kind === 'global') {
-        if (mode === 'publish-public') {
+        if (mode !== 'publish') {
           failed.push({ key, title: item.title, reason: 'A global has no visibility: use Publish.' })
           continue
         }
@@ -186,7 +164,7 @@ export async function publishFromQueue(
       } else {
         const collection = item.slug as ReviewCollection
         const id = item.id as number
-        let visibility: 'public' | 'private' | undefined = mode === 'publish-public' ? 'public' : undefined
+        let visibility: 'public' | 'private' | undefined = mode === 'publish-public' ? 'public' : mode === 'publish-private' ? 'private' : undefined
         if (mode === 'publish') {
           try {
             const live = await payload.findByID({ ...asUser, collection, id, draft: false })

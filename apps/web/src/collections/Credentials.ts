@@ -10,6 +10,7 @@ import { contentCollectionDefaults } from './shared'
 
 export const Credentials: CollectionConfig = {
   slug: 'credentials',
+  labels: { singular: 'Certificate', plural: 'Certificates' },
   admin: {
     group: ADMIN_GROUP.record,
     description: 'Programmes, courses and single credentials. Feeds the Archive, the Record and the CV, with completion dates.',

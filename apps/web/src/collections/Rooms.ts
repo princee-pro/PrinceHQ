@@ -18,7 +18,7 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
  */
 export const Rooms: CollectionConfig = {
   slug: 'rooms',
-  labels: { singular: 'Room page', plural: 'Room pages' },
+  labels: { singular: 'Project page', plural: 'Project pages' },
   admin: {
     group: ADMIN_GROUP.exhibits,
     description: 'Pages inside a project, for example the architecture or the decisions of AXIIS. Ordered by "order" within their project.',

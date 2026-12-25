@@ -1,0 +1,45 @@
+# How PrinceHQ keeps improving
+
+A feature that works and passes its tests is not finished; it is ready to be judged. This is the routine for judging it. It adds to `docs/design/design-loop.md`, which scores one slice while it is built.
+
+## 1. Every wave reviews one area that was "done"
+
+Each wave takes one area nobody asked about and answers eight questions about it, in the pull request, one line each:
+
+1. What does it do now?
+2. What should it do?
+3. What is missing?
+4. What can be simpler, or go?
+5. What would make a visitor stay a minute longer?
+6. What goes wrong with a slow line, a keyboard, a phone, an empty record?
+7. What becomes of it with ten times the content?
+8. Is what it gives worth what it costs to keep?
+
+An answer leads to a change now, to a line in the tracker, or to "leave it". The areas, in turn: homepage, menu and search, projects and rooms, research, education and certificates, contact, writing, the Control Room, errors and empty places, print.
+
+## 2. Look, do not assume
+
+- **In a real browser,** at 320, 390, 768, 1440 and 1920 px, with the owner's own content on a private copy. Screenshots before and after, side by side, for every visible change.
+- **By doing the job,** not by opening the page. The jobs: add a certificate; build a project page and preview it; publish a change; find a record; go back to an earlier version; change the homepage; answer a message; and as a visitor: check a claim in two minutes, download a file, find out what is finished.
+- **At the size of three years from now.** `pnpm seed`, then `pnpm --filter web seed:grow`, adds about 1,100 invented records to a synthetic database. It refuses any other.
+- **By somebody else.** Once per wave Codex reviews the running site against a written task, without seeing the reasoning here. It reports; the architect decides.
+
+## 3. What the site watches by itself
+
+The checks under Website health in the Control Room (ADR-0025) run over the real content whenever the owner looks. A problem found by hand twice becomes a check there or a test here.
+
+## 4. Measured at size: 25 December 2026
+
+Production build on the build machine, database beside it. 149 projects, 423 project pages, 163 articles, 200 certificates and courses.
+
+| Page | Time | Verdict |
+| --- | --- | --- |
+| Control Room, overview with every check | 0.65 s | Fine |
+| Control Room, workspace with 801 records | 0.28 s | Fine: shows 100, finds in all |
+| Control Room, index for the search | 0.25 s, 248 KB | Fine |
+| Public pages, from the cache | 5 to 20 ms | Fine |
+| Public search page | 1.5 s | **Too slow:** it reads everything for each question |
+| Public search index | 0.65 s, 456 KB | **Too slow and too large** |
+| Projects, Credentials, Writing | 20,000 to 30,000 px tall | **Too long:** needs a way to narrow down |
+
+The three verdicts in bold are open work, listed in the tracker.

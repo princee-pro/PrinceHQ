@@ -12,6 +12,7 @@ import { INQUIRY_TYPES } from '@/content/options'
 // connection (IP address, user agent) is stored.
 export const Inquiries: CollectionConfig = {
   slug: 'inquiries',
+  labels: { singular: 'Message', plural: 'Messages' },
   admin: {
     group: ADMIN_GROUP.correspondence,
     description: 'Messages from the Correspondence form. Private: never shown on the site.',

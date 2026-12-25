@@ -9,7 +9,7 @@ import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 // so and explains it; /words lists them all.
 export const Words: GlobalConfig = {
   slug: 'words',
-  label: 'Words, explained',
+  label: 'Plain words',
   admin: {
     group: ADMIN_GROUP.museum,
     components: { elements: { beforeDocumentControls: [previewGlobalControl('words')] } },

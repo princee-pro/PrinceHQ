@@ -19,7 +19,7 @@ PrinceHQ is built in the open as a record of how its owner engineers software: t
 | Application | One Next.js 16 application with Payload CMS 3 inside it: the public site, the admin at `/admin` and Payload's REST API | `apps/web` |
 | Content model | Projects, credentials (programmes and courses), education, experience, notes, decision records, organizations and skills, plus site-wide globals. Every record has drafts, versions, visibility and verification. | `apps/web/src/collections`, `apps/web/src/globals` |
 | Privacy boundary | Every public read goes through one module: anonymous, with an explicit field selection and a published-and-public check. Private fields have field-level access. | `apps/web/src/server/public-data` |
-| Control Room | The admin, restyled, with a dashboard and a review queue that publishes drafts through authenticated server actions | `apps/web/src/admin` |
+| Control Room | Payload's admin as a workplace: seven workspaces, an overview, publishing that shows what a change does, fifteen checks of the content, and a private search over everything (ADR-0025) | `apps/web/src/admin` |
 | Content pipeline | `pnpm import:content` turns a reviewed content package into private drafts. It never publishes. | `apps/web/src/import`, [`docs/content/content-package.md`](docs/content/content-package.md) |
 | Contact channels | The email address and the WhatsApp number are served only on request, through POST routes that are rate-limited and never cached | `apps/web/src/server/correspondence` |
 | Tests | Unit, integration and exhibit tests (Vitest), a smoke test over every public route, and a test harness for the privacy guard | `apps/web/tests`, `tools/guard` |

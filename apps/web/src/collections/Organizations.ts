@@ -9,6 +9,7 @@ import { contentCollectionDefaults } from './shared'
 
 export const Organizations: CollectionConfig = {
   slug: 'organizations',
+  labels: { singular: 'Organisation', plural: 'Organisations' },
   admin: {
     group: ADMIN_GROUP.record,
     description: 'Schools, employers and issuers. Named on the public records that link to them, when public.',
