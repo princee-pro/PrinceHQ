@@ -8,6 +8,7 @@ import { ADMIN_GROUP } from '@/admin/groups'
 // once any user exists, and every other create is denied.
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'Account', plural: 'Account' },
   admin: {
     group: ADMIN_GROUP.system,
     description: "The owner's admin account. Never public.",

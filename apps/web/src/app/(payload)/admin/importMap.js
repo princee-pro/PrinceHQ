@@ -22,10 +22,16 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { ViewOnSite as ViewOnSite_131582247fab301aadf0f6049d3b94b0 } from '../../../admin/components/ViewOnSite'
 import { PreviewGlobalControl as PreviewGlobalControl_131582247fab301aadf0f6049d3b94b0 } from '../../../admin/components/ViewOnSite'
 import { Avatar as Avatar_7755d814caa876cc147a54fb2cf67784 } from '../../../admin/components/Avatar'
+import { Nav as Nav_4e2fd1f2ddee185304cca245e07e098e } from '../../../admin/components/Nav'
 import { Icon as Icon_76703acff5cd676a03be891a42cae055 } from '../../../admin/components/Mark'
 import { Logo as Logo_76703acff5cd676a03be891a42cae055 } from '../../../admin/components/Mark'
+import { HeaderActions as HeaderActions_12e913b0ffb9a69bf9452c5f566f92cb } from '../../../admin/components/HeaderActions'
 import { Dashboard as Dashboard_b295b4b15b1580ad6909e17dc5fe938c } from '../../../admin/components/Dashboard'
-import { ReviewView as ReviewView_98982dad55f2b3f6af633ea0ece3e19a } from '../../../admin/components/ReviewView'
+import { PublishingView as PublishingView_f7397ac1468a42ebd0d326107ef140df } from '../../../admin/components/PublishingView'
+import { HealthView as HealthView_0bb1d41841c62a555bde6eb72768f67d } from '../../../admin/components/HealthView'
+import { RecoveryView as RecoveryView_e7f8786f96ac196d5bd008b4c179236a } from '../../../admin/components/RecoveryView'
+import { StudioView as StudioView_84b5608fa4543d8ee7cefbde241b5b10 } from '../../../admin/components/StudioView'
+import { ReviewMoved as ReviewMoved_f7397ac1468a42ebd0d326107ef140df } from '../../../admin/components/PublishingView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -54,9 +60,15 @@ export const importMap = {
   "/admin/components/ViewOnSite#ViewOnSite": ViewOnSite_131582247fab301aadf0f6049d3b94b0,
   "/admin/components/ViewOnSite#PreviewGlobalControl": PreviewGlobalControl_131582247fab301aadf0f6049d3b94b0,
   "/admin/components/Avatar#Avatar": Avatar_7755d814caa876cc147a54fb2cf67784,
+  "/admin/components/Nav#Nav": Nav_4e2fd1f2ddee185304cca245e07e098e,
   "/admin/components/Mark#Icon": Icon_76703acff5cd676a03be891a42cae055,
   "/admin/components/Mark#Logo": Logo_76703acff5cd676a03be891a42cae055,
+  "/admin/components/HeaderActions#HeaderActions": HeaderActions_12e913b0ffb9a69bf9452c5f566f92cb,
   "/admin/components/Dashboard#Dashboard": Dashboard_b295b4b15b1580ad6909e17dc5fe938c,
-  "/admin/components/ReviewView#ReviewView": ReviewView_98982dad55f2b3f6af633ea0ece3e19a,
+  "/admin/components/PublishingView#PublishingView": PublishingView_f7397ac1468a42ebd0d326107ef140df,
+  "/admin/components/HealthView#HealthView": HealthView_0bb1d41841c62a555bde6eb72768f67d,
+  "/admin/components/RecoveryView#RecoveryView": RecoveryView_e7f8786f96ac196d5bd008b4c179236a,
+  "/admin/components/StudioView#StudioView": StudioView_84b5608fa4543d8ee7cefbde241b5b10,
+  "/admin/components/PublishingView#ReviewMoved": ReviewMoved_f7397ac1468a42ebd0d326107ef140df,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -12,6 +12,7 @@ import { contentCollectionDefaults } from './shared'
 // Essays and notes for the Writing wing (P2-01 section 2).
 export const Notes: CollectionConfig = {
   slug: 'notes',
+  labels: { singular: 'Article', plural: 'Writing' },
   admin: {
     group: ADMIN_GROUP.exhibits,
     description: 'Essays and notes. Feeds /writing and search, with their publication dates.',

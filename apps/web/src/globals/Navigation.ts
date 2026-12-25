@@ -10,7 +10,7 @@ import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 // how the search understands a visitor. The routes themselves stay in code.
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
-  label: 'Navigation and search',
+  label: 'Menus and search',
   admin: {
     group: ADMIN_GROUP.museum,
     components: { elements: { beforeDocumentControls: [previewGlobalControl('navigation')] } },

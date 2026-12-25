@@ -46,7 +46,7 @@ const EXCLUDED_FEATURES = new Set(['upload', 'relationship', 'blocks', 'inlineBl
 
 export default buildConfig({
   // The Control Room (P2-03 section 1): dark by default, the PrinceHQ mark,
-  // a local monogram for the avatar, our own dashboard and the review queue.
+  // a local monogram for the avatar, and our own overview and pages (ADR-0025).
   // Component paths are relative to src/ (importMap.baseDir). Admin components
   // live in src/admin/, never in src/components/, which public pages share and
   // which may not import Payload (ADR-0008 R2, tests/unit/import-ban.test.ts).
@@ -64,14 +64,17 @@ export default buildConfig({
         Logo: '/admin/components/Mark#Logo',
         Icon: '/admin/components/Mark#Icon',
       },
+      // ADR-0025: workspaces in place of a list of collections, and a search
+      // over everything in the Control Room.
+      Nav: '/admin/components/Nav#Nav',
+      actions: ['/admin/components/HeaderActions#HeaderActions'],
       views: {
         dashboard: { Component: '/admin/components/Dashboard#Dashboard' },
-        review: {
-          Component: '/admin/components/ReviewView#ReviewView',
-          path: '/review',
-          exact: true,
-          meta: { title: 'Review queue' },
-        },
+        publishing: { Component: '/admin/components/PublishingView#PublishingView', path: '/publishing', exact: true, meta: { title: 'Publishing' } },
+        health: { Component: '/admin/components/HealthView#HealthView', path: '/health', exact: true, meta: { title: 'Website health' } },
+        recovery: { Component: '/admin/components/RecoveryView#RecoveryView', path: '/recovery', exact: true, meta: { title: 'Copies and recovery' } },
+        studio: { Component: '/admin/components/StudioView#StudioView', path: '/studio/:workspace', exact: true, meta: { title: 'Workspace' } },
+        review: { Component: '/admin/components/PublishingView#ReviewMoved', path: '/review', exact: true, meta: { title: 'Publishing' } },
       },
     },
   },

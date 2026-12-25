@@ -10,7 +10,7 @@ import { contentCollectionDefaults } from './shared'
 
 export const Education: CollectionConfig = {
   slug: 'education',
-  labels: { singular: 'Education', plural: 'Education' },
+  labels: { singular: 'School', plural: 'Education' },
   admin: {
     group: ADMIN_GROUP.record,
     description: 'Formation: schools and degrees. Feeds /education, the Record and the CV, ordered by "order", with their dates.',

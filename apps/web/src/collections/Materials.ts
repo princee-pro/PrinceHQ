@@ -29,7 +29,7 @@ const rememberCheckedFile: CollectionBeforeChangeHook = async ({ data, originalD
 
 export const Materials: CollectionConfig = {
   slug: 'materials',
-  labels: { singular: 'Material', plural: 'Materials' },
+  labels: { singular: 'Download', plural: 'Downloads' },
   admin: {
     group: ADMIN_GROUP.exhibits,
     description: 'A notebook, a document or a CV that a page can present: what it is, its version, its limits, and a download when you allow it.',

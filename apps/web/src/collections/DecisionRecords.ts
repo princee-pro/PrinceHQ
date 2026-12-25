@@ -11,7 +11,7 @@ import { contentCollectionDefaults } from './shared'
 // A selection of decision records for the Colophon (P2-01 section 2).
 export const DecisionRecords: CollectionConfig = {
   slug: 'decision-records',
-  labels: { singular: 'Decision record', plural: 'Decision records' },
+  labels: { singular: 'Decision', plural: 'Decisions' },
   admin: {
     group: ADMIN_GROUP.archive,
     description: 'Decision records. Feeds the Colophon and search.',

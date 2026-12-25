@@ -11,7 +11,7 @@ import { contentCollectionDefaults } from './shared'
 
 export const Experience: CollectionConfig = {
   slug: 'experience',
-  labels: { singular: 'Experience', plural: 'Experience' },
+  labels: { singular: 'Role', plural: 'Experience' },
   admin: {
     group: ADMIN_GROUP.record,
     description: 'Practice: roles and engagements. Feeds the Record, its entry pages and the CV, ordered by "order", with their dates.',

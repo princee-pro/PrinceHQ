@@ -10,6 +10,7 @@ const everyRoute = () => EVERY_PUBLIC_ROUTE
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: 'Picture', plural: 'Pictures' },
   admin: {
     group: ADMIN_GROUP.system,
     description: 'Uploaded images. Only files marked public can ever reach the site.',
