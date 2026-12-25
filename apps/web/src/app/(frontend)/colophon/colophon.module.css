@@ -1,0 +1,81 @@
+/* How this site works (S7-D): the people and agents, the rules, the decisions. */
+
+.more {
+  margin-block-start: var(--space-6);
+  color: var(--fg-muted);
+}
+
+.team {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.team > div {
+  display: grid;
+  gap: var(--space-2) var(--band-gap);
+  padding-block: var(--space-6);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.team dt {
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.team dd {
+  max-inline-size: var(--method-measure);
+  font-size: var(--text-item);
+  line-height: var(--leading-note);
+}
+
+.rules {
+  display: grid;
+  gap: 0 var(--band-gap);
+}
+
+.rules li {
+  padding-block: var(--space-5);
+  font-size: var(--text-rule);
+  line-height: var(--leading-snug);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.decision {
+  display: grid;
+  gap: var(--space-3) var(--band-gap);
+  padding-block: var(--space-6);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.record > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  font-weight: var(--weight-medium);
+  text-decoration: underline var(--hairline) var(--accent);
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+}
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width >= 760px) {
+  .rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1000px) {
+  .team > div,
+  .decision {
+    grid-template-columns: 6fr 6fr;
+  }
+}

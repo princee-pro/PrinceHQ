@@ -30,6 +30,11 @@ for (const path of [
   '/skills/demo-skill-systems',
   '/exhibits',
   '/words',
+  '/writing',
+  '/writing/demo-note-one',
+  '/colophon',
+  '/projects/compare',
+  '/projects/compare?a=demo-public-flagship&b=demo-flagship-two&c=demo-flagship-three',
 ]) {
   for (const width of [390, 1440] as const) {
     test(`axe: ${path} at ${width} px has no serious or critical violation`, async ({ browser }) => {

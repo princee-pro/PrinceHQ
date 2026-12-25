@@ -711,3 +711,88 @@
     transition: none;
   }
 }
+
+/* Lamps that are on or off (flowdesk-message) */
+.lamp circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.4;
+  stroke-width: 1.5;
+}
+
+.lamp text {
+  fill: var(--fg-muted);
+}
+
+.lamp[data-on] circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-opacity: 1;
+}
+
+.lamp[data-on] text {
+  fill: var(--fg);
+}
+
+/* The plate (visioninspect-light): brightness is the ink, a frame is a finding. */
+.spot {
+  fill: currentColor;
+}
+
+.spotMark {
+  display: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+[data-marked] > .spotMark {
+  display: inline;
+}
+
+/* A sentence as the machine sees it (linguabridge-mixed) */
+.sentence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-stage);
+}
+
+.sentence span {
+  padding-block-end: 2px;
+  color: var(--fg-muted);
+  border-block-end: 2px dotted var(--control-line-dark);
+}
+
+.sentence span[data-known] {
+  color: var(--fg);
+  border-block-end: 2px solid var(--accent);
+}
+
+.wishes {
+  display: grid;
+  margin: 0;
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.wishes > div {
+  display: flex;
+  justify-content: space-between;
+  padding-block: var(--space-3);
+  color: var(--fg-muted);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.wishes > div[data-most] {
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+
+.wishes dt::first-letter {
+  text-transform: uppercase;
+}
+
+.wishes dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

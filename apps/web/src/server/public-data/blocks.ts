@@ -6,7 +6,7 @@ import type { Project } from '@/payload-types'
 
 import { type PublicRecord, publicRelation, sanitizeRichText } from './eligibility'
 import { type PublicMaterial, toMaterial } from './materials'
-import { httpUrl, number, type PublicMedia, safeHref, text, toMedia } from './values'
+import { httpUrl, number, type PublicImage, safeHref, text, toImage } from './values'
 
 // Exhibit blocks (P2-01 section 3) as they may leave the public-data module.
 // Every block is rebuilt field by field from an allow-list. What breaks a rule
@@ -26,7 +26,7 @@ export type PublicBlock =
   | (BlockBase & { type: 'principles'; items: { statement: string; rationale: string | null }[] })
   | (BlockBase & {
       type: 'figure'
-      image: PublicMedia | null
+      image: PublicImage
       caption: string | null
       credit: string | null
       reconstruction: boolean
@@ -104,15 +104,9 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
       return items.length > 0 ? { ...base, type: 'principles', items } : null
     }
     case 'figure': {
-      const image = publicRelation(raw.image, 'unversioned')
-      return {
-        ...base,
-        type: 'figure',
-        image: image ? toMedia(image) : null,
-        caption: text(raw.caption),
-        credit: text(raw.credit),
-        reconstruction: raw.reconstruction === true,
-      }
+      // A picture that is not public leaves nothing behind: no frame, no caption.
+      const image = toImage(raw.image)
+      return image ? { ...base, type: 'figure', image, caption: text(raw.caption), credit: text(raw.credit), reconstruction: raw.reconstruction === true } : null
     }
     case 'interfaceStudy': {
       const exhibitKey = text(raw.exhibitKey)

@@ -81,8 +81,8 @@ function readIndex(data) {
     if (!item || typeof item !== 'object') return []
     const entry = /** @type {Record<string, unknown>} */ (item)
     const [title, group, url] = [text(entry.title), text(entry.group), text(entry.url)]
-    // Internal pages only: a path, never another origin.
-    if (!title || !group || !url || !/^\/(?!\/)/.test(url)) return []
+    // Internal pages only: a path, or a place on this page; never another origin.
+    if (!title || !group || !url || !/^(\/(?!\/)|#[a-z-]+$)/.test(url)) return []
     return [{ title, group, url, note: text(entry.note), summary: text(entry.summary), terms: text(entry.terms), figure: text(entry.figure), facts: arrayOf(entry.facts), links: arrayOf(entry.links), check: readCheck(entry.check) }]
   })
   return { entries, groups: arrayOf(raw.groups), meanings: arrayOf(raw.meanings), suggestions: arrayOf(raw.suggestions).map(String) }

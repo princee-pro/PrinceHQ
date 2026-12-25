@@ -33,6 +33,7 @@
  * tears everything down and starts again.
  */
 
+import { comfort } from './comfort.js'
 import { all, effectOn, find, finePointer, on, perFrame, reducedMotion, root } from './core.js'
 import { maps } from './map.js'
 import { palette, remember } from './palette.js'
@@ -552,7 +553,7 @@ function lightbox() {
 // Start, and start again when the motion or pointer preferences change.
 
 /** @type {Record<string, () => Cleanup | undefined>} */
-const CONTROLLERS = { header, menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
+const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
 
 /** @type {Cleanup[]} */
 const running = []

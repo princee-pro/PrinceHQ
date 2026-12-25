@@ -1,13 +1,13 @@
 import 'server-only'
 
-import { EXHIBIT_CARDS } from '@/content/exhibit-cards'
+import { EXHIBIT_CARDS, type ExhibitTheme } from '@/content/exhibit-cards'
 import type { ExhibitName } from '@/content/exhibit-names'
 
 import type { PublicBlock } from './blocks'
 import { listProjectsInFull } from './projects'
 import { listRoomsInFull } from './rooms'
 
-export type PublicExhibit = { key: ExhibitName; title: string; lesson: string; project: { slug: string; title: string }; href: string }
+export type PublicExhibit = { key: ExhibitName; title: string; lesson: string; theme: ExhibitTheme; project: { slug: string; title: string }; href: string }
 
 /** Every exhibit a visitor can work, where it stands on a public page. Each one once, in the order of the projects. */
 export async function listExhibits(): Promise<PublicExhibit[]> {
@@ -21,9 +21,9 @@ export async function listExhibits(): Promise<PublicExhibit[]> {
         if (block.type !== 'interfaceStudy' || seen.has(block.exhibitKey) || !Object.hasOwn(EXHIBIT_CARDS, block.exhibitKey)) return []
         const key = block.exhibitKey as ExhibitName
         const card = EXHIBIT_CARDS[key]
-        if (!card.hands) return []
+        if (!card.hands || !card.theme) return []
         seen.add(key)
-        return [{ key, title: card.title, lesson: card.lesson, project: { slug: project.slug, title: project.title }, href: `${href}#${block.id}` }]
+        return [{ key, title: card.title, lesson: card.lesson, theme: card.theme, project: { slug: project.slug, title: project.title }, href: `${href}#${block.id}` }]
       }),
     )
   })

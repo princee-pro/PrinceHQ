@@ -11,6 +11,7 @@ import styles from '@/components/projects/projects.module.css'
 import { RoomTabs } from '@/components/projects/RoomTabs'
 import { SectionTabs } from '@/components/studio'
 import { WordsOnPage } from '@/components/words/WordsOnPage'
+import { compareHref } from '@/content/compare'
 import { numberInWords, plainList } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { labelFor, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
@@ -164,6 +165,11 @@ export default async function ProjectPage({ params }: Props) {
               </Row>
             ))}
           </ul>
+          <p className={learningStyles.after}>
+            <Link href={compareHref([project.slug, ...next.slice(0, 2).map(({ project: other }) => other.slug)])} rel="nofollow">
+              See {plainList([project.title, ...next.slice(0, 2).map(({ project: other }) => other.title)])} side by side
+            </Link>
+          </p>
         </Band>
       ) : null}
 

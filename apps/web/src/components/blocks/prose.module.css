@@ -34,11 +34,22 @@
   list-style: decimal;
 }
 
-.prose h2,
-.prose h3,
-.prose h4 {
-  margin: var(--space-4) 0 0;
-  font-size: var(--font-size-title);
+.prose :is(h2, h3, h4) {
+  margin-block: var(--space-8) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.prose :is(h3, h4) {
+  margin-block: var(--space-7) var(--space-3);
+  font-size: var(--text-lede);
+}
+
+.prose :is(h2, h3, h4):first-child {
+  margin-block-start: 0;
 }
 
 .prose a {

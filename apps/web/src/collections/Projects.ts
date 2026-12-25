@@ -132,7 +132,7 @@ export const Projects: CollectionConfig = {
     { name: 'nature', type: 'select', label: 'Kind of work', index: true, options: PROJECT_NATURES, admin: { position: 'sidebar', description: 'A design study is a design: the site never presents it as a finished system.' } },
     { name: 'labStatus', type: 'select', label: 'State of the experiment', options: LAB_STATUSES, admin: { position: 'sidebar', condition: (data) => data?.gallery === 'laboratory' } },
     { name: 'tier', type: 'select', label: 'Weight on the homepage', required: true, defaultValue: 'standard', options: PROJECT_TIERS, admin: { position: 'sidebar', description: 'Flagships come first while no project is chosen for the homepage.' } },
-    slugField(),
+    slugField({ taken: ['compare'] }),
     orderField,
     ...moreSideFields,
   ],

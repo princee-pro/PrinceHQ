@@ -103,7 +103,8 @@ export const validAddress = (value: string | null | undefined, { data }: { data?
 // `required: false` is for collections that gained a slug after records
 // existed (P2-01): unique when set, and a record without one simply has no
 // detail page. The import command always requires a slug.
-export function slugField({ required = true }: { required?: boolean } = {}): TextField {
+/** `taken`: addresses the site itself uses under the same path. */
+export function slugField({ required = true, taken = [] }: { required?: boolean; taken?: string[] } = {}): TextField {
   return {
     name: 'slug',
     type: 'text',
@@ -117,7 +118,10 @@ export function slugField({ required = true }: { required?: boolean } = {}): Tex
       description: `The last part of its address on the site: lower-case letters, digits and hyphens. ${required ? 'Empty: made from the name.' : 'Empty: it has no page of its own.'} Changing it later breaks links people saved.`,
     },
     ...(required ? { hooks: { beforeValidate: [addressFromName] } } : {}),
-    validate: required ? validAddress : (value: string | null | undefined) => (!written(value) || SLUG_PATTERN.test(value) ? true : 'Use lower-case letters, digits and single hyphens.'),
+    validate: required
+      ? (value: string | null | undefined, options: { data?: Record<string, unknown> }) =>
+          written(value) && taken.includes(value) ? 'The site uses this address itself. Choose another one.' : validAddress(value, options)
+      : (value: string | null | undefined) => (!written(value) || SLUG_PATTERN.test(value) ? true : 'Use lower-case letters, digits and single hyphens.'),
   }
 }
 

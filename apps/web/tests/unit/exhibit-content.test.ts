@@ -168,12 +168,13 @@ describe('toPublicBlocks', () => {
   it('never passes on a private or unpublished image', () => {
     const blocks = toPublicBlocks([
       { blockType: 'figure', image: { id: 1, alt: 'Private', visibility: 'private' }, caption: 'One' },
-      { blockType: 'figure', image: { id: 2, alt: 'Public', visibility: 'public', url: '/api/media/file/x.png' } },
+      { blockType: 'figure', image: { id: 2, alt: 'Public', visibility: 'public', url: '/api/media/file/x.png', width: 800, height: 600, mimeType: 'image/png' } },
+      { blockType: 'figure', heading: 'No picture yet', caption: 'Nothing to see' },
     ])
-    expect(blocks.map((block) => (block.type === 'figure' ? (block.image?.alt ?? null) : 'not a figure'))).toEqual([
-      null,
-      'Public',
-    ])
+    // A frame around nothing tells a visitor that something is being kept from them.
+    expect(blocks.map((block) => (block.type === 'figure' ? [block.id, block.image.alt] : 'not a figure'))).toEqual([['exhibit-2', 'Public']])
+    expect(JSON.stringify(blocks)).toContain('/media/2/original')
+    expect(JSON.stringify(blocks)).not.toContain('/api/')
   })
 
   it('ignores unknown block types and numbers the rest by position', () => {

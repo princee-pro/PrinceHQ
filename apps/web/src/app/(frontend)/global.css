@@ -348,3 +348,39 @@ html[data-motion='off']::view-transition-group(*) {
     }
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Reading comfort (S7-D, ADR-0028): what a visitor chose for this browser.
+   comfort-first.js writes the attributes before the first paint. */
+html[data-text='large'] {
+  --text-scale: 1.15;
+}
+
+html[data-text='largest'] {
+  --text-scale: 1.3;
+}
+
+html[data-lines='wide'] {
+  --method-measure: 780px;
+  --note-measure: 820px;
+  --measure: 88ch;
+  --measure-narrow: 66ch;
+}
+
+/* Quiet words and lines step forward, on every surface and in every identity. */
+html[data-contrast='more'],
+html[data-contrast='more'] [data-surface],
+html[data-contrast='more'] [data-identity] {
+  --fg-muted: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  --line: color-mix(in srgb, var(--fg) 52%, var(--bg));
+  --line-strong: var(--fg);
+}
+
+html[data-still],
+html[data-still] *,
+html[data-still] *::before,
+html[data-still] *::after {
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition: none !important;
+}

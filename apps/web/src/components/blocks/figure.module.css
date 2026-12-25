@@ -1,18 +1,69 @@
-.placeholder {
+/* A picture on a page, and its full-size view. */
+
+.figure {
   display: grid;
-  gap: var(--space-2);
-  max-width: 40ch;
-  text-align: center;
+  gap: var(--space-3);
+  margin: 0;
 }
 
-.alt {
-  font-family: var(--font-serif-italic);
-  font-size: var(--font-size-title);
-  font-style: italic;
+.figure > a {
+  display: block;
+  cursor: zoom-in;
 }
 
-.note {
-  color: var(--color-muted);
-  font-family: var(--font-sans);
-  font-size: var(--font-size-label);
+.figure > a img {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.figure figcaption {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: var(--measure);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.caption {
+  color: var(--fg);
+}
+
+.dialog {
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 2 * var(--gutter));
+  max-block-size: calc(100svh - 2 * var(--space-5));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--fg);
+  background: var(--bg-overlay);
+  border: var(--hairline) solid var(--line);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--ink-950) 82%, transparent);
+}
+
+.dialog form {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-2);
+}
+
+.dialog button {
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-4);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-label);
+  background: none;
+  border: var(--hairline) solid var(--control-line-dark);
+  cursor: pointer;
+}
+
+.dialog img {
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: calc(100vw - 2 * var(--gutter));
+  max-block-size: calc(100svh - 2 * var(--space-5) - 44px - 2 * var(--space-2));
 }

@@ -190,6 +190,11 @@
   outline-offset: 4px;
 }
 
+.compare {
+  margin-block-start: var(--space-5);
+  font-size: var(--text-item);
+}
+
 /* The library shows one kind, and no shelf that would be empty */
 .library {
   display: contents;

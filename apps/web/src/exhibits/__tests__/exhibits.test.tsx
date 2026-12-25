@@ -9,7 +9,7 @@ import { EXHIBIT_KEYS, getExhibit } from '../index'
 const reconstructionLabel = 'Interface study: a reconstruction for illustration, not a screenshot.'
 const drawnKeys = ['axiis-console', 'axiis-architecture', 'fxil-pipeline', 'princehq-ledger']
 // ADR-0021: the exhibits a visitor can work.
-const labKeys = ['axiis-request', 'axiis-models', 'axiis-generations', 'fxil-fills', 'fxil-overfit', 'fxil-ledger', 'dhs-weights', 'dhs-decomposition', 'dhs-timing', 'dhs-gate', 'realmall-last-one', 'renz-desk', 'princehq-reader', 'princehq-scale']
+const labKeys = ['axiis-request', 'axiis-models', 'axiis-generations', 'fxil-fills', 'fxil-overfit', 'fxil-ledger', 'dhs-weights', 'dhs-decomposition', 'dhs-timing', 'dhs-gate', 'realmall-last-one', 'renz-desk', 'princehq-reader', 'princehq-scale', 'marketpulse-gap', 'impactlab-anyway', 'retailsignal-clever', 'flowdesk-message', 'veritylab-silence', 'doculens-place', 'visioninspect-light', 'linguabridge-mixed']
 const expectedKeys = [...drawnKeys, ...labKeys]
 const forbiddenStrings = /127\.0\.0\.1|localhost|D:\\|:800|api_key/i
 // Names of private projects and providers are kept out of this public repository.
@@ -83,6 +83,8 @@ describe('the exhibits a visitor can work (ADR-0021)', () => {
     for (const [key, card] of Object.entries(EXHIBIT_CARDS)) {
       expect(card.hands, key).toBe(labKeys.includes(key))
       if (card.hands) expect(renderExhibit(key), key).toContain(`>${card.title}</h2>`)
+      // Without a theme it would be missing from the page that lists them.
+      expect(Boolean(card.theme), key).toBe(card.hands)
       expect(card.lesson, key).toMatch(/^[A-Z].{20,90}\.$/)
     }
   })

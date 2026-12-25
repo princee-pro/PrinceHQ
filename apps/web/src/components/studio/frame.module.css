@@ -125,7 +125,7 @@
   min-inline-size: var(--control-min);
   min-block-size: var(--control-min);
   color: var(--bone-dim);
-  font-size: var(--text-md);
+  font-size: var(--text-bar);
   text-decoration: none;
   background: var(--search-bg);
   border: var(--hairline) solid var(--control-line-dark);
@@ -198,7 +198,7 @@
   align-items: center;
   min-block-size: var(--control-min);
   color: var(--paper-100);
-  font-size: var(--text-md);
+  font-size: var(--text-bar);
   text-decoration: underline var(--hairline) var(--brass-400);
   text-underline-offset: var(--space-1);
 }
@@ -229,7 +229,7 @@
   min-block-size: var(--control-min);
   padding-inline: var(--space-3);
   color: var(--paper-100);
-  font-size: var(--text-md);
+  font-size: var(--text-bar);
   list-style: none;
   cursor: pointer;
   border: var(--hairline) solid var(--control-line-dark);

@@ -246,6 +246,12 @@ The search (ADR-0027) is useful in its first frame, is as tall as what is in it,
 - **The CV** is a sheet of paper: when on the left, what on the right. The printed sheet is the same one, on two pages of A4, and the PDF on offer is made from it.
 - **A material** (ADR-0024) reads in this order: what it is, how to take it, the facts, what is inside, what it is not, how to cite it.
 
+### 4.4 Reading (ADR-0028)
+- **An article** opens with a drawing of itself, one line for each paragraph. Then paper: the text at 19 px on at most 68 characters, its parts beside it on a wide screen, above it on a narrow one.
+- **A picture** takes the width of the page, opens at full size, and carries its caption in ink and its credit in the quiet colour. Without a public picture there is no frame.
+- **Side by side:** the names stand once, at the head of the columns; on a phone each answer carries its name. The first line says what they share.
+- **The visitor's own settings** (size, line length, contrast, movement) are honoured everywhere: a reading size is a `--text-*` token, never a pixel value, and quiet ink is `--fg-muted`, never a shade by name.
+
 ## 5. Interaction and motion
 
 ### 5.1 Architecture (ADR-0015)
@@ -361,3 +367,4 @@ A workplace, not a second public site: Geist only, sentence case, 15 px, rows an
 | 2026-12-17 | §3.1 showcases, §3.2 surface sequence, §3.3 header name, evidence location and references (after S1-V and D0) | Lead architect |
 | 2026-12-25 | §9.1 the Control Room (ADR-0025, ADR-0026) | Lead architect |
 | 2026-12-25 | §4.1 the search, long lists (ADR-0027) | Lead architect |
+| 2026-12-25 | §4.4 reading, comparing, the visitor's settings (ADR-0028) | Lead architect |
