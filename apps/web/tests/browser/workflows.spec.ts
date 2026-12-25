@@ -56,6 +56,29 @@ test('closing a contact channel closes it everywhere, and the page says so first
   await page.close()
 })
 
+test('a record is offered the skills its words name, and nothing is linked until it is saved', async ({ request }) => {
+  const made = await context.request.post('/api/credentials?draft=true', { headers: { Origin: origin }, data: { title: `A course about Demo Skill: Pipelines ${stamp}`, slug: `synthetic-hint-${stamp}`, kind: 'single', status: 'completed', visibility: 'private', _status: 'draft' } })
+  expect(made.status()).toBe(201)
+  const { id } = (await made.json()).doc
+  const stored = async () => ((await (await context.request.get(`/api/credentials/${id}?draft=true&depth=0`)).json()).skills ?? []).length
+
+  const page = await context.newPage()
+  await page.goto(`/admin/collections/credentials/${id}`)
+  const desk = page.getByRole('complementary', { name: 'About this record' })
+  await expect(desk.getByRole('heading', { name: 'Skills it mentions' })).toBeVisible()
+  await desk.getByRole('button', { name: /^Add Demo Skill: Pipelines/ }).click()
+  await expect(desk.getByText('is in the form. Save to keep it.')).toBeVisible()
+  await expect(desk.getByText('You have changes that are not saved.')).toBeVisible()
+  expect(await stored()).toBe(0)
+  await page.getByRole('button', { name: 'Save draft' }).click()
+  await saved(page)
+  await expect.poll(stored).toBe(1)
+  await expect(desk.getByRole('heading', { name: 'Skills it mentions' })).toHaveCount(0)
+  expect((await request.get(`/credentials/synthetic-hint-${stamp}`)).status()).toBe(404)
+  await context.request.delete(`/api/credentials/${id}`, { headers: { Origin: origin } })
+  await page.close()
+})
+
 test('a new certificate is on the site when it is published, and not before', async ({ request }) => {
   const name = `Synthetic certificate ${stamp}`
   const listed = async () => (await (await request.get('/credentials')).text()).includes(name)

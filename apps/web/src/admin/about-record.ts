@@ -7,6 +7,7 @@ import { isPreviewCollection, isPreviewGlobal, type PreviewGlobal } from '@/cont
 import { type Entry, keyed, loadAssets, loadContent, loadGlobals, publicPath, refId } from './content'
 import type { Level } from './health'
 import { loadReferences, readHealth } from './site-health'
+import { SKILL_FIELD, type SkillHint, skillHints, type Twin, twins } from './suggest'
 import { nounOf } from './workspaces'
 
 // What the edit view says about the record it holds (ADR-0026): where it
@@ -22,6 +23,10 @@ export type AboutRecord = {
   parts: AboutLink[]
   usedBy: AboutLink[]
   findings: { id: string; level: Level; says: string }[]
+  /** Skills its own words name, and the field they would go in (ADR-0029). */
+  hints: { field: string; skills: SkillHint[] } | null
+  /** Records that may be this one a second time. */
+  twins: Twin[]
 }
 
 const globalLink = (title: string, global: string): AboutLink => ({ title, type: 'page', href: `/admin/globals/${global}`, state: null, visible: true })
@@ -60,14 +65,27 @@ export async function readAboutRecord(payload: Payload, user: TypedUser, where: 
     const asset = (await loadAssets(payload, user)).find((option) => option.collection === collection && option.id === id)
     if (!asset) return null
     const stands = collection === 'files' ? 'Private. A visitor gets it only through a download you switched on.' : asset.visible ? 'Public: a page may show it, and its address can be opened.' : 'Private: no page can show it.'
-    return { stands, tone: asset.visible ? 'live' : 'private', review: null, parts: [], usedBy, findings }
+    return { stands, tone: asset.visible ? 'live' : 'private', review: null, parts: [], usedBy, findings, hints: null, twins: [] }
   }
   if (!isPreviewCollection(collection)) return null
   const entry = byKey.get(key)
   if (!entry) return null
   const projects = new Map(entries.filter((option) => option.collection === 'projects').map((option) => [option.id, option]))
   const parts = entries.filter((option) => isPart(option, collection, id)).sort((a, b) => Number(a.latest.order ?? 9999) - Number(b.latest.order ?? 9999)).map(entryLink)
-  return { ...standing(entry, publicPath(entry, projects)), review: entry.state === 'published' ? null : `/admin/publishing#${key}`, parts, usedBy, findings }
+  const field = SKILL_FIELD[collection]
+  // The pages of a project speak for it.
+  const pages = collection === 'projects' ? entries.filter((option) => option.collection === 'rooms' && refId(option.latest.project) === id).map((option) => option.latest) : []
+  const skills = field ? skillHints(entry.latest, entries.filter((option) => option.collection === 'skills'), pages) : []
+  return {
+    ...standing(entry, publicPath(entry, projects)),
+    review: entry.state === 'published' ? null : `/admin/publishing#${key}`,
+    parts,
+    usedBy,
+    // Said below with a button, so not a second time as a finding.
+    findings: skills.length > 0 ? findings.filter((finding) => !finding.id.startsWith('connect')) : findings,
+    hints: field && skills.length > 0 ? { field, skills } : null,
+    twins: twins(entry, entries),
+  }
 }
 
 /** Pages and downloads belong to a project, courses to a programme. */
@@ -82,6 +100,6 @@ async function aboutGlobal(payload: Payload, user: TypedUser, slug: PreviewGloba
   if (!global) return null
   const findings = health.findings.filter(({ href }) => href === `/admin/globals/${slug}`).map(({ id, level, says }) => ({ id, level, says }))
   const waits = global.state !== 'published'
-  return { stands: waits ? 'On the site, without your last changes.' : 'On the site, exactly as you see it here.', tone: waits ? 'waits' : 'live', review: waits ? `/admin/publishing#global:${slug}` : null, parts: [], usedBy: [], findings }
+  return { stands: waits ? 'On the site, without your last changes.' : 'On the site, exactly as you see it here.', tone: waits ? 'waits' : 'live', review: waits ? `/admin/publishing#global:${slug}` : null, parts: [], usedBy: [], findings, hints: null, twins: [] }
 }
 

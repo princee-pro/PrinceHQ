@@ -15,7 +15,7 @@ The owner wants help that grows: a certificate that finds its skills, a project 
 | Help | Needs a model? | Why |
 | --- | --- | --- |
 | Broken links, missing texts, numbers without a source, private things on public pages, forgotten connections | No | Rules over the content. Exact, free, explains itself. Exists: fifteen checks (ADR-0025) |
-| Which skills a new certificate or project belongs to; what is like it already | No, up to a few hundred records | The same words, compared. A wrong guess is seen at once because the word is shown |
+| Which skills a new certificate or project belongs to; whether it exists already | No, up to a few hundred records | The same words, compared. A wrong guess is seen at once because the word is shown. Exists since S7-E |
 | Where else a change is felt | No | The references are in the database. Exists beside every record (ADR-0026) |
 | Drafting, shortening, translating a text | Yes | |
 | Answering a visitor's question from the published pages | Yes, or a good search | ADR-0005 |
@@ -32,7 +32,7 @@ The owner wants help that grows: a certificate that finds its skills, a project 
 | **A model on the laptop** | Free | Not next to the site and a browser in 8 GB |
 
 ## Decisions
-1. **Rules first.** Help that rules can give is given by rules, in the Control Room, for free, with the reason next to it. The next ones: skills and relatives suggested beside a new record, from the words both have in common; a second record with the same name or link noticed while it is written; a short weekly list.
+1. **Rules first.** Help that rules can give is given by rules, in the Control Room, for free, with the reason next to it. Beside every project, certificate and role, the panel now names the skills its own words mention and that it is not linked to, each with the word it rests on (`src/admin/suggest.ts`). "Add" puts the skill into the form as an unsaved change. It also asks "Is this the same one?" when another record has the same link or nearly the same name. Next: relatives of a new project, and a short weekly list.
 2. **Drafts come in through one door.** Whatever writes a draft, a person or a model, hands over a content package, and `pnpm import:content` turns it into private drafts. The door already exists, checks every field, cannot publish, and says where each record came from. They wait under Publishing, beside what visitors see now. No model gets an account in the Control Room.
 3. **Only the owner publishes.** This is a property of the system and not a promise: an import has no way to set a record public, and there is no key that could.
 4. **A model of its own is added for one purpose at a time,** when there is a purpose: first the public assistant, on published text only, after hosting. It needs an account, a key and his explicit yes.
