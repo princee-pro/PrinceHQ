@@ -1693,6 +1693,31 @@ kbd {
     }
   }
 
+  .phq-hints {
+    margin-top: 8px;
+  }
+
+  .phq-hints li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--paper-100);
+
+    small {
+      display: block;
+      color: var(--stone-400);
+      font-size: 13px;
+    }
+
+    .phq-text-button {
+      flex: none;
+      min-height: 28px;
+      margin: 0;
+      color: var(--brass-400);
+    }
+  }
+
   li[data-level='broken'] {
     color: var(--red-300);
   }

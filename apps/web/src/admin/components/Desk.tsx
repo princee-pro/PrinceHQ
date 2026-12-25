@@ -1,10 +1,11 @@
 'use client'
 
-import { useDocumentDrawer, useDocumentInfo, useFormModified } from '@payloadcms/ui'
+import { useDocumentDrawer, useDocumentInfo, useField, useFormModified } from '@payloadcms/ui'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 import type { AboutLink, AboutRecord } from '@/admin/about-record'
+import type { SkillHint } from '@/admin/suggest'
 
 import { Icon } from './Icon'
 
@@ -39,6 +40,38 @@ function Links({ title, links, children }: { title: string; links: AboutLink[]; 
         </button>
       ) : null}
       {children}
+    </section>
+  )
+}
+
+/**
+ * Skills the record's own words name (ADR-0029). "Add" puts one into the form,
+ * like choosing it by hand: it is not saved, and nothing changes for a visitor.
+ */
+function SkillHints({ field, skills }: { field: string; skills: SkillHint[] }) {
+  const { value, setValue } = useField<(number | string)[]>({ path: field })
+  const has = new Set((Array.isArray(value) ? value : []).map(String))
+  const added = skills.filter((skill) => has.has(String(skill.id)))
+  const open = skills.filter((skill) => !has.has(String(skill.id)))
+  if (open.length === 0 && added.length === 0) return null
+  return (
+    <section>
+      <h3>Skills it mentions</h3>
+      <p className="phq-quiet">Its words name these, and it is not linked to them.</p>
+      <ul className="phq-hints">
+        {open.map((skill) => (
+          <li key={skill.id}>
+            <span>
+              {skill.name}
+              {skill.because.toLowerCase() === skill.name.toLowerCase() ? null : <small>It says “{skill.because}”.</small>}
+            </span>
+            <button type="button" className="phq-text-button" aria-label={`Add ${skill.name}`} onClick={() => setValue([...(Array.isArray(value) ? value : []), skill.id])}>
+              Add
+            </button>
+          </li>
+        ))}
+      </ul>
+      {added.length > 0 ? <p role="status">{added.length === 1 ? `${added[0].name} is in the form.` : `${added.length} are in the form.`} Save to keep {added.length === 1 ? 'it' : 'them'}.</p> : null}
     </section>
   )
 }
@@ -110,6 +143,22 @@ export function Desk() {
           </ul>
         </section>
       ) : null}
+      {about.twins.length > 0 ? (
+        <section>
+          <h3>Is this the same one?</h3>
+          <ul>
+            {about.twins.map((twin) => (
+              <li key={twin.href}>
+                <Link href={twin.href} prefetch={false}>
+                  {twin.title}
+                </Link>
+                <span>{twin.because}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {about.hints ? <SkillHints field={about.hints.field} skills={about.hints.skills} /> : null}
       {collectionSlug === 'projects' || about.parts.length > 0 ? (
         <Links title={collectionSlug === 'credentials' ? 'Its courses' : 'Its pages and downloads'} links={about.parts}>
           {collectionSlug === 'projects' && id ? <AddPage project={id} onSaved={() => setAgain((now) => now + 1)} /> : null}
