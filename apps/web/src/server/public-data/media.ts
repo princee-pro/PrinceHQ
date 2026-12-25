@@ -7,14 +7,21 @@ import { isMediaVariant, MEDIA_STATIC_DIR, type MediaVariant, SERVABLE_TYPES } f
 
 import { isEligible, type PublicRecord } from './eligibility'
 import { findPublishedGlobal } from './global-read'
+import { getAbout } from './globals'
+import { listProjectsInFull } from './projects'
+import { listExperience } from './record'
+import { remembered } from './remembered'
+import { listRoomsInFull } from './rooms'
 import { ANONYMOUS, ELIGIBILITY_FIELDS, payloadClient, text } from './values'
+import { listNotesInFull } from './writing'
 
 // The public media route (S1 section 5, ADR-0010 D9). An image is served
 // only when it is referenced by an eligible, published, public field:
 //   - the homepage portrait, while "Show the portrait" is on;
 //   - the cover of a published, public project;
 //   - the published About portrait;
-//   - the certificate image of a published, public credential (S2).
+//   - the certificate image of a published, public credential (S2);
+//   - a picture among the blocks of a published, public page (S7-D).
 // The media item itself must be public too. Everything else, including an
 // unknown ID, reads as null, so the route answers the same 404 for "does
 // not exist" and "not allowed". The file is found from the database record,
@@ -25,6 +32,14 @@ export type PublicMediaFile = { body: Uint8Array; contentType: string }
 
 const ID_PATTERN = /^[1-9][0-9]{0,9}$/
 const MEDIA_FILE_SELECT = { filename: true, mimeType: true, sizes: true, visibility: true } as const
+
+/** The pictures among the blocks of the pages a visitor can open. Read the way the pages read them, so what is shown is what is served. */
+const blockPictures = (): Promise<Set<number>> =>
+  remembered('block-pictures', async () => {
+    const [projects, rooms, notes, experience, about] = await Promise.all([listProjectsInFull(), listRoomsInFull(), listNotesInFull(), listExperience(), getAbout()])
+    const blocks = [...projects, ...rooms, ...notes, ...experience, ...(about ? [about] : [])].flatMap((page) => page.blocks)
+    return new Set(blocks.flatMap((block) => (block.type === 'figure' ? [Number(block.image.full.url.split('/')[2])] : [])))
+  })
 
 /** Whether a published, public field references this media item right now. */
 async function isReferencedPublicly(id: number): Promise<boolean> {
@@ -54,7 +69,8 @@ async function isReferencedPublicly(id: number): Promise<boolean> {
   if (home?.showPortrait === true && home.portrait === id) return true
   if (about?.portrait === id) return true
   if (covers.docs.some((doc) => isEligible(doc, 'versioned') && (doc as PublicRecord).cover === id)) return true
-  return certificates.docs.some((doc) => isEligible(doc, 'versioned') && (doc as PublicRecord).certificateImage === id)
+  if (certificates.docs.some((doc) => isEligible(doc, 'versioned') && (doc as PublicRecord).certificateImage === id)) return true
+  return (await blockPictures()).has(id)
 }
 
 async function findPublicMedia(id: number): Promise<PublicRecord | null> {

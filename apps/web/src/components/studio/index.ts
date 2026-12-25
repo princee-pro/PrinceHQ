@@ -5,6 +5,7 @@
 
 export { EmptyState } from './EmptyState'
 export { PreviewBar } from './PreviewBar'
+export { ComfortButton, ReadingComfort } from './ReadingComfort'
 export { SearchPalette } from './SearchPalette'
 export { Container, Measure, Section, SectionHead, Split, type Surface, VisuallyHidden } from './Section'
 export { SectionTabs, type Tab } from './SectionTabs'

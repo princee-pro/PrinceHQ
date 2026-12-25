@@ -3,8 +3,9 @@ import type { Metadata } from 'next'
 import { Band, learningStyles as styles, PageOpening, Row } from '@/components/learning'
 import { exhibitsOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
+import { EXHIBIT_THEMES } from '@/content/exhibit-cards'
 import { numberInWords } from '@/content/format'
-import { listExhibits, type PublicExhibit } from '@/server/public-data'
+import { listExhibits } from '@/server/public-data'
 
 import { missing } from '../_components/missing'
 
@@ -12,11 +13,11 @@ export const revalidate = 60
 
 export const metadata: Metadata = { title: 'Things to try', description: 'Every exhibit on this site that you can work with your own hands, and what each one teaches.' }
 
-/** Every exhibit a visitor can work, by project (S6-C). */
+/** Every exhibit a visitor can work (S6-C), by the question it helps to answer. */
 export default async function ExhibitsPage() {
   const exhibits = await listExhibits()
   if (exhibits.length === 0) missing()
-  const groups = [...exhibits.reduce((map, exhibit) => map.set(exhibit.project.slug, [...(map.get(exhibit.project.slug) ?? []), exhibit]), new Map<string, PublicExhibit[]>()).values()]
+  const groups = EXHIBIT_THEMES.map((theme) => ({ ...theme, exhibits: exhibits.filter((exhibit) => exhibit.theme === theme.key) })).filter((theme) => theme.exhibits.length > 0)
   const count = numberInWords(exhibits.length)
   return (
     <>
@@ -26,12 +27,12 @@ export default async function ExhibitsPage() {
         lede={`${count.charAt(0).toUpperCase()}${count.slice(1)} exhibits you can work yourself. Each one takes about a minute and teaches one thing. Nothing you do in them is recorded.`}
         art={exhibitsOpening()}
       />
-      <SectionTabs label="On this page" here={{ title: 'Things to try', href: '#main' }} tabs={groups.map(([first]) => ({ label: first.project.title, href: `#${first.project.slug}` }))} />
+      <SectionTabs label="On this page" here={{ title: 'Things to try', href: '#main' }} tabs={groups.map((group) => ({ label: group.short, href: `#${group.key}` }))} />
       {groups.map((group, index) => (
-        <Band key={group[0].project.slug} id={group[0].project.slug} title={group[0].project.title} surface="paper" tone={index % 2 === 1 ? 'linen' : undefined}>
+        <Band key={group.key} id={group.key} title={group.title} surface="paper" tone={index % 2 === 1 ? 'linen' : undefined}>
           <ul className={styles.rows}>
-            {group.map((exhibit) => (
-              <Row key={exhibit.key} title={exhibit.title} href={exhibit.href}>
+            {group.exhibits.map((exhibit) => (
+              <Row key={exhibit.key} title={exhibit.title} href={exhibit.href} meta={exhibit.project.title}>
                 <p>{exhibit.lesson}</p>
               </Row>
             ))}

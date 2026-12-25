@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
-import { BackToTop, PreviewBar, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
+import { BackToTop, PreviewBar, ReadingComfort, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
 import { bandProject } from '@/content/home'
 import { getHome, getPreviewSummary, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
 
@@ -40,6 +40,12 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       data-motion={home.motion.level}
       data-effects={home.motion.effects.join(' ')}
     >
+      <head>
+        {/* Before the first paint, so a visitor's own text size does not jump (ADR-0028).
+            A few hundred bytes that read this browser's storage and set attributes. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/enhance/comfort-first.js" />
+      </head>
       <body>
         <SkipLink />
         {children}
@@ -50,6 +56,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         />
         <BackToTop />
         <SearchPalette />
+        <ReadingComfort />
         {preview ? <PreviewBar summary={preview} /> : null}
         {/* The one enhancement module (DESIGN.md §5.1): external, so the CSP stays
             script-src 'self'. A module script is deferred by definition; `defer`

@@ -39,7 +39,8 @@ describe('plain words', () => {
     expect(plainList(['Python', 'FastAPI', 'PostgreSQL'])).toBe('Python, FastAPI and PostgreSQL')
     expect(plainPhrase(['Machine learning', 'Data pipelines', 'LLM engineering'])).toBe('Machine learning, data pipelines and LLM engineering')
     expect(numberInWords(15)).toBe('fifteen')
-    expect(numberInWords(21)).toBe('21')
+    expect(numberInWords(22)).toBe('twenty-two')
+    expect(numberInWords(31)).toBe('31')
   })
 
   it('names the site a verification link points at', () => {

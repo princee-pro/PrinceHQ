@@ -726,3 +726,91 @@ export function cvOpening(): Opening {
     ),
   }
 }
+
+/** One page in seven versions, from the first to the one that stays. */
+export function writingOpening(): Opening {
+  const next = sequence(29)
+  const drafts = [22, 19, 17, 13, 10, 7, 4]
+  return {
+    caption: 'One page in seven versions. The last one says it in four lines.',
+    drawing: (
+      <Sheet>
+        {drafts.map((lines, draft) => {
+          const x = LEFT + 10 + draft * 88
+          return (
+            <path
+              key={draft}
+              className={draft === drafts.length - 1 ? styles.mark : draft > 3 ? styles.line : styles.faint}
+              d={range(lines)
+                .map((line) => `M${x} ${52 + line * 19}h${(line === lines - 1 ? 24 + next() * 20 : 52 + next() * 18).toFixed(1)}`)
+                .join('')}
+            />
+          )
+        })}
+      </Sheet>
+    ),
+  }
+}
+
+/** The article itself, seen from far away: one line for each paragraph. */
+export function articleOpening(shape: number[]): Opening | null {
+  const paragraphs = shape.filter((length) => length > 0)
+  if (paragraphs.length < 4) return null
+  const longest = Math.max(...paragraphs)
+  const step = Math.min(24, (H - 70) / shape.length)
+  const top = (H - step * shape.length) / 2
+  const last = shape.lastIndexOf(longest)
+  return {
+    caption: 'This article from far away: one line for each paragraph, as long as the paragraph is. A dot is a heading. The bright line is the longest.',
+    drawing: (
+      <Sheet>
+        {shape.map((length, index) => {
+          const y = (top + step * (index + 0.5)).toFixed(1)
+          return length === 0 ? (
+            <circle key={index} className={styles.dotInk} cx={LEFT + 60} cy={y} r="3.5" />
+          ) : (
+            <path key={index} className={index === last ? styles.mark : styles.line} d={`M${LEFT + 60} ${y}h${Math.max(10, (length / longest) * 540).toFixed(1)}`} />
+          )
+        })}
+      </Sheet>
+    ),
+  }
+}
+
+/** The published decisions as sheets, one on the other, and the site that rests on them. */
+export function colophonOpening(decisions: number): Opening | null {
+  if (decisions < 2) return null
+  const sheets = Math.min(decisions, 16)
+  const gap = Math.min(34, 200 / sheets)
+  const sheet = (y: number) => `M470 ${y}l250 74-250 74-250-74z`
+  const top = 60
+  return {
+    caption: `${decisions > sheets ? 'The latest' : 'The'} ${numberInWords(sheets)} decisions published below, one sheet each, and on top the site that rests on them.`,
+    drawing: (
+      <Sheet>
+        {range(sheets).map((index) => (
+          <path key={index} className={styles.faint} d={sheet(top + 46 + (sheets - 1 - index) * gap)} />
+        ))}
+        <path className={styles.mark} d={sheet(top)} />
+      </Sheet>
+    ),
+  }
+}
+
+/** Two sets of paths, and the places where they meet. */
+export function compareOpening(): Opening {
+  return {
+    caption: 'Two ways through the same field. The bright point is where they meet.',
+    drawing: (
+      <Sheet>
+        {range(9).map((index) => (
+          <path key={`a${index}`} className={index === 4 ? styles.line : styles.faint} d={`M${LEFT} ${10 + index * 26}C${LEFT + 220} ${20 + index * 26} 520 ${160 + index * 34} 790 ${210 + index * 34}`} />
+        ))}
+        {range(9).map((index) => (
+          <path key={`b${index}`} className={index === 4 ? styles.line : styles.faint} d={`M${LEFT} ${270 + index * 26}C${LEFT + 220} ${240 + index * 26} 520 ${90 + index * 30} 790 ${20 + index * 30}`} />
+        ))}
+        <circle className={styles.dotMark} cx="470" cy="260" r="8" />
+      </Sheet>
+    ),
+  }
+}

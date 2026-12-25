@@ -24,6 +24,31 @@
   text-underline-offset: var(--space-1);
 }
 
+.comfort {
+  padding: 0;
+  color: var(--paper-100);
+  font: inherit;
+  text-decoration: underline var(--hairline) var(--line-strong);
+  text-underline-offset: var(--space-1);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.comfort:hover {
+  text-decoration-color: var(--accent);
+}
+
+.comfort[hidden] {
+  display: none;
+}
+
+/* The links are one line high, so their targets reach above and below it. */
+.inner :is(a, .comfort) {
+  padding-block: var(--space-3);
+  margin-block: calc(-1 * var(--space-3));
+}
+
 @media print {
   .footer {
     display: none;

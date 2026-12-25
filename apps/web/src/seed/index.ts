@@ -73,11 +73,16 @@ function paragraph(text: string) {
   }
 }
 
+/** Paragraphs; one that begins with "## " is a heading. */
 function richText(...paragraphs: string[]) {
+  const node = (text: string) => (text.startsWith('## ') ? { ...paragraph(text.slice(3)), type: 'heading', tag: 'h2' as const } : paragraph(text))
   return {
-    root: { type: 'root', version: 1, format: '', indent: 0, direction: 'ltr', children: paragraphs.map(paragraph) },
+    root: { type: 'root', version: 1, format: '', indent: 0, direction: 'ltr', children: paragraphs.map(node) },
   } as const
 }
+
+const FILLER = 'This synthetic sentence stands where an argument would be, so that the page can be judged at a real length.'
+const filler = (sentences: number) => Array.from({ length: sentences }, () => FILLER).join(' ')
 
 const bySlug = (slug: string): Where => ({ slug: { equals: slug } })
 
@@ -156,13 +161,6 @@ function everyBlock() {
         { statement: 'One record, many views.', rationale: 'A synthetic rationale.' },
         { statement: 'Nothing private by accident.', rationale: 'Another synthetic rationale.' },
       ],
-    },
-    {
-      blockType: 'figure' as const,
-      heading: 'Interface (synthetic)',
-      caption: 'A synthetic figure with no image: the plate shows its placeholder.',
-      credit: 'Seed data',
-      reconstruction: true,
     },
     // The P2-02 exhibits, shown through interfaceStudy blocks. The headings and
     // captions are seed text; the exhibits themselves come from src/exhibits.
@@ -681,8 +679,28 @@ async function seedCollections(payload: Payload): Promise<void> {
     kind: 'essay',
     publishedOn: on('2024-05'),
     summary: 'A synthetic essay with a body and a principles block.',
-    body: richText('A synthetic essay body.', 'Its second paragraph.'),
+    body: richText(
+      `A synthetic essay body. ${filler(2)}`,
+      filler(4),
+      '## What was asked (synthetic)',
+      filler(5),
+      filler(2),
+      '## What was found (synthetic)',
+      filler(7),
+      filler(3),
+      filler(1),
+      '## What I would do now (synthetic)',
+      filler(4),
+      filler(2),
+    ),
     blocks: [
+      {
+        blockType: 'figure',
+        heading: 'A picture (synthetic)',
+        image: await seedImage(payload, ESSAY_PICTURE),
+        caption: 'A synthetic picture among the parts of an article.',
+        credit: 'Seed data',
+      },
       {
         blockType: 'principles',
         heading: 'Three rules (synthetic)',
@@ -873,6 +891,12 @@ function certificateSvg(title: string): string {
     <text x="800" y="900" font-size="32" fill="#6b655c">Example Lab (synthetic)</text>
   </g>
 </svg>`
+}
+
+const ESSAY_PICTURE: SeedImage = {
+  alt: 'Synthetic drawing of twelve bars of growing height (seed image)',
+  name: 'seed-essay-picture.webp',
+  svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#f3efe7"/>${Array.from({ length: 12 }, (_, bar) => `<rect x="${120 + bar * 115}" y="${780 - (bar + 1) * 50}" width="70" height="${(bar + 1) * 50}" fill="#7a5c27"/>`).join('')}</svg>`,
 }
 
 const CERTIFICATE_ONE: SeedImage = {

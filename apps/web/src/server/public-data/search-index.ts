@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { COMPARE_HREF } from '@/content/compare'
 import { formatPeriod, type Period } from '@/content/format'
 import { NAV_ENTRIES, type NavEntry } from '@/content/navigation'
 import { ENGAGEMENT_TYPES, labelFor, PART_STATES, PROJECT_CATEGORIES, PROJECT_NATURES, WORK_MODES } from '@/content/options'
@@ -84,6 +85,8 @@ function actions(contact: SearchIndexInput['contact'], projects: SearchProject[]
       .filter((project) => project.gallery === 'flagship')
       .map((project) => entry({ title: `Explore ${project.title}`, group: 'actions', url: `/projects/${project.slug}`, summary: oneLine(project.question ?? project.summary), terms: joined(project.searchTerms), figure: project.figure, facts: facts(['Where it stands', stateOf(project)]), links: links(['Inside', rooms.filter((room) => room.project === project.slug).map((room) => ({ title: room.title, url: `/projects/${project.slug}/${room.slug}` }))]) })),
     entry({ title: 'Check a certificate', group: 'actions', url: '/credentials', summary: 'Every certificate, with a link to verify it at the issuer.', terms: 'certificate, verify, proof, credentials' }),
+    ...(projects.length > 1 ? [entry({ title: 'Compare projects', group: 'actions', url: COMPARE_HREF, summary: 'Two or three of them, side by side.', terms: 'compare, difference, versus, side by side' })] : []),
+    entry({ title: 'Make this easier to read', group: 'actions', url: '#comfort', summary: 'Larger text, wider lines, stronger contrast, no movement.', terms: 'accessibility, font size, text size, contrast, motion, comfort, zoom' }),
     entry({ title: 'Write to me', group: 'actions', url: '/contact#inquiry', summary: 'A message, straight to my desk.', terms: 'contact, message, email, hire' }),
     ...(contact.channels.email ? [entry({ title: 'Show my email address', group: 'actions', url: '/contact#direct', terms: 'email, contact' })] : []),
     ...(contact.channels.whatsapp ? [entry({ title: 'Open WhatsApp', group: 'actions', url: '/contact#direct', terms: 'whatsapp, chat, contact' })] : []),

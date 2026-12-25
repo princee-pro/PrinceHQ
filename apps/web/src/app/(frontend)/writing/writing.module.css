@@ -1,0 +1,140 @@
+/* Writing (S7-D): the list of articles, and an article. */
+
+.list {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.topics a {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: baseline;
+  min-block-size: var(--control-min);
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-row);
+}
+
+.topics span {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+}
+
+/* The line under an article's title */
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  align-items: center;
+  margin-block-start: var(--space-6);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.about button {
+  min-block-size: var(--control-min);
+  padding: 0;
+  color: var(--fg);
+  font: inherit;
+  text-decoration: underline var(--hairline) var(--line-strong);
+  text-underline-offset: 0.22em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.about button:hover {
+  text-decoration-color: var(--accent);
+}
+
+.about button[hidden] {
+  display: none;
+}
+
+/* The text, and beside it on a wide screen where the reader is in it */
+.page {
+  display: grid;
+  gap: var(--space-8) var(--band-gap);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.aside {
+  font-size: var(--text-md);
+}
+
+.aside summary {
+  display: list-item;
+  padding-block: var(--space-3);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+/* Folded above the text on a phone, open beside it on a wide screen. */
+.beside {
+  display: none;
+}
+
+.beside > p {
+  font-weight: var(--weight-medium);
+}
+
+.aside ol {
+  display: grid;
+  margin-block-start: var(--space-2);
+}
+
+.aside a {
+  display: block;
+  padding-block: var(--space-2);
+  color: var(--fg-muted);
+  line-height: var(--leading-snug);
+  text-decoration: none;
+}
+
+.aside li[data-inner] a {
+  padding-inline-start: var(--space-4);
+}
+
+.aside a:hover {
+  color: var(--fg);
+}
+
+@media (width >= 1000px) {
+  .page {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
+    justify-content: space-between;
+  }
+
+  .aside {
+    order: 1;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  .beside {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-8));
+  }
+}
+
+@media print {
+  .aside,
+  .about button {
+    display: none;
+  }
+}

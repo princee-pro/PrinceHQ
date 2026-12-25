@@ -50,6 +50,9 @@ export function formatDay(iso: string): string {
 }
 
 /** ISO date (YYYY-MM-DD or YYYY-MM) for a <time dateTime> attribute. */
+/** The year of a date, as the visitor reads it. */
+export const yearOf = (iso: string): number => new Date(iso).getUTCFullYear()
+
 export function machineDate(iso: string, precision: Precision = 'month'): string {
   const date = parse(iso)
   if (!date) return ''
@@ -99,9 +102,9 @@ export function plainPhrase(items: readonly string[]): string {
   return plainList(items.map((item, index) => (index > 0 && /^[A-Z][a-z]/.test(item) ? item[0].toLowerCase() + item.slice(1) : item)))
 }
 
-const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty']
 
-/** "fifteen" up to twenty, then digits. */
+/** "fifteen" up to thirty, then digits. */
 export const numberInWords = (value: number): string => NUMBER_WORDS[value] ?? String(value)
 
 /** The name of the site a URL points at: "https://www.coursera.org/verify/x" -> "Coursera". */

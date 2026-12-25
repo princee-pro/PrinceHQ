@@ -529,22 +529,38 @@ const LABS = {
   'princehq-scale': princehqScale,
 }
 
+/** Starts one exhibit. @param {HTMLElement} lab @param {((lab: HTMLElement) => Cleanup | undefined) | undefined} begin @returns {Cleanup} */
+function start(lab, begin) {
+  /** @type {Cleanup | undefined} */
+  let stop
+  try {
+    stop = begin?.(lab)
+  } catch (error) {
+    // One broken exhibit must not take the others down; its first state stays readable.
+    console.error(`[enhance] ${lab.dataset.lab}`, error)
+  }
+  if (stop) lab.setAttribute('data-live', '')
+  return () => {
+    stop?.()
+    lab.removeAttribute('data-live')
+  }
+}
+
 export function labs() {
-  return all(
-    find('[data-lab]', HTMLElement).map((lab) => {
-      /** @type {Cleanup | undefined} */
-      let stop
-      try {
-        stop = LABS[lab.dataset.lab ?? '']?.(lab)
-      } catch (error) {
-        // One broken exhibit must not take the others down; its first state stays readable.
-        console.error(`[enhance] ${lab.dataset.lab}`, error)
-      }
-      if (stop) lab.setAttribute('data-live', '')
-      return () => {
-        stop?.()
-        lab.removeAttribute('data-live')
-      }
-    }),
-  )
+  const found = find('[data-lab]', HTMLElement)
+  const known = found.filter((lab) => (lab.dataset.lab ?? '') in LABS)
+  const others = found.filter((lab) => !known.includes(lab))
+  /** @type {Cleanup[]} */
+  const stops = known.map((lab) => start(lab, LABS[lab.dataset.lab ?? '']))
+  let over = false
+  // The exhibits of the design studies come in a file of their own, for the pages that have one.
+  if (others.length > 0) {
+    void import('./study-labs.js').then(({ STUDY_LABS }) => {
+      if (!over) stops.push(...others.map((lab) => start(lab, STUDY_LABS[lab.dataset.lab ?? ''])))
+    })
+  }
+  return () => {
+    over = true
+    for (const stop of stops) stop()
+  }
 }

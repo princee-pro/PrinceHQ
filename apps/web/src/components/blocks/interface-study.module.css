@@ -13,20 +13,3 @@
   color: var(--color-muted);
   font-size: var(--font-size-small);
 }
-
-.placeholder {
-  display: grid;
-  gap: var(--space-2);
-  text-align: center;
-}
-
-.key {
-  font-family: var(--font-sans);
-  font-size: var(--font-size-title);
-}
-
-.note {
-  max-width: 44ch;
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}

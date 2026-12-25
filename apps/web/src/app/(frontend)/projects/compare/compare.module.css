@@ -1,0 +1,184 @@
+/* Projects side by side (S7-D). One column on a phone, where each answer
+   carries its project's name; columns on a wide screen, under the names. */
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+  max-inline-size: 980px;
+  margin-block-start: var(--space-7);
+}
+
+.form label {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.form select {
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding-inline: var(--space-4);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-item);
+  text-overflow: ellipsis;
+  background: var(--bg-raised);
+  border: var(--hairline) solid var(--control-line-dark);
+  border-radius: var(--radius-1);
+}
+
+.form button {
+  min-block-size: 52px;
+  padding-inline: var(--space-6);
+  color: var(--button-fg);
+  font: inherit;
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+  background: var(--button-bg);
+  border: 0;
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+
+.form button:hover {
+  color: var(--button-fg-hover);
+  background: var(--button-bg-hover);
+}
+
+.starts {
+  margin-block-start: var(--space-5);
+  color: var(--fg-muted);
+  font-size: var(--text-item);
+}
+
+.starts a {
+  color: var(--fg);
+}
+
+.says {
+  max-inline-size: 26ch;
+  margin-block-end: var(--space-7);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.heads {
+  display: none;
+}
+
+.line {
+  padding-block: var(--space-6);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.line h3 {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+}
+
+.line dl {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+  margin-block-start: var(--space-3);
+}
+
+.line dt {
+  font-weight: var(--weight-semibold);
+}
+
+.line dd {
+  font-size: var(--text-item);
+  line-height: var(--leading-note);
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+}
+
+.none {
+  color: var(--fg-muted);
+}
+
+@media (width >= 760px) {
+  .form {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+  }
+}
+
+@media (width >= 1000px) {
+  .heads,
+  .line {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .heads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline-start: calc(170px + var(--space-7));
+    padding-block-end: var(--space-6);
+  }
+
+  .heads li {
+    display: grid;
+    gap: var(--space-4);
+    align-content: end;
+  }
+
+  .heads svg {
+    inline-size: auto;
+    max-inline-size: 100%;
+    block-size: 170px;
+  }
+
+  .heads a {
+    font-size: var(--text-row);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-row);
+    letter-spacing: var(--tracking-row);
+    text-decoration: none;
+  }
+
+  .heads a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+
+  .line h3 {
+    padding-block-start: 0.2em;
+  }
+
+  .line dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block-start: 0;
+  }
+
+  /* The names are at the head of the columns; they stay for assistive technology. */
+  .line dt {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-count='3'] .heads,
+  [data-count='3'] .line dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

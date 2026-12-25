@@ -21,6 +21,15 @@ export const EXHIBIT_NAMES = [
   'renz-desk',
   'princehq-reader',
   'princehq-scale',
+  // S7-D: one for each design study.
+  'marketpulse-gap',
+  'impactlab-anyway',
+  'retailsignal-clever',
+  'flowdesk-message',
+  'veritylab-silence',
+  'doculens-place',
+  'visioninspect-light',
+  'linguabridge-mixed',
 ] as const
 
 export type ExhibitName = (typeof EXHIBIT_NAMES)[number]

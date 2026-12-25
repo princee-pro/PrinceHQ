@@ -7,6 +7,7 @@ import { ProjectFigure } from '@/components/projects/ProjectFigure'
 import styles from '@/components/projects/projects.module.css'
 import { RoomLinks } from '@/components/projects/RoomLinks'
 import { SectionTabs } from '@/components/studio'
+import { COMPARE_HREF } from '@/content/compare'
 import { labelFor, PROJECT_CATEGORIES, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
 import { standing } from '@/content/projects'
 import { getWings, listHomeProjects, listProjects, listRooms, type PublicProjectCard, type PublicRoomCard } from '@/server/public-data'
@@ -129,6 +130,9 @@ export default async function ProjectsPage() {
               </label>
             ))}
           </fieldset>
+          <p className={styles.compare}>
+            <Link href={COMPARE_HREF}>Put two or three side by side</Link>
+          </p>
         </Band>
       ) : null}
 

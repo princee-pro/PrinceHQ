@@ -29,7 +29,7 @@ export const PERIOD_FIELDS = { startDate: true, endDate: true, periodPrecision: 
 export const ELIGIBILITY_FIELDS = { _status: true, visibility: true } as const
 export const SKILL_SELECT = { name: true, slug: true, discipline: true, kind: true, groups: true, order: true, ...ELIGIBILITY_FIELDS } as const
 export const ORGANIZATION_SELECT = { name: true, website: true, ...ELIGIBILITY_FIELDS } as const
-export const MEDIA_SELECT = { alt: true, filename: true, url: true, width: true, height: true, visibility: true } as const
+export const MEDIA_SELECT = { alt: true, filename: true, url: true, width: true, height: true, mimeType: true, sizes: true, visibility: true } as const
 export const PROJECT_REF_SELECT = { title: true, slug: true, ...ELIGIBILITY_FIELDS } as const
 
 export type PublicSkill = {

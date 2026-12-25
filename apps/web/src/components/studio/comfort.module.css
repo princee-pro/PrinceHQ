@@ -1,0 +1,134 @@
+/* Reading comfort (S7-D). The panel stands at the side, so the page behind it
+   can be seen changing. */
+
+.panel {
+  position: fixed;
+  inset-block: auto 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: 86svh;
+  margin: 0;
+  padding: var(--space-6) var(--studio-gutter) var(--space-7);
+  overflow-y: auto;
+  color: var(--fg);
+  background: var(--bg-raised);
+  border: 0;
+  border-block-start: var(--hairline) solid var(--line-strong);
+}
+
+.panel::backdrop {
+  background: rgb(11 12 12 / 0.28);
+}
+
+.panel h2 {
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-row);
+}
+
+.panel p {
+  margin-block: var(--space-2) var(--space-5);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.panel fieldset + fieldset {
+  margin-block-start: var(--space-5);
+}
+
+.panel legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.panel fieldset > div {
+  display: flex;
+  border: var(--hairline) solid var(--control-line-dark);
+  border-radius: var(--radius-1);
+}
+
+.panel label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+
+.panel label + label {
+  border-inline-start: var(--hairline) solid var(--control-line-dark);
+}
+
+.panel input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.panel label span {
+  display: grid;
+  place-items: center;
+  min-block-size: 48px;
+  block-size: 100%;
+  padding-inline: var(--space-2);
+  font-size: var(--text-md);
+  text-align: center;
+}
+
+.panel input:checked + span {
+  color: var(--button-fg);
+  font-weight: var(--weight-medium);
+  background: var(--button-bg);
+}
+
+.panel input:focus-visible + span {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+}
+
+.actions button {
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-5);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-md);
+  background: none;
+  border: var(--hairline) solid var(--control-line-dark);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+
+.actions button:hover {
+  border-color: var(--accent);
+}
+
+@media (width >= 720px) {
+  .panel {
+    inset-block: 0;
+    inset-inline: auto 0;
+    inline-size: 400px;
+    max-block-size: none;
+    block-size: 100%;
+    padding: var(--space-7) var(--space-6);
+    border-block-start: 0;
+    border-inline-start: var(--hairline) solid var(--line-strong);
+  }
+}

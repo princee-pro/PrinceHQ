@@ -43,3 +43,11 @@ Production build on the build machine, database beside it. 149 projects, 423 pro
 | Projects, Credentials | 20,000 px and more, now folded after twelve | The rest of a long list is one press away, in the page |
 | The menu | listed every project | At most eight in a group, then “All 47” |
 | Writing | 30,000 px tall | Open: the page is redrawn with its first articles |
+
+## 5. Areas reviewed
+
+| Wave | Area | What it changed |
+| --- | --- | --- |
+| S7-A, S7-B | Control Room | ADR-0025, ADR-0026 |
+| S7-C | Search | ADR-0027 |
+| S7-D | Writing, and the page about the site | The last two pages of the first design are gone; a picture in a page is shown at last; ADR-0028 |

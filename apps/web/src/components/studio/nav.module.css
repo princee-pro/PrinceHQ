@@ -36,7 +36,7 @@
   min-block-size: var(--control-min);
   min-inline-size: var(--control-min);
   color: var(--bone-dim);
-  font-size: var(--text-md);
+  font-size: var(--text-bar);
   white-space: nowrap;
   text-decoration: none;
   transition: color var(--dur-micro-1) var(--ease-standard);
