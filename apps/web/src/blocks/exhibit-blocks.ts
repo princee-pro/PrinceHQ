@@ -17,12 +17,12 @@ import { tableErrors } from '@/content/table-text'
 const heading: Field = {
   name: 'heading',
   type: 'text',
-  admin: { description: 'Optional. Becomes an entry in the table of contents.' },
+  admin: { description: 'With a heading, this part gets a place in the contents of the page.' },
 }
 
 const narrative: Block = {
   slug: 'narrative',
-  labels: { singular: 'Narrative', plural: 'Narratives' },
+  labels: { singular: 'Text', plural: 'Texts' },
   fields: [
     heading,
     { name: 'body', type: 'richText', required: true },
@@ -33,7 +33,7 @@ const narrative: Block = {
 
 const specimen: Block = {
   slug: 'specimen',
-  labels: { singular: 'Specimen', plural: 'Specimens' },
+  labels: { singular: 'Data sheet', plural: 'Data sheets' },
   fields: [
     heading,
     {
@@ -84,7 +84,7 @@ const diagram: Block = {
 
 const pipeline: Block = {
   slug: 'pipeline',
-  labels: { singular: 'Pipeline', plural: 'Pipelines' },
+  labels: { singular: 'Steps', plural: 'Steps' },
   fields: [
     heading,
     {
@@ -121,7 +121,7 @@ const principles: Block = {
 
 const figure: Block = {
   slug: 'figure',
-  labels: { singular: 'Figure', plural: 'Figures' },
+  labels: { singular: 'Picture', plural: 'Pictures' },
   fields: [
     heading,
     { name: 'image', type: 'upload', relationTo: 'media' },
@@ -138,14 +138,15 @@ const figure: Block = {
 
 const interfaceStudy: Block = {
   slug: 'interfaceStudy',
-  labels: { singular: 'Interface study', plural: 'Interface studies' },
+  labels: { singular: 'Something to try', plural: 'Things to try' },
   fields: [
     heading,
     {
       name: 'exhibitKey',
       type: 'text',
       required: true,
-      admin: { description: `Which exhibit to show. One of: ${EXHIBIT_NAMES.join(', ')}.` },
+      label: 'Which one',
+      admin: { components: { Field: '/admin/components/ExhibitPicker#ExhibitPicker' } },
       validate: (value: string | null | undefined) => (EXHIBIT_NAMES.some((name) => name === value) ? true : `There is no exhibit with this name. Use one of: ${EXHIBIT_NAMES.join(', ')}.`),
     },
     { name: 'caption', type: 'textarea' },
@@ -154,7 +155,7 @@ const interfaceStudy: Block = {
 
 const metrics: Block = {
   slug: 'metrics',
-  labels: { singular: 'Metrics', plural: 'Metrics' },
+  labels: { singular: 'Numbers', plural: 'Numbers' },
   fields: [
     heading,
     {
@@ -183,7 +184,7 @@ const metrics: Block = {
 
 const evidence: Block = {
   slug: 'evidence',
-  labels: { singular: 'Evidence', plural: 'Evidence' },
+  labels: { singular: 'Proof', plural: 'Proof' },
   fields: [
     heading,
     {
@@ -305,7 +306,7 @@ const table: Block = {
 
 const material: Block = {
   slug: 'material',
-  labels: { singular: 'Material', plural: 'Materials' },
+  labels: { singular: 'Download', plural: 'Downloads' },
   fields: [
     heading,
     {
@@ -379,6 +380,6 @@ const standings: Block = {
 
 export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, layers, decisions, table, standings, material, turns, questions]
 
-export function blocksField(description = 'The exhibit, block by block.', blocks: Block[] = EXHIBIT_BLOCKS): Field {
-  return { name: 'blocks', type: 'blocks', blocks, admin: { description } }
+export function blocksField(description = 'The page, part by part.', blocks: Block[] = EXHIBIT_BLOCKS): Field {
+  return { name: 'blocks', type: 'blocks', label: 'Parts of the page', labels: { singular: 'Part', plural: 'Parts' }, blocks, admin: { description } }
 }

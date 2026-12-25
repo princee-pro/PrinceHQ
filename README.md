@@ -21,7 +21,7 @@ PrinceHQ is built in the open as a record of how its owner engineers software: t
 | Privacy boundary | Every public read goes through one module: anonymous, with an explicit field selection and a published-and-public check. Private fields have field-level access. | `apps/web/src/server/public-data` |
 | Control Room | Payload's admin as a workplace: seven workspaces, an overview, publishing that shows what a change does, fifteen checks of the content, and a private search over everything (ADR-0025) | `apps/web/src/admin` |
 | Content pipeline | `pnpm import:content` turns a reviewed content package into private drafts. It never publishes. | `apps/web/src/import`, [`docs/content/content-package.md`](docs/content/content-package.md) |
-| Contact channels | The email address and the WhatsApp number are served only on request, through POST routes that are rate-limited and never cached | `apps/web/src/server/correspondence` |
+| Contact channels | The email address and the WhatsApp number are served only while their switch is on, on request, through POST routes that are rate-limited and never cached. Switched off, no route or API gives them (ADR-0026) | `apps/web/src/server/correspondence` |
 | Tests | Unit, integration and exhibit tests (Vitest), a smoke test over every public route, and a test harness for the privacy guard | `apps/web/tests`, `tools/guard` |
 | Privacy guard | A pre-commit hook that blocks secrets, private paths and personal documents | `.githooks/pre-commit` |
 

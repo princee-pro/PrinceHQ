@@ -6,6 +6,7 @@ import { LinkFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { readableConfig } from './admin/readable-rows'
 import { Credentials } from './collections/Credentials'
 import { DecisionRecords } from './collections/DecisionRecords'
 import { Education } from './collections/Education'
@@ -54,6 +55,7 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     theme: 'dark',
+    dateFormat: 'd MMM yyyy, HH:mm',
     avatar: { Component: '/admin/components/Avatar#Avatar' },
     meta: {
       titleSuffix: ' · PrinceHQ Control Room',
@@ -95,8 +97,8 @@ export default buildConfig({
     Media,
     Files,
     Users,
-  ],
-  globals: [SiteSettings, Navigation, Home, Profile, About, Wings, Contact, Profiles, Words],
+  ].map(readableConfig),
+  globals: [SiteSettings, Navigation, Home, Profile, About, Wings, Contact, Profiles, Words].map(readableConfig),
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures.filter((feature) => !EXCLUDED_FEATURES.has(feature.key)),

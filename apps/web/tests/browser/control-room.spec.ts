@@ -43,7 +43,7 @@ test('the overview leads to what waits, and publishing it settles it', async ({ 
   await page.getByRole('listitem').filter({ hasText: docs[0].title }).getByRole('link', { name: 'Review', exact: true }).click()
   await expect(page).toHaveURL(/\/admin\/publishing#projects:/)
   const card = page.getByRole('article').filter({ hasText: docs[0].title })
-  await expect(card.getByRole('rowheader', { name: 'Question' })).toBeVisible()
+  await expect(card.getByRole('rowheader', { name: 'The question it answers' })).toBeVisible()
   await card.getByRole('button', { name: 'Publish the changes' }).click()
   await expect(page.getByText(`Published: ${docs[0].title}.`)).toBeVisible()
   await expect(page.getByRole('article').filter({ hasText: docs[0].title })).toHaveCount(0)

@@ -1,29 +1,29 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
-import { previewGlobalControl } from '@/admin/site-path'
+import { deskField, editControls } from '@/admin/edit-view'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Site settings',
   admin: {
-    group: ADMIN_GROUP.museum,
-    components: { elements: { beforeDocumentControls: [previewGlobalControl('site-settings')] } },
-    description: 'The site name, owner line, description and footer note. Feeds the header, the footer and page metadata.',
+    components: { elements: { beforeDocumentControls: editControls({ global: 'site-settings' }) } },
+    description: 'The name of the site, and what search engines and shared links say about it.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
-    { name: 'siteName', type: 'text', required: true },
+    deskField,
+    { name: 'siteName', type: 'text', label: 'Name of the site', required: true },
     {
       name: 'ownerName',
+      label: 'Who owns it',
       type: 'text',
-      admin: { description: 'Used in the footer: "© <year> <owner name>. All rights reserved."' },
+      admin: { description: 'In the footer: © the year, this name, all rights reserved.' },
     },
-    { name: 'description', type: 'textarea', admin: { description: 'Used for page metadata.' } },
-    { name: 'footerNote', type: 'text' },
+    { name: 'description', type: 'textarea', label: 'What it is, in two sentences', admin: { description: 'What a search engine or a shared link shows.' } },
+    { name: 'footerNote', type: 'text', label: 'A line in the footer' },
   ],
 }

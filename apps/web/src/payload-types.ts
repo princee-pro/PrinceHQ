@@ -162,7 +162,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Every project: flagships and the library. Feeds /projects, the homepage, the Record and search.
+ * Your projects, from the flagships to the design studies.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
@@ -171,30 +171,16 @@ export interface Project {
   id: number;
   title: string;
   /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
+   * What lists, the search and a shared link show.
    */
-  slug: string;
+  summary?: string | null;
   /**
-   * Position within its section on the public site. Lower numbers come first.
+   * One question, set large on its page.
    */
-  order?: number | null;
+  question?: string | null;
+  role?: string | null;
   /**
-   * Flagships open the projects page. Everything else is filed in the library below them.
-   */
-  gallery: 'flagship' | 'collection' | 'laboratory';
-  /**
-   * The part of the library it is filed under. Empty: under "Also in progress".
-   */
-  category?: ('data-science' | 'software-engineering' | 'ai-ml') | null;
-  /**
-   * What kind of work it is. A design study is a design: the site never presents it as a finished system.
-   */
-  nature?:
-    ('independent-engineering' | 'research' | 'design-study' | 'experiment' | 'educational' | 'initiative') | null;
-  labStatus?: ('idea' | 'experiment' | 'paused') | null;
-  tier: 'flagship' | 'standard' | 'lab';
-  /**
-   * Optional. Leave it empty when there is nothing certain to say.
+   * Empty, when there is nothing certain to say.
    */
   status?:
     | (
@@ -209,6 +195,10 @@ export interface Project {
         | 'design-stage'
       )
     | null;
+  /**
+   * For example: Paused for a hardware upgrade.
+   */
+  stateNote?: string | null;
   discipline?:
     | (
         | 'ai-systems'
@@ -219,59 +209,6 @@ export interface Project {
         | 'research'
       )[]
     | null;
-  /**
-   * The owner's role in the project.
-   */
-  role?: string | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  periodPrecision?: ('month' | 'year') | null;
-  summary?: string | null;
-  /**
-   * The one question the project tries to answer. Set large on its page.
-   */
-  question?: string | null;
-  /**
-   * The line drawing that stands for the project in the library and at the top of its page.
-   */
-  figure?:
-    | (
-        | 'survey-weights'
-        | 'price-gaps'
-        | 'counterfactual'
-        | 'forecast-fan'
-        | 'storefront'
-        | 'brick-course'
-        | 'state-machine'
-        | 'cited-claim'
-        | 'marked-page'
-        | 'odd-cell'
-        | 'two-tongues'
-        | 'ledger'
-        | 'gate'
-        | 'strata'
-      )
-    | null;
-  /**
-   * Its own colours, on its own pages only. For a flagship.
-   */
-  identity?: ('axiis' | 'fxil') | null;
-  /**
-   * One line for "On my desk now" on the homepage, at most 90 characters.
-   */
-  tagline?: string | null;
-  /**
-   * Where the project stands, in plain words: for example "Paused for a hardware upgrade".
-   */
-  stateNote?: string | null;
-  /**
-   * The headline of its band on the homepage (AXIIS and FXIL): for example "AXIIS asks before it acts."
-   */
-  headline?: string | null;
-  /**
-   * What the CV says about it, in one sentence. Empty: it is not on the CV.
-   */
-  cvLine?: string | null;
   body?: {
     root: {
       type: string;
@@ -287,47 +224,14 @@ export interface Project {
     };
     [k: string]: unknown;
   } | null;
-  cover?: (number | null) | Media;
-  skills?: (number | Skill)[] | null;
   /**
-   * Technologies used. "Skills" holds the capabilities the project evidences.
-   */
-  stack?: (number | Skill)[] | null;
-  organizations?: (number | Organization)[] | null;
-  links?:
-    | {
-        label: string;
-        url: string;
-        kind: 'repository' | 'live' | 'documentation';
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words for the drawing.
-   */
-  figureParts?:
-    | {
-        label: string;
-        text: string;
-        /**
-         * Optional: where to read more, for example #architecture or /skills/python.
-         */
-        href?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * What to read after this project, in your order. Empty: the projects that share the most skills with it.
-   */
-  related?: (number | Project)[] | null;
-  /**
-   * The project’s first page, block by block. Deeper pages are made under Project pages.
+   * Parts below the story: figures, tables, exhibits, decisions.
    */
   blocks?:
     | (
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             body: {
@@ -356,7 +260,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -379,7 +283,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -409,7 +313,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             stages: {
@@ -424,7 +328,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -441,7 +345,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             image?: (number | null) | Media;
@@ -457,12 +361,9 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
-            /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
-             */
             exhibitKey: string;
             caption?: string | null;
             id?: string | null;
@@ -471,7 +372,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -490,7 +391,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -508,7 +409,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             entries: {
@@ -527,7 +428,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -556,7 +457,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -582,7 +483,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -600,7 +501,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -618,7 +519,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -631,7 +532,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -655,7 +556,7 @@ export interface Project {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -675,35 +576,137 @@ export interface Project {
           }
       )[]
     | null;
+  links?:
+    | {
+        label: string;
+        url: string;
+        kind: 'repository' | 'live' | 'documentation';
+        id?: string | null;
+      }[]
+    | null;
+  skills?: (number | Skill)[] | null;
+  stack?: (number | Skill)[] | null;
+  organizations?: (number | Organization)[] | null;
   /**
-   * Only published and public records ever reach the public site.
+   * In your order. Empty: the projects that share the most skills with it.
    */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
+  related?: (number | Project)[] | null;
   /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   * The line drawing that stands for it in the library and opens its page.
    */
-  searchTerms?: string | null;
+  figure?:
+    | (
+        | 'survey-weights'
+        | 'price-gaps'
+        | 'counterfactual'
+        | 'forecast-fan'
+        | 'storefront'
+        | 'brick-course'
+        | 'state-machine'
+        | 'cited-claim'
+        | 'marked-page'
+        | 'odd-cell'
+        | 'two-tongues'
+        | 'ledger'
+        | 'gate'
+        | 'strata'
+      )
+    | null;
   /**
-   * Which owner resources support this record.
+   * What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words.
+   */
+  figureParts?:
+    | {
+        label: string;
+        text: string;
+        /**
+         * For example #architecture or /skills/python.
+         */
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  cover?: (number | null) | Media;
+  /**
+   * For a flagship, and only on its own pages.
+   */
+  identity?: ('axiis' | 'fxil') | null;
+  /**
+   * At most 90 characters.
+   */
+  tagline?: string | null;
+  /**
+   * For AXIIS and FXIL. For example: AXIIS asks before it acts.
+   */
+  headline?: string | null;
+  /**
+   * Empty: it is not on the CV.
+   */
+  cvLine?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  periodPrecision?: ('month' | 'year') | null;
+  /**
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * Flagships open the Projects page. Everything else is in the library below them.
+   */
+  gallery: 'flagship' | 'collection' | 'laboratory';
+  /**
+   * Empty: under “Also in progress”.
+   */
+  category?: ('data-science' | 'software-engineering' | 'ai-ml') | null;
+  /**
+   * A design study is a design: the site never presents it as a finished system.
+   */
+  nature?:
+    ('independent-engineering' | 'research' | 'design-study' | 'experiment' | 'educational' | 'initiative') | null;
+  labStatus?: ('idea' | 'experiment' | 'paused') | null;
+  /**
+   * Flagships come first while no project is chosen for the homepage.
+   */
+  tier: 'flagship' | 'standard' | 'lab';
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
+   */
+  slug: string;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Uploaded images. Only files marked public can ever reach the site.
+ * Pictures for your pages. One that is not public can never reach the site, wherever it is used.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  /**
+   * For people who cannot see it, and for the search. One sentence.
+   */
   alt: string;
   /**
-   * Only published and public records ever reach the public site.
+   * It takes effect when you publish.
    */
   visibility: 'private' | 'public';
   updatedAt: string;
@@ -753,89 +756,7 @@ export interface Media {
   };
 }
 /**
- * Skills and tools. Feeds "Skills and tools" on /about, the CV and the stack lines of exhibits.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "skills".
- */
-export interface Skill {
-  id: number;
-  name: string;
-  /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
-   */
-  slug: string;
-  discipline:
-    | 'ai-systems'
-    | 'ml-data-science'
-    | 'data-engineering'
-    | 'software-engineering'
-    | 'systems-architecture'
-    | 'research';
-  /**
-   * The groups of the CV it is listed under. One skill, stored once, may be in several.
-   */
-  groups?: ('ai-ml' | 'data-science' | 'software' | 'cloud-devops' | 'data-engineering')[] | null;
-  /**
-   * Position within its groups. Lower numbers come first.
-   */
-  order?: number | null;
-  /**
-   * A tool is a technology or product; /about lists tools separately.
-   */
-  kind?: ('skill' | 'tool') | null;
-  /**
-   * Only published and public records ever reach the public site.
-   */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
-  /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
-   */
-  searchTerms?: string | null;
-  /**
-   * Which owner resources support this record.
-   */
-  sources?: string | null;
-  internalNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Schools, employers and issuers. Named on the public records that link to them, when public.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organizations".
- */
-export interface Organization {
-  id: number;
-  name: string;
-  /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
-   */
-  slug?: string | null;
-  website?: string | null;
-  /**
-   * Only published and public records ever reach the public site.
-   */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
-  /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
-   */
-  searchTerms?: string | null;
-  /**
-   * Which owner resources support this record.
-   */
-  sources?: string | null;
-  internalNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * A notebook, a document or a CV that a page can present: what it is, its version, its limits, and a download when you allow it.
+ * A notebook, a document or the CV, presented on a page: what it is, its version, its limits, and the file when you allow it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "materials".
@@ -844,17 +765,26 @@ export interface Material {
   id: number;
   title: string;
   /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
+   * It takes effect when you publish.
    */
-  slug: string;
+  visibility: 'private' | 'public';
   kind: 'notebook' | 'document' | 'cv';
   /**
-   * The project it belongs to. Its page is where "Preview" opens.
+   * Preview opens the page of this project.
    */
   project?: (number | null) | Project;
   /**
-   * What it is, in two or three sentences.
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
    */
+  slug: string;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
   summary?: string | null;
   /**
    * For example: Public method edition 0.1
@@ -887,9 +817,6 @@ export interface Material {
         id?: string | null;
       }[]
     | null;
-  /**
-   * What a reader may do with it.
-   */
   terms?: string | null;
   /**
    * Stays private until the switch below is on. If you change the file, the three checks start again.
@@ -905,20 +832,11 @@ export interface Material {
   fileName?: string | null;
   fileBytes?: number | null;
   /**
-   * The fingerprint of the file you checked.
+   * Of the file you checked.
    */
   checkedSha256?: string | null;
   /**
-   * Only published and public records ever reach the public site.
-   */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
-  /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
-   */
-  searchTerms?: string | null;
-  /**
-   * Which owner resources support this record.
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
@@ -927,21 +845,18 @@ export interface Material {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Files behind the materials: a notebook, a PDF. A file is never public by itself. A material offers it after its three checks.
+ * Notebooks and PDFs. A file is never public by itself: a download offers it, after three checks.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "files".
  */
 export interface File {
   id: number;
+  note?: string | null;
   /**
-   * The fingerprint of the file. It is worked out here, and a material remembers the one it was checked with.
+   * Worked out here. A download remembers the one it was checked with.
    */
   sha256?: string | null;
-  /**
-   * For yourself. Never public.
-   */
-  note?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -955,7 +870,98 @@ export interface File {
   focalY?: number | null;
 }
 /**
- * Pages inside a project, for example the architecture or the decisions of AXIIS. Ordered by "order" within their project.
+ * Skills and tools. Each one is shown next to what proves it, never with a percentage.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills".
+ */
+export interface Skill {
+  id: number;
+  name: string;
+  discipline:
+    | 'ai-systems'
+    | 'ml-data-science'
+    | 'data-engineering'
+    | 'software-engineering'
+    | 'systems-architecture'
+    | 'research';
+  /**
+   * One skill, stored once, may be in several.
+   */
+  groups?: ('ai-ml' | 'data-science' | 'software' | 'cloud-devops' | 'data-engineering')[] | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * A tool is a technology or a product.
+   */
+  kind?: ('skill' | 'tool') | null;
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
+   */
+  slug: string;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
+  /**
+   * The documents or files behind this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Employers, schools and issuers. A public record names one only while it is public itself.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organizations".
+ */
+export interface Organization {
+  id: number;
+  name: string;
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: it has no page of its own. Changing it later breaks links people saved.
+   */
+  slug?: string | null;
+  /**
+   * Begins with https.
+   */
+  website?: string | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
+  /**
+   * The documents or files behind this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The pages inside a project, for example how AXIIS works, or what it decided.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rooms".
@@ -964,58 +970,17 @@ export interface Room {
   id: number;
   title: string;
   /**
-   * The project this page belongs to. It shows only while that project is public too.
-   */
-  project: number | Project;
-  /**
-   * The last part of the address: lower-case letters, digits and hyphens. Two pages of one project cannot share it.
-   */
-  slug: string;
-  /**
-   * Position within its section on the public site. Lower numbers come first.
-   */
-  order?: number | null;
-  /**
-   * The name in the tabs: one to three words. Empty: the title.
-   */
-  navLabel?: string | null;
-  /**
    * One or two sentences under the title.
    */
   lede?: string | null;
   /**
-   * How far the thing on this page has got. Shown under the title. Leave it empty for a page that covers several.
-   */
-  state?: ('works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out') | null;
-  drawing?:
-    | (
-        | 'project'
-        | 'requests'
-        | 'quotes'
-        | 'chain'
-        | 'tries'
-        | 'field'
-        | 'orders'
-        | 'fork'
-        | 'memory'
-        | 'boundary'
-        | 'parts'
-        | 'split'
-        | 'none'
-        | 'shelf'
-        | 'pages'
-        | 'weight'
-        | 'turns'
-      )
-    | null;
-  /**
-   * The page, block by block. A heading on a block makes it a part of the page.
+   * The page, part by part. A part with a heading gets a place in the contents.
    */
   blocks?:
     | (
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             body: {
@@ -1044,7 +1009,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -1067,7 +1032,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -1097,7 +1062,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             stages: {
@@ -1112,7 +1077,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1129,7 +1094,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             image?: (number | null) | Media;
@@ -1145,12 +1110,9 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
-            /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
-             */
             exhibitKey: string;
             caption?: string | null;
             id?: string | null;
@@ -1159,7 +1121,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1178,7 +1140,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1196,7 +1158,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             entries: {
@@ -1215,7 +1177,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1244,7 +1206,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1270,7 +1232,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -1288,7 +1250,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1306,7 +1268,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -1319,7 +1281,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1343,7 +1305,7 @@ export interface Room {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1364,25 +1326,69 @@ export interface Room {
       )[]
     | null;
   /**
-   * Only published and public records ever reach the public site.
+   * One to three words. Empty: the name above.
    */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
+  navLabel?: string | null;
   /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   * Shown under the title. Empty for a page that covers several things.
    */
-  searchTerms?: string | null;
+  state?: ('works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out') | null;
+  drawing?:
+    | (
+        | 'project'
+        | 'requests'
+        | 'quotes'
+        | 'chain'
+        | 'tries'
+        | 'field'
+        | 'orders'
+        | 'fork'
+        | 'memory'
+        | 'boundary'
+        | 'parts'
+        | 'split'
+        | 'none'
+        | 'shelf'
+        | 'pages'
+        | 'weight'
+        | 'turns'
+      )
+    | null;
   /**
-   * Which owner resources support this record.
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * The page shows only while this project is public too.
+   */
+  project: number | Project;
+  /**
+   * The last part of its address: lower-case letters, digits and hyphens. Empty: made from the name. Two pages of one project cannot share it.
+   */
+  slug: string;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Essays and notes. Feeds /writing and search, with their publication dates.
+ * Essays and shorter notes. The section appears on the site with the first public one.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notes".
@@ -1391,14 +1397,8 @@ export interface Note {
   id: number;
   title: string;
   /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
+   * What lists, the search and a shared link show.
    */
-  slug: string;
-  kind: 'essay' | 'note';
-  /**
-   * The date shown with the note.
-   */
-  publishedOn?: string | null;
   summary?: string | null;
   body?: {
     root: {
@@ -1416,13 +1416,13 @@ export interface Note {
     [k: string]: unknown;
   } | null;
   /**
-   * Optional exhibit blocks after the body.
+   * Parts below the text: figures, tables, exhibits.
    */
   blocks?:
     | (
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             body: {
@@ -1451,7 +1451,7 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -1474,7 +1474,7 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -1504,7 +1504,7 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             stages: {
@@ -1519,7 +1519,7 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1536,7 +1536,7 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             image?: (number | null) | Media;
@@ -1552,12 +1552,9 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
-            /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
-             */
             exhibitKey: string;
             caption?: string | null;
             id?: string | null;
@@ -1566,7 +1563,7 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1585,7 +1582,7 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1603,7 +1600,7 @@ export interface Note {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             entries: {
@@ -1624,16 +1621,28 @@ export interface Note {
     | null;
   tags?: string[] | null;
   /**
-   * Only published and public records ever reach the public site.
+   * It takes effect when you publish.
    */
   visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
+  kind: 'essay' | 'note';
   /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   * The date readers see.
+   */
+  publishedOn?: string | null;
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
+   */
+  slug: string;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
    */
   searchTerms?: string | null;
   /**
-   * Which owner resources support this record.
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
+  /**
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
@@ -1642,7 +1651,7 @@ export interface Note {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Formation: schools and degrees. Feeds /education, the Record and the CV, ordered by "order", with their dates.
+ * Your schools, with their subjects. They fill the Education page and the CV.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "education".
@@ -1650,47 +1659,36 @@ export interface Note {
 export interface Education {
   id: number;
   title: string;
-  /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
-   */
-  slug?: string | null;
-  /**
-   * Position within its section on the public site. Lower numbers come first.
-   */
-  order?: number | null;
+  institution?: (number | null) | Organization;
   level?: ('secondary' | 'bachelor' | 'other' | 'diploma') | null;
+  status: 'in-progress' | 'coursework-completed' | 'graduated' | 'discontinued' | 'attended' | 'completed';
   programme?: string | null;
   faculty?: string | null;
-  institution?: (number | null) | Organization;
-  status: 'in-progress' | 'coursework-completed' | 'graduated' | 'discontinued' | 'attended' | 'completed';
   startDate?: string | null;
   endDate?: string | null;
   periodPrecision?: ('month' | 'year') | null;
   /**
-   * How exactly you know the end, when it differs from the start: for example only the year.
+   * When it differs from the start: for example only the year.
    */
   endPrecision?: ('month' | 'year') | null;
   /**
-   * It ended, but the date is not settled yet. The site then shows only when it began. Write what is uncertain under Internal.
+   * The site then shows only when it began.
    */
   endUnknown?: boolean | null;
   /**
-   * List it on the CV page too. The CV is a selection; the site is the whole story.
-   */
-  showOnCv?: boolean | null;
-  /**
-   * What this education is about, in a few sentences. Opens its page. Leave a blank line between paragraphs.
+   * A few sentences. Opens its page. Leave a blank line between paragraphs.
    */
   overview?: string | null;
   /**
-   * The subjects studied. A subject with a summary or topics gets a page of its own.
+   * The CV is a selection; the site is the whole story.
+   */
+  showOnCv?: boolean | null;
+  /**
+   * A subject with a summary or topics gets a page of its own.
    */
   modules?:
     | {
         name: string;
-        /**
-         * What you studied in this subject and why it matters to your work.
-         */
         summary?: string | null;
         topics?:
           | {
@@ -1698,12 +1696,9 @@ export interface Education {
               id?: string | null;
             }[]
           | null;
-        /**
-         * The skills this subject taught. Links the subject to those skills’ pages.
-         */
         skills?: (number | Skill)[] | null;
         /**
-         * Your own projects that apply this subject. They are shown as related independent work, never as coursework.
+         * Shown as related independent work, never as coursework.
          */
         projects?: (number | Project)[] | null;
         id?: string | null;
@@ -1719,25 +1714,36 @@ export interface Education {
       }[]
     | null;
   /**
-   * Only published and public records ever reach the public site.
-   */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
-  /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
-   */
-  searchTerms?: string | null;
-  /**
-   * Which owner resources support this record.
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: it has no page of its own. Changing it later breaks links people saved.
+   */
+  slug?: string | null;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Practice: roles and engagements. Feeds the Record, its entry pages and the CV, ordered by "order", with their dates.
+ * Your roles, one record each. They fill the Experience page and the CV.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience".
@@ -1745,14 +1751,11 @@ export interface Education {
 export interface Experience {
   id: number;
   role: string;
-  /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
-   */
-  slug?: string | null;
-  /**
-   * Position within its section on the public site. Lower numbers come first.
-   */
-  order?: number | null;
+  organization?: (number | null) | Organization;
+  organizationConfidential?: boolean | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  periodPrecision?: ('month' | 'year') | null;
   engagementType?:
     | (
         | 'employment-full-time'
@@ -1766,29 +1769,17 @@ export interface Experience {
         | 'self-employed'
       )
     | null;
-  organization?: (number | null) | Organization;
-  /**
-   * Hide the organization's name on the public site.
-   */
-  organizationConfidential?: boolean | null;
-  /**
-   * The organisation's public website (https).
-   */
-  orgUrl?: string | null;
-  /**
-   * Only where the company's brand rules allow it. Otherwise a monogram is shown.
-   */
-  orgLogo?: (number | null) | Media;
-  startDate?: string | null;
-  endDate?: string | null;
-  periodPrecision?: ('month' | 'year') | null;
-  /**
-   * City level at most.
-   */
-  location?: string | null;
   mode?: ('remote' | 'on-site' | 'hybrid') | null;
   /**
-   * Titles held, in order.
+   * A city at most.
+   */
+  location?: string | null;
+  /**
+   * What lists, the search and the CV show.
+   */
+  summary?: string | null;
+  /**
+   * In order, when there was more than one.
    */
   titles?:
     | {
@@ -1796,25 +1787,14 @@ export interface Experience {
         id?: string | null;
       }[]
     | null;
-  summary?: string | null;
-  methods?:
-    | {
-        method: string;
-        id?: string | null;
-      }[]
-    | null;
-  stack?: (number | Skill)[] | null;
-  relatedProjects?: (number | Project)[] | null;
-  relatedEducation?: (number | Education)[] | null;
-  relatedCredentials?: (number | Credential)[] | null;
   /**
-   * The case study, block by block.
+   * The story of the role, part by part.
    */
   blocks?:
     | (
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             body: {
@@ -1843,7 +1823,7 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -1866,7 +1846,7 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -1896,7 +1876,7 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             stages: {
@@ -1911,7 +1891,7 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1928,7 +1908,7 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             image?: (number | null) | Media;
@@ -1944,12 +1924,9 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
-            /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
-             */
             exhibitKey: string;
             caption?: string | null;
             id?: string | null;
@@ -1958,7 +1935,7 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1977,7 +1954,7 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -1995,7 +1972,7 @@ export interface Experience {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             entries: {
@@ -2014,31 +1991,60 @@ export interface Experience {
           }
       )[]
     | null;
+  methods?:
+    | {
+        method: string;
+        id?: string | null;
+      }[]
+    | null;
+  stack?: (number | Skill)[] | null;
   /**
-   * Optional public note shown under the case study.
+   * Public. Shown under the story.
    */
   confidentiality?: string | null;
   referencesOnRequest?: boolean | null;
+  relatedProjects?: (number | Project)[] | null;
+  relatedEducation?: (number | Education)[] | null;
+  relatedCredentials?: (number | Credential)[] | null;
   /**
-   * Only published and public records ever reach the public site.
+   * Begins with https.
    */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
+  orgUrl?: string | null;
   /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   * Only where its brand rules allow it. Otherwise the site shows a letter.
    */
-  searchTerms?: string | null;
+  orgLogo?: (number | null) | Media;
   /**
-   * Which owner resources support this record.
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: it has no page of its own. Changing it later breaks links people saved.
+   */
+  slug?: string | null;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Programmes, courses and single credentials. Feeds the Archive, the Record and the CV, with completion dates.
+ * Programmes, their courses, and single certificates.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "credentials".
@@ -2046,75 +2052,72 @@ export interface Experience {
 export interface Credential {
   id: number;
   title: string;
-  /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
-   */
-  slug?: string | null;
   kind: 'program' | 'course' | 'single';
-  /**
-   * The program this course belongs to.
-   */
+  status: 'in-progress' | 'completed' | 'expired';
   parent?: (number | null) | Credential;
   issuer?: (number | null) | Organization;
-  status: 'in-progress' | 'completed' | 'expired';
   /**
-   * For a programme that ran over several months.
+   * For a programme of several months.
    */
   startedOn?: string | null;
   completedOn?: string | null;
   /**
-   * What the programme was and what you did in it. Opens its page. Leave a blank line between paragraphs.
+   * Opens its page. Leave a blank line between paragraphs.
    */
   narrative?: string | null;
-  /**
-   * Also list this programme under Education. It stays one record with one page.
-   */
-  listInEducation?: boolean | null;
-  credentialId?: string | null;
-  /**
-   * Show the credential ID on the public site.
-   */
-  publishCredentialId?: boolean | null;
-  /**
-   * The issuer's verification page (https).
-   */
-  verificationUrl?: string | null;
-  /**
-   * The certificate itself. Shown on this credential's page, and as a thumbnail on its programme's page, only while this credential is published and public, and only if the image is public.
-   */
-  certificateImage?: (number | null) | Media;
-  /**
-   * Give this credential its own exhibit page in the archive (needs a slug).
-   */
-  exhibit?: boolean | null;
   syllabus?:
     | {
         topic: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * The address of the issuer’s own page. Begins with https.
+   */
+  verificationUrl?: string | null;
+  /**
+   * Shown while this record is public, and only if the picture is public too.
+   */
+  certificateImage?: (number | null) | Media;
+  credentialId?: string | null;
+  publishCredentialId?: boolean | null;
   skills?: (number | Skill)[] | null;
   relatedProjects?: (number | Project)[] | null;
   /**
-   * Only published and public records ever reach the public site.
-   */
-  visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
-  /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
-   */
-  searchTerms?: string | null;
-  /**
-   * Which owner resources support this record.
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * It needs an address.
+   */
+  exhibit?: boolean | null;
+  /**
+   * It stays one record with one page.
+   */
+  listInEducation?: boolean | null;
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: it has no page of its own. Changing it later breaks links people saved.
+   */
+  slug?: string | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Messages from the Correspondence form. Private: never shown on the site.
+ * What visitors wrote through the contact page. Never shown on the site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries".
@@ -2127,14 +2130,14 @@ export interface Inquiry {
   inquiryType: 'collaboration' | 'role' | 'question' | 'other';
   message: string;
   /**
-   * Tick once you have answered. The dashboard counts the rest.
+   * The overview counts the rest.
    */
   handled?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Decision records. Feeds the Colophon and search.
+ * The decisions behind this site that you want visitors to read. They fill “How this site works”.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "decision-records".
@@ -2144,7 +2147,7 @@ export interface DecisionRecord {
   number: number;
   title: string;
   /**
-   * Lower-case letters, digits and hyphens. Part of the public URL.
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
    */
   slug: string;
   decisionStatus: 'proposed' | 'accepted' | 'superseded';
@@ -2165,16 +2168,19 @@ export interface DecisionRecord {
     [k: string]: unknown;
   } | null;
   /**
-   * Only published and public records ever reach the public site.
+   * It takes effect when you publish.
    */
   visibility: 'private' | 'public';
-  verification: 'unverified' | 'verified';
   /**
-   * Optional. Other words someone may type to find this, separated by commas. The search already knows its title, summary and skills.
+   * Separated by commas. The search already knows its title, its texts and its skills.
    */
   searchTerms?: string | null;
   /**
-   * Which owner resources support this record.
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
+  /**
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
@@ -2338,49 +2344,13 @@ export interface PayloadMigration {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  order?: T;
-  gallery?: T;
-  category?: T;
-  nature?: T;
-  labStatus?: T;
-  tier?: T;
-  status?: T;
-  discipline?: T;
-  role?: T;
-  startDate?: T;
-  endDate?: T;
-  periodPrecision?: T;
   summary?: T;
   question?: T;
-  figure?: T;
-  identity?: T;
-  tagline?: T;
+  role?: T;
+  status?: T;
   stateNote?: T;
-  headline?: T;
-  cvLine?: T;
+  discipline?: T;
   body?: T;
-  cover?: T;
-  skills?: T;
-  stack?: T;
-  organizations?: T;
-  links?:
-    | T
-    | {
-        label?: T;
-        url?: T;
-        kind?: T;
-        id?: T;
-      };
-  figureParts?:
-    | T
-    | {
-        label?: T;
-        text?: T;
-        href?: T;
-        id?: T;
-      };
-  related?: T;
   blocks?:
     | T
     | {
@@ -2613,11 +2583,47 @@ export interface ProjectsSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
-  visibility?: T;
-  verification?: T;
-  searchTerms?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        kind?: T;
+        id?: T;
+      };
+  skills?: T;
+  stack?: T;
+  organizations?: T;
+  related?: T;
+  figure?: T;
+  figureParts?:
+    | T
+    | {
+        label?: T;
+        text?: T;
+        href?: T;
+        id?: T;
+      };
+  cover?: T;
+  identity?: T;
+  tagline?: T;
+  headline?: T;
+  cvLine?: T;
+  startDate?: T;
+  endDate?: T;
+  periodPrecision?: T;
   sources?: T;
   internalNotes?: T;
+  visibility?: T;
+  gallery?: T;
+  category?: T;
+  nature?: T;
+  labStatus?: T;
+  tier?: T;
+  slug?: T;
+  order?: T;
+  searchTerms?: T;
+  verification?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2628,13 +2634,7 @@ export interface ProjectsSelect<T extends boolean = true> {
  */
 export interface RoomsSelect<T extends boolean = true> {
   title?: T;
-  project?: T;
-  slug?: T;
-  order?: T;
-  navLabel?: T;
   lede?: T;
-  state?: T;
-  drawing?: T;
   blocks?:
     | T
     | {
@@ -2867,11 +2867,17 @@ export interface RoomsSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
-  visibility?: T;
-  verification?: T;
-  searchTerms?: T;
+  navLabel?: T;
+  state?: T;
+  drawing?: T;
   sources?: T;
   internalNotes?: T;
+  visibility?: T;
+  project?: T;
+  slug?: T;
+  order?: T;
+  searchTerms?: T;
+  verification?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2882,9 +2888,12 @@ export interface RoomsSelect<T extends boolean = true> {
  */
 export interface MaterialsSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
+  visibility?: T;
   kind?: T;
   project?: T;
+  slug?: T;
+  searchTerms?: T;
+  verification?: T;
   summary?: T;
   version?: T;
   versionDate?: T;
@@ -2917,9 +2926,6 @@ export interface MaterialsSelect<T extends boolean = true> {
   fileName?: T;
   fileBytes?: T;
   checkedSha256?: T;
-  visibility?: T;
-  verification?: T;
-  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -2932,9 +2938,6 @@ export interface MaterialsSelect<T extends boolean = true> {
  */
 export interface NotesSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  kind?: T;
-  publishedOn?: T;
   summary?: T;
   body?: T;
   blocks?:
@@ -3075,8 +3078,11 @@ export interface NotesSelect<T extends boolean = true> {
       };
   tags?: T;
   visibility?: T;
-  verification?: T;
+  kind?: T;
+  publishedOn?: T;
+  slug?: T;
   searchTerms?: T;
+  verification?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -3089,20 +3095,18 @@ export interface NotesSelect<T extends boolean = true> {
  */
 export interface EducationSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  order?: T;
+  institution?: T;
   level?: T;
+  status?: T;
   programme?: T;
   faculty?: T;
-  institution?: T;
-  status?: T;
   startDate?: T;
   endDate?: T;
   periodPrecision?: T;
   endPrecision?: T;
   endUnknown?: T;
-  showOnCv?: T;
   overview?: T;
+  showOnCv?: T;
   modules?:
     | T
     | {
@@ -3124,11 +3128,13 @@ export interface EducationSelect<T extends boolean = true> {
         role?: T;
         id?: T;
       };
-  visibility?: T;
-  verification?: T;
-  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
+  visibility?: T;
+  slug?: T;
+  order?: T;
+  searchTerms?: T;
+  verification?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3139,35 +3145,21 @@ export interface EducationSelect<T extends boolean = true> {
  */
 export interface ExperienceSelect<T extends boolean = true> {
   role?: T;
-  slug?: T;
-  order?: T;
-  engagementType?: T;
   organization?: T;
   organizationConfidential?: T;
-  orgUrl?: T;
-  orgLogo?: T;
   startDate?: T;
   endDate?: T;
   periodPrecision?: T;
-  location?: T;
+  engagementType?: T;
   mode?: T;
+  location?: T;
+  summary?: T;
   titles?:
     | T
     | {
         title?: T;
         id?: T;
       };
-  summary?: T;
-  methods?:
-    | T
-    | {
-        method?: T;
-        id?: T;
-      };
-  stack?: T;
-  relatedProjects?: T;
-  relatedEducation?: T;
-  relatedCredentials?: T;
   blocks?:
     | T
     | {
@@ -3304,13 +3296,27 @@ export interface ExperienceSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  methods?:
+    | T
+    | {
+        method?: T;
+        id?: T;
+      };
+  stack?: T;
   confidentiality?: T;
   referencesOnRequest?: T;
-  visibility?: T;
-  verification?: T;
-  searchTerms?: T;
+  relatedProjects?: T;
+  relatedEducation?: T;
+  relatedCredentials?: T;
+  orgUrl?: T;
+  orgLogo?: T;
   sources?: T;
   internalNotes?: T;
+  visibility?: T;
+  slug?: T;
+  order?: T;
+  searchTerms?: T;
+  verification?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3321,33 +3327,33 @@ export interface ExperienceSelect<T extends boolean = true> {
  */
 export interface CredentialsSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
   kind?: T;
+  status?: T;
   parent?: T;
   issuer?: T;
-  status?: T;
   startedOn?: T;
   completedOn?: T;
   narrative?: T;
-  listInEducation?: T;
-  credentialId?: T;
-  publishCredentialId?: T;
-  verificationUrl?: T;
-  certificateImage?: T;
-  exhibit?: T;
   syllabus?:
     | T
     | {
         topic?: T;
         id?: T;
       };
+  verificationUrl?: T;
+  certificateImage?: T;
+  credentialId?: T;
+  publishCredentialId?: T;
   skills?: T;
   relatedProjects?: T;
-  visibility?: T;
-  verification?: T;
-  searchTerms?: T;
   sources?: T;
   internalNotes?: T;
+  visibility?: T;
+  exhibit?: T;
+  listInEducation?: T;
+  slug?: T;
+  searchTerms?: T;
+  verification?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3361,8 +3367,8 @@ export interface OrganizationsSelect<T extends boolean = true> {
   slug?: T;
   website?: T;
   visibility?: T;
-  verification?: T;
   searchTerms?: T;
+  verification?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -3375,14 +3381,14 @@ export interface OrganizationsSelect<T extends boolean = true> {
  */
 export interface SkillsSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
   discipline?: T;
   groups?: T;
-  order?: T;
-  kind?: T;
   visibility?: T;
-  verification?: T;
+  kind?: T;
+  slug?: T;
+  order?: T;
   searchTerms?: T;
+  verification?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -3415,8 +3421,8 @@ export interface DecisionRecordsSelect<T extends boolean = true> {
   summary?: T;
   body?: T;
   visibility?: T;
-  verification?: T;
   searchTerms?: T;
+  verification?: T;
   sources?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -3491,8 +3497,8 @@ export interface MediaSelect<T extends boolean = true> {
  * via the `definition` "files_select".
  */
 export interface FilesSelect<T extends boolean = true> {
-  sha256?: T;
   note?: T;
+  sha256?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -3569,7 +3575,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * The site name, owner line, description and footer note. Feeds the header, the footer and page metadata.
+ * The name of the site, and what search engines and shared links say about it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -3578,11 +3584,11 @@ export interface SiteSetting {
   id: number;
   siteName: string;
   /**
-   * Used in the footer: "© <year> <owner name>. All rights reserved."
+   * In the footer: © the year, this name, all rights reserved.
    */
   ownerName?: string | null;
   /**
-   * Used for page metadata.
+   * What a search engine or a shared link shows.
    */
   description?: string | null;
   footerNote?: string | null;
@@ -3591,7 +3597,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * The names and order of the header links, the searches offered to a visitor, and the words that mean the same thing.
+ * What is in the menu, in which order and under which name, and how the search understands a visitor.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation".
@@ -3657,7 +3663,7 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
- * The homepage: the hero, the portrait, the featured projects, the copy of each band, the order of the sections and the motion. Feeds / and the motion of every page.
+ * The first page: its opening, the projects on it, the order of its sections, and the motion of every page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
@@ -3665,16 +3671,13 @@ export interface Navigation {
 export interface Home {
   id: number;
   /**
-   * The paragraph beside the portrait, set in Newsreader. Your role line above it comes from the Profile (title and location).
+   * The line above it, with your title and your city, comes from Profile.
    */
   heroLede?: string | null;
   /**
-   * Used as the hero's paragraph only while the field above is empty. When both are empty, the Profile's positioning line is used.
+   * Used only while the paragraph above is empty.
    */
   positioning?: string | null;
-  /**
-   * Not shown since Studio II (S2): the new hero has no place for it. Kept so nothing you wrote is lost.
-   */
   description?: string | null;
   primaryAction?: {
     label?: string | null;
@@ -3717,7 +3720,7 @@ export interface Home {
       | null;
   };
   /**
-   * The portrait on the right of the hero. Shown only when "Show the portrait" is on and the image is public.
+   * Shown when the switch below is on and the picture is public.
    */
   portrait?: (number | null) | Media;
   /**
@@ -3730,15 +3733,15 @@ export interface Home {
   portraitFocusY?: number | null;
   showPortrait?: boolean | null;
   /**
-   * How far the dark fade under your name reaches into the portrait. Strong is the reference design; soft and standard show more of the photograph.
+   * How far it reaches into the portrait. Soft shows more of the photograph.
    */
   scrim?: ('soft' | 'standard' | 'strong') | null;
   /**
-   * In this order. The first three are "On my desk now", each with its tagline and state note. When empty, the flagship-tier projects are used.
+   * In this order. The first three are under “On my desk now”.
    */
   featuredProjects?: (number | Project)[] | null;
   /**
-   * The page's order. A section that is not listed, or not visible, is not shown. When empty, every section is shown in the default order.
+   * Drag to move one. A section that is not listed, or switched off, is not shown.
    */
   sections?:
     | {
@@ -3760,9 +3763,6 @@ export interface Home {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Not shown since Studio II (S2): "On my desk now" lists the first three featured projects instead. Kept so nothing you wrote is lost.
-   */
   focusItems?:
     | {
         label: string;
@@ -3791,14 +3791,14 @@ export interface Home {
       }[]
     | null;
   /**
-   * The heading and paragraph above the list of other projects. The rows come from the projects themselves.
+   * Above the list of other projects.
    */
   bench?: {
     heading?: string | null;
     lede?: string | null;
   };
   /**
-   * The working method, on linen. Starts with the reference copy; the section is hidden while it has no heading.
+   * Without a heading, the section is not shown.
    */
   method?: {
     heading?: string | null;
@@ -3812,11 +3812,11 @@ export interface Home {
       | null;
   };
   /**
-   * Under the three columns of the record: for example, how your roles stay confidential.
+   * For example, how your roles stay confidential.
    */
   recordNote?: string | null;
   /**
-   * The large statement of the contact band. When empty, the band is headed "Contact".
+   * Empty: it says Contact.
    */
   contactHeading?: string | null;
   /**
@@ -3839,7 +3839,7 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
- * The owner's name, positioning line, Now line and location. Feeds the Atrium, the CV and the About room.
+ * Who you are, in the few words that appear on the homepage, the About page and the CV.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "profile".
@@ -3848,25 +3848,22 @@ export interface Profile {
   id: number;
   name: string;
   /**
-   * Your professional title, for the role line of the homepage hero: for example "AI systems and software engineer".
+   * The line under your name. For example: AI systems and software engineer.
    */
   title?: string | null;
   positioningLine?: string | null;
-  /**
-   * The "Now" line on the home page.
-   */
   nowLine?: string | null;
   /**
-   * City level at most.
+   * A city at most.
    */
   location?: string | null;
-  /**
-   * The paragraph under your name on the CV.
-   */
   cvSummary?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
   verification: 'unverified' | 'verified';
   /**
-   * Which owner resources support this record.
+   * The documents or files behind this record.
    */
   sources?: string | null;
   internalNotes?: string | null;
@@ -3875,7 +3872,7 @@ export interface Profile {
   createdAt?: string | null;
 }
 /**
- * Your portrait, story, languages and interests. Feeds /about.
+ * Your story, your languages and what you care about.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "about".
@@ -3883,17 +3880,17 @@ export interface Profile {
 export interface About {
   id: number;
   /**
-   * Shown beside the title of the About page, when the image is public.
+   * Beside the title of the page, when the picture is public.
    */
   portrait?: (number | null) | Media;
   /**
-   * Your story, block by block.
+   * Your story, part by part.
    */
   blocks?:
     | (
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             body: {
@@ -3922,7 +3919,7 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -3945,7 +3942,7 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             /**
@@ -3975,7 +3972,7 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             stages: {
@@ -3990,7 +3987,7 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -4007,7 +4004,7 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             image?: (number | null) | Media;
@@ -4023,12 +4020,9 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
-            /**
-             * Which exhibit to show. One of: axiis-console, axiis-architecture, fxil-pipeline, princehq-ledger, axiis-request, axiis-models, axiis-generations, fxil-fills, fxil-overfit, fxil-ledger, dhs-weights, dhs-decomposition, dhs-timing, dhs-gate, realmall-last-one, renz-desk, princehq-reader, princehq-scale.
-             */
             exhibitKey: string;
             caption?: string | null;
             id?: string | null;
@@ -4037,7 +4031,7 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -4056,7 +4050,7 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             items: {
@@ -4074,7 +4068,7 @@ export interface About {
           }
         | {
             /**
-             * Optional. Becomes an entry in the table of contents.
+             * With a heading, this part gets a place in the contents of the page.
              */
             heading?: string | null;
             entries: {
@@ -4094,7 +4088,7 @@ export interface About {
       )[]
     | null;
   /**
-   * City level at most.
+   * A city at most.
    */
   location?: string | null;
   languages?:
@@ -4115,7 +4109,7 @@ export interface About {
   createdAt?: string | null;
 }
 /**
- * Each wing's specimen label and intro. Feeds the Atrium's floor plan and every wing's header.
+ * What each section says under its title. Empty: the site uses its own words.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "wings".
@@ -4123,128 +4117,101 @@ export interface About {
 export interface Wing {
   id: number;
   atrium?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   collections?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   laboratory?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   work?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   archive?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   record?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   writing?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   about?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   colophon?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
     team?:
@@ -4262,44 +4229,35 @@ export interface Wing {
       | null;
   };
   correspondence?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   ask?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   research?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
     /**
@@ -4314,30 +4272,24 @@ export interface Wing {
       | null;
   };
   education?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
   skills?: {
-    /**
-     * Specimen label, for example "Wing A · Flagships".
-     */
     label?: string | null;
     /**
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
     /**
-     * Every page opens with a drawing made from its own records. Tick to open this one without it.
+     * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
   };
@@ -4346,7 +4298,7 @@ export interface Wing {
   createdAt?: string | null;
 }
 /**
- * What the contact page offers. Each channel is off until you turn it on here. The message form and your profiles are always there.
+ * The ways to reach you. The message form and your public profiles are always there; everything else is off until you turn it on.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact".
@@ -4354,27 +4306,28 @@ export interface Wing {
 export interface Contact {
   id: number;
   showEmail?: boolean | null;
-  showWhatsapp?: boolean | null;
-  showBooking?: boolean | null;
+  /**
+   * You can keep it here while the switch is off.
+   */
   publicEmail?: string | null;
+  showWhatsapp?: boolean | null;
   /**
    * Digits only, with the country code: for example 250700000000.
    */
   whatsappNumber?: string | null;
-  /**
-   * https:// link to a booking page.
-   */
+  showBooking?: boolean | null;
   bookingUrl?: string | null;
   /**
    * For example: Book a 30-minute conversation.
    */
   bookingLabel?: string | null;
   /**
-   * For example: Kigali · UTC+2.
+   * Under the heading of the form. For example: Kigali, UTC+2.
    */
   timezoneLabel?: string | null;
+  showOpenTo?: boolean | null;
   /**
-   * Short lines: what the owner is open to.
+   * Short lines, one thing each.
    */
   openTo?:
     | {
@@ -4382,13 +4335,12 @@ export interface Contact {
         id?: string | null;
       }[]
     | null;
-  showOpenTo?: boolean | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * Links to public profiles. Feeds the header, the footer, Correspondence and the CV.
+ * Your profiles elsewhere, and where on the site each one is linked.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "profiles".
@@ -4402,7 +4354,7 @@ export interface PublicProfiles {
          */
         network: string;
         /**
-         * https:// URL. Leave empty to hide the entry.
+         * Begins with https. Empty: it is not shown.
          */
         url?: string | null;
         placements?: ('header' | 'footer' | 'contact')[] | null;
@@ -4880,20 +4832,20 @@ export interface WingsSelect<T extends boolean = true> {
  */
 export interface ContactSelect<T extends boolean = true> {
   showEmail?: T;
-  showWhatsapp?: T;
-  showBooking?: T;
   publicEmail?: T;
+  showWhatsapp?: T;
   whatsappNumber?: T;
+  showBooking?: T;
   bookingUrl?: T;
   bookingLabel?: T;
   timezoneLabel?: T;
+  showOpenTo?: T;
   openTo?:
     | T
     | {
         line?: T;
         id?: T;
       };
-  showOpenTo?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

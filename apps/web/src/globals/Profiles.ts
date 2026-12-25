@@ -1,8 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
-import { previewGlobalControl } from '@/admin/site-path'
+import { deskField, editControls } from '@/admin/edit-view'
 import { PROFILE_PLACEMENTS } from '@/content/options'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
@@ -12,9 +11,8 @@ export const Profiles: GlobalConfig = {
   slug: 'profiles',
   label: 'Public profiles',
   admin: {
-    group: ADMIN_GROUP.correspondence,
-    components: { elements: { beforeDocumentControls: [previewGlobalControl('profiles')] } },
-    description: 'Links to public profiles. Feeds the header, the footer, Correspondence and the CV.',
+    components: { elements: { beforeDocumentControls: editControls({ global: 'profiles' }) } },
+    description: 'Your profiles elsewhere, and where on the site each one is linked.',
   },
   // The Profile global already generates the "Profile" interface.
   typescript: { interface: 'PublicProfiles' },
@@ -22,14 +20,17 @@ export const Profiles: GlobalConfig = {
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
+    deskField,
     {
       name: 'entries',
       type: 'array',
+      label: 'Profiles',
+      labels: { singular: 'Profile', plural: 'Profiles' },
       fields: [
         { name: 'network', type: 'text', required: true, admin: { description: 'For example: GitHub.' } },
-        { name: 'url', type: 'text', admin: { description: 'https:// URL. Leave empty to hide the entry.' } },
-        { name: 'placements', type: 'select', hasMany: true, options: PROFILE_PLACEMENTS },
-        { name: 'order', type: 'number', defaultValue: 0 },
+        { name: 'url', type: 'text', label: 'Address', admin: { description: 'Begins with https. Empty: it is not shown.' } },
+        { name: 'placements', type: 'select', label: 'Where it is linked', hasMany: true, options: PROFILE_PLACEMENTS },
+        { name: 'order', type: 'number', label: 'Place in the list', defaultValue: 0 },
       ],
     },
   ],

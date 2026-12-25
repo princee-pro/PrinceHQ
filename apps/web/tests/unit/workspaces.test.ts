@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { locate, placeOf, WORKSPACES } from '@/admin/workspaces'
@@ -27,5 +30,15 @@ describe('the workspaces of the Control Room (ADR-0025)', () => {
     // "files" is no part of "filesystem".
     expect(locate('/admin/collections/filesystem')).toEqual({ workspace: 'overview', place: null })
     expect(locate('/admin/account')).toEqual({ workspace: 'system', place: null })
+  })
+})
+
+describe('the components of the Control Room', () => {
+  it('are all in the import map: one that is missing shows nothing, and says so only in the server log', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((file) => /\.tsx?$/.test(file) && !file.includes('importMap'))
+    const named = new Set(files.flatMap((file) => [...readFileSync(path.join('src', file), 'utf8').matchAll(/'(\/admin\/components\/\w+#\w+)'/g)].map(([, component]) => component)))
+    const map = readFileSync('src/app/(payload)/admin/importMap.js', 'utf8')
+    expect(named.size).toBeGreaterThan(10)
+    expect([...named].filter((component) => !map.includes(`"${component}"`))).toEqual([])
   })
 })

@@ -1,8 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
-import { previewGlobalControl } from '@/admin/site-path'
+import { deskField, editControls } from '@/admin/edit-view'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { LANGUAGE_LEVELS } from '@/content/options'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
@@ -10,23 +9,25 @@ import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 // The About room, "The Maker" (P2-01 section 10).
 export const About: GlobalConfig = {
   slug: 'about',
+  label: 'About',
   admin: {
-    group: ADMIN_GROUP.museum,
-    components: { elements: { beforeDocumentControls: [previewGlobalControl('about')] } },
-    description: 'Your portrait, story, languages and interests. Feeds /about.',
+    components: { elements: { beforeDocumentControls: editControls({ global: 'about' }) } },
+    description: 'Your story, your languages and what you care about.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
+    deskField,
     {
       name: 'portrait',
+      label: 'Your portrait',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Shown beside the title of the About page, when the image is public.' },
+      admin: { description: 'Beside the title of the page, when the picture is public.' },
     },
-    blocksField('Your story, block by block.'),
-    { name: 'location', type: 'text', admin: { description: 'City level at most.' } },
+    blocksField('Your story, part by part.'),
+    { name: 'location', type: 'text', label: 'Where you live', admin: { description: 'A city at most.' } },
     {
       name: 'languages',
       type: 'array',

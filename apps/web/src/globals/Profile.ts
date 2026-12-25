@@ -1,33 +1,34 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, readPublishedGlobal } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
-import { previewGlobalControl } from '@/admin/site-path'
+import { deskField, editControls } from '@/admin/edit-view'
 import { internalFields, verificationField } from '@/fields/content'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 export const Profile: GlobalConfig = {
   slug: 'profile',
+  label: 'Profile',
   admin: {
-    group: ADMIN_GROUP.museum,
-    components: { elements: { beforeDocumentControls: [previewGlobalControl('profile')] } },
-    description: "The owner's name, positioning line, Now line and location. Feeds the Atrium, the CV and the About room.",
+    components: { elements: { beforeDocumentControls: editControls({ global: 'profile' }) } },
+    description: 'Who you are, in the few words that appear on the homepage, the About page and the CV.',
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
   hooks: { afterChange: [revalidateGlobalAfterChange] },
   fields: [
-    { name: 'name', type: 'text', required: true },
+    deskField,
+    { name: 'name', type: 'text', label: 'Your name', required: true },
     {
       name: 'title',
+      label: 'Your title',
       type: 'text',
       maxLength: 80,
-      admin: { description: 'Your professional title, for the role line of the homepage hero: for example "AI systems and software engineer".' },
+      admin: { description: 'The line under your name. For example: AI systems and software engineer.' },
     },
-    { name: 'positioningLine', type: 'text' },
-    { name: 'nowLine', type: 'text', admin: { description: 'The "Now" line on the home page.' } },
-    { name: 'location', type: 'text', admin: { description: 'City level at most.' } },
-    { name: 'cvSummary', type: 'textarea', maxLength: 600, admin: { description: 'The paragraph under your name on the CV.' } },
+    { name: 'positioningLine', type: 'text', label: 'One sentence about your work' },
+    { name: 'nowLine', type: 'text', label: 'What you are doing now' },
+    { name: 'location', type: 'text', label: 'Where you live', admin: { description: 'A city at most.' } },
+    { name: 'cvSummary', type: 'textarea', label: 'The paragraph under your name on the CV', maxLength: 600 },
     verificationField,
     ...internalFields,
   ],

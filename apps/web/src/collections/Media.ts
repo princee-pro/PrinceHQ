@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isLoggedIn, readPublicMedia } from '@/access'
-import { ADMIN_GROUP } from '@/admin/groups'
+import { deskField } from '@/admin/edit-view'
 import { HERO_SIZES, MEDIA_STATIC_DIR } from '@/content/media'
 import { visibilityField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE, isPublicMedia, revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
@@ -12,8 +12,8 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Picture', plural: 'Pictures' },
   admin: {
-    group: ADMIN_GROUP.system,
-    description: 'Uploaded images. Only files marked public can ever reach the site.',
+    description: 'Pictures for your pages. One that is not public can never reach the site, wherever it is used.',
+    defaultColumns: ['filename', 'alt', 'visibility', 'updatedAt'],
     useAsTitle: 'alt',
   },
   access: {
@@ -41,7 +41,7 @@ export const Media: CollectionConfig = {
       formatOptions: { format: 'webp' as const, options: { quality: 70, effort: 5 } },
     })),
   },
-  fields: [{ name: 'alt', type: 'text', required: true }, visibilityField],
+  fields: [{ name: 'alt', type: 'text', label: 'What it shows', required: true, admin: { description: 'For people who cannot see it, and for the search. One sentence.' } }, deskField, visibilityField],
   hooks: {
     afterChange: [revalidateAfterChange(everyRoute, isPublicMedia)],
     afterDelete: [revalidateAfterDelete(everyRoute, isPublicMedia)],

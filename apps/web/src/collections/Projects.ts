@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { ADMIN_GROUP } from '@/admin/groups'
-import { viewOnSiteControl } from '@/admin/site-path'
+import { fieldIsLoggedIn } from '@/access'
+import { editControls } from '@/admin/edit-view'
 import { blocksField, ROOM_BLOCKS } from '@/blocks/exhibit-blocks'
 import {
   DISCIPLINES,
@@ -15,19 +15,20 @@ import {
   PROJECT_TIERS,
 } from '@/content/options'
 import { PROJECT_FIGURES } from '@/content/project-figures'
-import { contentFields, orderField, periodField, slugField } from '@/fields/content'
+import { internalFields, moreSideFields, orderField, periodField, sideFields, slugField, tabs } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
+  labels: { singular: 'Project', plural: 'Projects' },
+  defaultSort: 'order',
   admin: {
-    group: ADMIN_GROUP.exhibits,
-    description: 'Every project: flagships and the library. Feeds /projects, the homepage, the Record and search.',
+    description: 'Your projects, from the flagships to the design studies.',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'nature', 'status', 'order', 'visibility', '_status'],
-    components: { edit: { beforeDocumentControls: [viewOnSiteControl('projects')] } },
+    defaultColumns: ['title', 'gallery', 'nature', 'visibility', '_status', 'updatedAt'],
+    components: { edit: { beforeDocumentControls: editControls({ collection: 'projects' }) } },
   },
   // A project appears in several wings (galleries, record, archive, search),
   // so the whole public layout is revalidated, plus its own exhibit page.
@@ -37,130 +38,102 @@ export const Projects: CollectionConfig = {
     ...(typeof doc.slug === 'string' && doc.slug !== '' ? [{ path: `/projects/${doc.slug}` }] : []),
   ]),
   fields: [
-    { name: 'title', type: 'text', required: true },
+    { name: 'title', type: 'text', label: 'Name', required: true },
+    tabs([
+      {
+        label: 'The project',
+        fields: [
+          { name: 'summary', type: 'textarea', label: 'In two sentences', admin: { description: 'What lists, the search and a shared link show.' } },
+          { name: 'question', type: 'textarea', label: 'The question it answers', maxLength: 240, admin: { description: 'One question, set large on its page.' } },
+          { name: 'role', type: 'text', label: 'Your part in it' },
+          {
+            type: 'row',
+            fields: [
+              // enumName: Payload would name this enum like the drafts field "_status" and collide.
+              { name: 'status', type: 'select', label: 'How far it is', enumName: 'enum_projects_record_status', options: PROJECT_STATUSES, admin: { description: 'Empty, when there is nothing certain to say.' } },
+              { name: 'stateNote', type: 'text', label: 'The same, in your words', admin: { description: 'For example: Paused for a hardware upgrade.' } },
+            ],
+          },
+          { name: 'discipline', type: 'select', label: 'Fields of work', hasMany: true, options: DISCIPLINES },
+        ],
+      },
+      {
+        label: 'Its page',
+        description: 'The first page of the project. More pages are made under “Its pages and downloads”, beside this form.',
+        fields: [
+          { name: 'body', type: 'richText', label: 'The story' },
+          blocksField('Parts below the story: figures, tables, exhibits, decisions.', ROOM_BLOCKS),
+          {
+            name: 'links',
+            type: 'array',
+            label: 'Links',
+            labels: { singular: 'Link', plural: 'Links' },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'label', type: 'text', required: true },
+                  { name: 'url', type: 'text', label: 'Address', required: true },
+                  { name: 'kind', type: 'select', required: true, defaultValue: 'documentation', options: LINK_KINDS },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        label: 'Connections',
+        description: 'What a visitor can follow from here, and what the skills pages show as evidence.',
+        fields: [
+          { name: 'skills', type: 'relationship', label: 'Skills it shows', relationTo: 'skills', hasMany: true },
+          { name: 'stack', type: 'relationship', label: 'Tools it is made with', relationTo: 'skills', hasMany: true },
+          { name: 'organizations', type: 'relationship', label: 'Organisations', relationTo: 'organizations', hasMany: true },
+          { name: 'related', type: 'relationship', label: 'Read next', relationTo: 'projects', hasMany: true, maxRows: 4, admin: { description: 'In your order. Empty: the projects that share the most skills with it.' } },
+        ],
+      },
+      {
+        label: 'Its look',
+        fields: [
+          { name: 'figure', type: 'select', label: 'Its drawing', options: [...PROJECT_FIGURES], admin: { description: 'The line drawing that stands for it in the library and opens its page.' } },
+          {
+            name: 'figureParts',
+            type: 'array',
+            label: 'The drawing, part by part',
+            labels: { singular: 'Part', plural: 'The drawing, part by part' },
+            admin: { initCollapsed: true, description: 'What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words.' },
+            fields: [
+              { name: 'label', type: 'text', required: true, maxLength: 40 },
+              { name: 'text', type: 'textarea', label: 'What it stands for', required: true, maxLength: 240 },
+              { name: 'href', type: 'text', label: 'Where to read more', admin: { description: 'For example #architecture or /skills/python.' } },
+            ],
+          },
+          { name: 'cover', type: 'upload', label: 'A picture', relationTo: 'media' },
+          { name: 'identity', type: 'select', label: 'Its own colours', options: PROJECT_IDENTITIES, admin: { description: 'For a flagship, and only on its own pages.' } },
+        ],
+      },
+      {
+        label: 'Homepage and CV',
+        fields: [
+          { name: 'tagline', type: 'text', label: 'Its line under “On my desk now”', maxLength: 90, admin: { description: 'At most 90 characters.' } },
+          { name: 'headline', type: 'text', label: 'The headline of its own band', admin: { description: 'For AXIIS and FXIL. For example: AXIIS asks before it acts.' } },
+          { name: 'cvLine', type: 'textarea', label: 'Its sentence on the CV', maxLength: 260, admin: { description: 'Empty: it is not on the CV.' } },
+        ],
+      },
+      {
+        label: 'For yourself',
+        description: 'Nothing here is ever public.',
+        // ADR-0018, and the owner's word: a project shows no dates. Its period cannot be read from outside either.
+        fields: [periodField('For your own record. A project shows no dates on the site.', { read: fieldIsLoggedIn }), ...internalFields],
+      },
+    ]),
+    ...sideFields,
+    { name: 'gallery', type: 'select', label: 'Where it stands', required: true, defaultValue: 'collection', index: true, options: GALLERIES, admin: { position: 'sidebar', description: 'Flagships open the Projects page. Everything else is in the library below them.' } },
+    { name: 'category', type: 'select', label: 'Part of the library', index: true, options: PROJECT_CATEGORIES, admin: { position: 'sidebar', description: 'Empty: under “Also in progress”.' } },
+    { name: 'nature', type: 'select', label: 'Kind of work', index: true, options: PROJECT_NATURES, admin: { position: 'sidebar', description: 'A design study is a design: the site never presents it as a finished system.' } },
+    { name: 'labStatus', type: 'select', label: 'State of the experiment', options: LAB_STATUSES, admin: { position: 'sidebar', condition: (data) => data?.gallery === 'laboratory' } },
+    { name: 'tier', type: 'select', label: 'Weight on the homepage', required: true, defaultValue: 'standard', options: PROJECT_TIERS, admin: { position: 'sidebar', description: 'Flagships come first while no project is chosen for the homepage.' } },
     slugField(),
     orderField,
-    {
-      name: 'gallery',
-      type: 'select',
-      required: true,
-      defaultValue: 'collection',
-      index: true,
-      options: GALLERIES,
-      admin: { position: 'sidebar', description: 'Flagships open the projects page. Everything else is filed in the library below them.' },
-    },
-    {
-      name: 'category',
-      type: 'select',
-      index: true,
-      options: PROJECT_CATEGORIES,
-      admin: { position: 'sidebar', description: 'The part of the library it is filed under. Empty: under "Also in progress".' },
-    },
-    {
-      name: 'nature',
-      type: 'select',
-      index: true,
-      options: PROJECT_NATURES,
-      admin: { position: 'sidebar', description: 'What kind of work it is. A design study is a design: the site never presents it as a finished system.' },
-    },
-    {
-      name: 'labStatus',
-      type: 'select',
-      options: LAB_STATUSES,
-      admin: { position: 'sidebar', condition: (data) => data?.gallery === 'laboratory' },
-    },
-    { name: 'tier', type: 'select', required: true, defaultValue: 'standard', options: PROJECT_TIERS },
-    // enumName: Payload would name this enum like the drafts field "_status" and collide.
-    {
-      name: 'status',
-      type: 'select',
-      enumName: 'enum_projects_record_status',
-      options: PROJECT_STATUSES,
-      admin: { description: 'Optional. Leave it empty when there is nothing certain to say.' },
-    },
-    { name: 'discipline', type: 'select', hasMany: true, options: DISCIPLINES },
-    { name: 'role', type: 'text', admin: { description: "The owner's role in the project." } },
-    periodField('For your own record only: a project shows no dates on the public site.'),
-    { name: 'summary', type: 'textarea' },
-    {
-      name: 'question',
-      type: 'textarea',
-      maxLength: 240,
-      admin: { description: 'The one question the project tries to answer. Set large on its page.' },
-    },
-    {
-      name: 'figure',
-      type: 'select',
-      options: [...PROJECT_FIGURES],
-      admin: { description: 'The line drawing that stands for the project in the library and at the top of its page.' },
-    },
-    {
-      name: 'identity',
-      type: 'select',
-      options: PROJECT_IDENTITIES,
-      admin: { description: 'Its own colours, on its own pages only. For a flagship.' },
-    },
-    // S2: the homepage's words for the project.
-    {
-      name: 'tagline',
-      type: 'text',
-      maxLength: 90,
-      admin: { description: 'One line for "On my desk now" on the homepage, at most 90 characters.' },
-    },
-    {
-      name: 'stateNote',
-      type: 'text',
-      admin: { description: 'Where the project stands, in plain words: for example "Paused for a hardware upgrade".' },
-    },
-    {
-      name: 'headline',
-      type: 'text',
-      admin: { description: 'The headline of its band on the homepage (AXIIS and FXIL): for example "AXIIS asks before it acts."' },
-    },
-    { name: 'cvLine', type: 'textarea', maxLength: 260, admin: { description: 'What the CV says about it, in one sentence. Empty: it is not on the CV.' } },
-    { name: 'body', type: 'richText' },
-    { name: 'cover', type: 'upload', relationTo: 'media' },
-    { name: 'skills', type: 'relationship', relationTo: 'skills', hasMany: true },
-    {
-      name: 'stack',
-      type: 'relationship',
-      relationTo: 'skills',
-      hasMany: true,
-      admin: { description: 'Technologies used. "Skills" holds the capabilities the project evidences.' },
-    },
-    { name: 'organizations', type: 'relationship', relationTo: 'organizations', hasMany: true },
-    {
-      name: 'links',
-      type: 'array',
-      fields: [
-        { name: 'label', type: 'text', required: true },
-        { name: 'url', type: 'text', required: true },
-        { name: 'kind', type: 'select', required: true, defaultValue: 'documentation', options: LINK_KINDS },
-      ],
-    },
-    {
-      name: 'figureParts',
-      type: 'array',
-      labels: { singular: 'Part', plural: 'The drawing, part by part' },
-      admin: {
-        initCollapsed: true,
-        description: 'What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words for the drawing.',
-      },
-      fields: [
-        { name: 'label', type: 'text', required: true, maxLength: 40 },
-        { name: 'text', type: 'textarea', required: true, maxLength: 240 },
-        { name: 'href', type: 'text', admin: { description: 'Optional: where to read more, for example #architecture or /skills/python.' } },
-      ],
-    },
-    {
-      name: 'related',
-      type: 'relationship',
-      relationTo: 'projects',
-      hasMany: true,
-      maxRows: 4,
-      admin: { description: 'What to read after this project, in your order. Empty: the projects that share the most skills with it.' },
-    },
-    blocksField('The project’s first page, block by block. Deeper pages are made under Project pages.', ROOM_BLOCKS),
-    ...contentFields,
+    ...moreSideFields,
   ],
 }

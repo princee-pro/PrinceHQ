@@ -1,10 +1,9 @@
 import type { CollectionConfig } from 'payload'
 
-import { ADMIN_GROUP } from '@/admin/groups'
-import { viewOnSiteControl } from '@/admin/site-path'
+import { editControls } from '@/admin/edit-view'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { NOTE_KINDS } from '@/content/options'
-import { contentFields, slugField } from '@/fields/content'
+import { internalFields, moreSideFields, sideFields, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
@@ -12,24 +11,26 @@ import { contentCollectionDefaults } from './shared'
 // Essays and notes for the Writing wing (P2-01 section 2).
 export const Notes: CollectionConfig = {
   slug: 'notes',
+  defaultSort: '-publishedOn',
   labels: { singular: 'Article', plural: 'Writing' },
   admin: {
-    group: ADMIN_GROUP.exhibits,
-    description: 'Essays and notes. Feeds /writing and search, with their publication dates.',
+    description: 'Essays and shorter notes. The section appears on the site with the first public one.',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'kind', 'publishedOn', 'visibility', '_status'],
-    components: { edit: { beforeDocumentControls: [viewOnSiteControl('notes')] } },
+    defaultColumns: ['title', 'kind', 'publishedOn', 'visibility', '_status', 'updatedAt'],
+    components: { edit: { beforeDocumentControls: editControls({ collection: 'notes' }) } },
   },
   ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
   fields: [
-    { name: 'title', type: 'text', required: true },
+    { name: 'title', type: 'text', label: 'Title', required: true },
+    { name: 'summary', type: 'textarea', label: 'In two sentences', admin: { description: 'What lists, the search and a shared link show.' } },
+    { name: 'body', type: 'richText', label: 'The text' },
+    blocksField('Parts below the text: figures, tables, exhibits.'),
+    { name: 'tags', type: 'text', label: 'Topics', hasMany: true },
+    ...sideFields,
+    { name: 'kind', type: 'select', required: true, defaultValue: 'note', options: NOTE_KINDS, admin: { position: 'sidebar' } },
+    { name: 'publishedOn', type: 'date', label: 'Its date', admin: { position: 'sidebar', description: 'The date readers see.' } },
     slugField(),
-    { name: 'kind', type: 'select', required: true, defaultValue: 'note', options: NOTE_KINDS },
-    { name: 'publishedOn', type: 'date', admin: { position: 'sidebar', description: 'The date shown with the note.' } },
-    { name: 'summary', type: 'textarea' },
-    { name: 'body', type: 'richText' },
-    blocksField('Optional exhibit blocks after the body.'),
-    { name: 'tags', type: 'text', hasMany: true },
-    ...contentFields,
+    ...moreSideFields,
+    ...internalFields,
   ],
 }
