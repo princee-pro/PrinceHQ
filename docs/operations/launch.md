@@ -16,7 +16,7 @@
 | 8 | The address: `princegisubizomazimpaka.com` (about $11 to $14 a year at Cloudflare) | Owner | Waits |
 | 9 | Contact channels: which of e-mail, WhatsApp and the booking link visitors may use. All three are off; the form works | Owner, in the Control Room | Waits |
 | 10 | The first article read, corrected and published, or kept back | Owner | Waits |
-| 11 | A backup restored once, from nothing, with the time it took | Architect, on a copy | Next |
+| 11 | A backup restored once, from nothing, with the time it took | Architect, on a copy | Done: 58 seconds, `docs/operations/recovery.md` |
 | 12 | The address connected, the site opened to search engines | Architect and owner | Last |
 
 ## The rehearsal: what is looked at on the real host

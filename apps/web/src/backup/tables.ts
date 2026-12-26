@@ -1,0 +1,77 @@
+import type pg from 'pg'
+
+// A whole database as one readable file, and back (docs/operations/recovery.md).
+// Made for this one: a few megabytes, every type of which PostgreSQL can write
+// as JSON and read again. No tool outside this repository is needed, so it
+// works on the owner's laptop as it is.
+
+export type DatabaseCopy = { format: 1; takenAt: string; migrations: string[]; tables: Record<string, Record<string, unknown>[]> }
+type Client = Pick<pg.Client, 'query'>
+
+const quoted = (name: string): string => `"${name.replaceAll('"', '""')}"`
+
+const tablesOf = async (client: Client, schema: string): Promise<string[]> =>
+  (await client.query(`SELECT c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind = 'r' AND n.nspname = $1 ORDER BY 1`, [schema])).rows.map((row: { name: string }) => row.name)
+
+/**
+ * Everything at one moment: a change made meanwhile is either wholly in it or not at
+ * all. The order of rows and columns is always the same, so that two copies can be compared.
+ */
+export async function copyDatabase(client: Client, schema = 'public', now = new Date()): Promise<DatabaseCopy> {
+  await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+  try {
+    const tables: DatabaseCopy['tables'] = {}
+    for (const name of await tablesOf(client, schema)) {
+      const { rows } = await client.query(`SELECT coalesce(json_agg(own ORDER BY own::text), '[]'::json) AS rows FROM (SELECT to_jsonb(r) AS own FROM ${quoted(schema)}.${quoted(name)} r) t`)
+      tables[name] = rows[0].rows
+    }
+    const migrations = (tables.payload_migrations ?? []).filter((row) => Number(row.batch) >= 0).map((row) => String(row.name))
+    return { format: 1, takenAt: now.toISOString(), migrations, tables }
+  } finally {
+    await client.query('ROLLBACK')
+  }
+}
+
+export class RestoreRefusedError extends Error {}
+
+/**
+ * Puts a copy into a database that has the same tables and nothing in them.
+ * One transaction: it is all there or nothing is. The links between tables
+ * are taken off and put back, which also proves that every one of them fits.
+ */
+export async function restoreDatabase(client: Client, copy: DatabaseCopy, schema = 'public'): Promise<{ tables: number; rows: number }> {
+  if (copy.format !== 1) throw new RestoreRefusedError('This file is not a copy this script knows.')
+  const names = await tablesOf(client, schema)
+  const at = (name: string) => `${quoted(schema)}.${quoted(name)}`
+  const missing = Object.entries(copy.tables).filter(([name, rows]) => rows.length > 0 && !names.includes(name)).map(([name]) => name)
+  if (missing.length > 0) throw new RestoreRefusedError(`The new database has no table for: ${missing.join(', ')}. Use the version of the code the copy was made with.`)
+  for (const name of names) {
+    // The notes of the migrations are there from making the tables; they are replaced below.
+    if (name !== 'payload_migrations' && (await client.query(`SELECT 1 FROM ${at(name)} LIMIT 1`)).rows.length > 0) throw new RestoreRefusedError(`The table ${name} is not empty. A copy goes only into a new, empty database.`)
+  }
+  await client.query('BEGIN')
+  try {
+    const links = (await client.query(`SELECT c.conname AS name, r.relname AS of, pg_get_constraintdef(c.oid) AS says FROM pg_constraint c JOIN pg_class r ON r.oid = c.conrelid JOIN pg_namespace n ON n.oid = r.relnamespace WHERE c.contype = 'f' AND n.nspname = $1`, [schema])).rows as { name: string; of: string; says: string }[]
+    for (const { name, of } of links) await client.query(`ALTER TABLE ${at(of)} DROP CONSTRAINT ${quoted(name)}`)
+    await client.query(`DELETE FROM ${at('payload_migrations')}`)
+    let rows = 0
+    for (const [name, own] of Object.entries(copy.tables)) {
+      if (own.length === 0) continue
+      await client.query(`INSERT INTO ${at(name)} SELECT * FROM json_populate_recordset(NULL::${at(name)}, $1::json)`, [JSON.stringify(own)])
+      rows += own.length
+    }
+    // The next record gets the next number, not one that is taken.
+    const counters = (await client.query(`SELECT t.relname AS of, a.attname AS field, s.relname AS name FROM pg_class s JOIN pg_depend d ON d.objid = s.oid AND d.deptype IN ('a', 'i') JOIN pg_class t ON t.oid = d.refobjid JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = d.refobjsubid JOIN pg_namespace n ON n.oid = s.relnamespace WHERE s.relkind = 'S' AND n.nspname = $1`, [schema])).rows as { of: string; field: string; name: string }[]
+    for (const { of, field, name } of counters) await client.query(`SELECT setval('${at(name)}', coalesce((SELECT max(${quoted(field)}) FROM ${at(of)}), 1), (SELECT count(*) > 0 FROM ${at(of)}))`)
+    for (const { name, of, says } of links) await client.query(`ALTER TABLE ${at(of)} ADD CONSTRAINT ${quoted(name)} ${says}`)
+    await client.query('COMMIT')
+    return { tables: Object.values(copy.tables).filter((own) => own.length > 0).length, rows }
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  }
+}
+
+/** The names of the tables whose content differs between two copies. The notes of the migrations hold moments and are left out. */
+export const differences = (a: DatabaseCopy, b: DatabaseCopy): string[] =>
+  [...new Set([...Object.keys(a.tables), ...Object.keys(b.tables)])].filter((name) => name !== 'payload_migrations' && JSON.stringify(a.tables[name] ?? []) !== JSON.stringify(b.tables[name] ?? []))
