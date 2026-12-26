@@ -23,6 +23,7 @@ export type ReviewGlobal = (typeof REVIEW_GLOBALS)[number]
 const TITLE_FIELD: Record<ReviewCollection, string> = {
   projects: 'title',
   rooms: 'title',
+  pages: 'title',
   materials: 'title',
   notes: 'title',
   education: 'title',

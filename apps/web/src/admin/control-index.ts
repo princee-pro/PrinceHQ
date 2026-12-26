@@ -25,10 +25,9 @@ export async function readControlIndex(payload: Payload, user: TypedUser): Promi
     payload.find({ collection: 'inquiries', user, overrideAccess: false, depth: 0, limit: 200, sort: '-createdAt', select: { name: true, organisation: true, updatedAt: true } }),
   ])
   const byKey = keyed(entries)
-  const projects = new Map(entries.filter(({ collection }) => collection === 'projects').map((entry) => [entry.id, entry]))
   return {
     records: [
-      ...entries.map((entry) => ({ collection: entry.collection, id: entry.id, title: entry.title, under: parentOf(entry, byKey), state: entry.state, visible: entry.visible, kept: entry.kept, updatedAt: entry.updatedAt, page: publicPath(entry, projects) })),
+      ...entries.map((entry) => ({ collection: entry.collection, id: entry.id, title: entry.title, under: parentOf(entry, byKey), state: entry.state, visible: entry.visible, kept: entry.kept, updatedAt: entry.updatedAt, page: publicPath(entry) })),
       ...assets.map((asset) => ({ collection: asset.collection, id: asset.id, title: asset.title, under: asset.filename === asset.title ? null : asset.filename, state: null, visible: asset.visible === true, kept: false, updatedAt: asset.updatedAt, page: null })),
       ...inquiries.docs.map((doc) => ({ collection: 'inquiries' as const, id: doc.id, title: doc.name, under: words(doc.organisation), state: null, visible: false, kept: false, updatedAt: doc.updatedAt, page: null })),
     ],

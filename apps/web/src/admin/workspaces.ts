@@ -75,8 +75,10 @@ export const WORKSPACES: readonly Workspace[] = [
     label: 'Site',
     href: studio('site'),
     title: 'Site',
-    hint: 'How the pages look, what they are called and how they connect.',
+    hint: 'Every page of the site: what there is, how it looks, what it is called and where a link to it stands.',
     places: [
+      { label: 'All pages', href: '/admin/map', hint: 'The whole site as a tree: every page, where it stands and whether visitors see it.' },
+      collection('pages', 'Pages of your own', 'Pages you make yourself, with their own address and place in the menu.', 'page of your own'),
       global('home', 'Homepage', 'Its texts, the order of its sections, motion and effects.'),
       global('wings', 'Page texts', 'The heading and the introduction of each section.'),
       global('navigation', 'Menus and search', 'What is in the menu, in which order, and under which name.'),

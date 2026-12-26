@@ -1,9 +1,12 @@
 // What can be previewed, and on which page (ADR-0022). No server imports: the
 // Control Room's config, the preview route and the tests share it.
 
+import { ownPath } from './own-pages'
+
 export const PREVIEW_COLLECTIONS = [
   'projects',
   'rooms',
+  'pages',
   'materials',
   'notes',
   'education',
@@ -44,8 +47,18 @@ const BASE: Partial<Record<PreviewCollection, string>> = {
   notes: '/writing',
   skills: '/skills',
 }
-/** Whose page can only be named with its project in hand. */
-export const needsProject = (collection: string): boolean => collection === 'rooms' || collection === 'materials'
+/** Whose page can only be named with what it belongs to in hand: its project, or the page above it. */
+export const needsParent = (collection: string): boolean => collection === 'rooms' || collection === 'materials' || collection === 'pages'
+
+/** /now, or /now/2025. Null while the page above it is only a number: its address is not known then. */
+export function ownAddress(doc: Record<string, unknown>): string | null {
+  const slug = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null)
+  const own = slug(doc.slug)
+  if (!own) return null
+  if (doc.parent === null || doc.parent === undefined) return ownPath(own)
+  const above = typeof doc.parent === 'object' ? slug((doc.parent as Record<string, unknown>).slug) : null
+  return above ? ownPath(own, above) : null
+}
 
 /** Records without a page of their own, and the page that shows them. */
 const SHOWN_ON: Partial<Record<PreviewCollection, string>> = { organizations: '/experience', 'decision-records': '/colophon' }
@@ -57,6 +70,7 @@ export function recordPage(collection: PreviewCollection, doc: Record<string, un
   if (SHOWN_ON[collection]) return SHOWN_ON[collection]
   if (!slug) return null
   if (collection === 'credentials' && doc.exhibit !== true) return '/credentials'
+  if (collection === 'pages') return ownAddress(doc)
   if (collection === 'rooms' || collection === 'materials') {
     const project = doc.project as Record<string, unknown> | null | undefined
     const home = typeof project === 'object' && project !== null && typeof project.slug === 'string' ? `/projects/${encodeURIComponent(project.slug)}` : null

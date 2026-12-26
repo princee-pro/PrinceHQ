@@ -1,7 +1,7 @@
 import type { Payload, TypedUser } from 'payload'
 
 import { type SiteCollection, sitePath } from '@/admin/site-path'
-import { isPreviewCollection, type PreviewCollection, type PreviewGlobal } from '@/content/preview'
+import { isPreviewCollection, needsParent, type PreviewCollection, type PreviewGlobal } from '@/content/preview'
 import { BESIDE } from '@/hooks/thin-versions'
 
 import { Beside } from './Beside'
@@ -15,7 +15,7 @@ import { Beside } from './Beside'
 
 type Props = { collection: SiteCollection | PreviewCollection; id?: number | string; payload: Payload; user?: TypedUser | null }
 
-const WITH_PAGE: readonly string[] = ['projects', 'notes', 'education', 'experience', 'credentials', 'rooms'] satisfies SiteCollection[]
+const WITH_PAGE: readonly string[] = ['projects', 'notes', 'education', 'experience', 'credentials', 'rooms', 'pages'] satisfies SiteCollection[]
 const hasPage = (collection: string): collection is SiteCollection => WITH_PAGE.includes(collection)
 
 /** How the panel keeps a draft: Payload's own save, marked so that one sitting leaves one version. */
@@ -36,8 +36,8 @@ export async function ViewOnSite({ collection, id, payload, user }: Props) {
         collection,
         id,
         draft: false,
-        // A room page needs its project's address.
-        depth: collection === 'rooms' ? 1 : 0,
+        // The address of a room needs its project, that of a page below another needs that one.
+        depth: needsParent(collection) ? 1 : 0,
         user,
         overrideAccess: false,
         disableErrors: true,

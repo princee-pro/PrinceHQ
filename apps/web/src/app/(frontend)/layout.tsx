@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { BackToTop, PreviewBar, ReadingComfort, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
 import { bandProject } from '@/content/home'
 import { siteUrl } from '@/content/site-url'
-import { getHome, getPreviewSummary, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
+import { getHome, getMenu, getPreviewSummary, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME } from './_components/frame'
 import { GeistMono, GeistSans, NewsreaderItalic, NewsreaderText } from './fonts'
@@ -33,7 +33,7 @@ export const viewport: Viewport = { themeColor: '#0b0c0c' }
  * enhancement layer; a reduced-motion request always wins over them.
  */
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [settings, profile, projects, home, preview] = await Promise.all([getSiteSettings(), getProfile(), listHomeProjects(), getHome(), getPreviewSummary()])
+  const [settings, profile, projects, home, preview, menu] = await Promise.all([getSiteSettings(), getProfile(), listHomeProjects(), getHome(), getPreviewSummary(), getMenu()])
   const siteName = settings?.siteName ?? FALLBACK_SITE_NAME
   const ownerName = settings?.ownerName ?? profile?.name ?? siteName
   // The footer's source link: the PrinceHQ project's repository (S2).
@@ -59,6 +59,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           ownerName={ownerName}
           location={profile?.location ?? null}
           source={source ? { url: source.url, label: source.label } : null}
+          links={menu.foot}
         />
         <BackToTop />
         <SearchPalette />

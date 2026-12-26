@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     projects: Project;
     rooms: Room;
+    pages: Page;
     materials: Material;
     notes: Note;
     education: Education;
@@ -90,6 +91,7 @@ export interface Config {
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     rooms: RoomsSelect<false> | RoomsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     materials: MaterialsSelect<false> | MaterialsSelect<true>;
     notes: NotesSelect<false> | NotesSelect<true>;
     education: EducationSelect<false> | EducationSelect<true>;
@@ -1388,6 +1390,439 @@ export interface Room {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Pages you make yourself, with an address of their own and a place in the menu.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  title: string;
+  /**
+   * One or two sentences under the title. The search and shared links show them too.
+   */
+  lede?: string | null;
+  /**
+   * The page, part by part. A part with a heading gets a place in the contents.
+   */
+  blocks?:
+    | (
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            body: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            dropCap?: boolean | null;
+            /**
+             * Optional quotation set beside the text.
+             */
+            pullQuote?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'narrative';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            /**
+             * Catalogue ID, for example PHQ-001. Status, discipline and stack come from the record.
+             */
+            specimenId?: string | null;
+            /**
+             * Additional rows.
+             */
+            rows?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'specimen';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            /**
+             * The diagram title, read by screen readers.
+             */
+            title: string;
+            description?: string | null;
+            /**
+             * Printed under the diagram, so a design is never taken for a running system.
+             */
+            basis?: ('verified' | 'conceptual') | null;
+            /**
+             * { "nodes": [{ "id": "a", "label": "A", "group": "core" }], "edges": [{ "from": "a", "to": "b", "label": "calls" }] }
+             */
+            graph:
+              | {
+                  [k: string]: unknown;
+                }
+              | unknown[]
+              | string
+              | number
+              | boolean
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'diagram';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            stages: {
+              name: string;
+              status: 'done' | 'in-progress' | 'planned' | 'not-authorised';
+              description?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pipeline';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            items: {
+              statement: string;
+              /**
+               * One line: why.
+               */
+              rationale?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'principles';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            image?: (number | null) | Media;
+            caption?: string | null;
+            credit?: string | null;
+            /**
+             * Labels the plate "Interface study (reconstruction)".
+             */
+            reconstruction?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'figure';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            exhibitKey: string;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'interfaceStudy';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            items: {
+              value: number;
+              unit?: string | null;
+              label: string;
+              /**
+               * Required. A URL or a document reference. A metric without a source is never shown.
+               */
+              source: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'metrics';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            items: {
+              label: string;
+              /**
+               * https:// URL, or a path on this site.
+               */
+              url: string;
+              kind: 'repository' | 'document' | 'verification' | 'decision-record';
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'evidence';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            entries: {
+              /**
+               * Orders the entries. Never shown on the public site (ADR-0013).
+               */
+              date: string;
+              precision?: ('month' | 'year') | null;
+              title: string;
+              description?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeline';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            items: {
+              name: string;
+              /**
+               * How far it has got. Leave it empty when the whole page is about a design.
+               */
+              state?: ('works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out') | null;
+              /**
+               * What it does, for someone who has never written code.
+               */
+              plain: string;
+              /**
+               * The same thing for an engineer. Opens on request.
+               */
+              technical?: string | null;
+              /**
+               * What it will not do.
+               */
+              refuses?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'layers';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * What had to be decided, as a question.
+               */
+              question: string;
+              choice: string;
+              /**
+               * What else was possible. One per line.
+               */
+              others?: string | null;
+              why: string;
+              /**
+               * What it costs. Every decision has a price.
+               */
+              price?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'decisions';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            /**
+             * What the table shows. Read by screen readers.
+             */
+            caption: string;
+            /**
+             * One row per line, cells separated by |. The first line holds the column names. The first cell of a row names the row.
+             */
+            rows: string;
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            items: {
+              part: string;
+              state: 'works' | 'in-development' | 'experimental' | 'planned' | 'ruled-out';
+              /**
+               * What exactly works, or what is missing.
+               */
+              note?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'standings';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            /**
+             * Presents it with its version, its contents, its limits and, when you offer it, the download. It shows only while it is published and public.
+             */
+            material: number | Material;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'material';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * What you thought first.
+               */
+              before: string;
+              /**
+               * What happened.
+               */
+              happened: string;
+              /**
+               * What you do now.
+               */
+              after: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'turns';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            items: {
+              /**
+               * As an engineer would ask it in an interview.
+               */
+              question: string;
+              /**
+               * Your short answer. It opens on request.
+               */
+              answer: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'questions';
+          }
+      )[]
+    | null;
+  /**
+   * One to three words. Empty: the name above.
+   */
+  navLabel?: string | null;
+  /**
+   * Behind the title. Empty: none, which suits a page of words.
+   */
+  drawing?:
+    | (
+        | 'requests'
+        | 'quotes'
+        | 'chain'
+        | 'tries'
+        | 'field'
+        | 'orders'
+        | 'fork'
+        | 'memory'
+        | 'boundary'
+        | 'parts'
+        | 'split'
+        | 'none'
+        | 'shelf'
+        | 'pages'
+        | 'weight'
+        | 'turns'
+      )
+    | null;
+  /**
+   * For a page that is true for a while, like what you are doing now.
+   */
+  showUpdated?: boolean | null;
+  /**
+   * The documents or files behind this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * Every page is in the search as well.
+   */
+  place?: ('projects' | 'experience' | 'education' | 'about' | 'header' | 'footer' | 'nowhere') | null;
+  /**
+   * Empty for a page of its own. A page below another is listed at the end of it, and is public only while that one is.
+   */
+  parent?: (number | null) | Page;
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
+   */
+  slug: string;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Essays and shorter notes. The section appears on the site with the first public one.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2249,6 +2684,10 @@ export interface PayloadLockedDocument {
         value: number | Room;
       } | null)
     | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
         relationTo: 'materials';
         value: number | Material;
       } | null)
@@ -2874,6 +3313,261 @@ export interface RoomsSelect<T extends boolean = true> {
   internalNotes?: T;
   visibility?: T;
   project?: T;
+  slug?: T;
+  order?: T;
+  searchTerms?: T;
+  verification?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  lede?: T;
+  blocks?:
+    | T
+    | {
+        narrative?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              dropCap?: T;
+              pullQuote?: T;
+              id?: T;
+              blockName?: T;
+            };
+        specimen?:
+          | T
+          | {
+              heading?: T;
+              specimenId?: T;
+              rows?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        diagram?:
+          | T
+          | {
+              heading?: T;
+              title?: T;
+              description?: T;
+              basis?: T;
+              graph?: T;
+              id?: T;
+              blockName?: T;
+            };
+        pipeline?:
+          | T
+          | {
+              heading?: T;
+              stages?:
+                | T
+                | {
+                    name?: T;
+                    status?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        principles?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    statement?: T;
+                    rationale?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        figure?:
+          | T
+          | {
+              heading?: T;
+              image?: T;
+              caption?: T;
+              credit?: T;
+              reconstruction?: T;
+              id?: T;
+              blockName?: T;
+            };
+        interfaceStudy?:
+          | T
+          | {
+              heading?: T;
+              exhibitKey?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        metrics?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    value?: T;
+                    unit?: T;
+                    label?: T;
+                    source?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        evidence?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    kind?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        timeline?:
+          | T
+          | {
+              heading?: T;
+              entries?:
+                | T
+                | {
+                    date?: T;
+                    precision?: T;
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        layers?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    name?: T;
+                    state?: T;
+                    plain?: T;
+                    technical?: T;
+                    refuses?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        decisions?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    choice?: T;
+                    others?: T;
+                    why?: T;
+                    price?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        table?:
+          | T
+          | {
+              heading?: T;
+              caption?: T;
+              rows?: T;
+              note?: T;
+              id?: T;
+              blockName?: T;
+            };
+        standings?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    part?: T;
+                    state?: T;
+                    note?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        material?:
+          | T
+          | {
+              heading?: T;
+              material?: T;
+              id?: T;
+              blockName?: T;
+            };
+        turns?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    before?: T;
+                    happened?: T;
+                    after?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        questions?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  navLabel?: T;
+  drawing?: T;
+  showUpdated?: T;
+  sources?: T;
+  internalNotes?: T;
+  visibility?: T;
+  place?: T;
+  parent?: T;
   slug?: T;
   order?: T;
   searchTerms?: T;

@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { ComfortButton } from './ReadingComfort'
 
 import styles from './footer.module.css'
@@ -22,15 +24,27 @@ export function SiteFooter({
   ownerName,
   location,
   source,
+  links = [],
 }: {
   ownerName: string
   location: string | null
   source: { url: string; label: string } | null
+  /** The owner's own pages that stand here (ADR-0035). */
+  links?: { title: string; href: string }[]
 }) {
   return (
     <footer className={styles.footer} data-surface="dark">
       <div className={styles.inner}>
         <p>{location ? `${ownerName}, ${location}` : ownerName}</p>
+        {links.length > 0 ? (
+          <ul className={styles.links}>
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.title}</Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <ComfortButton className={styles.comfort} />
         {source ? (
           <p>

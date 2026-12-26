@@ -10,6 +10,7 @@ import { listCredentialsGrouped } from './credentials'
 import { listProjectsInFull } from './projects'
 import { listEducation, listExperience } from './record'
 import { remembered } from './remembered'
+import { listOwnPagesInFull } from './own-pages'
 import { listRoomsInFull } from './rooms'
 import { getSearchWords, listSearchIndex, type SearchIndexEntry } from './search-index'
 import { listDecisionRecords, listNotesInFull } from './writing'
@@ -74,9 +75,10 @@ export function blocksText(blocks: PublicBlock[]): string {
 const pageTexts = (): Promise<Map<string, string>> => remembered('page-texts', readPageTexts)
 
 async function readPageTexts(): Promise<Map<string, string>> {
-  const [projects, rooms, notes, credentials, experience, education, decisions] = await Promise.all([
+  const [projects, rooms, own, notes, credentials, experience, education, decisions] = await Promise.all([
     listProjectsInFull(),
     listRoomsInFull(),
+    listOwnPagesInFull(),
     listNotesInFull(),
     listCredentialsGrouped(),
     listExperience(),
@@ -87,6 +89,7 @@ async function readPageTexts(): Promise<Map<string, string>> {
   return new Map([
     ...projects.map((project): [string, string] => [`/projects/${project.slug}`, [project.summary, project.question, richTextToPlain(project.body), blocksText(project.blocks)].filter(Boolean).join(' ')]),
     ...rooms.map((room): [string, string] => [`/projects/${room.project}/${room.slug}`, blocksText(room.blocks)]),
+    ...own.map((page): [string, string] => [page.href, blocksText(page.blocks)]),
     ...notes.map((note): [string, string] => [`/writing/${note.slug}`, `${richTextToPlain(note.body)} ${blocksText(note.blocks)}`]),
     ...all.flatMap((credential): [string, string][] => (credential.slug ? [[`/credentials/${credential.slug}`, [credential.narrative, credential.syllabus.join('. ')].filter(Boolean).join(' ')]] : [])),
     ...experience.flatMap((entry): [string, string][] => (entry.slug ? [[`/experience/${entry.slug}`, [entry.summary, ...entry.methods, blocksText(entry.blocks)].filter(Boolean).join(' ')]] : [])),

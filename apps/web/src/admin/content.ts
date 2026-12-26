@@ -33,6 +33,8 @@ export type Entry = {
   latest: Doc
   /** The published version. The same object as `latest` when nothing waits. */
   live: Doc | null
+  /** What its address begins with: the published project of a room, the published page above a page. */
+  above: Doc | null
 }
 
 export type GlobalEntry = { global: PreviewGlobal; title: string; state: State; updatedAt: string | null; latest: Doc; live: Doc | null }
@@ -42,7 +44,7 @@ export const GLOBALS = ['home', 'wings', 'navigation', 'words', 'site-settings',
 const TITLE_FIELD: Partial<Record<PreviewCollection, string>> = { experience: 'role', organizations: 'name', skills: 'name' }
 
 /** What a list needs: no texts, no blocks. */
-const LIGHT: Record<string, true> = { title: true, role: true, name: true, slug: true, visibility: true, updatedAt: true, exhibit: true, project: true, parent: true, organization: true, institution: true, issuer: true, kind: true, offerDownload: true, order: true, gallery: true, number: true }
+const LIGHT: Record<string, true> = { title: true, role: true, name: true, slug: true, visibility: true, updatedAt: true, exhibit: true, project: true, parent: true, organization: true, institution: true, issuer: true, kind: true, offerDownload: true, order: true, place: true, gallery: true, number: true }
 
 export const words = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value.trim() : null)
 export const refId = (value: unknown): number | null => (typeof value === 'number' ? value : typeof value === 'object' && value !== null && typeof (value as Doc).id === 'number' ? ((value as Doc).id as number) : null)
@@ -68,16 +70,20 @@ async function readCollection(payload: Payload, user: TypedUser, collection: Pre
       updatedAt: words(latest.updatedAt) ?? '',
       latest,
       live,
+      above: null,
     }
   })
 }
 
 async function readAll(payload: Payload, user: TypedUser, light: boolean): Promise<Entry[]> {
   const entries = (await Promise.all(PREVIEW_COLLECTIONS.map((collection) => readCollection(payload, user, collection, light)))).flat()
-  // A page inside a private project is private, whatever its own switch says.
-  const open = new Set(entries.filter((entry) => entry.collection === 'projects' && entry.visible).map(({ id }) => id))
+  // A page inside a private project, or below a private page, is private, whatever its own switch says.
+  const open = new Map(entries.filter((entry) => (entry.collection === 'projects' || entry.collection === 'pages') && entry.visible).map((entry) => [`${entry.collection}:${entry.id}`, entry.live]))
   for (const entry of entries) {
-    if (entry.collection === 'rooms' && !open.has(refId(entry.live?.project) ?? -1)) entry.visible = false
+    const above = entry.collection === 'rooms' ? `projects:${refId(entry.live?.project)}` : entry.collection === 'pages' && refId(entry.live?.parent) !== null ? `pages:${refId(entry.live?.parent)}` : null
+    if (above === null) continue
+    entry.above = open.get(above) ?? null
+    if (!entry.above) entry.visible = false
   }
   return entries
 }
@@ -136,19 +142,19 @@ export const loadUnread = cache(async (payload: Payload, user: TypedUser) => {
   return { count: totalDocs, latest: docs.map((doc) => ({ id: doc.id, name: doc.name, createdAt: doc.createdAt, type: doc.inquiryType })) }
 })
 
-const WITH_PAGE: ReadonlySet<string> = new Set<SiteCollection>(['projects', 'notes', 'education', 'experience', 'credentials', 'rooms'])
+const WITH_PAGE: ReadonlySet<string> = new Set<SiteCollection>(['projects', 'notes', 'education', 'experience', 'credentials', 'rooms', 'pages'])
 
 /** The public address of a record that visitors can read, or null. */
-export function publicPath(entry: Entry, projects: ReadonlyMap<number, Entry>): string | null {
+export function publicPath(entry: Entry): string | null {
   if (!entry.visible || !entry.live || !WITH_PAGE.has(entry.collection)) return null
-  if (entry.collection !== 'rooms') return sitePath(entry.collection as SiteCollection, entry.live)
-  const project = projects.get(refId(entry.live.project) ?? -1)
-  return project ? sitePath('rooms', { ...entry.live, project: project.live }) : null
+  const above = entry.collection === 'rooms' ? { project: entry.above } : entry.collection === 'pages' ? { parent: entry.above } : {}
+  return sitePath(entry.collection as SiteCollection, { ...entry.live, ...above })
 }
 
 /** What a record belongs to, by name: the project of a page, the employer of a role. */
 export function parentOf(entry: Entry, byKey: ReadonlyMap<string, Entry>): string | null {
   const { latest } = entry
+  if (entry.collection === 'pages') return byKey.get(`pages:${refId(latest.parent)}`)?.title ?? null
   const found = (['project:projects', 'parent:credentials', 'organization:organizations', 'institution:organizations', 'issuer:organizations'] as const)
     .map((rule) => rule.split(':'))
     .map(([field, collection]) => byKey.get(`${collection}:${refId(latest[field])}`))

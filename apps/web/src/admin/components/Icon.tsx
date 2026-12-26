@@ -15,6 +15,7 @@ const PATHS = {
   panel: 'M3.5 4.5h13v11h-13zM8 4.5v11',
   leave: 'M8 4H4v12h4M8.5 10H16M13 7l3 3-3 3',
   out: 'M8 5H4.5v10.5H15V12M11 4.5h4.5V9M15.5 4.5 9 11',
+  chevron: 'm8 5 5 5-5 5',
   close: 'M5 5l10 10M15 5 5 15',
   check: 'M4 10.5 8 14.5 16 6',
 } as const

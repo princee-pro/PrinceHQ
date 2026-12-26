@@ -34,6 +34,10 @@ beforeAll(async () => {
   const project = (slug: string, more: object) => payload.create({ collection: 'projects', data: { title: slug, slug, internalNotes: 'only for the owner', skills: [skill.id], visibility: 'public', _status: 'published', ...more } as never, ...quiet })
   const [open, closed] = [await project('open-one', { startDate: '2024-01-01' }), await project('closed-one', { visibility: 'private' })]
   await project('draft-one', { _status: 'draft' })
+  for (const [slug, visibility] of [['seen', 'public'], ['unseen', 'private']]) {
+    const above = await payload.create({ collection: 'pages', data: { title: slug, slug, visibility, place: 'about', _status: 'published' } as never, ...quiet })
+    await payload.create({ collection: 'pages', data: { title: `Below ${slug}`, slug: `below-${slug}`, parent: above.id, visibility: 'public', _status: 'published' } as never, ...quiet })
+  }
   for (const parent of [open, closed]) await payload.create({ collection: 'rooms', data: { title: `Page of ${parent.slug}`, slug: `page-of-${parent.slug}`, project: parent.id, visibility: 'public', _status: 'published' } as never, ...quiet })
   await payload.create({ collection: 'inquiries', data: { name: 'Earlier visitor', email: 'a@example.com', inquiryType: 'other', message: 'Earlier' }, overrideAccess: true })
   client = new pg.Client({ connectionString: process.env.DATABASE_URL_UNPOOLED })
@@ -63,6 +67,7 @@ describe('what the live site can see', () => {
   })
   it('has no page of a private project', async () => {
     expect(await asLive('SELECT slug FROM rooms')).toEqual([{ slug: 'page-of-open-one' }])
+    expect(await asLive('SELECT slug FROM pages ORDER BY slug')).toEqual([{ slug: 'below-seen' }, { slug: 'seen' }])
   })
   it('has no login, no session, no earlier version, no draft and no older message', async () => {
     for (const name of ['users', 'users_sessions', 'payload_preferences', '_projects_v']) expect(await refused(`SELECT * FROM ${name}`), name).toBe('refused')

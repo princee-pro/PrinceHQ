@@ -20,6 +20,8 @@ export type NavSection =
   | 'colophon'
   | 'exhibits'
   | 'words'
+  /** A page the owner made himself (ADR-0035). */
+  | `own:${string}`
 
 export type NavEntry = {
   key: NavSection
@@ -62,7 +64,7 @@ export type Navigation = { header: NavEntry[]; more: NavEntry[] }
  * stays reachable from the menu, so nothing can be lost by a setting.
  * `hidden`: sections with nothing published are linked nowhere.
  */
-export function buildNavigation(rows: NavRow[], hidden: readonly NavSection[] = []): Navigation {
+export function buildNavigation(rows: NavRow[], hidden: readonly NavSection[] = [], own: readonly (NavEntry & { header: boolean })[] = []): Navigation {
   const entryOf = new Map(NAV_ENTRIES.map((entry) => [entry.key as string, entry]))
   const seen = new Set<string>()
   const placed: { entry: NavEntry; header: boolean }[] = []
@@ -75,6 +77,8 @@ export function buildNavigation(rows: NavRow[], hidden: readonly NavSection[] = 
   for (const entry of NAV_ENTRIES) {
     if (!seen.has(entry.key)) placed.push({ entry, header: rows.length === 0 && DEFAULT_HEADER.includes(entry.key) })
   }
+  // His own pages say themselves where they stand, and come after the site's.
+  for (const { header, ...entry } of own) placed.push({ entry, header })
   const shown = placed.filter(({ entry }) => !hidden.includes(entry.key))
   return { header: shown.filter(({ header }) => header).map(({ entry }) => entry), more: shown.filter(({ header }) => !header).map(({ entry }) => entry) }
 }

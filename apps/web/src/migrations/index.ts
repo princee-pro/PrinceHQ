@@ -9,6 +9,7 @@ import * as migration_20261224_141001_s5b_rooms from './20261224_141001_s5b_room
 import * as migration_20261224_164531_s6b_materials from './20261224_164531_s6b_materials';
 import * as migration_20261224_171425_s6c_words from './20261224_171425_s6c_words';
 import * as migration_20261224_171928_s6d_cv from './20261224_171928_s6d_cv';
+import * as migration_20261226_145800_s9b_pages from './20261226_145800_s9b_pages';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261224_171928_s6d_cv.up,
     down: migration_20261224_171928_s6d_cv.down,
-    name: '20261224_171928_s6d_cv'
+    name: '20261224_171928_s6d_cv',
+  },
+  {
+    up: migration_20261226_145800_s9b_pages.up,
+    down: migration_20261226_145800_s9b_pages.down,
+    name: '20261226_145800_s9b_pages'
   },
 ];

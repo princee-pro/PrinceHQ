@@ -66,6 +66,7 @@ function ProjectsPanel({ menu }: { menu: PublicMenu }) {
       {menu.shelves.map((shelf) => (
         <PanelList key={shelf.title} title={shelf.title} href={shelf.href} links={shelf.links.map((link) => ({ ...link, detail: null }))} />
       ))}
+      {menu.navigation.more.some((entry) => entry.parent === 'projects') ? <PanelList title="Across them all" links={childrenOf(menu, 'projects').map((link) => ({ ...link, detail: null }))} /> : null}
     </div>
   )
 }
@@ -97,7 +98,14 @@ function panelFor(key: NavSection, menu: PublicMenu): ReactNode {
       </div>
     )
   }
-  return null
+  // A page of its own right, with pages that belong to it: how this site works, and the owner's own.
+  const below = childrenOf(menu, key)
+  if (below.length === 0) return null
+  return (
+    <div className={nav.panelGrid}>
+      <PanelList title="Also here" links={below} />
+    </div>
+  )
 }
 
 export function NavMenu({ section, menu }: { section: NavSection | null; menu: PublicMenu }) {

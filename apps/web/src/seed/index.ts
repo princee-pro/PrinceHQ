@@ -1116,12 +1116,23 @@ async function seedHome(payload: Payload): Promise<void> {
   })
 }
 
+/** ADR-0035: a page of the owner's, one below it, one in the footer, and one that is private. */
+async function seedOwnPages(payload: Payload): Promise<void> {
+  const page = (slug: string, data: Record<string, unknown>) => upsert(payload, 'pages', { slug: { equals: slug } }, { slug, visibility: 'public', ...published, ...data } as never)
+  await page('demo-now', { title: 'Now (synthetic)', navLabel: 'Demo now', lede: 'A synthetic page of its own.', place: 'about', drawing: 'none', showUpdated: true, order: 1, blocks: [{ blockType: 'principles', heading: 'This month', items: [{ statement: 'First', rationale: 'A synthetic sentence.' }] }] })
+  const { docs } = await payload.find({ collection: 'pages', where: { slug: { equals: 'demo-now' } }, limit: 1, depth: 0 })
+  await page('demo-before', { title: 'Before (synthetic)', lede: 'A synthetic page below another.', parent: docs[0]?.id, order: 1 })
+  await page('demo-notice', { title: 'Notice (synthetic)', lede: 'A synthetic page in the footer.', place: 'footer', order: 2 })
+  await page('demo-hidden', { title: 'Hidden (synthetic)', lede: 'A synthetic private page.', place: 'about', order: 3, visibility: 'private' })
+}
+
 refuseProduction()
 const payload = await getPayload({ config })
 try {
   await refuseNonSyntheticDatabase(payload)
   await seedCollections(payload)
   await seedRooms(payload)
+  await seedOwnPages(payload)
   await seedGlobals(payload)
   await seedWords(payload)
   await seedHome(payload)
@@ -1131,6 +1142,7 @@ try {
     'skills',
     'projects',
     'rooms',
+    'pages',
     'materials',
     'credentials',
     'education',

@@ -2,6 +2,7 @@ import 'server-only'
 
 import { formatPeriod } from '@/content/format'
 import { buildNavigation, type Navigation, type NavSection } from '@/content/navigation'
+import { ownEntry } from '@/content/own-pages'
 import { PROJECT_CATEGORIES_SHORT } from '@/content/options'
 import type { ProjectFigureKey } from '@/content/project-figures'
 
@@ -10,6 +11,7 @@ import { listExhibits } from './exhibits'
 import { getNavigation } from './globals'
 import { listHomeProjects } from './projects'
 import { listEducation, listExperience, studiesOf } from './record'
+import { listOwnPages } from './own-pages'
 import { remembered } from './remembered'
 import { listWords } from './words'
 import { listNotes } from './writing'
@@ -24,6 +26,8 @@ export type PublicMenu = {
   shelves: { title: string; href: string; links: MenuLink[] }[]
   roles: MenuLink[]
   studies: MenuLink[]
+  /** Pages of the owner's that stand at the foot of every page. */
+  foot: MenuLink[]
 }
 
 const SHELF = 8
@@ -31,7 +35,7 @@ const SHELF = 8
 export const getMenu = (): Promise<PublicMenu> => remembered('menu', readMenu)
 
 async function readMenu(): Promise<PublicMenu> {
-  const [settings, projects, experience, education, credentials, notes, exhibits, words] = await Promise.all([
+  const [settings, projects, experience, education, credentials, notes, exhibits, words, own] = await Promise.all([
     getNavigation(),
     listHomeProjects(),
     listExperience(),
@@ -40,13 +44,14 @@ async function readMenu(): Promise<PublicMenu> {
     listNotes(),
     listExhibits(),
     listWords(),
+    listOwnPages(),
   ])
   // A page with nothing on it is linked nowhere.
   const hidden: NavSection[] = [...(notes.length === 0 ? (['writing'] as const) : []), ...(exhibits.length === 0 ? (['exhibits'] as const) : []), ...(words.length === 0 ? (['words'] as const) : [])]
   const link = (project: (typeof projects)[number]): MenuLink => ({ title: project.title, href: `/projects/${project.slug}`, detail: project.tagline ?? project.question })
   const library = projects.filter((project) => project.gallery !== 'flagship')
   return {
-    navigation: buildNavigation(settings.items, hidden),
+    navigation: buildNavigation(settings.items, hidden, own.flatMap((page) => ownEntry({ ...page, note: page.lede ?? '' }) ?? [])),
     flagships: projects.filter((project) => project.gallery === 'flagship').map((project) => ({ ...link(project), detail: project.tagline ?? project.summary, figure: project.figure })),
     shelves: PROJECT_CATEGORIES_SHORT.map((category) => {
       const own = library.filter((project) => project.category === category.value).map(link)
@@ -61,5 +66,6 @@ async function readMenu(): Promise<PublicMenu> {
     studies: studiesOf(education, credentials.programs).flatMap((study) =>
       study.href ? [{ title: study.institution ?? study.title, href: study.href, detail: study.institution ? study.title : null }] : [],
     ),
+    foot: own.filter((page) => page.place === 'footer').map((page) => ({ title: page.label, href: page.href, detail: null })),
   }
 }

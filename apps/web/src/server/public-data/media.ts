@@ -15,6 +15,7 @@ import { getAbout } from './globals'
 import { listProjectsInFull } from './projects'
 import { listExperience } from './record'
 import { remembered } from './remembered'
+import { listOwnPagesInFull } from './own-pages'
 import { listRoomsInFull } from './rooms'
 import { ANONYMOUS, ELIGIBILITY_FIELDS, payloadClient, text } from './values'
 import { listNotesInFull } from './writing'
@@ -40,8 +41,8 @@ const MEDIA_FILE_SELECT = { filename: true, mimeType: true, sizes: true, visibil
 /** The pictures among the blocks of the pages a visitor can open. Read the way the pages read them, so what is shown is what is served. */
 const blockPictures = (): Promise<Set<number>> =>
   remembered('block-pictures', async () => {
-    const [projects, rooms, notes, experience, about] = await Promise.all([listProjectsInFull(), listRoomsInFull(), listNotesInFull(), listExperience(), getAbout()])
-    const blocks = [...projects, ...rooms, ...notes, ...experience, ...(about ? [about] : [])].flatMap((page) => page.blocks)
+    const [projects, rooms, own, notes, experience, about] = await Promise.all([listProjectsInFull(), listRoomsInFull(), listOwnPagesInFull(), listNotesInFull(), listExperience(), getAbout()])
+    const blocks = [...projects, ...rooms, ...own, ...notes, ...experience, ...(about ? [about] : [])].flatMap((page) => page.blocks)
     return new Set(blocks.flatMap((block) => (block.type === 'figure' ? [Number(block.image.full.url.split('/')[2])] : [])))
   })
 

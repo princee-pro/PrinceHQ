@@ -2148,3 +2148,139 @@ kbd {
 .blocks-drawer__default-image {
   object-fit: cover;
 }
+
+// ------------------------------------------------- the site as a tree
+// ADR-0035. One line per page, and the pages below it one step in.
+
+.phq-tree-shows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-bottom: 8px;
+
+  a {
+    padding: 8px 0;
+    border-bottom: 2px solid transparent;
+    color: var(--stone-400);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--paper-100);
+    }
+
+    &[aria-current] {
+      border-color: var(--brass-400);
+      color: var(--paper-100);
+    }
+  }
+}
+
+.phq-section > .phq-lede + .phq-tree {
+  margin-top: 14px;
+}
+
+.phq-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    border-top: var(--hairline) solid var(--ink-700);
+  }
+
+  &__line {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) 120px minmax(0, 1.2fr);
+    gap: 4px 20px;
+    align-items: baseline;
+    min-height: 48px;
+    padding-block: 12px;
+  }
+
+  &__name {
+    a {
+      color: var(--paper-100);
+      font-weight: 500;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+    }
+
+    small {
+      display: block;
+      color: var(--stone-400);
+      font-size: 14px;
+    }
+  }
+
+  &__where {
+    color: var(--stone-400);
+    font-size: 14px;
+  }
+
+  &__open a {
+    display: block;
+    overflow: hidden;
+    color: var(--stone-300, var(--stone-400));
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  details {
+    margin: -6px 0 12px;
+
+    > summary {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      min-height: 28px;
+      padding-right: 10px;
+      color: var(--stone-400);
+      font-size: 14px;
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:hover {
+        color: var(--paper-100);
+      }
+
+      svg {
+        transition: transform var(--dur-quick) var(--ease-out);
+      }
+    }
+
+    &[open] > summary svg {
+      transform: rotate(90deg);
+    }
+
+    > .phq-tree {
+      margin-left: 6px;
+      padding-left: 22px;
+      border-left: var(--hairline) solid var(--ink-700);
+    }
+  }
+}
+
+@media (width <= 900px) {
+  .phq-tree__line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .phq-tree__where,
+  .phq-tree__open {
+    grid-column: 1 / -1;
+  }
+
+  .phq-tree__where:empty,
+  .phq-tree__open:empty {
+    display: none;
+  }
+}

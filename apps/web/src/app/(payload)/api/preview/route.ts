@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { cookies, draftMode } from 'next/headers'
 import { getPayload } from 'payload'
 
-import { globalPage, isPreviewCollection, isPreviewGlobal, needsProject, recordPage } from '@/content/preview'
+import { globalPage, isPreviewCollection, isPreviewGlobal, needsParent, recordPage } from '@/content/preview'
 import { FOCUS_COOKIE, grantFor } from '@/server/preview'
 
 // Opens a page as the owner's saved changes would make it (ADR-0022). Under
@@ -22,7 +22,7 @@ export async function GET(request: Request): Promise<Response> {
   let focus: string | null = null
   if (isPreviewGlobal(slug)) page = globalPage(slug)
   else if (isPreviewCollection(collection) && Number.isInteger(id) && id > 0) {
-    const doc = await payload.findByID({ collection, id, draft: true, depth: needsProject(collection) ? 1 : 0, user, overrideAccess: false, disableErrors: true })
+    const doc = await payload.findByID({ collection, id, draft: true, depth: needsParent(collection) ? 1 : 0, user, overrideAccess: false, disableErrors: true })
     page = recordPage(collection, doc as unknown as Record<string, unknown> | null)
     focus = `${collection}:${id}`
   }
