@@ -1,17 +1,18 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
 
-import { Band, ConnectionMap, Facts, learningStyles as styles, PageOpening, Paragraphs, PreviousNext, Row } from '@/components/learning'
+import { Band, ConnectionMap, Facts, learningStyles as styles, PageOpening, Paragraphs, PreviousNext, PutToUse, Row, SkillLinks } from '@/components/learning'
+import { programmeOpening, teachingOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { formatDay, formatPeriod } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { CREDENTIAL_STATUSES, labelFor } from '@/content/options'
+import { putToUse, stepsOf } from '@/content/programme'
 import { ordered } from '@/content/record'
 import { credentialHref, getCredentialBySlug, getLearning, listCredentialExhibitSlugs } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
 import { Certificate, CertificateThumbnail } from './Certificate'
-import certificate from './certificate.module.css'
 
 export const revalidate = 60
 
@@ -48,14 +49,14 @@ export default async function CredentialPage({ params }: Props) {
   }
   const courses = learning.programmes.find((item) => item.id === credential.id)?.courses ?? credential.courses
 
-  const near = neighbourhood(credential.skills, learning.sources, learning.uses, { leave: [`c${credential.id}`], limit: 8 })
+  // "Also taught by" means somewhere else: a programme's own courses are its steps, below.
+  const near = neighbourhood(credential.skills, learning.sources, learning.uses, { leave: [credential, ...courses].map(({ id }) => `c${id}`), limit: 8 })
+  const steps = stepsOf(courses)
+  const art = courses.length > 0 || credential.kind === 'program' ? (programmeOpening(courses) ?? teachingOpening(near)) : null
 
-  // The owner's own links first, then projects that use a skill taught here.
-  const taught = new Set(credential.skills.map((skill) => skill.slug))
-  const named = new Set(credential.relatedProjects.map((project) => project.slug))
-  const projects = learning.projects
-    .filter((project) => named.has(project.slug) || project.skills.some((slug) => taught.has(slug)))
-    .sort((a, b) => Number(named.has(b.slug)) - Number(named.has(a.slug)))
+  // The owner's own links first, then what shares the most skills with it.
+  const uses = putToUse(learning.projects, credential.skills, new Set(credential.relatedProjects.map((project) => project.slug)))
+  const used = uses.built.length + uses.designs.length > 0
 
   const facts = [
     ...(credential.issuer
@@ -100,6 +101,7 @@ export default async function CredentialPage({ params }: Props) {
             : []),
         ]}
         title={credential.title}
+        art={art}
       >
         <Facts facts={facts} />
       </PageOpening>
@@ -112,7 +114,7 @@ export default async function CredentialPage({ params }: Props) {
           ...(credential.syllabus.length > 0 || credential.certificate ? [{ label: credential.syllabus.length > 0 ? 'Covered' : 'Certificate', href: '#covered-title' }] : []),
           ...(courses.length > 0 ? [{ label: 'Courses', href: '#courses-title' }] : []),
           ...(credential.skills.length > 0 ? [{ label: 'Skills', href: '#skills-title' }] : []),
-          ...(projects.length > 0 ? [{ label: 'Put to use', href: '#projects-title' }] : []),
+          ...(used ? [{ label: 'Put to use', href: '#projects-title' }] : []),
         ]}
       />
 
@@ -138,13 +140,17 @@ export default async function CredentialPage({ params }: Props) {
       ) : null}
 
       {courses.length > 0 ? (
-        <Band id="courses-title" title="Courses" surface="paper" tone="linen" lede={ordered(courses) ? 'In the order I completed them.' : null}>
+        <Band id="courses-title" title="Courses" surface="paper" tone="linen" lede={ordered(courses) ? 'In the order I finished them, with what each one added.' : 'With what each one is about.'}>
           <ol className={`${styles.rows} ${ordered(courses) ? styles.path : ''}`}>
-            {courses.map((course) => (
+            {steps.map(({ course, adds, again }) => (
               <Row key={course.id} title={course.title} href={credentialHref(course)} meta={course.completedOn ? `Completed ${formatDay(course.completedOn)}` : null}>
-                {course.certificate ? (
-                  <div className={certificate.withThumbnails}>
-                    <CertificateThumbnail image={course.certificate} />
+                {adds.length + again.length > 0 || course.certificate ? (
+                  <div className={`${styles.step} ${course.certificate ? styles.stepWithPicture : ''}`}>
+                    <div className={styles.stepSkills}>
+                      <SkillLinks skills={adds} label={`What ${course.title} added`} />
+                      {again.length > 0 ? <p className={styles.quiet}>Again: {again.map((skill) => skill.name).join(', ')}</p> : null}
+                    </div>
+                    {course.certificate ? <CertificateThumbnail image={course.certificate} /> : null}
                   </div>
                 ) : null}
               </Row>
@@ -154,20 +160,14 @@ export default async function CredentialPage({ params }: Props) {
       ) : null}
 
       {credential.skills.length > 0 ? (
-        <Band id="skills-title" title="Skills it taught" tone="raised" lede="With what else taught them, and where I use them.">
-          <ConnectionMap map={near} titles={{ left: 'Also taught by', middle: 'Skills it taught', right: 'Used in' }} />
+        <Band id="skills-title" title="Skills it taught" tone="raised" lede={near.sources.length > 0 ? 'With where else I learned them, and where I use them.' : 'With where I use them.'}>
+          <ConnectionMap map={near} titles={{ left: 'Also learned in', middle: 'Skills it taught', right: 'Used in' }} />
         </Band>
       ) : null}
 
-      {projects.length > 0 ? (
-        <Band id="projects-title" title="Where those skills are used">
-          <ul className={styles.rows}>
-            {projects.map((project) => (
-              <Row key={project.slug} title={project.title} href={project.href} meta={project.stateNote}>
-                {project.summary ? <p>{project.summary}</p> : null}
-              </Row>
-            ))}
-          </ul>
+      {used ? (
+        <Band id="projects-title" title="Put to use" lede="My own projects, with what each one takes from here.">
+          <PutToUse {...uses} />
         </Band>
       ) : null}
 

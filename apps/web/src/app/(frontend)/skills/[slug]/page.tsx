@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { cache } from 'react'
 
-import { Band, ConnectionMap, PageOpening, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
+import { Band, ConnectionMap, PageOpening, PutToUse, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
 import { SectionTabs } from '@/components/studio'
 import { formatPeriod, plainList, plural } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { DISCIPLINES, labelFor, SKILL_GROUPS } from '@/content/options'
+import { putToUse } from '@/content/programme'
 import { getLearning, hasEvidence, relatedSkills } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
@@ -64,13 +65,7 @@ export default async function SkillPage({ params }: Props) {
       </Band>
       {usedIn.length > 0 ? (
         <Band id="used-title" title="Projects that need it" surface="paper">
-          <ul className={styles.rows}>
-            {usedIn.map((project) => (
-              <Row key={project.slug} title={project.title} href={project.href} meta={project.stateNote}>
-                {project.summary ? <p>{project.summary}</p> : null}
-              </Row>
-            ))}
-          </ul>
+          <PutToUse {...putToUse(usedIn, [], new Set(usedIn.map((project) => project.slug)))} />
         </Band>
       ) : null}
       {practisedAt.length > 0 ? (

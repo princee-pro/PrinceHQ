@@ -578,6 +578,69 @@
   text-underline-offset: 0.3em;
 }
 
+/* A course as a step of its programme: what it added, and its certificate at the end of the line. */
+.step {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+}
+
+.stepSkills {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.quiet {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.linen .quiet {
+  color: var(--stone-650);
+}
+
+@media (width >= 640px) {
+  .stepWithPicture {
+    grid-template-columns: minmax(0, 1fr) 96px;
+  }
+}
+
+.designs {
+  display: grid;
+  gap: var(--space-5) var(--band-gap);
+  margin-block-start: var(--space-8);
+}
+
+.rows + .designs {
+  padding-block-start: var(--space-2);
+}
+
+.designs li {
+  display: grid;
+  gap: 0 var(--space-5);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.designs li a {
+  min-block-size: 24px;
+  font-size: var(--text-item);
+  text-underline-offset: 0.3em;
+}
+
+@media (width >= 640px) {
+  .designs li {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+}
+
+@media (width >= 1000px) {
+  .designs {
+    grid-template-columns: 6fr 6fr;
+  }
+}
+
 /* Subjects and topics */
 .topics {
   display: grid;

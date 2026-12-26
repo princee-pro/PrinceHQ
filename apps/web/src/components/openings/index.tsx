@@ -6,6 +6,7 @@ import type { Journey } from '@/content/journey'
 import type { LearningMap } from '@/content/learning-map'
 import { linePath, normal, runningTotal, sequence, strategies, WEEKS } from '../../../public/enhance/models.js'
 import { busiestSkill, contours, guilloche, intervals, projectLinks, skillPairs } from '@/content/openings'
+import { climbOf } from '@/content/programme'
 import { PROJECT_FIGURES, type ProjectFigureKey } from '@/content/project-figures'
 
 import styles from './openings.module.css'
@@ -84,6 +85,63 @@ export function educationOpening(map: LearningMap): Opening {
         {[...map.right].sort((a, b) => touching(a) - touching(b)).map((d) => line(d, 410))}
         {map.skills.map((skill, index) => (
           <circle key={skill.id} className={skill.id === best?.id ? styles.dotMark : styles.dot} cx="400" cy={y(((index + 0.5) / map.skills.length) * 1000)} r={skill.id === best?.id ? 5 : 2} />
+        ))}
+      </Sheet>
+    ),
+  }
+}
+
+/** A programme as it was taken: every course on the day it was finished, a step up for every skill it added. */
+export function programmeOpening(courses: Parameters<typeof climbOf>[0]): Opening | null {
+  const [left, top, wide, high] = [LEFT + 40, 70, W - LEFT - 80, H - 170]
+  const climb = climbOf(courses, wide, high)
+  if (!climb) return null
+  const at = (point: { x: number; y: number }) => `${(left + point.x).toFixed(1)} ${(top + point.y).toFixed(1)}`
+  const most = climb.points.reduce((best, point) => (point.adds > best.adds ? point : best), climb.points[0])
+  return {
+    caption: `${numberInWords(courses.length).replace(/^./, (first) => first.toUpperCase())} courses, each on the day I finished it. A step up is a skill the earlier ones did not have; the gold one added the most.`,
+    drawing: (
+      <Sheet>
+        <path className={styles.faint} d={`M${left - 40} ${top + high + 24}H${W}`} />
+        {climb.months.map((month) => (
+          <g key={month.label}>
+            <path className={styles.faint} d={`M${(left + month.x).toFixed(1)} ${top + high + 24}v10`} />
+            <text className={styles.year} x={(left + month.x + 6).toFixed(1)} y={top + high + 48}>
+              {month.label}
+            </text>
+          </g>
+        ))}
+        {climb.points.map((point, index) => (
+          <path key={index} className={point === most ? styles.mark : styles.faint} d={`M${at(point)}V${top + high + 24}`} />
+        ))}
+        <path className={styles.line} d={`M${at({ x: 0, y: high })}${climb.points.map((point) => `H${(left + point.x).toFixed(1)}V${(top + point.y).toFixed(1)}`).join('')}`} />
+        {climb.points.map((point, index) => (
+          <circle key={index} className={point === most ? styles.dotMark : styles.dotInk} cx={(left + point.x).toFixed(1)} cy={(top + point.y).toFixed(1)} r={point === most ? 5 : 3} />
+        ))}
+      </Sheet>
+    ),
+  }
+}
+
+/** What a programme taught, and where it goes: skills on the left, what calls on them on the right. */
+export function teachingOpening(map: LearningMap): Opening | null {
+  // A few lines are no drawing.
+  if (map.skills.length < 4 || map.right.length < 6) return null
+  const best = busiestSkill(map)
+  const y = (value: number) => (value / 1000) * (H - 40) + 20
+  const lines = [...map.right].sort((a, b) => Number(a.a === best?.id) - Number(b.a === best?.id))
+  return {
+    caption: `The ${numberInWords(map.skills.length)} skills it taught, and on the right ${numberInWords(map.projects.length)} projects and roles that call on them.${best ? ` The gold lines leave from ${best.label}.` : ''}`,
+    drawing: (
+      <Sheet>
+        {lines.map((d) => (
+          <path key={`${d.a}-${d.b}`} className={d.a === best?.id ? styles.mark : styles.line} d={`M${LEFT + 60} ${y(d.y1)}C${LEFT + 330} ${y(d.y1)} ${LEFT + 330} ${y(d.y2)} ${W - 40} ${y(d.y2)}`} />
+        ))}
+        {map.skills.map((skill, index) => (
+          <circle key={skill.id} className={skill.id === best?.id ? styles.dotMark : styles.dotInk} cx={LEFT + 60} cy={y(((index + 0.5) / map.skills.length) * 1000)} r={skill.id === best?.id ? 5 : 3} />
+        ))}
+        {map.projects.map((project, index) => (
+          <circle key={project.id} className={styles.dotInk} cx={W - 40} cy={y(((index + 0.5) / map.projects.length) * 1000)} r="3" />
         ))}
       </Sheet>
     ),

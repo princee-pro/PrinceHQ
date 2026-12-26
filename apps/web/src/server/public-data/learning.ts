@@ -2,7 +2,7 @@ import 'server-only'
 
 import { byPeriod, type Period } from '@/content/format'
 import { standing } from '@/content/projects'
-import { byCompletion, ordered } from '@/content/record'
+import { inOrder } from '@/content/record'
 
 import { listCredentialsGrouped, type PublicCredential, type PublicProgram } from './credentials'
 import { listHomeProjects } from './projects'
@@ -17,7 +17,7 @@ import type { PublicSkill } from './values'
 export type LearningRef = { title: string; href: string | null }
 /** A course, programme or subject that taught a skill, with what it covered. */
 export type LearningSource = LearningRef & { id: string; from: string | null; topics: string[]; skills: string[] }
-export type LearningProject = { title: string; href: string; slug: string; summary: string | null; stateNote: string | null; skills: string[] }
+export type LearningProject = { title: string; href: string; slug: string; summary: string | null; stateNote: string | null; skills: string[]; /** False for a design study: a design uses nothing yet. */ built: boolean }
 export type SkillEvidence = { skill: PublicSkill; learnedIn: LearningSource[]; usedIn: LearningProject[]; practisedAt: LearningRole[] }
 /** A role whose record lists the skill. */
 export type LearningRole = { title: string; href: string | null; from: string | null; period: Period | null }
@@ -57,7 +57,7 @@ export async function getLearning(): Promise<Learning> {
     listSkills(),
   ])
   const programmes = grouped.programs
-    .map((programme) => ({ ...programme, courses: ordered(programme.courses) ? [...programme.courses].sort(byCompletion).reverse() : programme.courses }))
+    .map((programme) => ({ ...programme, courses: inOrder(programme.courses) }))
     .sort((a, b) => byPeriod(a.period, b.period) || b.courses.length - a.courses.length || a.title.localeCompare(b.title))
 
   const sources: LearningSource[] = [
@@ -86,6 +86,7 @@ export async function getLearning(): Promise<Learning> {
     summary: project.summary,
     stateNote: standing(project),
     skills: [...new Set([...project.skills, ...project.stack].map((skill) => skill.slug))],
+    built: project.nature !== 'design-study',
   }))
   const skills = skillList.map((skill) => ({
     skill,

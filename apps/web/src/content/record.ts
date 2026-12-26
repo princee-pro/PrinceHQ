@@ -24,3 +24,13 @@ export function programmesByCompletion<C extends Completable, P extends Completa
 /** Whether the order of a programme's courses is known: every one has its completion date. */
 export const ordered = (courses: Pick<Completable, 'completedOn'>[]): boolean =>
   courses.length > 0 && courses.every((course) => course.completedOn !== null)
+
+/**
+ * The courses of a programme from the first to the last. Without every date
+ * the owner's own order stays. Two finished on one day: the narrower first,
+ * because the wider one (a capstone) builds on it.
+ */
+export function inOrder<C extends Completable & { skills: unknown[] }>(courses: C[]): C[] {
+  if (!ordered(courses)) return courses
+  return [...courses].sort((a, b) => (a.completedOn ?? '').localeCompare(b.completedOn ?? '') || a.skills.length - b.skills.length || a.title.localeCompare(b.title))
+}
