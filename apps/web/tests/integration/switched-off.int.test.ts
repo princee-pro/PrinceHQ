@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readAboutRecord } from '@/admin/about-record'
 import type { TypedUser } from 'payload'
 
-import { anonymousRest, quiet, startTestPayload, stopTestPayload } from './helpers'
+import { visitorRead, quiet, startTestPayload, stopTestPayload } from './helpers'
 
 // The owner's word (25 December 2026): what is not in the page's HTML is not
 // private because of that. So: whatever a switch hides cannot be read by a
@@ -15,7 +15,7 @@ let payload: Payload
 let ids: { role: number; project: number; page: number }
 
 const live = { visibility: 'public', verification: 'unverified', _status: 'published' } as const
-const body = async (path: string) => JSON.stringify((await anonymousRest(path)).body)
+const body = async (path: string) => JSON.stringify((await visitorRead(path)).body)
 
 beforeAll(async () => {
   payload = await startTestPayload()

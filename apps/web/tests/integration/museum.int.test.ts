@@ -15,7 +15,7 @@ import {
   searchPublicRecords,
 } from '@/server/public-data'
 
-import { anonymousRest, quiet, startTestPayload, stopTestPayload } from './helpers'
+import { visitorRead, quiet, startTestPayload, stopTestPayload } from './helpers'
 
 // P2-01 section 8: the public-data rules for every collection and global the
 // museum added. For each: a draft is hidden, a private record is hidden,
@@ -302,8 +302,8 @@ describe('Experience', () => {
     expectNoLeaks(entry, ['Museum Org Public', 'confidential-org'])
   })
 
-  it('anonymous REST: only the public entries, without internal fields', async () => {
-    const { body } = await anonymousRest('/experience?depth=1&limit=100&draft=true')
+  it('a visitor’s read: only the public entries, without internal fields', async () => {
+    const { body } = await visitorRead('/experience?depth=1&limit=100&draft=true')
     const { docs } = body as RestDocs
     expect(docs.map((doc) => doc.role).sort()).toEqual(['Museum Role Confidential', 'Museum Role Public'])
     for (const doc of docs) {
@@ -324,8 +324,8 @@ describe('Education', () => {
     expect(await getRecordEntryBySlug('museum-degree-draft')).toBeNull()
   })
 
-  it('anonymous REST: only the public entry', async () => {
-    const { body } = await anonymousRest('/education?depth=1&limit=100&draft=true')
+  it('a visitor’s read: only the public entry', async () => {
+    const { body } = await visitorRead('/education?depth=1&limit=100&draft=true')
     expect((body as RestDocs).docs.map((doc) => doc.title)).toEqual(['Museum Degree Public'])
     expectNoLeaks(body)
   })
@@ -346,10 +346,10 @@ describe('Notes and decision records', () => {
     expectNoLeaks(records, ['sources', 'internalNotes'])
   })
 
-  it('anonymous REST: only the public note and record', async () => {
-    const notes = await anonymousRest('/notes?depth=0&limit=100&draft=true')
+  it('a visitor’s read: only the public note and record', async () => {
+    const notes = await visitorRead('/notes?depth=0&limit=100&draft=true')
     expect((notes.body as RestDocs).docs.map((doc) => doc.slug)).toEqual(['museum-note-public'])
-    const records = await anonymousRest('/decision-records?depth=0&limit=100&draft=true')
+    const records = await visitorRead('/decision-records?depth=0&limit=100&draft=true')
     expect((records.body as RestDocs).docs.map((doc) => doc.slug)).toEqual(['museum-adr-public'])
     expectNoLeaks([notes.body, records.body])
   })
@@ -394,9 +394,9 @@ describe('Globals', () => {
     expectNoLeaks(contact, ['Museum Draft Booking Label'])
   })
 
-  it('Contact over anonymous REST: no email and no WhatsApp number', async () => {
+  it('Contact, read for a visitor: no email and no WhatsApp number', async () => {
     for (const path of ['/globals/contact', '/globals/contact?draft=true', '/globals/contact?depth=1']) {
-      const { body } = await anonymousRest(path)
+      const { body } = await visitorRead(path)
       expect(body).not.toHaveProperty('publicEmail')
       expect(body).not.toHaveProperty('whatsappNumber')
       expectNoLeaks(body, ['Museum Draft Booking Label'])

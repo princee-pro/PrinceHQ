@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { globalPage, isPreviewCollection, isPreviewGlobal, recordPage, sitePathOnly } from '@/content/preview'
 import { mayPreview, PUBLIC_ROUTES, readBoundaryConfig, withoutDraftCookies } from '@/server/host-boundary'
-import { asIfPublished, parseFocus } from '@/server/preview'
+import { asIfPublished, grantFor, parseFocus, readGrant } from '@/server/preview'
 
 vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('next/headers', () => ({ cookies: vi.fn(), draftMode: vi.fn(), headers: vi.fn() }))
@@ -95,6 +95,12 @@ describe('where a preview opens', () => {
     expect(isPreviewCollection('users')).toBe(false)
     expect(isPreviewGlobal('toString')).toBe(false)
     expect(isPreviewGlobal('home') && globalPage('home')).toBe('/')
+  })
+
+  it('belongs to the account that opened it', () => {
+    expect(readGrant(grantFor({ id: 1 }, 'projects:12'), { id: 1 })).toEqual({ focus: { collection: 'projects', id: 12 } })
+    expect(readGrant(grantFor({ id: 1 }, null), { id: 1 })).toEqual({ focus: null })
+    for (const [value, id] of [[grantFor({ id: 1 }, 'projects:12'), 2], [grantFor({ id: 11 }, null), 1], ['projects:12', 1], [undefined, 1], ['', 1]] as const) expect(readGrant(value, { id }), String(value)).toBeNull()
   })
 
   it('goes back to a page of this site and nowhere else', () => {

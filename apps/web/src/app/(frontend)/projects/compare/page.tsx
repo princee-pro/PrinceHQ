@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { learningStyles, PageOpening } from '@/components/learning'
 import { compareOpening } from '@/components/openings'
 import { ProjectFigure } from '@/components/projects/ProjectFigure'
-import { chosenFrom, COMPARE_FIELDS, COMPARE_HREF, compareHref, saysTogether, skillsBeside } from '@/content/compare'
+import { askedTwice, chosenFrom, COMPARE_FIELDS, COMPARE_HREF, compareHref, saysTogether, skillsBeside } from '@/content/compare'
 import { plainList } from '@/content/format'
 import { labelFor, PROJECT_CATEGORIES, PROJECT_NATURES } from '@/content/options'
 import { stateOf } from '@/content/projects'
@@ -44,7 +44,9 @@ function Told({ cell }: { cell: Cell }) {
 export default async function ComparePage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams
   const [all, rooms, exhibits] = await Promise.all([listProjectsInFull(), listRooms(), listExhibits()])
-  const chosen = chosenFrom(all, COMPARE_FIELDS.map((field) => queryValue(params, field)))
+  const asked = COMPARE_FIELDS.map((field) => queryValue(params, field))
+  const chosen = chosenFrom(all, asked)
+  const trouble = askedTwice(all, asked)
   const { of: skills } = skillsBeside(chosen)
 
   const lines: { label: string; cells: Cell[] }[] = [
@@ -83,6 +85,11 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
           ))}
           <button type="submit">Compare</button>
         </form>
+        {trouble ? (
+          <p className={styles.trouble} role="status">
+            You chose {trouble.title} twice. Choose another project beside it.
+          </p>
+        ) : null}
         {chosen.length < 2 && suggestions(all).length > 0 ? (
           <p className={styles.starts}>
             Or start with{' '}

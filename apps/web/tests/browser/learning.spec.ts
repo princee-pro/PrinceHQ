@@ -113,3 +113,14 @@ test('a role page: its dates, what ran beside it, and the way to its project', a
   await expect(page.locator('section[aria-labelledby="connected-title"] li a')).toHaveAttribute('href', '/projects/demo-public-flagship')
   await close()
 })
+
+test('the words under an opening never stand on its drawing', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/about')
+  for (const path of ['/about', '/projects', '/experience', '/education', '/credentials', '/skills', '/research', '/writing', '/contact', '/exhibits']) {
+    await page.goto(path)
+    const drawing = await page.locator('[data-opening-drawing] > svg').boundingBox()
+    const words = await page.locator('[data-opening-drawing] ~ p').last().boundingBox()
+    expect((drawing?.y ?? 0) + (drawing?.height ?? 1e6), path).toBeLessThanOrEqual((words?.y ?? 0) + 1)
+  }
+  await close()
+})

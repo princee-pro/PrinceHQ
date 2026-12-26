@@ -46,6 +46,11 @@
   background: var(--button-bg-hover);
 }
 
+.trouble {
+  margin-block-start: var(--space-5);
+  font-size: var(--text-item);
+}
+
 .starts {
   margin-block-start: var(--space-5);
   color: var(--fg-muted);
@@ -111,10 +116,17 @@
   color: var(--fg-muted);
 }
 
-@media (width >= 760px) {
+/* On a tablet two in a row, so that a long name can be read; then all in one line. */
+@media (width >= 640px) {
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+
+@media (width >= 1000px) {
   .form {
     grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-    align-items: end;
   }
 }
 

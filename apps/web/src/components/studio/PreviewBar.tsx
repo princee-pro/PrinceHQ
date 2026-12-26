@@ -13,7 +13,7 @@ const LEAVE = '/api/preview/leave'
 export function PreviewBar({ summary }: { summary: PreviewSummary }) {
   const { edit, waiting } = summary
   return (
-    <aside className={styles.bar} aria-label="Preview">
+    <aside className={styles.bar} aria-label="Preview" data-preview-bar="">
       <p className={styles.says}>
         <strong>Preview.</strong> Only you see this. Every saved change is shown as if it were published.
       </p>

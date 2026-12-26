@@ -46,6 +46,12 @@
   overflow: clip;
 }
 
+@media (width < 640px) {
+  .opening {
+    padding-block: var(--space-7);
+  }
+}
+
 @media (width >= 1000px) {
   .openingDrawn {
     display: grid;

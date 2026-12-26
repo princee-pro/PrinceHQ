@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { headingIds, minutesToRead, shapeOf } from '@/content/article'
-import { chosenFrom, compareHref, saysTogether, skillsBeside } from '@/content/compare'
+import { askedTwice, chosenFrom, compareHref, saysTogether, skillsBeside } from '@/content/compare'
 
 const words = (text: string) => [{ type: 'text', text }]
 const paragraph = (text: string) => ({ type: 'paragraph', children: words(text) })
@@ -37,6 +37,10 @@ describe('projects side by side (S7-D)', () => {
   it('takes known projects only, each once, at most three', () => {
     expect(chosenFrom([a, b, c], ['b', null, 'nothing', 'b', 'a']).map(({ slug }) => slug)).toEqual(['b', 'a'])
     expect(chosenFrom([a, b, c, project('d', [])], ['a', 'b', 'c', 'd'])).toHaveLength(3)
+  })
+  it('notices the same project chosen twice, and only then', () => {
+    expect(askedTwice([a, b], ['a', 'a', null])?.slug).toBe('a')
+    for (const asked of [['a', 'b'], ['a', null], ['a', 'a', 'b'], ['x', 'x'], []]) expect(askedTwice([a, b], asked)).toBeNull()
   })
   it('puts what they share first, and counts a skill named twice once', () => {
     const { of, all } = skillsBeside([a, b])

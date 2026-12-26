@@ -66,6 +66,8 @@ export default buildConfig({
         Logo: '/admin/components/Mark#Logo',
         Icon: '/admin/components/Mark#Icon',
       },
+      // Names for the controls Payload leaves without one (ADR-0030).
+      providers: ['/admin/components/Names#Names'],
       // ADR-0025: workspaces in place of a list of collections, and a search
       // over everything in the Control Room.
       Nav: '/admin/components/Nav#Nav',
@@ -105,6 +107,21 @@ export default buildConfig({
       LinkFeature({ enabledCollections: [] }),
     ],
   }),
+  // What the button under Versions does here (ADR-0030, src/server/restore.ts).
+  i18n: {
+    translations: {
+      en: {
+        version: {
+          restoreThisVersion: 'Bring this version back',
+          restoreAsDraft: 'Bring this version back',
+          confirmVersionRestoration: 'Bring this version back?',
+          aboutToRestore: 'Everything goes back to how it was on {{versionDate}}, as a draft. Visitors keep what they see now until you publish it.',
+          aboutToRestoreGlobal: 'Everything on this page goes back to how it was on {{versionDate}}, as a draft. Visitors keep what they see now until you publish it.',
+          restoredSuccessfully: 'It is back as a draft. Visitors see no change yet.',
+        },
+      },
+    },
+  },
   secret: process.env.PAYLOAD_SECRET ?? '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   // ADR-0008 R4: GraphQL stays disabled until there is a need for it.

@@ -1,3 +1,4 @@
+import { isOwnerAsking } from '@/server/owner'
 import { readPublicMediaFile } from '@/server/public-data'
 
 // The public media route (S1 section 5, ADR-0010 D9). The decision lives in
@@ -16,16 +17,18 @@ function notFound(): Response {
   })
 }
 
-export async function GET(_request: Request, context: { params: Promise<{ id: string; variant: string }> }): Promise<Response> {
+export async function GET(request: Request, context: { params: Promise<{ id: string; variant: string }> }): Promise<Response> {
   const { id, variant } = await context.params
-  const file = await readPublicMediaFile(id, variant)
+  const shown = await readPublicMediaFile(id, variant)
+  // On no page yet: only the logged-in owner, on his own address, looking at a preview.
+  const file = shown ?? ((await isOwnerAsking(request.headers)) ? await readPublicMediaFile(id, variant, true) : null)
   if (!file) return notFound()
   return new Response(file.body as BodyInit, {
     status: 200,
     headers: {
       'Content-Type': file.contentType,
       'Content-Length': String(file.body.byteLength),
-      'Cache-Control': CACHE_CONTROL,
+      'Cache-Control': shown ? CACHE_CONTROL : 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
       'Content-Disposition': 'inline',
     },

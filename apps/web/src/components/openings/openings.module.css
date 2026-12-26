@@ -25,6 +25,14 @@
   line-height: var(--leading-note);
 }
 
+/* On a phone the drawing is a strip: the first words of the page come sooner. */
+@media (width < 640px) {
+  .art {
+    block-size: 140px;
+    margin-block-start: var(--space-6);
+  }
+}
+
 @media (width >= 1000px) {
   .art {
     position: absolute;
@@ -32,7 +40,8 @@
     inset-inline: 44% 0;
     block-size: auto;
     margin: 0;
-    padding-block: var(--space-7);
+    /* Room for the two lines of the caption, which never stand on the drawing. */
+    padding-block: var(--space-7) calc(var(--space-5) + 5.5rem);
     padding-inline-end: max(var(--space-5), calc((100vw - var(--studio-max)) / 4));
     mask-image: linear-gradient(to right, transparent, black 34%);
   }

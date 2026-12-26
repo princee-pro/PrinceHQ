@@ -6,7 +6,7 @@ import { getProjectBySlug, listCredentialsGrouped, listFlagshipProjects, listPro
 
 import type { Credential, Project } from '@/payload-types'
 
-import { anonymousRest, quiet, startTestPayload, stopTestPayload } from './helpers'
+import { anonymousRest, visitorRead, quiet, startTestPayload, stopTestPayload } from './helpers'
 
 // P1-01 task L, integration cases 1, 2 and 3 (ADR-0008 R2, R9).
 // Markers make leaks easy to spot in serialized output.
@@ -115,26 +115,37 @@ afterAll(async () => {
 
 type RestList = { docs: Array<{ slug?: string; title?: string }> }
 
+describe('Payload’s own API answers only the owner (ADR-0030)', () => {
+  it('refuses every anonymous question over HTTP, about public records too', async () => {
+    const paths = [...payload.config.collections.filter(({ slug }) => !slug.startsWith('payload-')).map(({ slug }) => `/${slug}`), ...payload.config.globals.map(({ slug }) => `/globals/${slug}`), `/projects/${ids.publicProject}`, `/projects/versions`, '/media?where[visibility][equals]=public']
+    for (const path of paths) {
+      const { status, body } = await anonymousRest(path)
+      expect([path, status >= 400]).toEqual([path, true])
+      expect([path, /test-public|Test Skill/.test(JSON.stringify(body))]).toEqual([path, false])
+    }
+  })
+})
+
 describe('case 1: anonymous access shows only published and public records', () => {
-  it('REST list: only the public published project', async () => {
-    const { status, body } = await anonymousRest('/projects?depth=0&limit=100')
+  it('a visitor’s read, list: only the public published project', async () => {
+    const { status, body } = await visitorRead('/projects?depth=0&limit=100')
     expect(status).toBe(200)
     expect((body as RestList).docs.map((doc) => doc.slug).sort()).toEqual(['test-public'])
   })
 
-  it('REST list with draft=true: still no draft and no private project', async () => {
-    const { body } = await anonymousRest('/projects?depth=0&limit=100&draft=true')
+  it('a visitor’s read, list with draft=true: still no draft and no private project', async () => {
+    const { body } = await visitorRead('/projects?depth=0&limit=100&draft=true')
     expect((body as RestList).docs.map((doc) => doc.slug).sort()).toEqual(['test-public'])
   })
 
-  it('REST by ID: the private and the draft project are not found', async () => {
+  it('a visitor’s read, by ID: the private and the draft project are not found', async () => {
     for (const id of [ids.privateProject, ids.draftProject]) {
-      const { status, body } = await anonymousRest(`/projects/${id}?depth=0`)
+      const { status, body } = await visitorRead(`/projects/${id}?depth=0`)
       expect(status).not.toBe(200)
       expect(JSON.stringify(body)).not.toContain('test-private')
       expect(JSON.stringify(body)).not.toContain('test-draft')
     }
-    expect((await anonymousRest(`/projects/${ids.publicProject}?depth=0`)).status).toBe(200)
+    expect((await visitorRead(`/projects/${ids.publicProject}?depth=0`)).status).toBe(200)
   })
 
   it('public-data module: only the public published project', async () => {
@@ -158,8 +169,8 @@ describe('case 2: private relations and private fields never reach public output
     }
   })
 
-  it('REST (anonymous, depth 1): no private skill, no private cover, no internal fields', async () => {
-    const { status, body } = await anonymousRest(`/projects/${ids.publicProject}?depth=1`)
+  it('a visitor’s read, (anonymous, depth 1): no private skill, no private cover, no internal fields', async () => {
+    const { status, body } = await visitorRead(`/projects/${ids.publicProject}?depth=1`)
     const json = JSON.stringify(body)
     expect(status).toBe(200)
     expect(json).toContain('Test Skill Public')
@@ -182,8 +193,8 @@ describe('case 2: private relations and private fields never reach public output
     expect(json).toContain(SHOWN_ID)
   })
 
-  it('REST (anonymous, depth 1): credentialId only where published, private records absent', async () => {
-    const { body } = await anonymousRest('/credentials?depth=1&limit=100')
+  it('a visitor’s read, (anonymous, depth 1): credentialId only where published, private records absent', async () => {
+    const { body } = await visitorRead('/credentials?depth=1&limit=100')
     const json = JSON.stringify(body)
     expect(json).not.toContain(HIDDEN_ID)
     expect(json).toContain(SHOWN_ID)

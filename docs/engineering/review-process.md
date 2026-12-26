@@ -51,3 +51,5 @@ Production build on the build machine, database beside it. 149 projects, 423 pro
 | S7-A, S7-B | Control Room | ADR-0025, ADR-0026 |
 | S7-C | Search | ADR-0027 |
 | S7-D | Writing, and the page about the site | The last two pages of the first design are gone; a picture in a page is shown at last; ADR-0028 |
+| S7-E | Helping while a record is written | ADR-0029 |
+| S7-V, S8-A | Control Room, search and reading, by Codex and then by the architect | Twelve findings, all but one real, two worse than reported: `reports/reviews/S7-V-response.md`, ADR-0030 |

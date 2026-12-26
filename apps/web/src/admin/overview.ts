@@ -44,9 +44,9 @@ export function onTheSite(entries: readonly Entry[]): Count[] {
 
 export type Batch = { at: string; entries: Entry[] }
 
-/** What went live, newest first. Records published within ten minutes of each other are one event. */
+/** What visitors got, newest first: a record published as private went nowhere. Records published within ten minutes of each other are one event. */
 export function publications(entries: readonly Entry[], most: number): Batch[] {
-  const live = entries.filter((entry) => entry.live).map((entry) => ({ entry, at: String(entry.live?.updatedAt ?? '') })).sort((a, b) => b.at.localeCompare(a.at))
+  const live = entries.filter((entry) => entry.live && entry.visible).map((entry) => ({ entry, at: String(entry.live?.updatedAt ?? '') })).sort((a, b) => b.at.localeCompare(a.at))
   const batches: Batch[] = []
   let last = Number.POSITIVE_INFINITY
   for (const { entry, at } of live) {

@@ -30,6 +30,7 @@ import { Nav as Nav_4e2fd1f2ddee185304cca245e07e098e } from '../../../admin/comp
 import { Icon as Icon_76703acff5cd676a03be891a42cae055 } from '../../../admin/components/Mark'
 import { Logo as Logo_76703acff5cd676a03be891a42cae055 } from '../../../admin/components/Mark'
 import { HeaderActions as HeaderActions_12e913b0ffb9a69bf9452c5f566f92cb } from '../../../admin/components/HeaderActions'
+import { Names as Names_f83f59576839359f13e829c10c2ad117 } from '../../../admin/components/Names'
 import { Dashboard as Dashboard_b295b4b15b1580ad6909e17dc5fe938c } from '../../../admin/components/Dashboard'
 import { PublishingView as PublishingView_f7397ac1468a42ebd0d326107ef140df } from '../../../admin/components/PublishingView'
 import { HealthView as HealthView_0bb1d41841c62a555bde6eb72768f67d } from '../../../admin/components/HealthView'
@@ -72,6 +73,7 @@ export const importMap = {
   "/admin/components/Mark#Icon": Icon_76703acff5cd676a03be891a42cae055,
   "/admin/components/Mark#Logo": Logo_76703acff5cd676a03be891a42cae055,
   "/admin/components/HeaderActions#HeaderActions": HeaderActions_12e913b0ffb9a69bf9452c5f566f92cb,
+  "/admin/components/Names#Names": Names_f83f59576839359f13e829c10c2ad117,
   "/admin/components/Dashboard#Dashboard": Dashboard_b295b4b15b1580ad6909e17dc5fe938c,
   "/admin/components/PublishingView#PublishingView": PublishingView_f7397ac1468a42ebd0d326107ef140df,
   "/admin/components/HealthView#HealthView": HealthView_0bb1d41841c62a555bde6eb72768f67d,
