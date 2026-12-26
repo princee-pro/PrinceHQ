@@ -3,7 +3,11 @@ import 'server-only'
 import { lstat, readFile, realpath } from 'node:fs/promises'
 import path from 'node:path'
 
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
 import { isMediaVariant, MEDIA_STATIC_DIR, type MediaVariant, SERVABLE_TYPES } from '@/content/media'
+import { readCopy } from '@/live/copies'
 
 import { isEligible, type PublicRecord } from './eligibility'
 import { findPublishedGlobal } from './global-read'
@@ -143,6 +147,7 @@ export async function readPublicMediaFile(idParam: string, variantParam: string,
   if (!media) return null
   const file = variantFile(media, variantParam)
   if (!file || !SERVABLE_TYPES.has(file.mimeType)) return null
-  const body = await readContainedFile(file.filename)
+  // On the live site there is no such folder, but a copy (ADR-0033).
+  const body = (await readContainedFile(file.filename)) ?? (await readCopy(await getPayload({ config }), 'media', file.filename))
   return body ? { body, contentType: file.mimeType } : null
 }

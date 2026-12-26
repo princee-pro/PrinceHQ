@@ -5,7 +5,10 @@ import { ago, formatMoment, keyed, loadRecords, parentOf } from '@/admin/content
 import { counted, publications } from '@/admin/overview'
 import { readWaiting } from '@/admin/waiting'
 import { nounOf } from '@/admin/workspaces'
+import { siteUrl } from '@/content/site-url'
+import { liveNews, speaksToLive } from '@/live/tell'
 
+import { LiveSite } from './LiveSite'
 import { PublishForm } from './PublishForm'
 import { ownerOf, Shell } from './Shell'
 
@@ -20,6 +23,7 @@ export async function PublishingView(view: AdminViewServerProps) {
   const user = ownerOf(view, PATH)
   const [waiting, entries] = await Promise.all([readWaiting(view.payload, user), loadRecords(view.payload, user)])
   const byKey = keyed(entries)
+  const [address, news] = [speaksToLive() ? siteUrl() : null, liveNews()]
   const cards = waiting.map((item) => ({ ...item, when: ago(item.updatedAt) }))
   const [ready, kept] = [cards.filter((card) => !card.kept), cards.filter((card) => card.kept)]
   return (
@@ -37,6 +41,7 @@ export async function PublishingView(view: AdminViewServerProps) {
           <PublishForm cards={kept} empty={null} />
         </section>
       ) : null}
+      {address ? <LiveSite address={address} news={news} when={news ? ago(news.at) : null} /> : null}
       <section className="phq-section" aria-labelledby="phq-lately">
         <h2 id="phq-lately">Went live lately</h2>
         <p className="phq-quiet">Every record keeps its earlier versions. Open them to compare two versions, or to go back to one.</p>

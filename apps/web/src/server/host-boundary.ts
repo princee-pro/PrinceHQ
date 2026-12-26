@@ -49,7 +49,7 @@ export function isPrivilegedPath(pathname: string): boolean {
 }
 
 /** Public addresses that are not pages. A preview never reaches them (ADR-0022). */
-export const PUBLIC_ROUTES = ['/media', '/search-index.json', '/contact/email', '/contact/whatsapp', '/downloads', '/share', '/robots.txt', '/sitemap.xml', '/feed.xml'] as const
+export const PUBLIC_ROUTES = ['/media', '/search-index.json', '/contact/email', '/contact/whatsapp', '/downloads', '/share', '/robots.txt', '/sitemap.xml', '/feed.xml', '/refresh'] as const
 
 /** Next.js's draft cookies. Without them a request can only ever get the published page. */
 export const DRAFT_COOKIES = ['__prerender_bypass', '__next_preview_data'] as const

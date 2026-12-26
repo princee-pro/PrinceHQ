@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
+import { siteUrl } from './src/content/site-url'
+
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const workspaceRoot = path.resolve(dirname, '../..')
 const isProduction = process.env.NODE_ENV === 'production'
@@ -34,9 +36,13 @@ const securityHeaders = [
 // this policy blocks those inline scripts: pages render as server HTML and
 // work, but do not hydrate. Per-response script hashes (proposed for P1-04)
 // lift that; see the P1-01 report, CSP section.
+// Where the page store is the host's own, Next.js's runtime stays in the pages
+// (ADR-0023, ADR-0033). It could not start, but it would be downloaded. So
+// there only our own folder may be loaded, and a browser asks for nothing else.
+const ourScripts = process.env.VERCEL && siteUrl() ? `${siteUrl()}/enhance/` : "'self'"
 const publicCsp = [
   "default-src 'self'",
-  `script-src 'self'${isDevelopment ? " 'unsafe-eval'" : ''}`,
+  `script-src ${ourScripts}${isDevelopment ? " 'unsafe-eval'" : ''}`,
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
@@ -73,7 +79,9 @@ const nextConfig: NextConfig = {
   // downstream caches at most 300 seconds in total. The cache handler stops
   // Next.js from re-serving the old HTML when a regeneration fails.
   expireTime: 300,
-  cacheHandler: path.join(dirname, 'cache-handler.mjs'),
+  // A host with a page store of its own does not use it (ADR-0033): there the
+  // owner's computer says when something changed, and every page is dropped.
+  ...(process.env.VERCEL ? {} : { cacheHandler: path.join(dirname, 'cache-handler.mjs') }),
   // Agent instructions live in the repository's governed AGENTS.md; next dev
   // must not write its own into apps/web. Upgrades go through tasks and ADRs,
   // not interactive upgrade prompts.
@@ -89,6 +97,8 @@ const nextConfig: NextConfig = {
     resolveAlias: { '@exhibits-entry': exhibitsEntry },
   },
   outputFileTracingRoot: workspaceRoot,
+  // Read by path when a card is drawn (src/server/share-card.tsx).
+  outputFileTracingIncludes: { '/share/[...slug]': ['./node_modules/@fontsource/geist-sans/files/geist-sans-latin-{400,600}-normal.woff', './node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff'] },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
