@@ -2,6 +2,7 @@ import 'server-only'
 
 import config from '@payload-config'
 import { getPayload } from 'payload'
+import { cache } from 'react'
 
 import { machineDate, type Period } from '@/content/format'
 import { HERO_SIZES, type MediaVariant, mediaPath, SERVABLE_TYPES } from '@/content/media'
@@ -53,8 +54,10 @@ export type PublicRef = { slug: string; title: string }
 export async function payloadClient(): Promise<Reader> {
   const payload = await getPayload({ config })
   const preview = await getPreview()
-  return preview ? previewReader(payload, preview) : payload
+  return preview ? ownersReader(payload, preview) : payload
 }
+/** One for the whole request: it answers the same question once. */
+const ownersReader = cache(previewReader)
 
 export const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value : null)
 export const number = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)

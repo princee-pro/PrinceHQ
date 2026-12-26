@@ -39,6 +39,19 @@ describe('the owner’s preview (ADR-0022)', () => {
     expect(await titles(hidden)).toEqual([['Private', 'public', 'published'], ['As it will be', 'public', 'published']])
   })
 
+  it('asks the database the same question once in a request, and again in the next', async () => {
+    let asked = 0
+    const counting = { ...payload, find: ((options: Parameters<Payload['find']>[0]) => ((asked += 1), payload.find(options))) as Payload['find'] } as Payload
+    const question = (slug: string) => ({ collection: 'projects' as const, overrideAccess: false, draft: false, sort: 'slug', where: { slug: { equals: slug } } })
+    const request = () => previewReader(counting, { user, focus: null, slug: null })
+    const reader = request()
+    const [one, two] = await Promise.all([reader.find(question('open')), reader.find(question('open'))])
+    expect([asked, one.docs[0].title, two.docs[0].title]).toEqual([1, 'As it will be', 'As it will be'])
+    await reader.find(question('other'))
+    await request().find(question('open'))
+    expect(asked).toBe(3)
+  })
+
   it('does not write anything, and visitors keep the published page', async () => {
     expect((await listProjects()).map((project) => project.title)).toEqual(['As published'])
     expect((await payload.findByID({ collection: 'projects', id: hidden, depth: 0 })).visibility).toBe('private')
