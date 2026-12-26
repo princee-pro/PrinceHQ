@@ -4,6 +4,7 @@ import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { deskField, editControls } from '@/admin/edit-view'
 import { PROFILE_PLACEMENTS } from '@/content/options'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
+import { thinGlobalVersions } from '@/hooks/thin-versions'
 
 // Public profiles (P2-01 section 10). Rendered as small-caps typographic
 // labels, with no brand logos. An entry with an empty URL never renders.
@@ -18,7 +19,7 @@ export const Profiles: GlobalConfig = {
   typescript: { interface: 'PublicProfiles' },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     {

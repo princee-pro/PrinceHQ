@@ -1949,3 +1949,202 @@ kbd {
   font: inherit;
   font-size: 15px;
 }
+
+// ------------------------------------------- the page beside the form
+// ADR-0034. The page takes a share of the window, the form keeps the rest,
+// and what stood beside the form moves under it.
+
+.phq-beside {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: var(--beside, 48vw);
+  border-left: var(--hairline) solid var(--ink-700);
+  background: #050606;
+
+  &__edge {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 -5px;
+    width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 4px;
+      background: transparent;
+      transition: background-color var(--dur-quick) var(--ease-out);
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      background: var(--brass-400);
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &__bar {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-height: 60px;
+    padding: 0 14px 0 20px;
+    border-bottom: var(--hairline) solid var(--ink-700);
+    background: var(--ink-950);
+
+    p {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      color: var(--stone-400);
+      font-size: 14px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    p[data-says='kept'] {
+      color: var(--paper-100);
+    }
+
+    p[data-says='failed'] {
+      color: var(--phq-bad, #f0a59a);
+      white-space: normal;
+    }
+  }
+
+  &__widths {
+    display: flex;
+    border: var(--hairline) solid var(--ink-700);
+    border-radius: 6px;
+
+    button {
+      min-height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--stone-400);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--paper-100);
+      }
+
+      &[aria-pressed='true'] {
+        background: var(--ink-700);
+        color: var(--paper-100);
+      }
+    }
+  }
+
+  &__close {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--stone-400);
+    cursor: pointer;
+    place-items: center;
+
+    &:hover {
+      background: var(--ink-800);
+      color: var(--paper-100);
+    }
+  }
+
+  &__room {
+    position: relative;
+    overflow: hidden;
+
+    iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      visibility: hidden;
+      border: 0;
+      background: var(--ink-950);
+      transform-origin: 0 0;
+
+      &[data-shown] {
+        visibility: visible;
+      }
+    }
+  }
+}
+
+@media (width > 1100px) {
+  body[data-beside] {
+    .template-default {
+      width: calc(100vw - var(--beside));
+      min-width: 0;
+    }
+
+    .document-fields {
+      flex-direction: column;
+    }
+
+    .document-fields__main,
+    .document-fields__sidebar-wrap {
+      width: 100%;
+    }
+
+    .document-fields__sidebar-wrap {
+      position: static;
+      height: auto;
+      border-left: 0;
+      border-top: var(--hairline) solid var(--ink-700);
+    }
+
+    // The list of the workspace gives its place to the page; the workspaces stay.
+    --nav-width: var(--phq-rail);
+
+    .phq-places,
+    .phq-rail__toggle {
+      display: none;
+    }
+
+    // The page is already here, and its bar says what visitors see.
+    .phq-preview,
+    .doc-controls__status {
+      display: none;
+    }
+
+    // A drawer opens over the form, not under the page.
+    .drawer {
+      width: calc(100vw - var(--beside));
+    }
+
+    .drawer__content {
+      width: 100%;
+    }
+  }
+}
+
+@media (width <= 1100px) {
+  .phq-beside {
+    width: 100vw;
+
+    &__edge,
+    &__widths {
+      display: none;
+    }
+  }
+}
+
+// The drawings of the parts in the picker.
+.blocks-drawer__blocks .thumbnail-card__thumbnail img,
+.blocks-drawer__default-image {
+  object-fit: cover;
+}

@@ -5,12 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
-import { siteUrl } from './src/content/site-url'
+import { publicPolicy } from './src/content/policy'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const workspaceRoot = path.resolve(dirname, '../..')
 const isProduction = process.env.NODE_ENV === 'production'
-const isDevelopment = process.env.NODE_ENV === 'development'
 
 // The exhibits switch (P2-01 section 3): the P2-02 module when it exists at
 // build time, the fallback otherwise. TypeScript cannot express a fallback
@@ -30,30 +29,6 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   ...(isProduction ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
 ]
-
-// Public pages: statically generated, so no nonces (ADR-0008 R7). Strict:
-// no 'unsafe-inline'. Next.js inlines its React Server Components payload, so
-// this policy blocks those inline scripts: pages render as server HTML and
-// work, but do not hydrate. Per-response script hashes (proposed for P1-04)
-// lift that; see the P1-01 report, CSP section.
-// Where the page store is the host's own, Next.js's runtime stays in the pages
-// (ADR-0023, ADR-0033). It could not start, but it would be downloaded. So
-// there only our own folder may be loaded, and a browser asks for nothing else.
-const ourScripts = process.env.VERCEL && siteUrl() ? `${siteUrl()}/enhance/` : "'self'"
-const publicCsp = [
-  "default-src 'self'",
-  `script-src ${ourScripts}${isDevelopment ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  // https://wa.me: POST /contact/whatsapp answers 303 to wa.me, and
-  // Chrome applies form-action to the redirect too (P2-01 section 10).
-  "form-action 'self' https://wa.me",
-  "frame-ancestors 'none'",
-].join('; ')
 
 // Pages that moved: under /projects (ADR-0019), and to names a first-time
 // visitor understands (ADR-0020). Old links keep working, with their query.
@@ -105,7 +80,7 @@ const nextConfig: NextConfig = {
       {
         // Everything except the admin and the API.
         source: '/((?!admin|api).*)',
-        headers: [{ key: 'Content-Security-Policy', value: publicCsp }],
+        headers: [{ key: 'Content-Security-Policy', value: publicPolicy("'none'") }],
       },
     ]
   },

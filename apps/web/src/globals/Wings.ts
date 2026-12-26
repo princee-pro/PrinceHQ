@@ -4,6 +4,7 @@ import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { deskField, editControls } from '@/admin/edit-view'
 import { WINGS } from '@/content/wings'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
+import { thinGlobalVersions } from '@/hooks/thin-versions'
 
 // The intro text and specimen label of each wing, edited by the owner
 // (P2-01 section 2). One group per wing. The Colophon also lists its team
@@ -73,7 +74,7 @@ export const Wings: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     { ...wingGroup('atrium', 'Atrium (retired)'), admin: { hidden: true } } as Field,

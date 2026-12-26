@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { contentAccess } from '@/access'
 import { type RevalidationTarget, revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
+import { thinVersions } from '@/hooks/thin-versions'
 
 // What every content collection gets (P1-01 task, section E): drafts and
 // versions (20 per document), the published-and-public read rule, and
@@ -13,7 +14,7 @@ export function contentCollectionDefaults(
     access: contentAccess,
     versions: { drafts: true, maxPerDoc: 20 },
     hooks: {
-      afterChange: [revalidateAfterChange(targetsFor)],
+      afterChange: [thinVersions, revalidateAfterChange(targetsFor)],
       afterDelete: [revalidateAfterDelete(targetsFor)],
     },
   }

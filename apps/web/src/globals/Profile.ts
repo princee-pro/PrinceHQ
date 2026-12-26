@@ -4,6 +4,7 @@ import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { deskField, editControls } from '@/admin/edit-view'
 import { internalFields, verificationField } from '@/fields/content'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
+import { thinGlobalVersions } from '@/hooks/thin-versions'
 
 export const Profile: GlobalConfig = {
   slug: 'profile',
@@ -14,7 +15,7 @@ export const Profile: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     { name: 'name', type: 'text', label: 'Your name', required: true },
