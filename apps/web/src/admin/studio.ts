@@ -36,11 +36,10 @@ const inOrder = (a: Entry, b: Entry) => galleryOf(a) - galleryOf(b) || orderOf(a
 
 export function recordRows(workspace: Workspace, entries: readonly Entry[]): StudioRow[] {
   const byKey = keyed(entries)
-  const projects = new Map(entries.filter(({ collection }) => collection === 'projects').map((entry) => [entry.id, entry]))
   const mine = workspace.places.flatMap(({ collection }) => (collection ? [collection as string] : []))
   const own = entries.filter(({ collection }) => mine.includes(collection))
   const ownerKey = (entry: Entry): string | null => {
-    const key = entry.collection === 'rooms' || entry.collection === 'materials' ? `projects:${refId(entry.latest.project)}` : entry.collection === 'credentials' ? `credentials:${refId(entry.latest.parent)}` : null
+    const key = entry.collection === 'rooms' || entry.collection === 'materials' ? `projects:${refId(entry.latest.project)}` : entry.collection === 'credentials' || entry.collection === 'pages' ? `${entry.collection}:${refId(entry.latest.parent)}` : null
     return key && byKey.has(key) ? key : null
   }
   const childrenOf = groupBy(own.filter((entry) => ownerKey(entry) !== null), (entry) => ownerKey(entry) as string)
@@ -55,7 +54,7 @@ export function recordRows(workspace: Workspace, entries: readonly Entry[]): Stu
     state: entry.state,
     visible: entry.visible,
     updatedAt: entry.updatedAt,
-    page: publicPath(entry, projects),
+    page: publicPath(entry),
     preview: `/api/preview?collection=${entry.collection}&id=${entry.id}`,
     picture: null,
     note: null,

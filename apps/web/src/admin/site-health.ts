@@ -36,7 +36,8 @@ export const readHealth = cache(async (payload: Payload, user: TypedUser): Promi
   const pages = new Set<string>(['/', '/contact', '/search', '/projects', ...NAV_ENTRIES.map(({ href }) => href)])
   for (const entry of entries) {
     if (!entry.visible || !entry.live) continue
-    const doc = entry.collection === 'rooms' || entry.collection === 'materials' ? { ...entry.live, project: projects.get(Number(entry.live.project))?.live } : entry.live
+    const above = entry.collection === 'materials' ? { project: projects.get(Number(entry.live.project))?.live } : entry.collection === 'rooms' ? { project: entry.above } : entry.collection === 'pages' ? { parent: entry.above } : {}
+    const doc = { ...entry.live, ...above }
     const page = recordPage(entry.collection, doc)
     if (page) pages.add(page)
   }

@@ -37,9 +37,12 @@ const quoted = (name: string): string => {
 export type Names = { schema: string; live: string }
 const NAMES: Names = { schema: 'public', live: LIVE_SCHEMA }
 type In = (name: string) => string
+/** Where a row is read: the view of a table, or the table itself. */
+type Places = { live: In; table: In }
 
 /** What a row has to be to be in the view, or null for a table that is not there at all. */
-function condition(table: Table, known: ReadonlyMap<string, Table>, live: In): string | null {
+function condition(table: Table, known: ReadonlyMap<string, Table>, places: Places): string | null {
+  const { live, table: from } = places
   const { name, columns, parent } = table
   const has = (column: string) => columns.includes(column)
   if (PRIVATE.test(name)) return null
@@ -48,12 +51,14 @@ function condition(table: Table, known: ReadonlyMap<string, Table>, live: In): s
   // Only the file a published, public download offers after its three checks.
   if (name === 'files') return `EXISTS (SELECT 1 FROM ${live('materials')} m WHERE m.file_id = c.id AND m.offer_download AND m.checked_privacy AND m.checked_licence AND m.checked_publication AND m.checked_sha256 = c.sha256)`
   if (has('visibility') && (has('_status') || WITHOUT_DRAFTS.has(name))) {
-    return [`c.visibility = 'public'`, ...(has('_status') ? [`c._status = 'published'`] : []), ...(name === 'rooms' ? [`EXISTS (SELECT 1 FROM ${live('projects')} p WHERE p.id = c.project_id)`] : [])].join(' AND ')
+    // A page below another is there only while that one is (ADR-0035). A view cannot ask itself, so it asks the table.
+    const above = name === 'pages' ? [`(c.parent_id IS NULL OR EXISTS (SELECT 1 FROM ${from(name)} p WHERE p.id = c.parent_id AND p.visibility = 'public' AND p._status = 'published'))`] : []
+    return [...above, `c.visibility = 'public'`, ...(has('_status') ? [`c._status = 'published'`] : []), ...(name === 'rooms' ? [`EXISTS (SELECT 1 FROM ${live('projects')} p WHERE p.id = c.project_id)`] : [])].join(' AND ')
   }
   if (parent) {
     const above = known.get(parent.table)
     // The rows of a record follow the record.
-    return above && condition(above, known, live) !== null && above.name !== 'inquiries' ? `EXISTS (SELECT 1 FROM ${live(parent.table)} p WHERE p.id = c.${quoted(parent.column)})` : null
+    return above && condition(above, known, places) !== null && above.name !== 'inquiries' ? `EXISTS (SELECT 1 FROM ${live(parent.table)} p WHERE p.id = c.${quoted(parent.column)})` : null
   }
   if (has('_status')) return `c._status = 'published'`
   throw new Error(`The table "${name}" has no rule for the live site. Decide in src/live/views.ts whether a page may read it.`)
@@ -71,6 +76,7 @@ export type View = { name: string; sql: string }
  */
 export function liveViews(tables: Table[], names: Names = NAMES): View[] {
   const live: In = (name) => `${quoted(names.live)}.${quoted(name)}`
+  const places: Places = { live, table: (name) => `${quoted(names.schema)}.${quoted(name)}` }
   const known = new Map(tables.map((table) => [table.name, table]))
   const done = new Map<string, View | null>()
   const add = (table: Table) => {
@@ -78,7 +84,7 @@ export function liveViews(tables: Table[], names: Names = NAMES): View[] {
     // A record that names its own kind as a parent (a course and its programme) has visibility of its own.
     const own = table.columns.includes('visibility')
     done.set(table.name, null)
-    const where = condition(own ? { ...table, parent: null } : table, known, live)
+    const where = condition(own ? { ...table, parent: null } : table, known, places)
     if (where === null) return
     for (const below of standsOn(own ? { ...table, parent: null } : table)) {
       const other = known.get(below)

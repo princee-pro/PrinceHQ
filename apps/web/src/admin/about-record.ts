@@ -73,13 +73,12 @@ export async function readAboutRecord(payload: Payload, user: TypedUser, where: 
   if (!isPreviewCollection(collection)) return null
   const entry = byKey.get(key)
   if (!entry) return null
-  const projects = new Map(entries.filter((option) => option.collection === 'projects').map((option) => [option.id, option]))
   const parts = entries.filter((option) => isPart(option, collection, id)).sort((a, b) => Number(a.latest.order ?? 9999) - Number(b.latest.order ?? 9999)).map(entryLink)
   const field = SKILL_FIELD[collection]
   // The pages of a project speak for it.
   const pages = collection === 'projects' ? entries.filter((option) => option.collection === 'rooms' && refId(option.latest.project) === id).map((option) => option.latest) : []
   const skills = field ? skillHints(entry.latest, entries.filter((option) => option.collection === 'skills'), pages) : []
-  const page = publicPath(entry, projects)
+  const page = publicPath(entry)
   return {
     ...standing(entry, page),
     review: entry.state === 'published' ? null : `/admin/publishing#${key}`,
@@ -93,10 +92,10 @@ export async function readAboutRecord(payload: Payload, user: TypedUser, where: 
   }
 }
 
-/** Pages and downloads belong to a project, courses to a programme. */
+/** Pages and downloads belong to a project, courses to a programme, a page to the one above it. */
 function isPart(entry: Entry, collection: string, id: number): boolean {
   if (collection === 'projects') return (entry.collection === 'rooms' || entry.collection === 'materials') && refId(entry.latest.project) === id
-  return collection === 'credentials' && entry.collection === 'credentials' && refId(entry.latest.parent) === id
+  return (collection === 'credentials' || collection === 'pages') && entry.collection === collection && refId(entry.latest.parent) === id
 }
 
 async function aboutGlobal(payload: Payload, user: TypedUser, slug: PreviewGlobal): Promise<AboutRecord | null> {

@@ -69,6 +69,7 @@ export function addressWorks(address: string, pages: ReadonlySet<string>): boole
 const INTRODUCTION: Partial<Record<Entry['collection'], { field: string; says: string }>> = {
   projects: { field: 'summary', says: 'has no summary. Lists, search and shared links have nothing to show.' },
   rooms: { field: 'lede', says: 'has no opening sentence.' },
+  pages: { field: 'lede', says: 'has no opening sentence.' },
   notes: { field: 'summary', says: 'has no summary.' },
   education: { field: 'overview', says: 'has no overview.' },
   experience: { field: 'summary', says: 'has no summary.' },
@@ -117,6 +118,7 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
 
   for (const entry of entries) {
     if (entry.collection === 'rooms' && entry.live?.visibility === 'public' && !entry.visible) add('orphan', `rooms:${entry.id}`, entry.title, 'is public, and its project is not. Nobody can open it.', editOf(entry))
+    if (entry.collection === 'pages' && entry.live?.visibility === 'public' && !entry.visible) add('orphan', `pages:${entry.id}`, entry.title, 'is public, and the page above it is not. Nobody can open it.', editOf(entry))
     if (entry.collection === 'materials' && entry.latest.offerDownload !== true) {
       const checks = ['checkedPrivacy', 'checkedLicence', 'checkedPublication'].filter((name) => entry.latest[name] !== true).length
       const says = !entry.latest.file ? 'has no file yet.' : checks > 0 ? `has a file. ${checks === 3 ? 'Its three checks are' : checks === 2 ? 'Two of its checks are' : 'One of its checks is'} still open, so nobody can download it.` : 'has a file and all its checks. The download is switched off.'
@@ -161,7 +163,7 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
   const explained = new Set(((glossary?.words ?? []) as Doc[]).flatMap((row) => [text(row.word), ...text(row.also).split(',')].map((term) => term.trim().toUpperCase())))
   const names = new Set(entries.flatMap(({ title }) => title.toUpperCase().split(/[^\p{L}\p{N}]+/u)))
   const seen = new Map<string, Set<string>>()
-  for (const entry of open.filter(({ collection }) => collection === 'projects' || collection === 'rooms' || collection === 'notes')) {
+  for (const entry of open.filter(({ collection }) => collection === 'projects' || collection === 'rooms' || collection === 'pages' || collection === 'notes')) {
     for (const [short] of wordsOf(entry.live).matchAll(/(?<![\p{L}\p{N}-])[A-Z]{2,5}(?![\p{L}\p{N}-])/gu)) seen.set(short, (seen.get(short) ?? new Set()).add(entry.title))
   }
   for (const [short, where] of [...seen].sort((a, b) => b[1].size - a[1].size)) {

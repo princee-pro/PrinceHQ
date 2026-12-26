@@ -33,6 +33,7 @@ for (const path of [
   '/writing',
   '/writing/demo-note-one',
   '/colophon',
+  '/demo-now',
   '/projects/compare',
   '/projects/compare?a=demo-public-flagship&b=demo-flagship-two&c=demo-flagship-three',
 ]) {

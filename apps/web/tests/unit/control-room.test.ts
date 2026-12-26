@@ -18,7 +18,7 @@ let next = 1
 function entry(collection: Entry['collection'], title: string, live: Doc | null, extra: Partial<Entry> = {}): Entry {
   const id = extra.id ?? next++
   const latest = { ...(live ?? {}), title, id }
-  return { collection, id, title, state: live ? 'published' : 'draft', visible: live !== null && live.visibility !== 'private', kept: false, updatedAt: '2026-12-20T10:00:00.000Z', latest, live: live ? { visibility: 'public', updatedAt: '2026-12-20T10:00:00.000Z', ...live, id, title } : null, ...extra }
+  return { collection, id, title, state: live ? 'published' : 'draft', visible: live !== null && live.visibility !== 'private', kept: false, updatedAt: '2026-12-20T10:00:00.000Z', latest, live: live ? { visibility: 'public', updatedAt: '2026-12-20T10:00:00.000Z', ...live, id, title } : null, above: null, ...extra }
 }
 const asset = (id: number, title: string): Asset => ({ id, collection: 'media', title, filename: `${title}.webp`, type: 'image/webp', bytes: 51_200, updatedAt: '', visible: true, preview: null, doc: {} })
 const health = (input: Partial<HealthInput>) =>

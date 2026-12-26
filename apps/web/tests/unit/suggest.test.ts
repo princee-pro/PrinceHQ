@@ -6,7 +6,7 @@ import { skillHints, twins, waysToSay } from '@/admin/suggest'
 // Help that needs no model (ADR-0029): it may be silent, and it may not be silly.
 
 const skill = (id: number, title: string, searchTerms: string | null = null) => ({ id, title, latest: { searchTerms } })
-const entry = (id: number, title: string, latest: Record<string, unknown> = {}): Entry => ({ id, collection: 'credentials', title, state: 'published', visible: true, kept: false, updatedAt: '', latest, live: null })
+const entry = (id: number, title: string, latest: Record<string, unknown> = {}): Entry => ({ id, collection: 'credentials', title, state: 'published', visible: true, above: null, kept: false, updatedAt: '', latest, live: null })
 
 describe('skills a record names', () => {
   const skills = [skill(1, 'Python'), skill(2, 'Retrieval-augmented generation (RAG)'), skill(3, 'Git and GitHub'), skill(4, 'React'), skill(5, 'Deployment and monitoring', 'observability'), skill(6, 'Demo (synthetic)')]

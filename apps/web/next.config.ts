@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
+import { OWN_ROUTE } from './src/content/own-pages'
 import { publicPolicy } from './src/content/policy'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -43,10 +44,22 @@ const MOVED = [
   { source: '/collections', destination: '/projects' },
   { source: '/laboratory', destination: '/projects' },
   { source: '/work/:slug', destination: '/projects/:slug' },
+  // A page of the owner's has one address, and this is not it (ADR-0035).
+  { source: `${OWN_ROUTE}/:path+`, destination: '/:path+' },
 ].map((entry) => ({ ...entry, permanent: true }))
+
+// The owner's own pages (ADR-0035): an address no route of the site answers,
+// that looks like one of ours. Anything else is "not found" without a question
+// to the database, and so is the address that says so (_components/missing.ts).
+const PART = '[a-z0-9]+(?:-[a-z0-9]+)*'
+const OWN = [
+  { source: `/:own((?!not-found$)${PART})`, destination: `${OWN_ROUTE}/:own` },
+  { source: `/:own((?!not-found/)${PART})/:page(${PART})`, destination: `${OWN_ROUTE}/:own/:page` },
+]
 
 const nextConfig: NextConfig = {
   redirects: async () => MOVED,
+  rewrites: async () => ({ beforeFiles: [], afterFiles: [], fallback: OWN }),
   poweredByHeader: false,
   // Public HTML staleness ceiling (ADR-0008 R3, ADR-0010 D2). Pages revalidate
   // after 60 seconds (their `revalidate`) and expire after 300: an expired page

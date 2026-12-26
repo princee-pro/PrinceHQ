@@ -27,6 +27,7 @@ const NEW: { label: string; href: string }[] = [
   { label: 'Project', href: '/admin/collections/projects/create' },
   { label: 'Project page', href: '/admin/collections/rooms/create' },
   { label: 'Article', href: '/admin/collections/notes/create' },
+  { label: 'Page of your own', href: '/admin/collections/pages/create' },
   { label: 'Certificate', href: '/admin/collections/credentials/create' },
   { label: 'Picture', href: '/admin/collections/media/create' },
 ]

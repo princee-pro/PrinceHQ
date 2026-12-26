@@ -24,6 +24,12 @@
   text-underline-offset: var(--space-1);
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
 .comfort {
   padding: 0;
   color: var(--paper-100);

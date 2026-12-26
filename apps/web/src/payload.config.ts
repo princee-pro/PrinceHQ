@@ -17,6 +17,7 @@ import { Materials } from './collections/Materials'
 import { Media } from './collections/Media'
 import { Notes } from './collections/Notes'
 import { Organizations } from './collections/Organizations'
+import { Pages } from './collections/Pages'
 import { Projects } from './collections/Projects'
 import { Rooms } from './collections/Rooms'
 import { Skills } from './collections/Skills'
@@ -75,6 +76,7 @@ export default buildConfig({
       views: {
         dashboard: { Component: '/admin/components/Dashboard#Dashboard' },
         publishing: { Component: '/admin/components/PublishingView#PublishingView', path: '/publishing', exact: true, meta: { title: 'Publishing' } },
+        map: { Component: '/admin/components/MapView#MapView', path: '/map', exact: true, meta: { title: 'All pages' } },
         health: { Component: '/admin/components/HealthView#HealthView', path: '/health', exact: true, meta: { title: 'Website health' } },
         recovery: { Component: '/admin/components/RecoveryView#RecoveryView', path: '/recovery', exact: true, meta: { title: 'Copies and recovery' } },
         studio: { Component: '/admin/components/StudioView#StudioView', path: '/studio/:workspace', exact: true, meta: { title: 'Workspace' } },
@@ -87,6 +89,7 @@ export default buildConfig({
   collections: [
     Projects,
     Rooms,
+    Pages,
     Materials,
     Notes,
     Education,
