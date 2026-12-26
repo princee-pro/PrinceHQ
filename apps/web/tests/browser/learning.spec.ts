@@ -94,6 +94,20 @@ for (const width of [320, 390, 768, 1440] as const) {
   })
 }
 
+test('the months of the staircase cover what came later', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/skills')
+  await page.waitForSelector('html[data-enhanced]')
+  const [months, output, rows] = [page.locator('[data-met-range]'), page.locator('[data-met-output]'), page.locator('[data-met-at]')]
+  const all = await rows.count()
+  expect(all).toBeGreaterThan(1)
+  await months.fill('0')
+  await expect(output).toContainText(/^[A-Z][a-z]+ \d{4}: \d+ skills?, the newest from /)
+  await expect(page.locator('[data-met-at][data-later]')).toHaveCount(all - (await page.locator('[data-met-at="0"]').count()))
+  await months.fill((await months.getAttribute('max')) ?? '')
+  await expect(page.locator('[data-later]')).toHaveCount(0)
+  await close()
+})
+
 test('the journey keeps lit what ran at the same time as the focused entry', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440, '/experience')
   await page.waitForSelector('html[data-enhanced]')

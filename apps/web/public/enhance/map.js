@@ -249,9 +249,47 @@ function months(map, range, paint) {
   ])
 }
 
+/**
+ * "What had I met by…": moving along the months covers what came later, on the
+ * staircase of skills and in its list (ADR-0036).
+ * @param {HTMLElement} met
+ */
+function firstMet(met) {
+  const [range, output, control, cover] = [met.querySelector('[data-met-range]'), met.querySelector('[data-met-output]'), met.querySelector('[data-met-scrub]'), met.querySelector('[data-met-cover]')]
+  if (!(range instanceof HTMLInputElement) || !(output instanceof HTMLElement) || !(control instanceof HTMLElement) || !(cover instanceof SVGElement)) return
+  const rows = [...met.querySelectorAll('[data-met-at]')].flatMap((row) =>
+    row instanceof HTMLElement ? [{ row, at: Number(row.dataset.metAt), total: Number(row.dataset.metTotal), title: row.querySelector('h3')?.textContent ?? '' }] : [],
+  )
+  const [year, month, last] = [Number(range.dataset.firstYear), Number(range.dataset.firstMonth), Number(range.max)]
+  const width = Number(cover.getAttribute('width'))
+  const show = () => {
+    const at = Number(range.value)
+    for (const { row, at: from } of rows) row.toggleAttribute('data-later', from > at)
+    const newest = rows.filter((row) => row.at <= at).at(-1)
+    met.toggleAttribute('data-moved', at < last)
+    // Just after the month, so the step of that month stays in the light.
+    cover.setAttribute('x', String(Math.min(width, ((at + 0.5) / (Math.max(1, last) * Number(range.dataset.room))) * width)))
+    const name = MONTH.format(new Date(Date.UTC(year, month + at)))
+    const words = newest ? `${name}: ${newest.total} ${newest.total === 1 ? 'skill' : 'skills'}, the newest from ${newest.title}.` : `${name}: nothing on record.`
+    output.textContent = words
+    range.setAttribute('aria-valuetext', words)
+  }
+  control.hidden = false
+  return all([
+    on(range, 'input', show),
+    () => {
+      control.hidden = true
+      met.removeAttribute('data-moved')
+      for (const { row } of rows) row.removeAttribute('data-later')
+    },
+  ])
+}
+
 export function maps() {
-  return all(
-    find('[data-map]', HTMLElement).map((map) => {
+  const met = find('[data-met]', HTMLElement).map(firstMet)
+  return all([
+    ...met,
+    ...find('[data-map]', HTMLElement).map((map) => {
       const shell = map.closest('[data-map-shell]')
       if (shell instanceof HTMLElement) return explorer(shell, map)
       const { paint, pathOf } = mapOf(map)
@@ -262,5 +300,5 @@ export function maps() {
         () => paint(new Set(), new Set()),
       ])
     }),
-  )
+  ])
 }

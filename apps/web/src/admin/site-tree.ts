@@ -56,7 +56,7 @@ export function siteTree(entries: readonly Entry[], globals: readonly GlobalEntr
   const of = (collection: PreviewCollection, test: (entry: Entry) => boolean = () => true) => entries.filter((entry) => entry.collection === collection && test(entry)).sort((a, b) => number(a.latest.order) - number(b.latest.order) || a.title.localeCompare(b.title))
   const global = (key: PreviewGlobal) => globals.find((option) => option.global === key)
   const settings = global('navigation')?.live
-  const rows = ((settings?.items as Doc[] | undefined) ?? []).map((row): NavRow => ({ page: words(row.page), label: words(row.label), header: row.header === true }))
+  const rows = ((settings?.items as Doc[] | undefined) ?? []).map((row): NavRow => ({ page: words(row.page), label: words(row.label), header: row.header !== false }))
   const navigation = buildNavigation(rows)
 
   const own = of('pages', ({ latest }) => refId(latest.parent) === null).map((entry) => {
