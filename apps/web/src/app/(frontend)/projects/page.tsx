@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Band, Folded, PageOpening } from '@/components/learning'
@@ -12,12 +11,14 @@ import { labelFor, PROJECT_CATEGORIES, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES
 import { standing } from '@/content/projects'
 import { getWings, listHomeProjects, listProjects, listRooms, type PublicProjectCard, type PublicRoomCard } from '@/server/public-data'
 
+import { shared } from '../_components/shared'
+
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const generateMetadata = () => shared('/projects', {
   title: 'Projects',
   description: 'Two systems in active development, and a library of data, software and AI projects, each with the question it asks.',
-}
+})
 
 const ABOUT: Record<string, string> = {
   'data-science': 'Surveys, prices, programmes and sales: what the numbers can support, and where they stop.',

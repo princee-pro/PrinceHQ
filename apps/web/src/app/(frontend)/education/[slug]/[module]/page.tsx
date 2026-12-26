@@ -6,6 +6,7 @@ import { putToUse } from '@/content/programme'
 import { getLearning } from '@/server/public-data'
 
 import { missing } from '../../../_components/missing'
+import { shared } from '../../../_components/shared'
 
 export const revalidate = 60
 
@@ -30,7 +31,7 @@ async function find({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const found = await find(props)
-  return found ? { title: found.subject.name, description: found.subject.summary ?? undefined } : {}
+  return found ? shared(`/education/${found.entry.slug}/${found.subject.slug}`, { title: found.entry.institution ? `${found.subject.name}, ${found.entry.institution.name}` : found.subject.name, description: found.subject.summary ?? undefined }) : {}
 }
 
 export default async function SubjectPage(props: Props) {

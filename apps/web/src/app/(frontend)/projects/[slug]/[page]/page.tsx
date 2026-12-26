@@ -13,6 +13,7 @@ import { blocksText, getAuthor, getProjectBySlug, listRooms, listRoomsInFull, li
 
 import { CitePage } from '../../../_components/CitePage'
 import { missing } from '../../../_components/missing'
+import { shared } from '../../../_components/shared'
 
 export const revalidate = 60
 
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, page } = await params
   const { pages, at } = await load(slug, page)
   const room = pages[at]
-  return room ? { title: `${room.title}, ${room.projectTitle}`, description: room.lede ?? undefined } : {}
+  return room ? shared(`/projects/${slug}/${page}`, { title: `${room.title}, ${room.projectTitle}`, description: room.lede ?? undefined }) : {}
 }
 
 /** One page of a project's room (ADR-0021). Its tabs are the pages of the room, its parts are blocks. */

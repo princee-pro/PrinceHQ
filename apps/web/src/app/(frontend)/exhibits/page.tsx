@@ -1,5 +1,3 @@
-import type { Metadata } from 'next'
-
 import { Band, learningStyles as styles, PageOpening, Row } from '@/components/learning'
 import { exhibitsOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
@@ -8,10 +6,11 @@ import { numberInWords } from '@/content/format'
 import { listExhibits } from '@/server/public-data'
 
 import { missing } from '../_components/missing'
+import { shared } from '../_components/shared'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'Things to try', description: 'Every exhibit on this site that you can work with your own hands, and what each one teaches.' }
+export const generateMetadata = () => shared('/exhibits', { title: 'Things to try', description: 'Every exhibit on this site that you can work with your own hands, and what each one teaches.' })
 
 /** Every exhibit a visitor can work (S6-C), by the question it helps to answer. */
 export default async function ExhibitsPage() {

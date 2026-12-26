@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Prose } from '@/components/blocks/Prose'
@@ -9,10 +8,11 @@ import { DECISION_STATUSES, labelFor } from '@/content/options'
 import { getProjectBySlug, getWings, listDecisionRecords, listRooms } from '@/server/public-data'
 
 import styles from './colophon.module.css'
+import { shared } from '../_components/shared'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'How this site works', description: 'Who builds PrinceHQ, the rules it is built by, and the decisions behind it.' }
+export const generateMetadata = () => shared('/colophon', { title: 'How this site works', description: 'Who builds PrinceHQ, the rules it is built by, and the decisions behind it.' })
 
 /** How the site is made (S7-D): who does what, the rules, and the decisions, newest first. The system itself has its own room. */
 export default async function ColophonPage() {

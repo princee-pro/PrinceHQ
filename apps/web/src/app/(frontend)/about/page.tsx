@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { ExhibitBlocks, tocEntries } from '@/components/blocks/ExhibitBlocks'
@@ -10,10 +9,11 @@ import { labelFor, LANGUAGE_LEVELS } from '@/content/options'
 import { getAbout, getJourney, getProfile, getWings } from '@/server/public-data'
 
 import styles from './page.module.css'
+import { shared } from '../_components/shared'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'About' }
+export const generateMetadata = () => shared('/about', { title: 'About' })
 
 /** Who I am and how I got here (S4-B): the portrait, the story, the journey, and a few small facts. */
 export default async function AboutPage() {

@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
+import { isSiteHost } from './content/share'
+import { siteUrl } from './content/site-url'
 import { mayPreview, readBoundaryConfig, shouldBlock, withoutDraftCookies } from './server/host-boundary'
 
 // ADR-0008 R4: on a host that is not an admin host, /admin and /api/* answer
@@ -25,7 +27,17 @@ function adminPolicy(nonce: string): string {
   ].join('; ')
 }
 
+/**
+ * The site has one address (ADR-0032). On any other, the owner's or the one a
+ * host gives, every answer asks not to be listed, so a page is never found twice.
+ */
 export function proxy(request: NextRequest) {
+  const response = answer(request)
+  if (!isSiteHost(siteUrl(), request.headers.get('host'))) response.headers.set('x-robots-tag', 'noindex')
+  return response
+}
+
+function answer(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl
   const host = request.headers.get('host')
   const boundary = readBoundaryConfig()

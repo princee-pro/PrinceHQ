@@ -11,6 +11,7 @@ import { putToUse } from '@/content/programme'
 import { getLearning, hasEvidence, relatedSkills } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
+import { shared } from '../../_components/shared'
 
 export const revalidate = 60
 
@@ -25,7 +26,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const item = (await load()).skills.find(({ skill }) => skill.slug === slug)
-  return item ? { title: item.skill.name, description: `Where I learned ${item.skill.name}, and where I use it.` } : {}
+  return item ? shared(`/skills/${slug}`, { title: item.skill.name, description: `Where I learned ${item.skill.name}, and where I use it.` }) : {}
 }
 
 export default async function SkillPage({ params }: Props) {

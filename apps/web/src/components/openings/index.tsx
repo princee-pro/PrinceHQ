@@ -131,7 +131,7 @@ export function teachingOpening(map: LearningMap): Opening | null {
   const y = (value: number) => (value / 1000) * (H - 40) + 20
   const lines = [...map.right].sort((a, b) => Number(a.a === best?.id) - Number(b.a === best?.id))
   return {
-    caption: `The ${numberInWords(map.skills.length)} skills it taught, and on the right ${numberInWords(map.projects.length)} projects and roles that call on them.${best ? ` The gold lines leave from ${best.label}.` : ''}`,
+    caption: `The ${numberInWords(map.skills.length)} skills it taught, and on the right ${numberInWords(map.projects.length)} projects, designs and roles that call on them.${best ? ` The gold lines leave from ${best.label}.` : ''}`,
     drawing: (
       <Sheet>
         {lines.map((d) => (

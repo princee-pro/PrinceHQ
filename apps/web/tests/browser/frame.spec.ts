@@ -233,3 +233,17 @@ test('the old addresses lead to the new ones, with their query', async ({ browse
   }
   await close()
 })
+
+test('until the site has an address it asks not to be listed, and every page has its card', async ({ page, request }) => {
+  // The browser tests run without SITE_URL; what changes with one is in tests/unit/share.test.ts.
+  expect(await (await request.get('/robots.txt')).text()).toBe('User-agent: *\nDisallow: /\n')
+  expect((await request.get('/sitemap.xml')).status()).toBe(404)
+  const home = await page.goto('/')
+  expect(home?.headers()['x-robots-tag']).toBe('noindex')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+  const card = await request.get('/share/projects/demo-public-flagship.png')
+  expect([card.status(), card.headers()['content-type']]).toEqual([200, 'image/png'])
+  // A private page has no card, and neither has an address that is no page.
+  for (const path of ['projects/demo-private-flagship', 'projects/nothing-here', 'admin']) expect((await request.get(`/share/${path}.png`)).status(), path).toBe(404)
+})

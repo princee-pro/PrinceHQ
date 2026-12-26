@@ -21,6 +21,7 @@ import { blocksText, getAuthor, getLearning, getProjectBySlug, listProjects, lis
 
 import { CitePage } from '../../_components/CitePage'
 import { missing } from '../../_components/missing'
+import { shared } from '../../_components/shared'
 
 export const revalidate = 60
 
@@ -34,7 +35,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await loadProject((await params).slug)
-  return project ? { title: project.title, description: project.summary ?? undefined } : {}
+  return project ? shared(`/projects/${project.slug}`, { title: project.title, description: project.summary ?? undefined }) : {}
 }
 
 function projectFacts(project: PublicProject): SpecimenFact[] {

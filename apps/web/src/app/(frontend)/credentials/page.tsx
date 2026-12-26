@@ -1,5 +1,3 @@
-import type { Metadata } from 'next'
-
 import { Band, Folded, PageOpening, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
 import { credentialsOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
@@ -8,12 +6,14 @@ import { CREDENTIAL_STATUSES, labelFor } from '@/content/options'
 import { inOrder, ordered, programmesByCompletion } from '@/content/record'
 import { credentialHref, getWings, listCredentialsGrouped, type PublicCredential } from '@/server/public-data'
 
+import { shared } from '../_components/shared'
+
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const generateMetadata = () => shared('/credentials', {
   title: 'Credentials',
   description: 'Programmes and courses, each with its issuer and, where one exists, a link to check it at the source.',
-}
+})
 
 const when = (credential: PublicCredential): string | null =>
   credential.period ? formatPeriod(credential.period) : credential.completedOn ? formatDate(credential.completedOn) : null

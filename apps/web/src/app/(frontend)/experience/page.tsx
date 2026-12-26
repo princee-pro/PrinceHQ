@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { JourneyMap } from '@/components/journey/JourneyMap'
@@ -11,12 +10,14 @@ import { standing } from '@/content/projects'
 import { programmesByCompletion } from '@/content/record'
 import { credentialHref, getJourney, getWings, listCredentialsGrouped, listEducation, listExperience, listProjects, studiesOf } from '@/server/public-data'
 
+import { shared } from '../_components/shared'
+
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const generateMetadata = () => shared('/experience', {
   title: 'Experience',
   description: 'Four roles with their dates, and the study, training and projects that ran beside them.',
-}
+})
 
 const sentence = (parts: (string | null | undefined)[]): string => parts.filter(Boolean).join('. ')
 

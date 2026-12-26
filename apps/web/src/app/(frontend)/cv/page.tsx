@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -26,10 +25,11 @@ import {
 } from '@/server/public-data'
 
 import styles from './page.module.css'
+import { shared } from '../_components/shared'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'CV', description: 'My CV, made from the same record as the rest of the site. Download it, print it or read it here.' }
+export const generateMetadata = () => shared('/cv', { title: 'CV', description: 'My CV, made from the same record as the rest of the site. Download it, print it or read it here.' })
 
 /** The profiles a CV should carry. The others stay on the contact page. */
 const CV_PROFILES = ['LinkedIn', 'GitHub', 'Kaggle', 'Hugging Face', 'Credly']

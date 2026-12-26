@@ -1,8 +1,9 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
 import { BackToTop, PreviewBar, ReadingComfort, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
 import { bandProject } from '@/content/home'
+import { siteUrl } from '@/content/site-url'
 import { getHome, getPreviewSummary, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME } from './_components/frame'
@@ -12,13 +13,18 @@ import './global.css'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
+  const base = siteUrl()
   return {
+    // Until it has an address the site asks not to be listed (ADR-0032).
+    ...(base ? { metadataBase: new URL(base) } : { robots: { index: false } }),
     title: { default: settings?.siteName ?? FALLBACK_SITE_NAME, template: `%s · ${settings?.siteName ?? FALLBACK_SITE_NAME}` },
     description: settings?.description ?? undefined,
     // The PrinceHQ mark (P2-03), shared with the Control Room.
-    icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
+    icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' }, apple: '/apple-icon.png' },
   }
 }
+
+export const viewport: Viewport = { themeColor: '#0b0c0c' }
 
 /**
  * The public frame's outer shell (S1). Every section renders its own header

@@ -6,17 +6,20 @@ import { ExhibitBlocks, tocEntries } from '@/components/blocks/ExhibitBlocks'
 import { Prose } from '@/components/blocks/Prose'
 import { learningStyles, PageOpening, PreviousNext } from '@/components/learning'
 import { articleOpening } from '@/components/openings'
-import { ComfortButton } from '@/components/studio'
+import { ComfortButton, StructuredData } from '@/components/studio'
 import { WordsOnPage } from '@/components/words/WordsOnPage'
 import { headingIds, minutesToRead, shapeOf } from '@/content/article'
 import { formatDay, machineDate, plural, yearOf } from '@/content/format'
 import { labelFor, NOTE_KINDS } from '@/content/options'
+import { cardHref } from '@/content/share'
+import { siteUrl } from '@/content/site-url'
 import { richTextToPlain } from '@/content/text-search'
 import { wordsIn } from '@/content/words'
 import { blocksText, getAuthor, getNoteBySlug, listNotes, listWords } from '@/server/public-data'
 
 import { CitePage } from '../../_components/CitePage'
 import { missing } from '../../_components/missing'
+import { shared } from '../../_components/shared'
 import styles from '../writing.module.css'
 
 export const revalidate = 60
@@ -32,7 +35,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const note = await loadNote((await params).slug)
-  return note ? { title: note.title, description: note.summary ?? undefined } : {}
+  return note ? shared(`/writing/${note.slug}`, { title: note.title, description: note.summary ?? undefined, publishedOn: note.publishedOn }) : {}
 }
 
 function Contents({ entries }: { entries: { id: string; label: string; inner: boolean }[] }) {
@@ -58,8 +61,24 @@ export default async function NotePage({ params }: Props) {
   const at = notes.findIndex((other) => other.slug === note.slug)
   const step = (index: number) => (notes[index] ? { title: notes[index].title, href: `/writing/${notes[index].slug}` } : null)
 
+  const base = siteUrl()
   return (
     <article>
+      {base ? (
+        <StructuredData
+          data={{
+            '@type': 'BlogPosting',
+            headline: note.title,
+            description: note.summary ?? undefined,
+            datePublished: note.publishedOn ? machineDate(note.publishedOn) : undefined,
+            keywords: note.tags.length > 0 ? note.tags.join(', ') : undefined,
+            inLanguage: 'en',
+            url: `${base}/writing/${note.slug}`,
+            image: base + cardHref(`/writing/${note.slug}`),
+            author: { '@type': 'Person', '@id': `${base}/#person`, name: author ?? undefined, url: base },
+          }}
+        />
+      ) : null}
       <PageOpening trail={[{ label: 'Writing', href: '/writing' }]} title={note.title} lede={note.summary} art={articleOpening(shapeOf(note.body))}>
         <div className={styles.about}>
           <span>{labelFor(NOTE_KINDS, note.kind)}</span>
