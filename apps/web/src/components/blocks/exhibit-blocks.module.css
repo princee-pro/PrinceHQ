@@ -66,6 +66,19 @@
   }
 }
 
+/* The parts still use the older names of the colours, which are settled once
+   for the dark ground. On paper they are settled again. An exhibit to work
+   brings its own plate and keeps them. */
+.blocks[data-ground='paper'] .block:not(.wide),
+.block[data-surface]:not(.wide) {
+  --color-ink: var(--bg);
+  --color-paper: var(--fg);
+  --color-text-on-ink: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
+
 /* Apart: its own ground from edge to edge of the window. The shadow paints it,
    so nothing has to leave the column. */
 .block[data-look~='apart'] {

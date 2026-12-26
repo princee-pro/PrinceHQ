@@ -210,7 +210,7 @@
 }
 
 .primary {
-  color: var(--ink-950);
+  color: var(--bg);
   font-weight: var(--weight-medium);
   background: var(--accent);
   border-color: var(--accent);

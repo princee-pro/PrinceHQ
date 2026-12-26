@@ -1,8 +1,10 @@
 import Link from 'next/link'
 
-import { Band, PageOpening, learningStyles as styles } from '@/components/learning'
+import { Band, PageOpening } from '@/components/learning'
 import { skillsOpening } from '@/components/openings'
 import { FirstMetStairs } from '@/components/skills/FirstMet'
+import { EvidenceMarks, MarksKey } from '@/components/skills/Marks'
+import marks from '@/components/skills/marks.module.css'
 import { SectionTabs } from '@/components/studio'
 import { plural } from '@/content/format'
 import { labelFor, SKILL_GROUPS_SHORT } from '@/content/options'
@@ -43,21 +45,27 @@ export default async function SkillsPage() {
         art={wings.skills.drawing ? skillsOpening(groups.flatMap((group) => group.skills).filter((skill, index, all) => all.findIndex((other) => other.slug === skill.slug) === index), projects) : null}
       />
       <SectionTabs label="On this page" here={{ title: 'Skills', href: '#main' }} tabs={[...groups.map((group) => ({ label: labelFor(SKILL_GROUPS_SHORT, group.value) || group.label, href: `#discipline-${group.value}` })), ...(wings.showFirstMet && met.steps.length > 1 ? [{ label: 'In order', href: '#met' }] : [])]} />
-      <Band id="disciplines-title" title="By field" surface="paper" lede="A skill that belongs to several fields appears in each, and always opens the same page.">
-        <div className={styles.disciplines}>
+      <Band id="disciplines-title" title="By field" surface="paper" lede="One mark for each thing that stands behind a skill. A skill that belongs to several fields appears in each, and always opens the same page.">
+        <MarksKey />
+        <div className={marks.fields}>
           {groups.map((group) => (
-            <section key={group.value} className={styles.discipline} aria-labelledby={`discipline-${group.value}`}>
-              <h3 id={`discipline-${group.value}`} className={styles.disciplineTitle}>
-                {group.label}
-              </h3>
+            <section key={group.value} className={marks.field} aria-labelledby={`discipline-${group.value}`}>
+              <h3 id={`discipline-${group.value}`}>{group.label}</h3>
               <ul>
                 {group.skills.map((skill) => {
                   const item = evidenceOf.get(skill.slug)
                   const shown = item && hasEvidence(item)
                   return (
-                    <li key={skill.slug} className={styles.skillRow}>
-                      {shown ? <Link href={`/skills/${skill.slug}`}>{skill.name}</Link> : <b className={styles.skillPlain}>{skill.name}</b>}
-                      <span>{shown ? evidence(item) : 'in my toolkit, nothing linked yet'}</span>
+                    <li key={skill.slug} className={marks.skill}>
+                      {shown ? <Link href={`/skills/${skill.slug}`}>{skill.name}</Link> : <b>{skill.name}</b>}
+                      {shown ? (
+                        <>
+                          <EvidenceMarks item={item} />
+                          <span className={marks.said}>{evidence(item)}</span>
+                        </>
+                      ) : (
+                        <span className={marks.nothing}>In my toolkit, nothing linked yet</span>
+                      )}
                     </li>
                   )
                 })}

@@ -60,3 +60,7 @@ Production build on the build machine, database beside it. 149 projects, 423 pro
 | S9-A | Editing: the real page beside its form | ADR-0034 |
 | S9-B | Pages the owner makes, all pages as a tree, and what the menu hid | ADR-0035 |
 | S9-C | Skills over time, looked at with the real content and kept back | ADR-0036 |
+| S20-A, S20-B | Certificates as something to explore, and a way through the site for a visitor in a hurry | ADR-0037, ADR-0038 |
+| S20-C | Where the dates of a skill come from, and what only the owner can say | ADR-0039 |
+| S20-D | The visual editor after a day of use: order, reuse, going back. Found on the way: "Publish changes" stayed grey after the page beside the form had kept a draft | ADR-0040, ADR-0041 |
+| S20-E | Every public page beside every other, at one tenth of its size: three read as long lists, and all parts stood the same way. The portrait stood on About against the owner's rule of 24 December | Skills, Experience and Things to try redrawn, looks for the parts, the portrait on the homepage only |

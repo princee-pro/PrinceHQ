@@ -94,6 +94,26 @@ for (const width of [320, 390, 768, 1440] as const) {
   })
 }
 
+test('a skill shows one mark for each thing behind it, and says the same in words', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/skills')
+  const row = page.locator('li', { has: page.getByRole('link', { name: 'Demo Skill: Systems (synthetic)' }) }).first()
+  const words = await row.locator('span').innerText()
+  const said = [...words.matchAll(/(\d+) (?:course|role|project)/g)].reduce((sum, [, count]) => sum + Number(count), 0)
+  expect(said).toBeGreaterThan(0)
+  await expect(row.locator('svg > *')).toHaveCount(said)
+  await close()
+})
+
+test('things to try: one exhibit of each question works on the spot', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/exhibits')
+  await page.waitForSelector('html[data-enhanced]')
+  const labs = page.locator('main [data-lab]')
+  expect(await labs.count()).toBeGreaterThan(0)
+  await expect(labs.first()).toHaveAttribute('data-live', '')
+  await expect(page.locator('main section h2')).toHaveCount(await labs.count())
+  await close()
+})
+
 test('the months of the staircase cover what came later', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440, '/skills')
   await page.waitForSelector('html[data-enhanced]')

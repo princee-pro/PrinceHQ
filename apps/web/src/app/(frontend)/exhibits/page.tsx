@@ -1,4 +1,8 @@
-import { Band, learningStyles as styles, PageOpening, Row } from '@/components/learning'
+import Link from 'next/link'
+
+import list from '@/components/exhibits/try-here.module.css'
+import { TryHere } from '@/components/exhibits/TryHere'
+import { Band, PageOpening } from '@/components/learning'
 import { exhibitsOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { EXHIBIT_THEMES } from '@/content/exhibit-cards'
@@ -29,13 +33,18 @@ export default async function ExhibitsPage() {
       <SectionTabs label="On this page" here={{ title: 'Things to try', href: '#main' }} tabs={groups.map((group) => ({ label: group.short, href: `#${group.key}` }))} />
       {groups.map((group, index) => (
         <Band key={group.key} id={group.key} title={group.title} surface="paper" tone={index % 2 === 1 ? 'linen' : undefined}>
-          <ul className={styles.rows}>
-            {group.exhibits.map((exhibit) => (
-              <Row key={exhibit.key} title={exhibit.title} href={exhibit.href} meta={exhibit.project.title}>
-                <p>{exhibit.lesson}</p>
-              </Row>
-            ))}
-          </ul>
+          <TryHere exhibit={group.exhibits[0]} />
+          {group.exhibits.length > 1 ? (
+            <ul className={list.more} aria-label="More like it">
+              {group.exhibits.slice(1).map((exhibit) => (
+                <li key={exhibit.key}>
+                  <Link href={exhibit.href}>{exhibit.title}</Link>
+                  <p>{exhibit.lesson}</p>
+                  <span>In {exhibit.project.title}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </Band>
       ))}
     </>

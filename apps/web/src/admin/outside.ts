@@ -33,11 +33,15 @@ export function mayAsk(address: string): boolean {
 /** 404 and 410 say so themselves. A site that turns programs away, or is slow today, has said nothing. */
 export const heard = (answer: Awaited<ReturnType<Ask>>): Heard => (answer === 404 || answer === 410 || answer === 'unknown-host' ? 'gone' : typeof answer === 'number' && answer < 400 ? 'there' : 'unsure')
 
-const ask: Ask = async (address) => {
-  const once = async (method: 'HEAD' | 'GET') => {
-    const answer = await fetch(address, { method, redirect: 'follow', cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(PATIENCE), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PrinceHQ link check)', Accept: 'text/html,*/*' } })
+export const ask: Ask = async (address) => {
+  const once = async (method: 'HEAD' | 'GET', to = address, hops = 0): Promise<number> => {
+    const answer = await fetch(to, { method, redirect: 'manual', cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(PATIENCE), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PrinceHQ link check)', Accept: 'text/html,*/*' } })
     await answer.body?.cancel()
-    return answer.status
+    const next = answer.status >= 300 && answer.status < 400 ? answer.headers.get('location') : null
+    if (!next || hops >= 5) return answer.status
+    // A site may send on to another page, never to a machine of his own network.
+    const target = new URL(next, to).href
+    return mayAsk(target) ? once(method, target, hops + 1) : answer.status
   }
   try {
     const status = await once('HEAD')
