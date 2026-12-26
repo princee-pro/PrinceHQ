@@ -1,8 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
+import { publicPolicy } from './content/policy'
 import { isSiteHost } from './content/share'
 import { siteUrl } from './content/site-url'
-import { mayPreview, readBoundaryConfig, shouldBlock, withoutDraftCookies } from './server/host-boundary'
+import { mayBeFramed, mayPreview, readBoundaryConfig, shouldBlock, withoutDraftCookies } from './server/host-boundary'
 
 // ADR-0008 R4: on a host that is not an admin host, /admin and /api/* answer
 // 404 (except PUBLIC_API_ALLOWLIST). ADR-0022: the owner's preview reaches
@@ -78,7 +79,12 @@ function answer(request: NextRequest): NextResponse {
     }
   }
 
-  return NextResponse.next()
+  const response = NextResponse.next()
+  if (mayBeFramed(request.headers, request.method, pathname, boundary)) {
+    response.headers.set('x-frame-options', 'SAMEORIGIN')
+    response.headers.set('content-security-policy', publicPolicy("'self'"))
+  }
+  return response
 }
 
 export const config = {

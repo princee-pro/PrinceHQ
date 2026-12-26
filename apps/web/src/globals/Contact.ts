@@ -3,6 +3,7 @@ import type { GlobalConfig, TextField } from 'payload'
 import { fieldIsLoggedIn, isLoggedIn, readPublishedGlobal, whileOn } from '@/access'
 import { deskField, editControls } from '@/admin/edit-view'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
+import { thinGlobalVersions } from '@/hooks/thin-versions'
 
 // Contact channels for Correspondence (P2-01 section 10, ADR-0026).
 //
@@ -31,7 +32,7 @@ export const Contact: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
   fields: [
     { name: 'visitorView', type: 'ui', admin: { position: 'sidebar', components: { Field: '/admin/components/ContactView#ContactView' } } },
     deskField,

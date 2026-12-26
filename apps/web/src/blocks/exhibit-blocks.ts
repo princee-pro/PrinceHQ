@@ -226,18 +226,19 @@ const timeline: Block = {
   ],
 }
 
-export const EXHIBIT_BLOCKS: Block[] = [
-  narrative,
-  specimen,
-  diagram,
-  pipeline,
-  principles,
-  figure,
-  interfaceStudy,
-  metrics,
-  evidence,
-  timeline,
-]
+/** Where a part stands in the picker, and the drawing that shows what it will look like (public/parts). */
+const GROUPS: Record<string, string> = {
+  narrative: 'Words', principles: 'Words', questions: 'Words', turns: 'Words',
+  diagram: 'Showing how it works', pipeline: 'Showing how it works', layers: 'Showing how it works', decisions: 'Showing how it works', timeline: 'Showing how it works', interfaceStudy: 'Showing how it works',
+  specimen: 'Facts', metrics: 'Facts', evidence: 'Facts', table: 'Facts', standings: 'Facts',
+  figure: 'Pictures and files', material: 'Pictures and files',
+}
+const drawn = (block: Block): Block => {
+  const picture = { url: `/parts/${block.slug}.svg`, alt: '' }
+  return { ...block, admin: { ...block.admin, group: GROUPS[block.slug], images: { thumbnail: picture, icon: picture } } }
+}
+
+export const EXHIBIT_BLOCKS: Block[] = [narrative, specimen, diagram, pipeline, principles, figure, interfaceStudy, metrics, evidence, timeline].map(drawn)
 
 // ---------------------------------------------------------------------------
 // Blocks of the project rooms (ADR-0021). Offered on Rooms only, so the other
@@ -378,7 +379,7 @@ const standings: Block = {
   ],
 }
 
-export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, layers, decisions, table, standings, material, turns, questions]
+export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, ...[layers, decisions, table, standings, material, turns, questions].map(drawn)]
 
 export function blocksField(description = 'The page, part by part.', blocks: Block[] = EXHIBIT_BLOCKS): Field {
   return { name: 'blocks', type: 'blocks', label: 'Parts of the page', labels: { singular: 'Part', plural: 'Parts' }, blocks, admin: { description } }

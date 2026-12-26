@@ -62,6 +62,22 @@ export function mayPreview(host: string | null | undefined, method: string, path
   return !PUBLIC_ROUTES.some((route) => path === route || path.startsWith(`${route}/`))
 }
 
+/**
+ * Whether a page may stand in a frame (ADR-0034): the owner's preview, on an
+ * admin host, asked for by a page of the same address, which is the form
+ * beside it. Everything else refuses every frame, as before.
+ */
+export function mayBeFramed(headers: Headers, method: string, pathname: string, config: BoundaryConfig): boolean {
+  const cookies = headers.get('cookie') ?? ''
+  return (
+    !isPrivilegedPath(pathname) &&
+    mayPreview(headers.get('host'), method, pathname, config) &&
+    DRAFT_COOKIES.some((name) => cookies.includes(`${name}=`)) &&
+    headers.get('sec-fetch-dest') === 'iframe' &&
+    headers.get('sec-fetch-site') === 'same-origin'
+  )
+}
+
 /** The cookie header without the draft cookies, or null when it had none. */
 export function withoutDraftCookies(cookie: string | null): string | null {
   if (!cookie) return null

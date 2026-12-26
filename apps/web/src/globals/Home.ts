@@ -16,6 +16,7 @@ import {
   SECTION_OPTIONS,
 } from '@/content/home'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
+import { thinGlobalVersions } from '@/hooks/thin-versions'
 
 // The homepage (S1 section 4, DESIGN.md §9; Studio II in S2). Every value is
 // typed: a target is chosen from a fixed list of internal routes, a section
@@ -59,7 +60,7 @@ export const Home: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     {

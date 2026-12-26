@@ -5,6 +5,7 @@ import { deskField, editControls } from '@/admin/edit-view'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { LANGUAGE_LEVELS } from '@/content/options'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
+import { thinGlobalVersions } from '@/hooks/thin-versions'
 
 // The About room, "The Maker" (P2-01 section 10).
 export const About: GlobalConfig = {
@@ -16,7 +17,7 @@ export const About: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     {
