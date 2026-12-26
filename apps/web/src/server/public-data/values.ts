@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { machineDate, type Period } from '@/content/format'
+import { type Met, readYear } from '@/content/skill-dates'
 import { HERO_SIZES, type MediaVariant, mediaPath, SERVABLE_TYPES } from '@/content/media'
 
 import { getPreview, previewReader, type Reader } from '../preview'
@@ -28,7 +29,7 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export const PERIOD_FIELDS = { startDate: true, endDate: true, periodPrecision: true } as const
 export const ELIGIBILITY_FIELDS = { _status: true, visibility: true } as const
-export const SKILL_SELECT = { name: true, slug: true, discipline: true, kind: true, groups: true, order: true, ...ELIGIBILITY_FIELDS } as const
+export const SKILL_SELECT = { name: true, slug: true, discipline: true, kind: true, groups: true, order: true, metYear: true, metAbout: true, metHow: true, ...ELIGIBILITY_FIELDS } as const
 export const ORGANIZATION_SELECT = { name: true, website: true, ...ELIGIBILITY_FIELDS } as const
 export const MEDIA_SELECT = { alt: true, filename: true, url: true, width: true, height: true, mimeType: true, sizes: true, visibility: true } as const
 export const PROJECT_REF_SELECT = { title: true, slug: true, ...ELIGIBILITY_FIELDS } as const
@@ -41,6 +42,8 @@ export type PublicSkill = {
   /** The CV groups it is listed under. */
   groups: string[]
   order: number | null
+  /** His own word on when he first met it. */
+  met: Met | null
 }
 export type PublicOrganization = { name: string; website: string | null }
 export type PublicMedia = { alt: string; url: string | null; width: number | null; height: number | null }
@@ -108,6 +111,12 @@ export function textList(values: unknown, key: string): string[] {
   })
 }
 
+/** His own word on when he first met a skill, or null: nothing is worked out for him. */
+export function metOf(record: { metYear?: unknown; metAbout?: unknown; metHow?: unknown }): Met | null {
+  const year = readYear(record.metYear)
+  return year === null ? null : { year, about: record.metAbout !== false, how: text(record.metHow) }
+}
+
 export function toSkill(record: PublicRecord): PublicSkill {
   return {
     name: String(record.name),
@@ -116,6 +125,7 @@ export function toSkill(record: PublicRecord): PublicSkill {
     kind: record.kind === 'tool' ? 'tool' : 'skill',
     groups: Array.isArray(record.groups) ? record.groups.map(String) : [],
     order: number(record.order),
+    met: metOf(record),
   }
 }
 

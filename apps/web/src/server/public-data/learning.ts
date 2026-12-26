@@ -109,20 +109,39 @@ export async function getLearning(): Promise<Learning> {
   return { education, studies: studiesOf(education, programmes), programmes, standalone: grouped.standalone, sources, projects, uses, skills }
 }
 
-/** Every skill at the first dated record that lists it (ADR-0036). A project shows no dates (ADR-0018), so it places nothing. */
+/**
+ * Every record that lists skills and has a date: subjects, courses,
+ * programmes and roles. A project shows no dates (ADR-0018), so it is not
+ * here. A course with a day of completion stands on that day; one without a
+ * date of its own was taken while its programme ran.
+ */
+export async function getDatedRecords({ education, programmes, standalone }: Pick<Learning, 'education' | 'programmes' | 'standalone'>): Promise<DatedRecord[]> {
+  const experience = await listExperience()
+  const course = (credential: PublicCredential, from: string | null, within: Period | null = null): DatedRecord => {
+    const day = credential.completedOn?.slice(0, 7) ?? null
+    return {
+      id: `c${credential.id}`,
+      kind: 'course',
+      title: credential.title,
+      from,
+      href: credentialHref(credential),
+      period: credential.period ?? (day ? { start: day, end: day, precision: 'month' } : within),
+      skills: credential.skills,
+      provenOn: credential.completedOn && (credential.verificationUrl || credential.certificate) ? credential.completedOn.slice(0, 10) : null,
+    }
+  }
+  return [
+    ...education.map((entry, index): DatedRecord => ({ id: `s${index}`, kind: 'study', title: entry.institution?.name ?? entry.title, from: entry.institution ? entry.title : null, href: entry.slug ? `/education/${entry.slug}` : null, period: entry.period, skills: entry.modules.flatMap((module) => module.skills) })),
+    ...programmes.flatMap((programme) => (programme.courses.length > 0 ? programme.courses.map((item) => course(item, programme.title, programme.period)) : [course(programme, programme.issuer?.name ?? null)])),
+    ...standalone.map((item) => course(item, item.issuer?.name ?? null)),
+    ...experience.map((entry, index): DatedRecord => ({ id: `r${index}`, kind: 'work', title: entry.organization?.name ?? entry.role, from: entry.organization ? entry.role : null, href: entry.slug ? `/experience/${entry.slug}` : null, period: entry.period, skills: entry.stack })),
+  ]
+}
+
+/** Every skill at the first dated record that lists it (ADR-0036). */
 export async function getFirstMet(): Promise<FirstMet> {
-  const [{ education, programmes, standalone, skills }, experience] = await Promise.all([getLearning(), listExperience()])
-  // A course without a date of its own was taken while its programme ran.
-  const course = (credential: PublicCredential, from: string | null, within: Period | null = null): DatedRecord => ({ id: `c${credential.id}`, kind: 'course', title: credential.title, from, href: credentialHref(credential), period: credential.period ?? within, skills: credential.skills })
-  return firstMet(
-    [
-      ...education.map((entry, index): DatedRecord => ({ id: `s${index}`, kind: 'study', title: entry.institution?.name ?? entry.title, from: entry.institution ? entry.title : null, href: entry.slug ? `/education/${entry.slug}` : null, period: entry.period, skills: entry.modules.flatMap((module) => module.skills) })),
-      ...programmes.flatMap((programme) => (programme.courses.length > 0 ? programme.courses.map((item) => course(item, programme.title, programme.period)) : [course(programme, programme.issuer?.name ?? null)])),
-      ...standalone.map((item) => course(item, item.issuer?.name ?? null)),
-      ...experience.map((entry, index): DatedRecord => ({ id: `r${index}`, kind: 'work', title: entry.organization?.name ?? entry.role, from: entry.organization ? entry.role : null, href: entry.slug ? `/experience/${entry.slug}` : null, period: entry.period, skills: entry.stack })),
-    ],
-    skills.map(({ skill }) => skill),
-  )
+  const learning = await getLearning()
+  return firstMet(await getDatedRecords(learning), learning.skills.map(({ skill }) => skill))
 }
 
 /** A skill gets a page once something shows it: a course, a role or a project. */

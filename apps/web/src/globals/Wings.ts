@@ -75,7 +75,7 @@ const skillsExtras: Field[] = [
     defaultValue: false,
     admin: {
       description:
-        'A staircase of your skills, each at the first dated school, role or course that names it. Switch it on when your schools and roles name their skills. Until then it would say you met Python later than you did. Website health lists the records that are missing some.',
+        'A staircase of your skills, each at the first dated school, role or course that names it. Switch it on when your schools and roles name their skills. Until then it would say you met Python later than you did. The same switch puts “When” on the page of every skill; a skill for which you gave your own year shows it anyway. Everything you need for this is under To confirm.',
     },
   },
 ]

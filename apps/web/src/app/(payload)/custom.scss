@@ -2300,3 +2300,496 @@ kbd {
     display: none;
   }
 }
+
+// ------------------------------------------------- what only he can say
+// ADR-0039. A list of records on the left, one of them on the right.
+
+.phq-tabs--links a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--bone-dim);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--paper-100);
+  }
+
+  &[aria-current] {
+    background: var(--ink-800);
+    color: var(--paper-100);
+  }
+
+  // A number to work through, not an alarm.
+  .phq-count {
+    padding: 0;
+    background: transparent;
+    color: var(--stone-400);
+    font-weight: 400;
+    font-size: 14px;
+  }
+}
+
+.phq-confirm {
+  display: grid;
+  gap: 24px 40px;
+  align-items: start;
+  margin-top: 8px;
+
+  &__list {
+    display: grid;
+    gap: 2px;
+
+    summary {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-height: 40px;
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    details[open] > summary .phq-icon {
+      transform: rotate(90deg);
+    }
+
+    summary small,
+    li button small {
+      color: var(--stone-400);
+      font-size: 14px;
+    }
+
+    ul {
+      margin: 0 0 8px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li > p {
+      margin: 10px 0 2px;
+      padding-left: 22px;
+      color: var(--stone-400);
+      font-size: 14px;
+    }
+
+    li button {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px 6px 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--bone-dim);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      span {
+        flex: 1;
+      }
+
+      .phq-icon {
+        flex: none;
+        opacity: 0;
+      }
+
+      &.phq-subject__open {
+        color: var(--stone-400);
+
+        &:hover {
+          color: var(--paper-100);
+        }
+
+        .phq-icon {
+          opacity: 1;
+        }
+      }
+
+      &[data-done] .phq-icon {
+        color: var(--green-300);
+        opacity: 1;
+      }
+
+      &:hover {
+        color: var(--paper-100);
+      }
+
+      &[aria-current] {
+        background: var(--ink-800);
+        color: var(--paper-100);
+      }
+    }
+  }
+
+  &__said {
+    min-height: 24px;
+    margin: 12px 0 0;
+  }
+
+  // On a small screen the question comes first, and the list below it.
+  &__card {
+    order: -1;
+    scroll-margin-top: 76px;
+    padding: 24px 28px;
+    border-radius: 8px;
+    background: var(--ink-900);
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+
+      &:focus {
+        outline: none;
+      }
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--stone-400);
+    }
+
+    fieldset {
+      margin: 24px 0 0;
+      padding: 0;
+      border: 0;
+    }
+
+    legend {
+      margin-bottom: 10px;
+      padding: 0;
+      color: var(--bone-dim);
+    }
+
+    footer {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      margin: 28px -28px -24px;
+      padding: 16px 28px;
+      border-top: var(--hairline) solid var(--ink-700);
+      border-radius: 0 0 8px 8px;
+      background: var(--ink-900);
+
+      .phq-link {
+        margin-left: auto;
+      }
+    }
+  }
+
+  &__says {
+    max-width: 68ch;
+    margin: 16px 0 0;
+    color: var(--bone-dim);
+  }
+
+  &__card > .phq-quiet {
+    margin-top: 16px;
+  }
+
+  &__card .phq-field {
+    max-width: 340px;
+    margin-bottom: 8px;
+  }
+
+  &__card fieldset > .phq-quiet {
+    margin: 14px 0 0;
+  }
+
+  &__rest {
+    margin-top: 14px;
+  }
+
+  &__more small {
+    color: var(--stone-400);
+    font-size: 14px;
+  }
+
+  &__more {
+    border-bottom: var(--hairline) solid var(--ink-700);
+
+    summary {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-height: 42px;
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    &[open] > summary .phq-icon {
+      transform: rotate(90deg);
+    }
+
+    .phq-ticks {
+      padding-bottom: 14px;
+    }
+  }
+}
+
+.phq-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.phq-tick {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 14px 6px 11px;
+  border: var(--hairline) solid var(--control-line-dark);
+  border-radius: 6px;
+  color: var(--bone-dim);
+  cursor: pointer;
+
+  small {
+    display: block;
+    color: var(--stone-400);
+    font-size: 13px;
+  }
+
+  &:hover {
+    border-color: var(--paper-100);
+  }
+
+  &[data-on] {
+    border-color: var(--brass-400);
+    color: var(--paper-100);
+  }
+}
+
+.phq-subject {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  margin: 10px 0;
+  padding-left: 22px;
+
+  label {
+    flex: 1;
+    color: var(--stone-400);
+    font-size: 14px;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    min-height: 34px;
+    margin-top: 4px;
+    padding: 0 10px;
+    border: var(--hairline) solid var(--control-line-dark);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--paper-100);
+    font: inherit;
+  }
+}
+
+@media (width > 1024px) {
+  .phq-confirm {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+
+    &__card {
+      order: 0;
+    }
+
+    &__list {
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 100px);
+      overflow: auto;
+      scrollbar-width: thin;
+    }
+  }
+}
+
+.phq-times {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px 24px 12px 0;
+    border-bottom: var(--hairline) solid var(--ink-700);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    position: sticky;
+    top: var(--app-header-height);
+    z-index: 1;
+    background: var(--color-ink);
+    color: var(--stone-400);
+    font-size: 14px;
+  }
+
+  tbody th {
+    width: 19%;
+    padding-top: 18px;
+    font-weight: 600;
+
+    a {
+      text-decoration: none;
+    }
+  }
+
+  td {
+    width: 18%;
+
+    b {
+      display: block;
+      font-weight: 400;
+    }
+
+    small {
+      display: block;
+      color: var(--stone-400);
+      font-size: 14px;
+    }
+  }
+
+  td:nth-child(2) {
+    width: 27%;
+  }
+
+  tr[data-changed] th,
+  tr[data-changed] td {
+    border-bottom-color: var(--brass-400);
+  }
+
+  input[type='number'],
+  input[type='text'] {
+    min-height: 36px;
+    padding: 0 10px;
+    border: var(--hairline) solid var(--control-line-dark);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--paper-100);
+    font: inherit;
+  }
+
+  input[type='number'] {
+    width: 88px;
+  }
+
+  &__word {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+
+    label {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    input[type='text'] {
+      flex: 1 1 100%;
+    }
+  }
+
+  &__none {
+    color: var(--stone-400);
+  }
+
+  &__wrong.phq-times__wrong {
+    margin-top: 6px;
+    color: var(--amber-300);
+  }
+
+  &__about {
+    max-width: 78ch;
+    margin-top: 18px;
+  }
+
+  &__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    margin-top: 18px;
+  }
+
+  &__only {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  &__save {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    background: var(--color-ink);
+
+    p {
+      margin: 0;
+      color: var(--green-300);
+
+      &[data-failed] {
+        color: var(--red-300);
+      }
+    }
+  }
+}
+
+@media (width <= 1024px) {
+  .phq-times {
+    thead {
+      display: none;
+    }
+
+    tr,
+    tbody th,
+    td,
+    td:nth-child(2) {
+      display: block;
+      width: auto;
+    }
+
+    tr {
+      padding: 14px 0;
+      border-bottom: var(--hairline) solid var(--ink-700);
+    }
+
+    tbody th,
+    td {
+      padding: 4px 0;
+      border: 0;
+    }
+
+    td::before {
+      display: block;
+      color: var(--stone-400);
+      font-size: 14px;
+      content: attr(data-label);
+    }
+  }
+}

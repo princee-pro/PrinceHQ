@@ -1,0 +1,111 @@
+/* When a skill was met, studied, used and proven (ADR-0039): four facts, and
+   the records that list it on one line of years. */
+.four {
+  display: grid;
+  gap: var(--space-6) var(--band-gap);
+}
+
+.four > div {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding-block-start: var(--space-4);
+  border-block-start: 2px solid var(--fg);
+}
+
+/* His own word is drawn as what it is: not a record. */
+.four > div[data-mine] {
+  border-block-start: 2px dashed var(--line-strong);
+}
+
+.four dt {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.four dd {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-stage);
+  line-height: var(--leading-row);
+  text-wrap: balance;
+}
+
+.four dd a {
+  text-decoration: none;
+}
+
+.four dd a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.four dd span,
+.note {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.note {
+  margin-block-start: var(--space-5);
+}
+
+.years {
+  display: none;
+}
+
+@media (width >= 700px) {
+  .four {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .years {
+    display: block;
+    margin-block-start: var(--space-8);
+    overflow: hidden;
+  }
+}
+
+.year {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.years text {
+  fill: var(--fg);
+  font-size: 15px;
+}
+
+.years .yearName,
+.met text {
+  fill: var(--fg-muted);
+  font-size: 13px;
+}
+
+.record line {
+  stroke: var(--stone-600);
+  stroke-width: 6;
+}
+
+.record[data-kind='work'] line {
+  stroke: var(--fg);
+}
+
+.record[data-proven] line {
+  stroke: var(--accent);
+}
+
+.met line {
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+
+.met[data-about] line {
+  stroke-dasharray: 4 4;
+}
+
+@media print {
+  .years {
+    display: none;
+  }
+}

@@ -3,9 +3,11 @@ import Link from 'next/link'
 import type { Payload, TypedUser } from 'payload'
 import { Suspense } from 'react'
 
-import { ago, formatMoment, loadGlobals, loadRecords, loadUnread, waits } from '@/admin/content'
+import { skillCards } from '@/admin/confirm'
+import { ago, formatMoment, loadContent, loadGlobals, loadRecords, loadUnread, waits } from '@/admin/content'
 import { CHECKS, type Finding } from '@/admin/health'
 import { onTheSite, publications, statusSentence } from '@/admin/overview'
+import { CONFIRMED, readPreference } from '@/admin/preferences'
 import { readHealth } from '@/admin/site-health'
 import { nounOf, placeOf } from '@/admin/workspaces'
 import { INQUIRY_TYPES } from '@/content/options'
@@ -71,14 +73,26 @@ async function Broken({ payload, user, nothingElse }: { payload: Payload; user: 
 }
 
 async function WorthDoing({ payload, user }: { payload: Payload; user: TypedUser }) {
-  const { findings } = await readHealth(payload, user)
+  const [{ findings }, entries, confirmed] = await Promise.all([readHealth(payload, user), loadContent(payload, user), readPreference(payload, user, CONFIRMED)])
+  const { cards } = skillCards(entries)
+  const toConfirm = cards.filter(({ key }) => !confirmed.includes(key)).length
   const open = findings.filter(({ level }) => level !== 'broken')
   // One of each kind, so that four lines show four different things to do.
   const shown = [...new Map(open.map((finding) => [finding.check, finding])).values()].slice(0, 4)
-  if (shown.length === 0) return <p className="phq-quiet">Nothing is missing.</p>
+  if (shown.length === 0 && toConfirm === 0) return <p className="phq-quiet">Nothing is missing.</p>
   return (
     <>
       <ul className="phq-notes">
+        {toConfirm > 0 ? (
+          <li>
+            <Link href="/admin/confirm" prefetch={false}>
+              Confirm your skills
+            </Link>
+            <span>
+              {cards.length - toConfirm} of {cards.length} schools, courses, roles and projects are confirmed. One at a time, and you can stop whenever you like.
+            </span>
+          </li>
+        ) : null}
         {shown.map((finding) => {
           const others = open.filter(({ check }) => check === finding.check).length - 1
           return (
