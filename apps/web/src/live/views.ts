@@ -13,8 +13,8 @@ export const STORED_FILES = 'stored_files'
 
 export type Table = { name: string; columns: string[]; /** The table this one belongs to, by a key that is deleted with it. */ parent: { table: string; column: string } | null }
 
-/** Never there: logins, sessions, Payload's own notes, and every draft and earlier version. */
-const PRIVATE = /^(?:users(?:_.*)?|payload_.*|_.*_v(?:_.*)?)$/
+/** Never there: logins, sessions, Payload's own notes, his templates, and every draft and earlier version. */
+const PRIVATE = /^(?:templates|users(?:_.*)?|payload_.*|_.*_v(?:_.*)?)$/
 /** A picture is public or not; it has no draft. */
 const WITHOUT_DRAFTS = new Set(['media'])
 
