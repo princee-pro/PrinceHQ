@@ -3,12 +3,14 @@ import Link from 'next/link'
 import { cache } from 'react'
 
 import { Band, ConnectionMap, PageOpening, PutToUse, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
+import { SkillYears } from '@/components/skills/SkillYears'
 import { SectionTabs } from '@/components/studio'
 import { formatPeriod, plainList, plural } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { DISCIPLINES, labelFor, SKILL_GROUPS } from '@/content/options'
 import { putToUse } from '@/content/programme'
-import { getLearning, hasEvidence, relatedSkills } from '@/server/public-data'
+import { skillDates } from '@/content/skill-dates'
+import { getDatedRecords, getLearning, getWings, hasEvidence, relatedSkills } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
 import { shared } from '../../_components/shared'
@@ -32,10 +34,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SkillPage({ params }: Props) {
   const { slug } = await params
   const learning = await load()
+  const records = await getDatedRecords(learning)
   const item = learning.skills.find(({ skill }) => skill.slug === slug)
   if (!item || !hasEvidence(item)) missing()
   const { skill, learnedIn, usedIn, practisedAt } = item
   const related = relatedSkills(learning, slug)
+  const dates = skillDates(slug, records, skill.met)
+  // Shown once he has given his own word for this skill, or has said that his records are complete (ADR-0036).
+  const dated = dates.met !== null || ((await getWings()).showFirstMet && dates.all.length > 0)
   const near = neighbourhood([skill], learning.sources, learning.uses, { limit: 14 })
   const counts = [
     learnedIn.length > 0 ? `taught in ${plural(learnedIn.length, 'course', 'courses')}` : null,
@@ -55,6 +61,7 @@ export default async function SkillPage({ params }: Props) {
         here={{ title: skill.name, href: '#main' }}
         tabs={[
           { label: 'At a glance', href: '#glance-title' },
+          ...(dated ? [{ label: 'When', href: '#when-title' }] : []),
           ...(usedIn.length > 0 ? [{ label: 'Projects', href: '#used-title' }] : []),
           ...(practisedAt.length > 0 ? [{ label: 'Roles', href: '#roles-title' }] : []),
           ...(learnedIn.length > 0 ? [{ label: 'Learned in', href: '#learned-title' }] : []),
@@ -64,6 +71,11 @@ export default async function SkillPage({ params }: Props) {
       <Band id="glance-title" title="At a glance" tone="raised" lede="Where it came from on the left, where it goes on the right.">
         <ConnectionMap map={near} titles={{ left: 'Learned in', middle: 'Skill', right: 'Used in' }} />
       </Band>
+      {dated ? (
+        <Band id="when-title" title="When" surface="paper" tone="linen" lede="To meet something, to study it, to use it at work and to have a document for it are four different things.">
+          <SkillYears dates={dates} today={new Date().toISOString().slice(0, 7)} />
+        </Band>
+      ) : null}
       {usedIn.length > 0 ? (
         <Band id="used-title" title="Projects that need it" surface="paper">
           <PutToUse {...putToUse(usedIn, [], new Set(usedIn.map((project) => project.slug)))} />

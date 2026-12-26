@@ -37,6 +37,7 @@ export const WORKSPACES: readonly Workspace[] = [
     places: [
       { label: 'Today', href: '/admin', hint: 'What needs you, what you were doing, and what is on the site.' },
       { label: 'Publishing', href: '/admin/publishing', hint: 'Changes that wait, what they would change, and what went live lately.' },
+      { label: 'To confirm', href: '/admin/confirm', hint: 'What only you can say: the skills of each school, course, role and project, when you met them, and the texts that wait for your reading.' },
       { label: 'Website health', href: '/admin/health', hint: 'Broken links, missing texts, and connections worth making.' },
     ],
   },

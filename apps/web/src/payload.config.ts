@@ -77,6 +77,7 @@ export default buildConfig({
       views: {
         dashboard: { Component: '/admin/components/Dashboard#Dashboard' },
         publishing: { Component: '/admin/components/PublishingView#PublishingView', path: '/publishing', exact: true, meta: { title: 'Publishing' } },
+        confirm: { Component: '/admin/components/ConfirmView#ConfirmView', path: '/confirm', exact: true, meta: { title: 'To confirm' } },
         map: { Component: '/admin/components/MapView#MapView', path: '/map', exact: true, meta: { title: 'All pages' } },
         health: { Component: '/admin/components/HealthView#HealthView', path: '/health', exact: true, meta: { title: 'Website health' } },
         recovery: { Component: '/admin/components/RecoveryView#RecoveryView', path: '/recovery', exact: true, meta: { title: 'Copies and recovery' } },

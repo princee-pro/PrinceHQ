@@ -893,6 +893,12 @@ export interface Skill {
    * One skill, stored once, may be in several.
    */
   groups?: ('ai-ml' | 'data-science' | 'software' | 'cloud-devops' | 'data-engineering')[] | null;
+  metYear?: number | null;
+  metAbout?: boolean | null;
+  /**
+   * One line, if you want to: "A friend showed me", "In the school lab".
+   */
+  metHow?: string | null;
   /**
    * It takes effect when you publish.
    */
@@ -4191,6 +4197,9 @@ export interface SkillsSelect<T extends boolean = true> {
   name?: T;
   discipline?: T;
   groups?: T;
+  metYear?: T;
+  metAbout?: T;
+  metHow?: T;
   visibility?: T;
   kind?: T;
   slug?: T;
@@ -5103,7 +5112,7 @@ export interface Wing {
      */
     hideDrawing?: boolean | null;
     /**
-     * A staircase of your skills, each at the first dated school, role or course that names it. Switch it on when your schools and roles name their skills. Until then it would say you met Python later than you did. Website health lists the records that are missing some.
+     * A staircase of your skills, each at the first dated school, role or course that names it. Switch it on when your schools and roles name their skills. Until then it would say you met Python later than you did. The same switch puts “When” on the page of every skill; a skill for which you gave your own year shows it anyway. Everything you need for this is under To confirm.
      */
     showFirstMet?: boolean | null;
   };

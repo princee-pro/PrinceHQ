@@ -4,8 +4,8 @@ import type { Period } from './format'
 // Payload or Next.js imports. The record decides, not a memory: a skill whose
 // records have no date is not placed, and is said to be missing.
 
-export type DatedRecord = { id: string; kind: 'study' | 'work' | 'course'; title: string; from: string | null; href: string | null; period: Period | null; skills: { slug: string; name: string }[] }
-export type Step = Omit<DatedRecord, 'period'> & {
+export type DatedRecord = { id: string; kind: 'study' | 'work' | 'course'; title: string; from: string | null; href: string | null; period: Period | null; skills: { slug: string; name: string }[]; /** The day on a certificate that anyone can check. */ provenOn?: string | null }
+export type Step = Omit<DatedRecord, 'period' | 'provenOn'> & {
   period: Period
   /** How many there were before this step, and with it. */
   before: number
@@ -22,11 +22,14 @@ const monthOf = (value: string): number => {
 /** An open end is the longest. */
 const endOf = ({ end }: Period): number => (end === null ? Number.POSITIVE_INFINITY : monthOf(end))
 
+/** The earlier beginning first. Two that began together: the shorter one, because it says more exactly when. */
+export const earliestFirst = (a: { title: string; period: Period }, b: { title: string; period: Period }): number =>
+  monthOf(a.period.start) - monthOf(b.period.start) || endOf(a.period) - endOf(b.period) || a.title.localeCompare(b.title)
+
 export function firstMet(records: readonly DatedRecord[], all: readonly { slug: string; name: string }[]): FirstMet {
   const dated = records
     .filter((record): record is DatedRecord & { period: Period } => record.period !== null && record.skills.length > 0)
-    // The earlier beginning first. Two that began together: the shorter one, because it says more exactly when.
-    .sort((a, b) => monthOf(a.period.start) - monthOf(b.period.start) || endOf(a.period) - endOf(b.period) || a.title.localeCompare(b.title))
+    .sort(earliestFirst)
   const seen = new Set<string>()
   const steps: Step[] = []
   const origin = dated.length > 0 ? monthOf(dated[0].period.start) : 0

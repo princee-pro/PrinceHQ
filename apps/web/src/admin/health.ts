@@ -117,8 +117,8 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
     const proven = (doc: Doc | null) => text(doc?.verificationUrl) !== '' || Boolean(doc?.certificateImage)
     if (entry.collection === 'credentials' && live.kind !== 'course' && live.status === 'completed' && !proven(live) && !open.some((course) => course.collection === 'credentials' && refId(course.live?.parent) === entry.id && proven(course.live))) add('proof', key, entry.title, 'is completed, and has no link or picture that confirms it.', editOf(entry))
     const [skills, subjects] = [new Set((references.get(key) ?? []).filter(({ to }) => to === 'skills').map(({ id }) => id)).size, Array.isArray(live.modules) ? live.modules.length : 0]
-    if (entry.collection === 'education' && subjects > 0 && skills === 0) add('taught', key, entry.title, `lists ${plural(subjects, 'subject')}, and none of them names a skill it taught.`, editOf(entry))
-    if (entry.collection === 'experience' && skills < 2) add('taught', key, entry.title, skills === 0 ? 'names no skill you used there.' : 'names one skill only. What else did you use there?', editOf(entry))
+    if (entry.collection === 'education' && subjects > 0 && skills === 0) add('taught', key, entry.title, `lists ${plural(subjects, 'subject')}, and none of them names a skill it taught.`, `/admin/confirm?record=${key}`)
+    if (entry.collection === 'experience' && skills < 2) add('taught', key, entry.title, skills === 0 ? 'names no skill you used there.' : 'names one skill only. What else did you use there?', `/admin/confirm?record=${key}`)
     if (entry.collection === 'skills' && !used.has(key)) add('skills', key, entry.title, 'is on the site, and no project, role or course uses it.', editOf(entry))
     if (entry.collection === 'projects' && now - new Date(entry.updatedAt).getTime() > HALF_YEAR) add('old', key, entry.title, 'has not changed for more than half a year. Is it still true?', editOf(entry))
   }
