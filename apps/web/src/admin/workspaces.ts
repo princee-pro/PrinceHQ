@@ -79,6 +79,7 @@ export const WORKSPACES: readonly Workspace[] = [
     places: [
       { label: 'All pages', href: '/admin/map', hint: 'The whole site as a tree: every page, where it stands and whether visitors see it.' },
       collection('pages', 'Pages of your own', 'Pages you make yourself, with their own address and place in the menu.', 'page of your own'),
+      collection('tours', 'Guided tours', 'Short ways through your site for a recruiter, an engineer, a professor.', 'guided tour'),
       global('home', 'Homepage', 'Its texts, the order of its sections, motion and effects.'),
       global('wings', 'Page texts', 'The heading and the introduction of each section.'),
       global('navigation', 'Menus and search', 'What is in the menu, in which order, and under which name.'),

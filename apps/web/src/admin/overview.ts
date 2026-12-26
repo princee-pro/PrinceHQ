@@ -34,6 +34,7 @@ export function onTheSite(entries: readonly Entry[]): Count[] {
     { label: 'Projects', says: `${counted(flagships, 'flagship')}, ${projects - flagships} in the library`, href: list('projects') },
     { label: 'Project pages', says: counted(of('rooms'), 'page'), href: list('rooms') },
     ...(of('pages') > 0 ? [{ label: 'Pages of your own', says: counted(of('pages'), 'page'), href: list('pages') }] : []),
+    ...(of('tours') > 0 ? [{ label: 'Guided tours', says: counted(of('tours'), 'tour'), href: list('tours') }] : []),
     { label: 'Downloads', says: materials === 0 ? 'none' : `${counted(offered, 'file')} open, ${inWords(materials - offered)} not yet`, href: list('materials') },
     { label: 'Experience', says: counted(of('experience'), 'role'), href: list('experience') },
     { label: 'Education', says: counted(of('education'), 'school'), href: list('education') },

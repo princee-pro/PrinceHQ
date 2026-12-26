@@ -23,6 +23,8 @@ import { RowTitle as RowTitle_b008d673d2876f8ba9282c78a3a283e1 } from '../../../
 import { ExhibitPicker as ExhibitPicker_1abf11a6b32faf676b26fe84d409e2c9 } from '../../../admin/components/ExhibitPicker'
 import { Desk as Desk_a8b7287eb06e5ffb191bcf8fc11e3c25 } from '../../../admin/components/Desk'
 import { ViewOnSite as ViewOnSite_131582247fab301aadf0f6049d3b94b0 } from '../../../admin/components/ViewOnSite'
+import { StopField as StopField_e0e20846688415a20b77ccbc867d0847 } from '../../../admin/components/StopField'
+import { StopLabel as StopLabel_54421087fffc53f8948872562ada1fb7 } from '../../../admin/components/StopLabel'
 import { PreviewGlobalControl as PreviewGlobalControl_131582247fab301aadf0f6049d3b94b0 } from '../../../admin/components/ViewOnSite'
 import { ContactView as ContactView_267b5488e72cd4020079d987539214b6 } from '../../../admin/components/ContactView'
 import { Avatar as Avatar_7755d814caa876cc147a54fb2cf67784 } from '../../../admin/components/Avatar'
@@ -67,6 +69,8 @@ export const importMap = {
   "/admin/components/ExhibitPicker#ExhibitPicker": ExhibitPicker_1abf11a6b32faf676b26fe84d409e2c9,
   "/admin/components/Desk#Desk": Desk_a8b7287eb06e5ffb191bcf8fc11e3c25,
   "/admin/components/ViewOnSite#ViewOnSite": ViewOnSite_131582247fab301aadf0f6049d3b94b0,
+  "/admin/components/StopField#StopField": StopField_e0e20846688415a20b77ccbc867d0847,
+  "/admin/components/StopLabel#StopLabel": StopLabel_54421087fffc53f8948872562ada1fb7,
   "/admin/components/ViewOnSite#PreviewGlobalControl": PreviewGlobalControl_131582247fab301aadf0f6049d3b94b0,
   "/admin/components/ContactView#ContactView": ContactView_267b5488e72cd4020079d987539214b6,
   "/admin/components/Avatar#Avatar": Avatar_7755d814caa876cc147a54fb2cf67784,

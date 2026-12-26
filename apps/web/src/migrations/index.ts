@@ -11,6 +11,7 @@ import * as migration_20261224_171425_s6c_words from './20261224_171425_s6c_word
 import * as migration_20261224_171928_s6d_cv from './20261224_171928_s6d_cv';
 import * as migration_20261226_145800_s9b_pages from './20261226_145800_s9b_pages';
 import * as migration_20261226_151546_s9c_first_met from './20261226_151546_s9c_first_met';
+import * as migration_20261226_190115_s20b_tours from './20261226_190115_s20b_tours';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261226_151546_s9c_first_met.up,
     down: migration_20261226_151546_s9c_first_met.down,
-    name: '20261226_151546_s9c_first_met'
+    name: '20261226_151546_s9c_first_met',
+  },
+  {
+    up: migration_20261226_190115_s20b_tours.up,
+    down: migration_20261226_190115_s20b_tours.down,
+    name: '20261226_190115_s20b_tours'
   },
 ];

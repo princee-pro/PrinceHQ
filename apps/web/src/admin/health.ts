@@ -18,6 +18,7 @@ export const CHECKS = {
   orphan: { level: 'broken', title: 'Pages nobody can reach', about: 'Every public page belongs to a project that is public too.' },
   lost: { level: 'broken', title: 'Files that are not on this machine', about: 'Every picture and file in the library can be opened.' },
   dates: { level: 'broken', title: 'Dates that contradict each other', about: 'Nothing ends before it began, and no two schools claim the same months.' },
+  stops: { level: 'gap', title: 'Tours with a stop that is closed', about: 'Every stop of a guided tour stands on a page that visitors can open.' },
   text: { level: 'gap', title: 'Records without an introduction', about: 'Each public record has the sentence that lists, search results and shared links show.' },
   source: { level: 'gap', title: 'Numbers without a source', about: 'Every figure on a page says where it comes from.' },
   download: { level: 'gap', title: 'Downloads that are not finished', about: 'A download has a file, its three checks and a decision.' },
@@ -125,6 +126,10 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
   for (const entry of entries) {
     if (entry.collection === 'rooms' && entry.live?.visibility === 'public' && !entry.visible) add('orphan', `rooms:${entry.id}`, entry.title, 'is public, and its project is not. Nobody can open it.', editOf(entry))
     if (entry.collection === 'pages' && entry.live?.visibility === 'public' && !entry.visible) add('orphan', `pages:${entry.id}`, entry.title, 'is public, and the page above it is not. Nobody can open it.', editOf(entry))
+    if (entry.collection === 'tours' && entry.visible) {
+      const lost = ((entry.live?.stops ?? []) as Doc[]).filter((stop) => !addressWorks(text(stop.address), pages))
+      if (lost.length > 0) add('stops', `tours:${entry.id}`, entry.title, `leaves out ${plural(lost.length, 'stop')}, because visitors cannot open ${lost.map((stop) => text(stop.address)).join(', ')}.`, editOf(entry))
+    }
     if (entry.collection === 'materials' && entry.latest.offerDownload !== true) {
       const checks = ['checkedPrivacy', 'checkedLicence', 'checkedPublication'].filter((name) => entry.latest[name] !== true).length
       const says = !entry.latest.file ? 'has no file yet.' : checks > 0 ? `has a file. ${checks === 3 ? 'Its three checks are' : checks === 2 ? 'Two of its checks are' : 'One of its checks is'} still open, so nobody can download it.` : 'has a file and all its checks. The download is switched off.'

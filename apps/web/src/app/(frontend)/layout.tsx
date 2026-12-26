@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
 import { BackToTop, PreviewBar, ReadingComfort, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
+import { TourBar } from '@/components/tours/TourBar'
 import { bandProject } from '@/content/home'
 import { siteUrl } from '@/content/site-url'
 import { getHome, getMenu, getPreviewSummary, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
@@ -64,6 +65,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         <BackToTop />
         <SearchPalette />
         <ReadingComfort />
+        <TourBar />
         {preview ? <PreviewBar summary={preview} /> : null}
         {/* The one enhancement module (DESIGN.md §5.1): external, so the CSP stays
             script-src 'self'. A module script is deferred by definition; `defer`

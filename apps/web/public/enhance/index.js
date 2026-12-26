@@ -19,6 +19,7 @@
  *   maps        [data-map]             paths, holding, filters, months (map.js)
  *   labs        [data-lab]             the exhibits a visitor can work (labs.js, loaded only where there is one)
  *   library     [data-library]         the credential library (library.js, loaded only where there is one)
+ *   tour        [data-tour-data] or a tour in this tab: its companion (tour.js, loaded only then)
  *   cite        details[data-cite]     a reference, completed and copied (ADR-0024)
  *   reveal      [data-reveal]          IntersectionObserver; visible until this module runs
  *   magnetic    [data-magnetic]        4–8 px pull of [data-magnetic-target]
@@ -239,6 +240,16 @@ function later(selector, load) {
   }
 }
 const labs = () => later('[data-lab]', async () => (await import('./labs.js')).labs)
+/** A tour begins on its own page, and goes on in every page of this tab until it is left (ADR-0038). */
+function tour() {
+  let going = false
+  try {
+    going = sessionStorage.getItem('phq-tour') !== null
+  } catch {
+    // Without storage a tour is its page with links.
+  }
+  return later(going ? '[data-tour-bar]' : '[data-tour-data]', async () => (await import('./tour.js')).tours)
+}
 const library = () => later('[data-library]', async () => (await import('./library.js')).libraries)
 
 // ---------------------------------------------------------------------------
@@ -561,7 +572,7 @@ function lightbox() {
 // Start, and start again when the motion or pointer preferences change.
 
 /** @type {Record<string, () => Cleanup | undefined>} */
-const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, library, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
+const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, library, tour, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
 
 /** @type {Cleanup[]} */
 const running = []

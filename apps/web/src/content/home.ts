@@ -8,6 +8,7 @@ import type { Option } from './options'
 // Studio II (S2, docs/design/reference/home.html), in the reference's order.
 export const HOME_SECTIONS = [
   { value: 'hero', label: 'Hero' },
+  { value: 'tours', label: 'What brings you here' },
   { value: 'desk', label: 'On my desk now' },
   { value: 'axiis', label: 'AXIIS band' },
   { value: 'fxil', label: 'FXIL band' },
@@ -43,9 +44,12 @@ export const RETIRED_SECTIONS = [
  */
 const S1_ORDER = ['hero', 'focus', 'flagships', 'feature', 'capabilities', 'record', 'credentials', 'contact'] as const
 const ALL_SECTIONS: readonly Option[] = [...HOME_SECTIONS, ...RETIRED_SECTIONS]
+/** Sections made after S2, in the order they came. */
+const LATER = ['tours'] as const
 export const SECTION_OPTIONS: Option[] = [
   ...S1_ORDER,
-  ...HOME_SECTIONS.map((section) => section.value).filter((value) => !(S1_ORDER as readonly string[]).includes(value)),
+  ...HOME_SECTIONS.map((section) => section.value).filter((value) => !([...S1_ORDER, ...LATER] as readonly string[]).includes(value)),
+  ...LATER,
 ].flatMap((value) => ALL_SECTIONS.filter((section) => section.value === value).map(({ label }) => ({ value, label })))
 
 /** The Studio II sections a stored value stands for: itself, a retired value's successors, or none. */
