@@ -2,14 +2,15 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
-import { ago, keyed, loadAssets, loadGlobals, loadRecords } from '@/admin/content'
+import { ago, keyed, loadAssets, loadContent, loadGlobals, loadRecords } from '@/admin/content'
 import { loadReferences } from '@/admin/site-health'
-import { assetRows, labelsOf, recordRows, type StudioRow } from '@/admin/studio'
+import { labelsOf, recordRows, type Shown, shelves, type StudioRow } from '@/admin/studio'
 import { isWorkspace, workspaceOf } from '@/admin/workspaces'
 import { INQUIRY_TYPES } from '@/content/options'
 
 import { Icon } from './Icon'
 import { ownerOf, Shell, StateChip } from './Shell'
+import { Shelves } from './Shelves'
 import { StudioList } from './StudioList'
 
 // The front page of a workspace (ADR-0025): its settings pages as cards, then
@@ -27,10 +28,13 @@ export async function StudioView(view: AdminViewServerProps) {
 
   const [entries, globals] = await Promise.all([loadRecords(payload, user), loadGlobals(payload, user)])
   let rows: StudioRow[] = recordRows(workspace, entries)
+  let shown: Shown[] = []
   if (key === 'library') {
     const [assets, references] = await Promise.all([loadAssets(payload, user), loadReferences(payload, user)])
     const byKey = keyed(entries)
-    rows = assetRows(assets, references, (from) => byKey.get(from)?.title ?? globals.find(({ global }) => `global:${global}` === from)?.title ?? from)
+    rows = []
+    // Whether a certificate has a picture is not in the light reading of a list.
+    shown = shelves(assets, references, (from) => byKey.get(from)?.title ?? globals.find(({ global }) => `global:${global}` === from)?.title ?? from, await loadContent(payload, user))
   }
   if (key === 'people') {
     const { docs } = await payload.find({ collection: 'inquiries', user, overrideAccess: false, depth: 0, limit: 200, sort: '-createdAt' })
@@ -47,7 +51,6 @@ export async function StudioView(view: AdminViewServerProps) {
       updatedAt: doc.createdAt,
       page: null,
       preview: null,
-      picture: null,
       note: doc.handled ? null : 'Not answered yet',
     }))
   }
@@ -100,13 +103,14 @@ export async function StudioView(view: AdminViewServerProps) {
           })}
         </ul>
       ) : null}
-      {rows.length > 0 || create.length > 0 || key === 'people' ? (
+      {key === 'library' ? (
+        <Shelves items={shown.map((item) => ({ ...item, edited: ago(item.updatedAt) }))} />
+      ) : rows.length > 0 || create.length > 0 || key === 'people' ? (
         <StudioList
           key={key}
           rows={rows.map((row) => ({ ...row, edited: ago(row.updatedAt) }))}
           kinds={labelsOf(rows)}
           kind={kind}
-          library={key === 'library'}
           tables={workspace.places.flatMap((place) => (place.collection && place.collection !== 'users' ? [{ collection: place.collection, label: place.label, href: place.href }] : []))}
           empty={key === 'people' ? 'Nobody has written yet. Messages from the contact page arrive here.' : 'Nothing here yet.'}
         />

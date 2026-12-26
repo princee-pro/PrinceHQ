@@ -46,7 +46,7 @@ export async function listBackups(folder = process.env.PHQ_BACKUP_DIR): Promise<
  */
 export async function readCopy(payload: Payload, user: TypedUser, withMessages: boolean): Promise<Record<string, unknown>> {
   const base = { user, overrideAccess: false, depth: 0, pagination: false } as const
-  const names = [...PREVIEW_COLLECTIONS, 'media', 'files', ...(withMessages ? (['inquiries'] as const) : [])] as const
+  const names = [...PREVIEW_COLLECTIONS, 'templates', 'media', 'files', ...(withMessages ? (['inquiries'] as const) : [])] as const
   const collections: Record<string, unknown> = {}
   for (const collection of names) {
     const versioned = (PREVIEW_COLLECTIONS as readonly string[]).includes(collection)

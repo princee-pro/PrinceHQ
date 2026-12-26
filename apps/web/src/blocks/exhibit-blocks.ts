@@ -2,7 +2,9 @@ import type { Block, Field } from 'payload'
 
 import { EXHIBIT_NAMES } from '@/content/exhibit-names'
 import { diagramGraphErrors, metricsWithoutSource } from '@/content/exhibit-rules'
+import { LOOKS } from '@/content/looks'
 import { DIAGRAM_BASES, EVIDENCE_KINDS, PART_STATES, PERIOD_PRECISIONS, STAGE_STATUSES } from '@/content/options'
+import { PARTS, type PartKind } from '@/content/parts'
 import { tableErrors } from '@/content/table-text'
 
 // The exhibit system (P2-01 section 3). Offered on Projects, Experience,
@@ -227,15 +229,16 @@ const timeline: Block = {
 }
 
 /** Where a part stands in the picker, and the drawing that shows what it will look like (public/parts). */
-const GROUPS: Record<string, string> = {
-  narrative: 'Words', principles: 'Words', questions: 'Words', turns: 'Words',
-  diagram: 'Showing how it works', pipeline: 'Showing how it works', layers: 'Showing how it works', decisions: 'Showing how it works', timeline: 'Showing how it works', interfaceStudy: 'Showing how it works',
-  specimen: 'Facts', metrics: 'Facts', evidence: 'Facts', table: 'Facts', standings: 'Facts',
-  figure: 'Pictures and files', material: 'Pictures and files',
-}
 const drawn = (block: Block): Block => {
   const picture = { url: `/parts/${block.slug}.svg`, alt: '' }
-  return { ...block, admin: { ...block.admin, group: GROUPS[block.slug], images: { thumbnail: picture, icon: picture } } }
+  const look: Field = {
+    name: 'look',
+    type: 'text',
+    label: 'How it stands on the page',
+    admin: { components: { Field: '/admin/components/LookPicker#LookPicker' } },
+    validate: (value: string | null | undefined) => (!value || LOOKS.some((one) => one.value === value) ? true : 'Choose one of the four.'),
+  }
+  return { ...block, fields: [...block.fields, look], admin: { ...block.admin, group: PARTS[block.slug as PartKind].group, images: { thumbnail: picture, icon: picture } } }
 }
 
 export const EXHIBIT_BLOCKS: Block[] = [narrative, specimen, diagram, pipeline, principles, figure, interfaceStudy, metrics, evidence, timeline].map(drawn)
@@ -382,5 +385,5 @@ const standings: Block = {
 export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, ...[layers, decisions, table, standings, material, turns, questions].map(drawn)]
 
 export function blocksField(description = 'The page, part by part.', blocks: Block[] = EXHIBIT_BLOCKS): Field {
-  return { name: 'blocks', type: 'blocks', label: 'Parts of the page', labels: { singular: 'Part', plural: 'Parts' }, blocks, admin: { description } }
+  return { name: 'blocks', type: 'blocks', label: 'Parts of the page', labels: { singular: 'Part', plural: 'Parts' }, blocks, admin: { description, components: { afterInput: ['/admin/components/Parts#PartButtons'] } } }
 }

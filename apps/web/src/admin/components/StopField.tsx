@@ -17,7 +17,7 @@ const pages = (): Promise<Place[]> =>
     .then((answer) => answer.json() as Promise<{ entries: { title: string; url: string; group: string }[] }>)
     .then(({ entries }) => {
       const titles = new Map<string, string>([['/', 'Homepage']])
-      for (const { title, url, group } of [...entries.filter((entry) => entry.group === 'actions'), ...entries.filter((entry) => entry.group !== 'actions')]) if (url.startsWith('/') && !url.includes('#')) titles.set(url, title)
+      for (const { title, url } of [...entries.filter((entry) => entry.group === 'actions'), ...entries.filter((entry) => entry.group !== 'actions')]) if (url.startsWith('/') && !url.includes('#')) titles.set(url, title)
       return [...titles].map(([value, title]) => ({ value, label: `${title}  ${value}` })).sort((a, b) => a.value.localeCompare(b.value))
     })
     .catch(() => {

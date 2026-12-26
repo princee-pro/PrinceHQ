@@ -9,7 +9,7 @@ import type { StudioRow } from '@/admin/studio'
 import { Icon } from './Icon'
 
 type Row = StudioRow & { edited: string }
-type Props = { rows: Row[]; kinds: { collection: string; label: string; count: number }[]; kind: string | null; library: boolean; tables: { collection: string; label: string; href: string }[]; empty: string }
+type Props = { rows: Row[]; kinds: { collection: string; label: string; count: number }[]; kind: string | null; tables: { collection: string; label: string; href: string }[]; empty: string }
 
 const PAGE = 100
 const STATES = [
@@ -34,7 +34,7 @@ function State({ row }: { row: Row }) {
   )
 }
 
-export function StudioList({ rows, kinds, kind, library, tables, empty }: Props) {
+export function StudioList({ rows, kinds, kind, tables, empty }: Props) {
   const [query, setQuery] = useState('')
   const [chosen, setChosen] = useState(kinds.some(({ collection }) => collection === kind) ? kind : null)
   const [state, setState] = useState<(typeof STATES)[number]['key']>('all')
@@ -96,24 +96,7 @@ export function StudioList({ rows, kinds, kind, library, tables, empty }: Props)
           {shown.length === rows.length ? `${rows.length} in all` : `${shown.length} of ${rows.length}`}
         </p>
       </div>
-      {library ? (
-        <ul className="phq-library">
-          {shown.slice(0, most).map((row) => (
-            <li key={row.key}>
-              <Link href={row.href} prefetch={false}>
-                <span className="phq-library__picture">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a private picture, read with the owner's session */}
-                  {row.picture ? <img src={row.picture} alt="" loading="lazy" /> : <Icon name="record" size={28} />}
-                </span>
-                <span className="phq-library__title">{row.title}</span>
-              </Link>
-              <p>{row.note}</p>
-              <p>{row.under ? `Used by ${row.under}` : 'Not used anywhere'}</p>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="phq-rows phq-rows--studio">
+      <ul className="phq-rows phq-rows--studio">
           {shown.slice(0, most).map((row) => (
             <li key={row.key} data-child={(asTree && row.child) || undefined}>
               <Link className="phq-rows__main" href={row.href} prefetch={false}>
@@ -139,8 +122,7 @@ export function StudioList({ rows, kinds, kind, library, tables, empty }: Props)
               </span>
             </li>
           ))}
-        </ul>
-      )}
+      </ul>
       {shown.length === 0 ? <p className="phq-quiet">Nothing matches. Take away a filter, or search the whole Control Room with Ctrl K.</p> : null}
       {shown.length > most ? (
         <button type="button" className="phq-button phq-button--quiet" onClick={() => setMost(most + PAGE)}>

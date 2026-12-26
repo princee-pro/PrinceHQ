@@ -64,3 +64,41 @@
     align-items: baseline;
   }
 }
+
+/* Across the page: the steps stand side by side on one line. */
+@media (min-width: 900px) {
+  [data-look~='across'] .pipeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: var(--space-7) var(--space-5);
+    border: 0;
+  }
+
+  [data-look~='across'] .stage {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-2);
+    padding-block: var(--space-5) 0;
+    border-block: 2px solid var(--line-strong);
+    border-block-end: 0;
+  }
+
+  /* The line ends in the direction the work goes. */
+  [data-look~='across'] .stage:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -7px;
+    inset-inline-end: -2px;
+    inline-size: 10px;
+    block-size: 10px;
+    border-block-start: 2px solid var(--line-strong);
+    border-inline-end: 2px solid var(--line-strong);
+    transform: rotate(45deg);
+  }
+
+  [data-look~='across'] .name {
+    font-size: var(--text-stage);
+    line-height: var(--leading-row);
+  }
+}

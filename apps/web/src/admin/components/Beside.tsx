@@ -5,7 +5,10 @@ import { reduceFieldsToValues } from 'payload/shared'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 
+import { partName } from '@/content/parts'
+
 import { Icon } from './Icon'
+import { CHANGED, KeepTemplate, PartPicker, useParts } from './Parts'
 
 // The real page beside its form (ADR-0034). Every pause keeps the draft and
 // shows it: the same page as the Preview button opens, in a frame that only
@@ -77,6 +80,84 @@ function dress(page: Document): void {
   page.adoptedStyleSheets.push(sheet)
 }
 
+/** What can be done with the part he chose on the page: move it, copy it, keep it, take it away, or put another one after it. */
+function PartTools({ part, onPart }: { part: number | null; onPart: (part: number | null) => void }) {
+  const { allowed, rows, parts, insert, move, duplicate, remove } = useParts()
+  const [open, setOpen] = useState<'choose' | 'keep' | null>(null)
+  const [said, setSaid] = useState('')
+  if (allowed.length === 0) return null
+  const row = part === null ? undefined : rows[part]
+  const at = row ? (part as number) : rows.length - 1
+  const name = row ? (row.heading ?? partName(row.kind)) : null
+  const tool = (label: string, icon: 'up' | 'down' | 'copy' | 'keep' | 'bin', off: boolean, act: () => void) => (
+    <button type="button" disabled={off} aria-label={`${label}: ${name}`} title={label} onClick={act}>
+      <Icon name={icon} size={17} />
+    </button>
+  )
+  return (
+    <div className="phq-beside__part" role="toolbar" aria-label="The part you chose">
+      <p>
+        {row ? (
+          <>
+            <b>{name}</b> <span>{`${at + 1} of ${rows.length}`}</span>
+          </>
+        ) : rows.length === 0 ? (
+          'This page has no parts yet.'
+        ) : (
+          'Click a part of the page to change it, or to move it.'
+        )}
+      </p>
+      <span className="phq-visually-hidden" role="status">
+        {said}
+      </span>
+      {row ? (
+        <span>
+          {tool('Move up', 'up', at === 0, () => {
+            move(at, at - 1)
+            onPart(at - 1)
+            setSaid(`${name} is now number ${at}.`)
+          })}
+          {tool('Move down', 'down', at === rows.length - 1, () => {
+            move(at, at + 1)
+            onPart(at + 1)
+            setSaid(`${name} is now number ${at + 2}.`)
+          })}
+          {tool('Duplicate', 'copy', false, () => {
+            duplicate(at)
+            onPart(at + 1)
+            setSaid(`A copy of ${name} stands after it.`)
+          })}
+          {tool('Keep as a template', 'keep', false, () => setOpen('keep'))}
+          {tool('Take away', 'bin', false, () => {
+            remove(at)
+            onPart(null)
+            setSaid(`${name} is taken away. Undo brings it back.`)
+          })}
+        </span>
+      ) : null}
+      <button type="button" className="phq-beside__add" onClick={() => setOpen('choose')}>
+        <Icon name="plus" size={14} />
+        {row ? 'Add after it' : 'Add'}
+      </button>
+      {open === 'choose' ? (
+        <PartPicker
+          allowed={allowed}
+          onClose={() => setOpen(null)}
+          onChoose={(chosen, what) => {
+            setOpen(null)
+            void insert(chosen, at + 1).then(() => {
+              onPart(at + 1)
+              setSaid(`${what} is added.`)
+              void openPart(at + 1)
+            })
+          }}
+        />
+      ) : null}
+      {open === 'keep' && row ? <KeepTemplate parts={parts().slice(at, at + 1)} suggested={row.heading ?? ''} onDone={() => setOpen(null)} /> : null}
+    </div>
+  )
+}
+
 type Says = 'opening' | 'ready' | 'waiting' | 'keeping' | 'kept' | 'failed'
 const SAYS: Record<Says, string> = {
   opening: 'Opening the page…',
@@ -91,7 +172,7 @@ function Panel({ query, action, method, memory, change }: { query: string; actio
   const { submit } = useForm()
   const [fields] = useAllFormFields()
   const modified = useFormModified()
-  const { lastUpdateTime } = useDocumentInfo()
+  const { lastUpdateTime, unpublishedVersionCount, setUnpublishedVersionCount } = useDocumentInfo()
   const [says, setSays] = useState<Says>('opening')
   const [room, setRoom] = useState(0)
   /** Two frames: the next page loads behind the one that is shown, so nothing flickers. */
@@ -100,6 +181,9 @@ function Panel({ query, action, method, memory, change }: { query: string; actio
   const holder = useRef<HTMLDivElement>(null)
   const place = useRef({ x: 0, y: 0 })
   const editing = useRef<number | null>(null)
+  /** The part the tools below the bar work on. */
+  const [part, setPart] = useState<number | null>(null)
+  const [asked, setAsked] = useState(0)
   const before = useRef<string | null>(null)
   const running = useRef(false)
   const address = `/api/preview?${query}`
@@ -138,11 +222,12 @@ function Panel({ query, action, method, memory, change }: { query: string; actio
         if (target?.closest('input, select, textarea, button, summary, [role="slider"]')) return
         const link = target?.closest('a')
         if (link && !link.getAttribute('href')?.startsWith('#')) event.preventDefault()
-        const part = partOf(target)
-        if (part !== null) {
-          void openPart(part)
-          editing.current = part
-          mark(page, part, false)
+        const clicked = partOf(target)
+        if (clicked !== null) {
+          void openPart(clicked)
+          editing.current = clicked
+          setPart(clicked)
+          mark(page, clicked, false)
         } else if (target?.closest('h1')) (document.getElementById('field-title') ?? document.getElementById('field-name'))?.focus()
       },
       true,
@@ -172,16 +257,21 @@ function Panel({ query, action, method, memory, change }: { query: string; actio
       overrides: { _status: 'draft' },
       skipValidation: true,
       acceptValues: { overrideLocalChanges: false },
-      context: { getDocPermissions: false, incrementVersionCount: false },
+      // One sitting is one version.
+      context: { getDocPermissions: false, incrementVersionCount: unpublishedVersionCount === 0 },
       disableFormWhileProcessing: false,
       disableSuccessStatus: true,
     }).catch(() => undefined)
     running.current = false
     const ok = result?.res?.ok === true
     setSays(ok ? 'kept' : 'failed')
-    if (ok) load()
+    if (ok) {
+      // Something waits now, so "Publish changes" has something to publish.
+      setUnpublishedVersionCount((count) => Math.max(1, count))
+      load()
+    }
     return true
-  }, [submit, action, method, load])
+  }, [submit, action, method, load, unpublishedVersionCount, setUnpublishedVersionCount])
 
   useEffect(() => {
     if (before.current === null || !modified) {
@@ -200,16 +290,27 @@ function Panel({ query, action, method, memory, change }: { query: string; actio
     }
     timer = window.setTimeout(attempt, PAUSE)
     return () => window.clearTimeout(timer)
-  }, [text, modified, keep])
+  }, [text, modified, keep, asked])
+
+  // Undo and templates change the form as a whole: it is kept like something he wrote.
+  useEffect(() => {
+    const changed = () => {
+      before.current = ''
+      setAsked((now) => now + 1)
+    }
+    window.addEventListener(CHANGED, changed)
+    return () => window.removeEventListener(CHANGED, changed)
+  }, [])
 
   // The part of the form that has the focus is marked on the page.
   useEffect(() => {
     const follow = (event: FocusEvent) => {
       const row = (event.target as Element | null)?.closest?.('[id^="blocks-row-"]')
-      const part = row ? Number(/^blocks-row-(\d+)/.exec(row.id)?.[1]) : null
-      if (part === null || part === editing.current) return
-      editing.current = part
-      mark(frames.current[shown]?.contentDocument, part, true)
+      const focused = row ? Number(/^blocks-row-(\d+)/.exec(row.id)?.[1]) : null
+      if (focused === null || focused === editing.current) return
+      editing.current = focused
+      setPart(focused)
+      mark(frames.current[shown]?.contentDocument, focused, true)
     }
     document.addEventListener('focusin', follow)
     return () => document.removeEventListener('focusin', follow)
@@ -275,6 +376,14 @@ function Panel({ query, action, method, memory, change }: { query: string; actio
           <Icon name="close" size={16} />
         </button>
       </header>
+      <PartTools
+        part={part}
+        onPart={(next) => {
+          editing.current = next
+          setPart(next)
+          mark(frames.current[shown]?.contentDocument, next, false)
+        }}
+      />
       <div className="phq-beside__room" ref={holder}>
         {[0, 1].map((index) => (
           <iframe

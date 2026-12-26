@@ -8,8 +8,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { listBackups, readCopy } from '@/admin/backups'
 import { readControlIndex } from '@/admin/control-index'
+import { checkOutside, readOutside } from '@/admin/outside'
 import { publishFromQueue } from '@/admin/review'
-import { readHealth } from '@/admin/site-health'
+import { readChecks, readHealth } from '@/admin/site-health'
 import { readWaiting } from '@/admin/waiting'
 
 import { quiet, startTestPayload, stopTestPayload } from './helpers'
@@ -99,5 +100,38 @@ describe('the Control Room against a database', () => {
     expect(await listBackups(path.join(folder, 'gone'))).toEqual([])
     expect(await listBackups('')).toBeNull()
     await rm(folder, { recursive: true })
+  })
+
+  it('says before publishing what publishing would bring, and only that (ADR-0040)', async () => {
+    const room = async (title: string, blocks: unknown[]) =>
+      (await payload.create({ collection: 'rooms', draft: true, data: { title, slug: title.toLowerCase(), project: live, lede: 'x', visibility: 'public', verification: 'unverified', blocks, _status: 'draft' } as never, ...quiet })).id
+    const link = (url: string) => ({ blockType: 'evidence', items: [{ label: 'A link', url, kind: 'document' }] })
+    const [first, second, guided] = [await room('First', [link('/projects/on-the-site/second')]), await room('Second', [link('/nowhere')]), await room('Guided', [{ blockType: 'principles', items: [{ statement: '⟦What?⟧' }] }])]
+    const checks = await readChecks(payload, user)
+    // The other page waits too, and is there once both are published.
+    expect(checks.get(`rooms:${first}`)).toBeUndefined()
+    expect(checks.get(`rooms:${second}`)).toEqual(['It links to /nowhere'])
+    expect(checks.get(`rooms:${guided}`)?.join()).toContain('one question of a template'.replace('one', '1'))
+    expect([...checks.keys()].filter((key) => key !== `rooms:${second}` && key !== `rooms:${guided}`)).toEqual([])
+    for (const id of [first, second, guided]) await payload.delete({ collection: 'rooms', id, ...quiet })
+  })
+
+  it('asks other sites when he says so, and keeps what is gone until he asks again (ADR-0041)', async () => {
+    const links = (...urls: string[]) => ({ blocks: [{ blockType: 'evidence', items: urls.map((url) => ({ label: url, url, kind: 'document' })) }] })
+    const linked = (await payload.create({ collection: 'projects', data: { ...project('Linked'), ...links('https://there.dev/a', 'https://gone.dev/b', 'https://shy.dev/c'), visibility: 'public', _status: 'published' } as never, ...quiet })).id
+    const asked: string[] = []
+    const ask = async (address: string) => {
+      asked.push(address)
+      return address.includes('gone') ? 404 : address.includes('shy') ? 403 : 200
+    }
+    expect(await checkOutside(payload, new Headers(), ask)).toEqual({ ok: false, says: 'Log in first.' })
+    expect(asked).toEqual([])
+    expect(await checkOutside(payload, headers, ask)).toEqual({ ok: true, says: '1 of 3 answered.' })
+    expect(await readOutside(payload, user)).toMatchObject({ asked: 3, gone: ['https://gone.dev/b'], unsure: ['https://shy.dev/c'] })
+    expect((await readHealth(payload, user)).all.filter(({ check }) => check === 'outside').map(({ record, says }) => `${record} ${says}`)).toEqual(['Linked links to https://gone.dev/b, and nothing is there any more.'])
+    // Without a connection nothing is known, and nothing is forgotten.
+    expect(await checkOutside(payload, headers, async () => 'unknown-host')).toMatchObject({ ok: false })
+    expect((await readOutside(payload, user))?.gone).toEqual(['https://gone.dev/b'])
+    await payload.delete({ collection: 'projects', id: linked, ...quiet })
   })
 })

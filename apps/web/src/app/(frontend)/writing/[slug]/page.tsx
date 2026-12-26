@@ -109,7 +109,7 @@ export default async function NotePage({ params }: Props) {
             ) : null}
             <div className={styles.text}>
               {note.body ? <Prose data={note.body} linked /> : null}
-              <ExhibitBlocks blocks={note.blocks} />
+              <ExhibitBlocks blocks={note.blocks} ground="paper" beside />
               {note.tags.length > 0 ? (
                 <ul className={learningStyles.skillLinks} aria-label="Topics">
                   {note.tags.map((tag) => (

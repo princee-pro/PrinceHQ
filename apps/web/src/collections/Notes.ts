@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { editControls } from '@/admin/edit-view'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { NOTE_KINDS } from '@/content/options'
-import { internalFields, moreSideFields, sideFields, slugField } from '@/fields/content'
+import { internalFields, moreSideFields, remindField, sideFields, slugField } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
@@ -30,6 +30,7 @@ export const Notes: CollectionConfig = {
     { name: 'kind', type: 'select', required: true, defaultValue: 'note', options: NOTE_KINDS, admin: { position: 'sidebar' } },
     { name: 'publishedOn', type: 'date', label: 'Its date', admin: { position: 'sidebar', description: 'The date readers see.' } },
     slugField(),
+    remindField,
     ...moreSideFields,
     ...internalFields,
   ],

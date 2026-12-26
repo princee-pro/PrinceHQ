@@ -72,20 +72,28 @@ export function tocEntries(blocks: PublicBlock[]): { id: string; label: string }
  * An exhibit, block by block. `facts` are the record's own metadata, shown by
  * a specimen block (status, discipline, stack; never a period, ADR-0013).
  */
-export function ExhibitBlocks({ blocks, facts = [], citeAs = null }: { blocks: PublicBlock[]; facts?: SpecimenFact[]; citeAs?: CiteAs | null }) {
+export function ExhibitBlocks({ blocks, facts = [], citeAs = null, ground = 'dark', beside = false }: { blocks: PublicBlock[]; facts?: SpecimenFact[]; citeAs?: CiteAs | null; /** What the page stands on, so that a part on its own ground stands on the other. */ ground?: 'dark' | 'paper'; /** Something stands beside the parts, so a ground of its own stays in the column. */ beside?: boolean }) {
+  const place = (block: PublicBlock) => ({
+    id: block.id,
+    className: `${styles.block} ${isWide(block) ? styles.wide : ''}`,
+    'data-look': block.look || undefined,
+    'data-surface': block.look.includes('apart') ? (ground === 'dark' ? ('paper' as const) : ('dark' as const)) : undefined,
+    'data-kept': (beside && block.look.includes('apart')) || undefined,
+    'data-reveal': '',
+  })
   if (blocks.length === 0) return null
   return (
     <div className={styles.blocks}>
       {blocks.map((block) =>
         block.heading ? (
-          <section key={block.id} id={block.id} className={`${styles.block} ${isWide(block) ? styles.wide : ''}`} aria-labelledby={`${block.id}-title`} data-reveal="">
+          <section key={block.id} {...place(block)} aria-labelledby={`${block.id}-title`}>
             <h2 id={`${block.id}-title`} className={styles.heading}>
               {block.heading}
             </h2>
             {renderBlock(block, facts, citeAs)}
           </section>
         ) : (
-          <div key={block.id} id={block.id} className={`${styles.block} ${isWide(block) ? styles.wide : ''}`} data-reveal="">
+          <div key={block.id} {...place(block)}>
             {renderBlock(block, facts, citeAs)}
           </div>
         ),

@@ -45,3 +45,61 @@
     inset-block-start: calc(var(--header-height) + 52px + var(--space-5));
   }
 }
+
+/* How a part stands (ADR-0040). Across: the heading above it, larger, and the
+   part has the whole width. */
+.block[data-look~='across'] .heading {
+  max-inline-size: 22ch;
+  font-size: var(--text-section);
+  line-height: var(--leading-section);
+  letter-spacing: var(--tracking-section);
+}
+
+@container (width > 960px) {
+  section.block[data-look~='across']:not(.wide) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  section.block[data-look~='across'] .heading {
+    position: static;
+  }
+}
+
+/* Apart: its own ground from edge to edge of the window. The shadow paints it,
+   so nothing has to leave the column. */
+.block[data-look~='apart'] {
+  padding-block: var(--method-space);
+  background: var(--bg);
+  border-block: 0;
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+  color: var(--fg);
+}
+
+.block[data-look~='apart']:first-child {
+  margin-block-start: calc(var(--method-space) * -1);
+}
+
+.block[data-look~='apart']:last-child {
+  margin-block-end: calc(var(--method-space) * -1);
+}
+
+/* In an article, with its contents beside it, the ground is a sheet. */
+.block[data-kept] {
+  padding: var(--space-6) var(--space-5);
+  box-shadow: none;
+  clip-path: none;
+}
+
+.block[data-kept]:first-child {
+  margin-block-start: 0;
+}
+
+@media print {
+  .block[data-look~='apart'] {
+    padding-block: 0;
+    box-shadow: none;
+    clip-path: none;
+  }
+}

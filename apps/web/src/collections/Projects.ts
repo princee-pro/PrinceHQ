@@ -15,7 +15,7 @@ import {
   PROJECT_TIERS,
 } from '@/content/options'
 import { PROJECT_FIGURES } from '@/content/project-figures'
-import { internalFields, moreSideFields, orderField, periodField, sideFields, slugField, tabs } from '@/fields/content'
+import { internalFields, moreSideFields, orderField, periodField, remindField, sideFields, slugField, tabs } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
@@ -134,6 +134,7 @@ export const Projects: CollectionConfig = {
     { name: 'tier', type: 'select', label: 'Weight on the homepage', required: true, defaultValue: 'standard', options: PROJECT_TIERS, admin: { position: 'sidebar', description: 'Flagships come first while no project is chosen for the homepage.' } },
     slugField({ taken: ['compare'] }),
     orderField,
+    remindField,
     ...moreSideFields,
   ],
 }

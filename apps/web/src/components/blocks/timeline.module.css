@@ -30,3 +30,22 @@
   color: var(--color-muted);
   font-size: var(--font-size-small);
 }
+
+@media (min-width: 900px) {
+  [data-look~='across'] .timeline {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-7) 0;
+    border: 0;
+  }
+
+  [data-look~='across'] .entry {
+    align-content: start;
+    padding: var(--space-5) var(--space-5) 0 0;
+    border-block-start: var(--rule-width) solid var(--line-strong);
+  }
+
+  [data-look~='across'] .entry::before {
+    top: calc(var(--space-1) * -1);
+    left: 0;
+  }
+}

@@ -71,6 +71,7 @@ export interface Config {
     rooms: Room;
     pages: Page;
     tours: Tour;
+    templates: Template;
     materials: Material;
     notes: Note;
     education: Education;
@@ -94,6 +95,7 @@ export interface Config {
     rooms: RoomsSelect<false> | RoomsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     tours: ToursSelect<false> | ToursSelect<true>;
+    templates: TemplatesSelect<false> | TemplatesSelect<true>;
     materials: MaterialsSelect<false> | MaterialsSelect<true>;
     notes: NotesSelect<false> | NotesSelect<true>;
     education: EducationSelect<false> | EducationSelect<true>;
@@ -258,6 +260,7 @@ export interface Project {
              * Optional quotation set beside the text.
              */
             pullQuote?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'narrative';
@@ -281,6 +284,7 @@ export interface Project {
                   id?: string | null;
                 }[]
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'specimen';
@@ -311,6 +315,7 @@ export interface Project {
               | number
               | boolean
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'diagram';
@@ -326,6 +331,7 @@ export interface Project {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'pipeline';
@@ -343,6 +349,7 @@ export interface Project {
               rationale?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'principles';
@@ -359,6 +366,7 @@ export interface Project {
              * Labels the plate "Interface study (reconstruction)".
              */
             reconstruction?: boolean | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'figure';
@@ -370,6 +378,7 @@ export interface Project {
             heading?: string | null;
             exhibitKey: string;
             caption?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'interfaceStudy';
@@ -389,6 +398,7 @@ export interface Project {
               source: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'metrics';
@@ -407,6 +417,7 @@ export interface Project {
               kind: 'repository' | 'document' | 'verification' | 'decision-record';
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'evidence';
@@ -426,6 +437,7 @@ export interface Project {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
@@ -455,6 +467,7 @@ export interface Project {
               refuses?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'layers';
@@ -481,6 +494,7 @@ export interface Project {
               price?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'decisions';
@@ -499,6 +513,7 @@ export interface Project {
              */
             rows: string;
             note?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'table';
@@ -517,6 +532,7 @@ export interface Project {
               note?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'standings';
@@ -530,6 +546,7 @@ export interface Project {
              * Presents it with its version, its contents, its limits and, when you offer it, the download. It shows only while it is published and public.
              */
             material: number | Material;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'material';
@@ -554,6 +571,7 @@ export interface Project {
               after: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'turns';
@@ -574,6 +592,7 @@ export interface Project {
               answer: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'questions';
@@ -685,6 +704,10 @@ export interface Project {
    * Lower numbers come first.
    */
   order?: number | null;
+  /**
+   * Website health asks when nothing was changed for that long. Visitors see nothing of it.
+   */
+  remind?: ('5' | '13' | '26' | '52') | null;
   /**
    * Separated by commas. The search already knows its title, its texts and its skills.
    */
@@ -1013,6 +1036,7 @@ export interface Room {
              * Optional quotation set beside the text.
              */
             pullQuote?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'narrative';
@@ -1036,6 +1060,7 @@ export interface Room {
                   id?: string | null;
                 }[]
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'specimen';
@@ -1066,6 +1091,7 @@ export interface Room {
               | number
               | boolean
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'diagram';
@@ -1081,6 +1107,7 @@ export interface Room {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'pipeline';
@@ -1098,6 +1125,7 @@ export interface Room {
               rationale?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'principles';
@@ -1114,6 +1142,7 @@ export interface Room {
              * Labels the plate "Interface study (reconstruction)".
              */
             reconstruction?: boolean | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'figure';
@@ -1125,6 +1154,7 @@ export interface Room {
             heading?: string | null;
             exhibitKey: string;
             caption?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'interfaceStudy';
@@ -1144,6 +1174,7 @@ export interface Room {
               source: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'metrics';
@@ -1162,6 +1193,7 @@ export interface Room {
               kind: 'repository' | 'document' | 'verification' | 'decision-record';
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'evidence';
@@ -1181,6 +1213,7 @@ export interface Room {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
@@ -1210,6 +1243,7 @@ export interface Room {
               refuses?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'layers';
@@ -1236,6 +1270,7 @@ export interface Room {
               price?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'decisions';
@@ -1254,6 +1289,7 @@ export interface Room {
              */
             rows: string;
             note?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'table';
@@ -1272,6 +1308,7 @@ export interface Room {
               note?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'standings';
@@ -1285,6 +1322,7 @@ export interface Room {
              * Presents it with its version, its contents, its limits and, when you offer it, the download. It shows only while it is published and public.
              */
             material: number | Material;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'material';
@@ -1309,6 +1347,7 @@ export interface Room {
               after: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'turns';
@@ -1329,6 +1368,7 @@ export interface Room {
               answer: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'questions';
@@ -1386,6 +1426,10 @@ export interface Room {
    */
   order?: number | null;
   /**
+   * Website health asks when nothing was changed for that long. Visitors see nothing of it.
+   */
+  remind?: ('5' | '13' | '26' | '52') | null;
+  /**
    * Separated by commas. The search already knows its title, its texts and its skills.
    */
   searchTerms?: string | null;
@@ -1440,6 +1484,7 @@ export interface Page {
              * Optional quotation set beside the text.
              */
             pullQuote?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'narrative';
@@ -1463,6 +1508,7 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'specimen';
@@ -1493,6 +1539,7 @@ export interface Page {
               | number
               | boolean
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'diagram';
@@ -1508,6 +1555,7 @@ export interface Page {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'pipeline';
@@ -1525,6 +1573,7 @@ export interface Page {
               rationale?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'principles';
@@ -1541,6 +1590,7 @@ export interface Page {
              * Labels the plate "Interface study (reconstruction)".
              */
             reconstruction?: boolean | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'figure';
@@ -1552,6 +1602,7 @@ export interface Page {
             heading?: string | null;
             exhibitKey: string;
             caption?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'interfaceStudy';
@@ -1571,6 +1622,7 @@ export interface Page {
               source: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'metrics';
@@ -1589,6 +1641,7 @@ export interface Page {
               kind: 'repository' | 'document' | 'verification' | 'decision-record';
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'evidence';
@@ -1608,6 +1661,7 @@ export interface Page {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
@@ -1637,6 +1691,7 @@ export interface Page {
               refuses?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'layers';
@@ -1663,6 +1718,7 @@ export interface Page {
               price?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'decisions';
@@ -1681,6 +1737,7 @@ export interface Page {
              */
             rows: string;
             note?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'table';
@@ -1699,6 +1756,7 @@ export interface Page {
               note?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'standings';
@@ -1712,6 +1770,7 @@ export interface Page {
              * Presents it with its version, its contents, its limits and, when you offer it, the download. It shows only while it is published and public.
              */
             material: number | Material;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'material';
@@ -1736,6 +1795,7 @@ export interface Page {
               after: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'turns';
@@ -1756,6 +1816,7 @@ export interface Page {
               answer: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'questions';
@@ -1818,6 +1879,10 @@ export interface Page {
    * Lower numbers come first.
    */
   order?: number | null;
+  /**
+   * Website health asks when nothing was changed for that long. Visitors see nothing of it.
+   */
+  remind?: ('5' | '13' | '26' | '52') | null;
   /**
    * Separated by commas. The search already knows its title, its texts and its skills.
    */
@@ -1906,6 +1971,28 @@ export interface Tour {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Parts of a page that you keep to use again. Save one from the form of any page: “Keep as a template”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "templates".
+ */
+export interface Template {
+  id: number;
+  name: string;
+  note?: string | null;
+  parts:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Essays and shorter notes. The section appears on the site with the first public one.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1963,6 +2050,7 @@ export interface Note {
              * Optional quotation set beside the text.
              */
             pullQuote?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'narrative';
@@ -1986,6 +2074,7 @@ export interface Note {
                   id?: string | null;
                 }[]
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'specimen';
@@ -2016,6 +2105,7 @@ export interface Note {
               | number
               | boolean
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'diagram';
@@ -2031,6 +2121,7 @@ export interface Note {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'pipeline';
@@ -2048,6 +2139,7 @@ export interface Note {
               rationale?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'principles';
@@ -2064,6 +2156,7 @@ export interface Note {
              * Labels the plate "Interface study (reconstruction)".
              */
             reconstruction?: boolean | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'figure';
@@ -2075,6 +2168,7 @@ export interface Note {
             heading?: string | null;
             exhibitKey: string;
             caption?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'interfaceStudy';
@@ -2094,6 +2188,7 @@ export interface Note {
               source: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'metrics';
@@ -2112,6 +2207,7 @@ export interface Note {
               kind: 'repository' | 'document' | 'verification' | 'decision-record';
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'evidence';
@@ -2131,6 +2227,7 @@ export interface Note {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
@@ -2151,6 +2248,10 @@ export interface Note {
    * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
    */
   slug: string;
+  /**
+   * Website health asks when nothing was changed for that long. Visitors see nothing of it.
+   */
+  remind?: ('5' | '13' | '26' | '52') | null;
   /**
    * Separated by commas. The search already knows its title, its texts and its skills.
    */
@@ -2335,6 +2436,7 @@ export interface Experience {
              * Optional quotation set beside the text.
              */
             pullQuote?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'narrative';
@@ -2358,6 +2460,7 @@ export interface Experience {
                   id?: string | null;
                 }[]
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'specimen';
@@ -2388,6 +2491,7 @@ export interface Experience {
               | number
               | boolean
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'diagram';
@@ -2403,6 +2507,7 @@ export interface Experience {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'pipeline';
@@ -2420,6 +2525,7 @@ export interface Experience {
               rationale?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'principles';
@@ -2436,6 +2542,7 @@ export interface Experience {
              * Labels the plate "Interface study (reconstruction)".
              */
             reconstruction?: boolean | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'figure';
@@ -2447,6 +2554,7 @@ export interface Experience {
             heading?: string | null;
             exhibitKey: string;
             caption?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'interfaceStudy';
@@ -2466,6 +2574,7 @@ export interface Experience {
               source: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'metrics';
@@ -2484,6 +2593,7 @@ export interface Experience {
               kind: 'repository' | 'document' | 'verification' | 'decision-record';
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'evidence';
@@ -2503,6 +2613,7 @@ export interface Experience {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
@@ -2775,6 +2886,10 @@ export interface PayloadLockedDocument {
         value: number | Tour;
       } | null)
     | ({
+        relationTo: 'templates';
+        value: number | Template;
+      } | null)
+    | ({
         relationTo: 'materials';
         value: number | Material;
       } | null)
@@ -2887,6 +3002,7 @@ export interface ProjectsSelect<T extends boolean = true> {
               body?: T;
               dropCap?: T;
               pullQuote?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -2902,6 +3018,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     value?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -2913,6 +3030,7 @@ export interface ProjectsSelect<T extends boolean = true> {
               description?: T;
               basis?: T;
               graph?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -2928,6 +3046,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -2942,6 +3061,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     rationale?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -2953,6 +3073,7 @@ export interface ProjectsSelect<T extends boolean = true> {
               caption?: T;
               credit?: T;
               reconstruction?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -2962,6 +3083,7 @@ export interface ProjectsSelect<T extends boolean = true> {
               heading?: T;
               exhibitKey?: T;
               caption?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -2978,6 +3100,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     source?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -2993,6 +3116,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     kind?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3009,6 +3133,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3026,6 +3151,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     refuses?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3043,6 +3169,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     price?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3053,6 +3180,7 @@ export interface ProjectsSelect<T extends boolean = true> {
               caption?: T;
               rows?: T;
               note?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3068,6 +3196,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     note?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3076,6 +3205,7 @@ export interface ProjectsSelect<T extends boolean = true> {
           | {
               heading?: T;
               material?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3091,6 +3221,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     after?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3105,6 +3236,7 @@ export interface ProjectsSelect<T extends boolean = true> {
                     answer?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3148,6 +3280,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   tier?: T;
   slug?: T;
   order?: T;
+  remind?: T;
   searchTerms?: T;
   verification?: T;
   updatedAt?: T;
@@ -3171,6 +3304,7 @@ export interface RoomsSelect<T extends boolean = true> {
               body?: T;
               dropCap?: T;
               pullQuote?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3186,6 +3320,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     value?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3197,6 +3332,7 @@ export interface RoomsSelect<T extends boolean = true> {
               description?: T;
               basis?: T;
               graph?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3212,6 +3348,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3226,6 +3363,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     rationale?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3237,6 +3375,7 @@ export interface RoomsSelect<T extends boolean = true> {
               caption?: T;
               credit?: T;
               reconstruction?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3246,6 +3385,7 @@ export interface RoomsSelect<T extends boolean = true> {
               heading?: T;
               exhibitKey?: T;
               caption?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3262,6 +3402,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     source?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3277,6 +3418,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     kind?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3293,6 +3435,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3310,6 +3453,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     refuses?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3327,6 +3471,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     price?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3337,6 +3482,7 @@ export interface RoomsSelect<T extends boolean = true> {
               caption?: T;
               rows?: T;
               note?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3352,6 +3498,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     note?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3360,6 +3507,7 @@ export interface RoomsSelect<T extends boolean = true> {
           | {
               heading?: T;
               material?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3375,6 +3523,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     after?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3389,6 +3538,7 @@ export interface RoomsSelect<T extends boolean = true> {
                     answer?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3402,6 +3552,7 @@ export interface RoomsSelect<T extends boolean = true> {
   project?: T;
   slug?: T;
   order?: T;
+  remind?: T;
   searchTerms?: T;
   verification?: T;
   updatedAt?: T;
@@ -3425,6 +3576,7 @@ export interface PagesSelect<T extends boolean = true> {
               body?: T;
               dropCap?: T;
               pullQuote?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3440,6 +3592,7 @@ export interface PagesSelect<T extends boolean = true> {
                     value?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3451,6 +3604,7 @@ export interface PagesSelect<T extends boolean = true> {
               description?: T;
               basis?: T;
               graph?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3466,6 +3620,7 @@ export interface PagesSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3480,6 +3635,7 @@ export interface PagesSelect<T extends boolean = true> {
                     rationale?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3491,6 +3647,7 @@ export interface PagesSelect<T extends boolean = true> {
               caption?: T;
               credit?: T;
               reconstruction?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3500,6 +3657,7 @@ export interface PagesSelect<T extends boolean = true> {
               heading?: T;
               exhibitKey?: T;
               caption?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3516,6 +3674,7 @@ export interface PagesSelect<T extends boolean = true> {
                     source?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3531,6 +3690,7 @@ export interface PagesSelect<T extends boolean = true> {
                     kind?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3547,6 +3707,7 @@ export interface PagesSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3564,6 +3725,7 @@ export interface PagesSelect<T extends boolean = true> {
                     refuses?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3581,6 +3743,7 @@ export interface PagesSelect<T extends boolean = true> {
                     price?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3591,6 +3754,7 @@ export interface PagesSelect<T extends boolean = true> {
               caption?: T;
               rows?: T;
               note?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3606,6 +3770,7 @@ export interface PagesSelect<T extends boolean = true> {
                     note?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3614,6 +3779,7 @@ export interface PagesSelect<T extends boolean = true> {
           | {
               heading?: T;
               material?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3629,6 +3795,7 @@ export interface PagesSelect<T extends boolean = true> {
                     after?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3643,6 +3810,7 @@ export interface PagesSelect<T extends boolean = true> {
                     answer?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3657,6 +3825,7 @@ export interface PagesSelect<T extends boolean = true> {
   parent?: T;
   slug?: T;
   order?: T;
+  remind?: T;
   searchTerms?: T;
   verification?: T;
   updatedAt?: T;
@@ -3695,6 +3864,17 @@ export interface ToursSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "templates_select".
+ */
+export interface TemplatesSelect<T extends boolean = true> {
+  name?: T;
+  note?: T;
+  parts?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3764,6 +3944,7 @@ export interface NotesSelect<T extends boolean = true> {
               body?: T;
               dropCap?: T;
               pullQuote?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3779,6 +3960,7 @@ export interface NotesSelect<T extends boolean = true> {
                     value?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3790,6 +3972,7 @@ export interface NotesSelect<T extends boolean = true> {
               description?: T;
               basis?: T;
               graph?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3805,6 +3988,7 @@ export interface NotesSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3819,6 +4003,7 @@ export interface NotesSelect<T extends boolean = true> {
                     rationale?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3830,6 +4015,7 @@ export interface NotesSelect<T extends boolean = true> {
               caption?: T;
               credit?: T;
               reconstruction?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3839,6 +4025,7 @@ export interface NotesSelect<T extends boolean = true> {
               heading?: T;
               exhibitKey?: T;
               caption?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3855,6 +4042,7 @@ export interface NotesSelect<T extends boolean = true> {
                     source?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3870,6 +4058,7 @@ export interface NotesSelect<T extends boolean = true> {
                     kind?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3886,6 +4075,7 @@ export interface NotesSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3895,6 +4085,7 @@ export interface NotesSelect<T extends boolean = true> {
   kind?: T;
   publishedOn?: T;
   slug?: T;
+  remind?: T;
   searchTerms?: T;
   verification?: T;
   sources?: T;
@@ -3984,6 +4175,7 @@ export interface ExperienceSelect<T extends boolean = true> {
               body?: T;
               dropCap?: T;
               pullQuote?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -3999,6 +4191,7 @@ export interface ExperienceSelect<T extends boolean = true> {
                     value?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4010,6 +4203,7 @@ export interface ExperienceSelect<T extends boolean = true> {
               description?: T;
               basis?: T;
               graph?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4025,6 +4219,7 @@ export interface ExperienceSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4039,6 +4234,7 @@ export interface ExperienceSelect<T extends boolean = true> {
                     rationale?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4050,6 +4246,7 @@ export interface ExperienceSelect<T extends boolean = true> {
               caption?: T;
               credit?: T;
               reconstruction?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4059,6 +4256,7 @@ export interface ExperienceSelect<T extends boolean = true> {
               heading?: T;
               exhibitKey?: T;
               caption?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4075,6 +4273,7 @@ export interface ExperienceSelect<T extends boolean = true> {
                     source?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4090,6 +4289,7 @@ export interface ExperienceSelect<T extends boolean = true> {
                     kind?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4106,6 +4306,7 @@ export interface ExperienceSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -4732,6 +4933,7 @@ export interface About {
              * Optional quotation set beside the text.
              */
             pullQuote?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'narrative';
@@ -4755,6 +4957,7 @@ export interface About {
                   id?: string | null;
                 }[]
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'specimen';
@@ -4785,6 +4988,7 @@ export interface About {
               | number
               | boolean
               | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'diagram';
@@ -4800,6 +5004,7 @@ export interface About {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'pipeline';
@@ -4817,6 +5022,7 @@ export interface About {
               rationale?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'principles';
@@ -4833,6 +5039,7 @@ export interface About {
              * Labels the plate "Interface study (reconstruction)".
              */
             reconstruction?: boolean | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'figure';
@@ -4844,6 +5051,7 @@ export interface About {
             heading?: string | null;
             exhibitKey: string;
             caption?: string | null;
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'interfaceStudy';
@@ -4863,6 +5071,7 @@ export interface About {
               source: string;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'metrics';
@@ -4881,6 +5090,7 @@ export interface About {
               kind: 'repository' | 'document' | 'verification' | 'decision-record';
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'evidence';
@@ -4900,6 +5110,7 @@ export interface About {
               description?: string | null;
               id?: string | null;
             }[];
+            look?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'timeline';
@@ -5376,6 +5587,7 @@ export interface AboutSelect<T extends boolean = true> {
               body?: T;
               dropCap?: T;
               pullQuote?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5391,6 +5603,7 @@ export interface AboutSelect<T extends boolean = true> {
                     value?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5402,6 +5615,7 @@ export interface AboutSelect<T extends boolean = true> {
               description?: T;
               basis?: T;
               graph?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5417,6 +5631,7 @@ export interface AboutSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5431,6 +5646,7 @@ export interface AboutSelect<T extends boolean = true> {
                     rationale?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5442,6 +5658,7 @@ export interface AboutSelect<T extends boolean = true> {
               caption?: T;
               credit?: T;
               reconstruction?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5451,6 +5668,7 @@ export interface AboutSelect<T extends boolean = true> {
               heading?: T;
               exhibitKey?: T;
               caption?: T;
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5467,6 +5685,7 @@ export interface AboutSelect<T extends boolean = true> {
                     source?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5482,6 +5701,7 @@ export interface AboutSelect<T extends boolean = true> {
                     kind?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };
@@ -5498,6 +5718,7 @@ export interface AboutSelect<T extends boolean = true> {
                     description?: T;
                     id?: T;
                   };
+              look?: T;
               id?: T;
               blockName?: T;
             };

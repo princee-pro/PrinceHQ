@@ -10,7 +10,7 @@ import type { ControlIndex, IndexRecord } from '@/admin/index-shape'
 import { waitingIn } from '@/admin/index-shape'
 import { onTheSite, publications, statusSentence } from '@/admin/overview'
 import { addressesOf, referencesOf } from '@/admin/relations'
-import { assetRows, recordRows } from '@/admin/studio'
+import { recordRows, shelves } from '@/admin/studio'
 import { waysToPublish } from '@/admin/ways'
 import { workspaceOf } from '@/admin/workspaces'
 
@@ -161,9 +161,9 @@ describe('website health', () => {
   })
 
   it('takes the proof of the courses for the proof of their programme', () => {
-    const programme = entry('credentials', 'Programme', { kind: 'program', status: 'completed' })
+    const programme = entry('credentials', 'Programme', { kind: 'program', status: 'completed', completedOn: '2025-11-02' })
     expect(health({ entries: [programme] }).map(({ check }) => check)).toEqual(['proof'])
-    expect(health({ entries: [programme, entry('credentials', 'Course', { kind: 'course', status: 'completed', parent: programme.id, verificationUrl: 'https://coursera.org/verify/X' })] })).toEqual([])
+    expect(health({ entries: [programme, entry('credentials', 'Course', { kind: 'course', status: 'completed', completedOn: '2025-10-02', parent: programme.id, verificationUrl: 'https://coursera.org/verify/X' })] })).toEqual([])
   })
 
   it('suggests a skill that the text of a project or of its pages names, as a whole word', () => {
@@ -172,7 +172,7 @@ describe('website health', () => {
     const room = entry('rooms', 'How', { lede: 'It scaled well.', project: project.id, blocks: [{ blockType: 'text', body: 'Rust never sleeps, and Reactive is a word.' }] })
     const [react, rust, scale, sql] = ['React', 'Rust', 'Scala', 'SQL'].map(skill)
     const found = health({ entries: [project, room, react, rust, scale, sql], references: new Map([[`projects:${project.id}`, [{ to: 'skills', id: rust.id, field: 'skills' }]], ['x', [react, scale, sql].map(({ id }) => ({ to: 'skills', id, field: 'skills' }))]]) })
-    expect(found.map(({ check, says }) => [check, says])).toEqual([['connect', 'mentions React, and is not linked to it.']])
+    expect(found.filter(({ check }) => check !== 'thin').map(({ check, says }) => [check, says])).toEqual([['connect', 'mentions React, and is not linked to it.']])
   })
 
   it('asks for the file, then for each check, then for the decision', () => {
@@ -190,6 +190,29 @@ describe('website health', () => {
     expect(found.map(({ record, says }) => `${record} ${says}`)).toEqual(['Diploma lists 2 subjects, and none of them names a skill it taught.', 'Freelancer names one skill only. What else did you use there?'])
   })
 
+  it('asks whether something is still true, as often as he asked, and again the time after', () => {
+    const weeks = (count: number) => new Date(new Date('2026-12-25').getTime() - count * 7 * 24 * 3_600_000).toISOString()
+    const at = (collection: Entry['collection'], title: string, count: number, fields: Doc = {}) => entry(collection, title, { summary: 'x', lede: 'x', updatedAt: weeks(count), ...fields })
+    const found = health({ entries: [at('pages', 'Now', 7, { showUpdated: true }), at('pages', 'Fresh', 4, { showUpdated: true }), at('projects', 'Shop', 20), at('projects', 'Asked', 20, { remind: '13' }), at('projects', 'Long ago', 60), at('rooms', 'Never asked', 90, { project: 1 })] }).filter(({ check }) => check === 'stale' || check === 'old')
+    expect(found.map(({ check, record, says }) => `${check}: ${record} ${says}`)).toEqual(['stale: Now shows that it was last changed 7 weeks ago.', 'old: Asked was last changed 20 weeks ago, and you asked to look at it every 13. Is it still true?', 'old: Long ago was last changed 60 weeks ago. Is it still true?'])
+    // "Still true" is an answer for this time: after another half year it is a new question.
+    expect(found[2].id).toMatch(/:2$/)
+  })
+
+  it('sees a state that no longer fits its dates, and a course that does not fit its programme', () => {
+    const programme = entry('credentials', 'Programme', { kind: 'program', status: 'completed', startedOn: '2025-05-01', completedOn: '2025-11-02', verificationUrl: 'https://issuer.example/1' })
+    const course = (title: string, completedOn: string | null) => entry('credentials', title, { kind: 'course', status: 'completed', parent: programme.id, completedOn })
+    const found = health({ entries: [programme, course('Early', '2025-03-01'), course('Last day', '2025-11-02'), course('No day', null), entry('education', 'Finished', { overview: 'x', status: 'in-progress', startDate: '2020-01-01', endDate: '2024-01-01' }), entry('education', 'Going on', { overview: 'x', status: 'in-progress', startDate: '2025-09-01' })] })
+    expect(found.map(({ check, record, says }) => `${check}: ${record} ${says}`)).toEqual(['unsettled: Programme has 1 completed course without a day of completion.', 'dates: Early was completed before its programme began.', 'unsettled: Finished is called in progress, and its last month is over.'])
+  })
+
+  it('sees a page with little on it, unless there is something to look at, and an organisation nobody names', () => {
+    const page = (title: string, blocks: Doc[]) => entry('pages', title, { lede: 'x', blocks })
+    const words = (count: number) => Array.from({ length: count }, () => 'word').join(' ')
+    const found = health({ entries: [page('Empty', []), page('Short', [{ blockType: 'principles', items: [{ statement: words(12) }] }]), page('Drawn', [{ blockType: 'diagram', title: 'x' }]), page('Full', [{ blockType: 'principles', items: [{ statement: words(80) }] }]), entry('organizations', 'Nobody', {})] })
+    expect(found.map(({ check, record, says }) => `${check}: ${record} ${says}`)).toEqual(['thin: Empty has nothing on it below its opening.', 'thin: Short has 12 words below its opening, and nothing to look at.', 'unused: Nobody is an organisation that no record names.'])
+  })
+
   it('sees a picture that is missing, and one that nothing uses', () => {
     const [lost, spare, used] = [asset(1, 'lost'), asset(2, 'spare'), asset(3, 'used')]
     const found = health({ assets: [lost, spare, used], onDisk: ({ id }) => id !== 1, references: new Map([['global:home', [{ to: 'media', id: 3, field: 'portrait' }]]]) })
@@ -205,8 +228,15 @@ describe('a workspace', () => {
     const rows = recordRows(workspaceOf('work'), [study, page, flagship])
     expect(rows.map(({ title, child }) => [title, child])).toEqual([['AXIIS', false], ['How it works', true], ['A study', false]])
     expect(rows[1]).toMatchObject({ under: 'AXIIS', type: 'project page' })
-    const [row] = assetRows([asset(5, 'portrait')], new Map([['global:home', [{ to: 'media', id: 5, field: 'portrait' }]]]), () => 'Homepage')
-    expect(row).toMatchObject({ under: 'Homepage', note: 'portrait.webp, 51 KB' })
+  })
+
+  it('puts a picture on the shelf of what uses it, and keeps a place for a certificate without one', () => {
+    const uses = new Map([['global:home', [{ to: 'media', id: 5, field: 'portrait' }]], ['credentials:8', [{ to: 'media', id: 6, field: 'certificateImage' }]]])
+    const [proven, hollow, hidden] = [entry('credentials', 'Proven', { certificateImage: 6 }, { id: 8 }), entry('credentials', 'Hollow', { verificationUrl: '' }, { id: 9 }), entry('credentials', 'Hidden', { visibility: 'private' }, { id: 10 })]
+    const items = shelves([asset(5, 'portrait'), asset(6, 'certificate'), asset(7, 'left over')], uses, (key) => key, [proven, hollow, hidden])
+    expect(items.map(({ title, shelf, missing }) => [title, shelf, missing])).toEqual([['portrait', 'pages', false], ['certificate', 'certificates', false], ['left over', 'unused', false], ['Hollow', 'certificates', true]])
+    expect(items[0]).toMatchObject({ facts: ['portrait.webp', '51 KB', 'Public'], usedBy: [{ title: 'global:home', href: '/admin/globals/home' }] })
+    expect(items[1].usedBy).toEqual([{ title: 'credentials:8', href: '/admin/collections/credentials/8' }])
   })
 })
 

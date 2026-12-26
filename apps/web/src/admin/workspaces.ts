@@ -7,7 +7,7 @@ import type { PreviewCollection, PreviewGlobal } from '@/content/preview'
 
 export type WorkspaceKey = 'overview' | 'work' | 'record' | 'site' | 'library' | 'people' | 'system'
 
-export type OtherCollection = 'media' | 'files' | 'inquiries' | 'users'
+export type OtherCollection = 'templates' | 'media' | 'files' | 'inquiries' | 'users'
 export type AdminCollection = PreviewCollection | OtherCollection
 
 export type Place = {
@@ -81,6 +81,7 @@ export const WORKSPACES: readonly Workspace[] = [
       { label: 'All pages', href: '/admin/map', hint: 'The whole site as a tree: every page, where it stands and whether visitors see it.' },
       collection('pages', 'Pages of your own', 'Pages you make yourself, with their own address and place in the menu.', 'page of your own'),
       collection('tours', 'Guided tours', 'Short ways through your site for a recruiter, an engineer, a professor.', 'guided tour'),
+      collection('templates', 'Templates', 'Parts of a page, and whole pages, that you keep to use again.'),
       global('home', 'Homepage', 'Its texts, the order of its sections, motion and effects.'),
       global('wings', 'Page texts', 'The heading and the introduction of each section.'),
       global('navigation', 'Menus and search', 'What is in the menu, in which order, and under which name.'),

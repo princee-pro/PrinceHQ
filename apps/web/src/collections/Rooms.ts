@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { editControls } from '@/admin/edit-view'
 import { blocksField, ROOM_BLOCKS } from '@/blocks/exhibit-blocks'
 import { PART_STATES, ROOM_DRAWINGS } from '@/content/options'
-import { addressFromName, internalFields, moreSideFields, orderField, sideFields, tabs, validAddress } from '@/fields/content'
+import { addressFromName, internalFields, moreSideFields, orderField, remindField, sideFields, tabs, validAddress } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
@@ -67,6 +67,7 @@ export const Rooms: CollectionConfig = {
       validate: validAddress,
     },
     orderField,
+    remindField,
     ...moreSideFields,
   ],
 }

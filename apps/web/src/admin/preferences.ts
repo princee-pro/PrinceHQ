@@ -6,26 +6,26 @@ export const PINS = 'phq-pins'
 export const SET_ASIDE = 'phq-set-aside'
 /** The records whose skills he confirmed (ADR-0039). */
 export const CONFIRMED = 'phq-confirmed'
+/** What the links to other sites answered, and when (ADR-0041). */
+export const OUTSIDE = 'phq-outside'
 export type PreferenceKey = typeof PINS | typeof SET_ASIDE | typeof CONFIRMED
 
-const mine = (user: TypedUser, key: PreferenceKey): Where => ({ and: [{ key: { equals: key } }, { 'user.relationTo': { equals: user.collection } }, { 'user.value': { equals: user.id } }] })
+const mine = (user: TypedUser, key: PreferenceKey | typeof OUTSIDE): Where => ({ and: [{ key: { equals: key } }, { 'user.relationTo': { equals: user.collection } }, { 'user.value': { equals: user.id } }] })
 
-/** A list of names the owner saved for himself: his pins, the findings he set aside. */
-export async function readPreference(payload: Payload, user: TypedUser, key: PreferenceKey): Promise<string[]> {
-  const { docs } = await payload.find({
-    collection: 'payload-preferences',
-    depth: 0,
-    limit: 1,
-    pagination: false,
-    user,
-    where: mine(user, key),
-  })
-  const value: unknown = docs[0]?.value
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+/** One thing the owner's Control Room remembers for him. */
+export async function readNote(payload: Payload, user: TypedUser, key: PreferenceKey | typeof OUTSIDE): Promise<unknown> {
+  const { docs } = await payload.find({ collection: 'payload-preferences', depth: 0, limit: 1, pagination: false, user, where: mine(user, key) })
+  return docs[0]?.value ?? null
 }
-
-/** Payload's own form of a preference, so that its client reads the same list. */
-export async function writePreference(payload: Payload, user: TypedUser, key: PreferenceKey, value: string[]): Promise<void> {
+/** Payload's own form of a preference, so that its client reads the same one. */
+export async function writeNote(payload: Payload, user: TypedUser, key: PreferenceKey | typeof OUTSIDE, value: string[] | Record<string, unknown>): Promise<void> {
   const { docs } = await payload.update({ collection: 'payload-preferences', depth: 0, user, where: mine(user, key), data: { value } })
   if (docs.length === 0) await payload.create({ collection: 'payload-preferences', depth: 0, user, data: { key, value, user: { relationTo: user.collection, value: user.id } } })
 }
+
+/** A list of names the owner saved for himself: his pins, the findings he set aside. */
+export async function readPreference(payload: Payload, user: TypedUser, key: PreferenceKey): Promise<string[]> {
+  const value = await readNote(payload, user, key)
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+}
+export const writePreference = (payload: Payload, user: TypedUser, key: PreferenceKey, value: string[]): Promise<void> => writeNote(payload, user, key, value)
