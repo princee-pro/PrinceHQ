@@ -57,3 +57,6 @@ Production build on the build machine, database beside it. 149 projects, 423 pro
 | S8-C | What the site tells other machines, and the mark | ADR-0032 |
 | S8-D | The way to the live site: what its database login sees, files, publishing | ADR-0033, `docs/operations/launch.md` |
 | S8-E | A backup, and what comes back from it | `docs/operations/recovery.md` |
+| S9-A | Editing: the real page beside its form | ADR-0034 |
+| S9-B | Pages the owner makes, all pages as a tree, and what the menu hid | ADR-0035 |
+| S9-C | Skills over time, looked at with the real content and kept back | ADR-0036 |

@@ -21,7 +21,9 @@ The owner's step of every wave takes one before it changes anything. Neon's free
 5. The new address of the database into the settings, then open the site.
 6. If there is a live site: `pnpm live prepare <settings file> --new-password`, `pnpm live sync`, and the new line into the hosting company's settings.
 
-Use the version of the code the backup was taken with, or a later one. The script says when a table of the backup has no place.
+Use the version of the code the backup was taken with, or a later one. The script says when a table of the backup has no place. In a later version, a column the backup does not know gets its own default, and is no difference.
+
+Tried on 26 December with a backup from before wave 19 and the code after it: 4,220 rows, the same row for row. The first try failed. The content was back, but the comparison called the new column a mistake, and the notes of the newer migrations were lost, so they would have run twice. Both are fixed and have a test.
 
 ## The drill of 26 December 2026
 A copy of the owner's content (4,619 rows, 102 files, 3.6 MB), into a database that did not exist before, on the build machine:

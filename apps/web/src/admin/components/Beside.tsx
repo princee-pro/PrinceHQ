@@ -77,8 +77,9 @@ function dress(page: Document): void {
   page.adoptedStyleSheets.push(sheet)
 }
 
-type Says = 'ready' | 'waiting' | 'keeping' | 'kept' | 'failed'
+type Says = 'opening' | 'ready' | 'waiting' | 'keeping' | 'kept' | 'failed'
 const SAYS: Record<Says, string> = {
+  opening: 'Opening the page…',
   ready: 'Your draft. Visitors do not see it.',
   waiting: 'Kept as soon as you pause.',
   keeping: 'Keeping your draft…',
@@ -91,7 +92,7 @@ function Panel({ query, action, method, memory, change }: { query: string; actio
   const [fields] = useAllFormFields()
   const modified = useFormModified()
   const { lastUpdateTime } = useDocumentInfo()
-  const [says, setSays] = useState<Says>('ready')
+  const [says, setSays] = useState<Says>('opening')
   const [room, setRoom] = useState(0)
   /** Two frames: the next page loads behind the one that is shown, so nothing flickers. */
   const [shown, setShown] = useState(0)
@@ -147,6 +148,7 @@ function Panel({ query, action, method, memory, change }: { query: string; actio
       true,
     )
     setShown(index)
+    setSays((now) => (now === 'opening' ? 'ready' : now))
   }
 
   // The first page, and again after a save made by hand or a publication.

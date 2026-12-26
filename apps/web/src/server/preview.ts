@@ -80,8 +80,20 @@ export function asIfPublished<T>(value: T, preview: Pick<Preview, 'focus' | 'slu
 
 export function previewReader(payload: Payload, preview: Preview): Reader {
   const asOwner = { user: preview.user, overrideAccess: false, draft: true } as const
+  // The header, the search and the page ask for the same lists, and with drafts
+  // each is slow. One reader serves one request (public-data/values.ts), so the
+  // same question gets the same answer here, and nothing outlives the request.
+  const answers = new Map<string, Promise<unknown>>()
+  const once = <T>(kind: string, options: unknown, ask: () => Promise<T>): Promise<T> => {
+    const question = `${kind}:${JSON.stringify(options)}`
+    const known = answers.get(question) as Promise<T> | undefined
+    if (known) return known
+    const answer = ask()
+    answers.set(question, answer)
+    return answer
+  }
   return {
-    find: (async (options: Parameters<Payload['find']>[0]) => {
+    find: ((options: Parameters<Payload['find']>[0]) => once('find', options, async () => {
       const seen: Where =
         preview.focus?.collection === options.collection
           ? { or: [{ visibility: { equals: 'public' } }, { id: { equals: preview.focus.id } }] }
@@ -89,9 +101,9 @@ export function previewReader(payload: Payload, preview: Preview): Reader {
       const where = { and: [...(options.where ? [options.where] : []), seen] }
       const result = await payload.find({ ...options, ...asOwner, draft: VERSIONED.has(options.collection), where })
       return { ...result, docs: result.docs.map((doc) => asIfPublished(doc, preview)) }
-    }) as Payload['find'],
-    findGlobal: (async (options: Parameters<Payload['findGlobal']>[0]) =>
-      asIfPublished(await payload.findGlobal({ ...options, ...asOwner }), preview)) as Payload['findGlobal'],
+    })) as Payload['find'],
+    findGlobal: ((options: Parameters<Payload['findGlobal']>[0]) =>
+      once('global', options, async () => asIfPublished(await payload.findGlobal({ ...options, ...asOwner }), preview))) as Payload['findGlobal'],
   }
 }
 

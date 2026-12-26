@@ -15,7 +15,7 @@ The owner could write in a form, save, open the preview in a second tab, and go 
 | --- | --- | --- |
 | Payload's live preview | Ready made | It loads the page in a frame with its own save rhythm, and a new version for every save. Its panel has no way back from the page to the form |
 | Write directly on the page | Nothing is closer to the result | A second editor beside the form: every rule (honesty checks, sources, relations) twice, and scripts on pages that have none |
-| **The real page beside the form** | One editor, one set of rules, and the page visitors will get, made by the same code | A pause of about two seconds between writing and seeing |
+| **The real page beside the form** | One editor, one set of rules, and the page visitors will get, made by the same code | About three seconds between writing and seeing |
 
 ## Decisions
 1. **"Edit beside the page" opens the real page next to the form.** It is the page of the Preview button (ADR-0022), so what he sees is what will be published, at the width of a phone, a tablet or a computer.
@@ -29,3 +29,5 @@ The owner could write in a form, save, open the preview in a second tab, and go 
 - Nothing changes for visitors: no script, no request, no byte.
 - On a window narrower than 1100 pixels the page covers the form, and one button goes back.
 - A save made by another window in between is not detected, as with any draft of one author.
+- **Measured** on the build machine with a copy of the owner's content: 3.2 seconds from the last key to the changed page, 1.1 of them the pause itself. The first measurement of the preview showed the same lists read up to eight times in one request. One reader now answers a question once per request (`src/server/preview.ts`): 10 reads instead of 30.
+- In development mode the same takes 15 seconds and more, because everything is compiled and traced. So the owner's start script builds the site once after each update and opens the built one.
