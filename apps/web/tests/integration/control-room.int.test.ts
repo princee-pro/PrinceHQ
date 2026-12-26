@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -89,7 +89,13 @@ describe('the Control Room against a database', () => {
   it('lists the copies of this machine, newest first, and says when no folder is set', async () => {
     const folder = await mkdtemp(path.join(tmpdir(), 'phq-'))
     await writeFile(path.join(folder, 'backup.json'), '{}')
-    expect(await listBackups(folder)).toMatchObject([{ name: 'backup.json', bytes: 2 }])
+    expect(await listBackups(folder)).toMatchObject([{ name: 'backup.json', bytes: 2, whole: false }])
+    // A whole backup is a folder with its list; one that did not finish is not offered.
+    await mkdir(path.join(folder, 'full-one'))
+    await mkdir(path.join(folder, 'full-unfinished'))
+    await writeFile(path.join(folder, 'full-one', 'database.json'), '{"a":1}')
+    await writeFile(path.join(folder, 'full-one', 'list.json'), JSON.stringify({ takenAt: '2020-01-01T00:00:00.000Z', files: { 'database.json': 'x' } }))
+    expect(await listBackups(folder)).toMatchObject([{ name: 'backup.json' }, { name: 'full-one', bytes: 7, whole: true }])
     expect(await listBackups(path.join(folder, 'gone'))).toEqual([])
     expect(await listBackups('')).toBeNull()
     await rm(folder, { recursive: true })

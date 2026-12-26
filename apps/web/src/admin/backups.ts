@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { readdir, stat } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 
 import type { Payload, TypedUser } from 'payload'
@@ -9,15 +9,31 @@ import { PREVIEW_COLLECTIONS } from '@/content/preview'
 
 import { GLOBALS } from './content'
 
-export type Backup = { name: string; bytes: number; at: string }
+export type Backup = { name: string; bytes: number; at: string; /** A whole backup, that a site can be brought back from (docs/operations/recovery.md). A file holds the texts only. */ whole: boolean }
+
+/** A folder that `pnpm backup take` finished: its list is written last. */
+async function wholeBackup(folder: string, name: string): Promise<Backup | null> {
+  try {
+    const list = JSON.parse(await readFile(path.join(folder, name, 'list.json'), 'utf8')) as { takenAt: string; files: Record<string, string> }
+    const sizes = await Promise.all(Object.keys(list.files).map(async (file) => (await stat(path.join(folder, name, file))).size))
+    return { name, bytes: sizes.reduce((sum, size) => sum + size, 0), at: list.takenAt, whole: true }
+  } catch {
+    return null
+  }
+}
 
 /** The copies the update scripts keep in the owner's private folder. Null where no folder is set, which is everywhere but his own machine. */
 export async function listBackups(folder = process.env.PHQ_BACKUP_DIR): Promise<Backup[] | null> {
   if (!folder?.trim()) return null
   try {
-    const names = (await readdir(folder, { withFileTypes: true })).filter((entry) => entry.isFile()).map(({ name }) => name)
-    const found = await Promise.all(names.map(async (name) => ({ name, info: await stat(path.join(folder, name)) })))
-    return found.map(({ name, info }) => ({ name, bytes: info.size, at: info.mtime.toISOString() })).sort((a, b) => b.at.localeCompare(a.at))
+    const found = await Promise.all(
+      (await readdir(folder, { withFileTypes: true })).map(async (entry): Promise<Backup | null> => {
+        if (entry.isDirectory()) return wholeBackup(folder, entry.name)
+        const info = await stat(path.join(folder, entry.name))
+        return entry.isFile() ? { name: entry.name, bytes: info.size, at: info.mtime.toISOString(), whole: false } : null
+      }),
+    )
+    return found.filter((backup) => backup !== null).sort((a, b) => b.at.localeCompare(a.at))
   } catch {
     return []
   }

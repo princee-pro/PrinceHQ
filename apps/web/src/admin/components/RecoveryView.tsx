@@ -17,7 +17,7 @@ export async function RecoveryView(view: AdminViewServerProps) {
       <section className="phq-section" aria-labelledby="phq-versions">
         <h2 id="phq-versions">One record or page</h2>
         <p>
-          Every publication and every saved draft keeps the version before it. Open the record, choose Versions, pick a date, and compare it with today. Restore puts it back as a draft, so you see it before visitors do.{' '}
+          Every publication and every saved draft keeps the version before it. Open the record, choose Versions, pick a date, and compare it with today. “Bring this version back” puts it there as a draft, so you see it before visitors do.{' '}
           <Link className="phq-link" href="/admin/publishing#phq-lately" prefetch={false}>
             Find a record you published lately
           </Link>
@@ -43,12 +43,14 @@ export async function RecoveryView(view: AdminViewServerProps) {
           <p>The folder for copies is empty. Every update script puts a copy there before it changes anything.</p>
         ) : (
           <>
-            <p>Every update script saves your content here before it changes anything. Going back to one of them replaces everything you wrote since. That is a step of its own with a script, never one click here.</p>
+            <p>Every update script saves everything here before it changes anything. Going back to one of them replaces everything you wrote since, so it is a step of its own with a script, into a new database, and never one click here. It was tried from beginning to end on 26 December 2026.</p>
             <ul className="phq-rows">
               {backups.slice(0, 20).map((backup) => (
                 <li key={backup.name}>
                   <span className="phq-rows__main">{backup.name}</span>
-                  <span className="phq-rows__type">{size(backup.bytes)}</span>
+                  <span className="phq-rows__type">
+                    {backup.whole ? 'Everything' : 'Texts only'}, {size(backup.bytes)}
+                  </span>
                   <span className="phq-rows__when">{formatMoment(backup.at)}</span>
                 </li>
               ))}
