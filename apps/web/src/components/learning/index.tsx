@@ -40,7 +40,9 @@ export function PageOpening({ trail, title, lede, art, children }: { trail: Crum
         {children}
         {art ? (
           <>
-            <div className={openings.art}>{art.drawing}</div>
+            <div className={openings.art} data-opening-drawing="">
+              {art.drawing}
+            </div>
             <p className={openings.caption}>{art.caption}</p>
           </>
         ) : null}

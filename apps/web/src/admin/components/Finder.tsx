@@ -10,6 +10,8 @@ import { refreshIndex, useIndex, useRecent } from './use-index'
 
 // The Control Room's search and command palette (ADR-0025). Ctrl K or Cmd K
 // from anywhere except inside a text editor, where that key makes a link.
+// It lives in the header, which is on the screen at every width: inside the
+// menu it opened without a box while the menu was closed on a phone (S7-V).
 
 export const OPEN_FINDER = 'phq:find'
 export const openFinder = () => window.dispatchEvent(new Event(OPEN_FINDER))
@@ -154,6 +156,9 @@ export function Finder() {
         <div className="phq-finder__foot">
           <p>
             <kbd>↑</kbd> <kbd>↓</kbd> choose <kbd>Enter</kbd> open
+            <span className="phq-finder__save">
+              <kbd>Ctrl S</kbd> saves a form, from anywhere in it
+            </span>
             {active?.record?.page ? (
               <>
                 {' '}

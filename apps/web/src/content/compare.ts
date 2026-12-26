@@ -15,6 +15,12 @@ export function chosenFrom<T extends { slug: string }>(all: T[], asked: (string 
   return slugs.flatMap((slug) => all.find((project) => project.slug === slug) ?? [])
 }
 
+/** The project somebody chose more than once, when that left nothing to compare. */
+export function askedTwice<T extends { slug: string }>(all: T[], asked: (string | null)[]): T | null {
+  const slugs = asked.filter((slug): slug is string => Boolean(slug))
+  return slugs.length > 1 && new Set(slugs).size === 1 ? (all.find((project) => project.slug === slugs[0]) ?? null) : null
+}
+
 /** Each project's skills, with the ones it shares with another chosen project first and marked. */
 export function skillsBeside(projects: Comparable[]): { all: Skill[]; of: Map<string, { shared: Skill[]; own: Skill[] }> } {
   const each = projects.map((project) => ({ slug: project.slug, skills: [...new Map([...project.skills, ...project.stack].map((skill) => [skill.slug, skill])).values()] }))

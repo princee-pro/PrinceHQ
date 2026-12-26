@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { FILES_STATIC_DIR } from '@/content/materials'
 import { getCvMaterial, getProjectBySlug, readPublicDownload } from '@/server/public-data'
 
-import { anonymousRest, quiet, startTestPayload, stopTestPayload } from './helpers'
+import { visitorRead, quiet, startTestPayload, stopTestPayload } from './helpers'
 
 // ADR-0024: a file leaves the house only while its material is public, the
 // owner's switch is on, all three checks are ticked, and the bytes are the
@@ -88,8 +88,8 @@ describe('a material and its file (ADR-0024)', () => {
   it('refuses kinds of file the site does not hand out, and gives nobody the file record', async () => {
     const data = Buffer.from('<script>1</script>')
     for (const [name, mimetype] of [['page.html', 'text/html'], ['table.csv', 'text/csv']]) await expect(payload.create({ collection: 'files', data: {}, file: { data, mimetype, name, size: data.length }, ...quiet })).rejects.toThrow()
-    expect((await anonymousRest('/files')).status).toBe(403)
-    expect(JSON.stringify((await anonymousRest('/materials?depth=2')).body)).not.toContain('privatenote')
+    expect((await visitorRead('/files')).status).toBe(403)
+    expect(JSON.stringify((await visitorRead('/materials?depth=2')).body)).not.toContain('privatenote')
     for (const slug of ['../method', 'nothing-here', 'METHOD', '']) expect(await readPublicDownload(slug)).toBeNull()
   })
 

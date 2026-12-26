@@ -129,11 +129,16 @@ export async function readContainedFile(filename: string, root = path.resolve(ME
   }
 }
 
-/** The bytes and type of one variant of a publicly referenced image, or null. */
-export async function readPublicMediaFile(idParam: string, variantParam: string): Promise<PublicMediaFile | null> {
+/**
+ * The bytes and type of one variant of a publicly referenced image, or null.
+ * `forOwner`: he looks at a page that is not published yet (ADR-0030). The
+ * picture has to be a public one all the same, because a private one will not
+ * be on the page after publishing either.
+ */
+export async function readPublicMediaFile(idParam: string, variantParam: string, forOwner = false): Promise<PublicMediaFile | null> {
   if (!ID_PATTERN.test(idParam) || !isMediaVariant(variantParam)) return null
   const id = Number(idParam)
-  if (!(await isReferencedPublicly(id))) return null
+  if (!forOwner && !(await isReferencedPublicly(id))) return null
   const media = await findPublicMedia(id)
   if (!media) return null
   const file = variantFile(media, variantParam)

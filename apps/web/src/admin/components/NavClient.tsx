@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react'
 import { editUrl, waitingIn } from '@/admin/index-shape'
 import { locate, WORKSPACES } from '@/admin/workspaces'
 
-import { Finder } from './Finder'
 import { Icon } from './Icon'
 import { noteRecent, refreshIndex, useIndex, useRecent } from './use-index'
 
@@ -143,7 +142,6 @@ export function NavClient({ savedPins }: { savedPins: string[] }) {
           </button>
         ) : null}
       </div>
-      <Finder />
     </aside>
   )
 }

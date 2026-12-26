@@ -399,7 +399,16 @@ a {
   .phq-search-button {
     min-width: 0;
 
-    span,
+    // Only the glass is drawn; its name stays.
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     kbd {
       display: none;
     }
@@ -408,6 +417,78 @@ a {
   .phq-site-button {
     display: none;
   }
+
+  // The title stands right below: here only the way back.
+  .app-header__controls-wrapper,
+  .app-header__step-nav-wrapper {
+    min-width: 0;
+  }
+
+  .step-nav {
+    overflow: hidden;
+    white-space: nowrap;
+
+    > * {
+      display: none;
+    }
+
+    > a:nth-last-of-type(1) {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    > .step-nav__last:only-of-type,
+    > .step-nav__home:only-of-type + span + .step-nav__last {
+      display: block;
+    }
+  }
+
+  // The tabs of a form move inside their own line; the page does not.
+  .tabs-field__tabs-wrap,
+  .render-fields,
+  .document-fields,
+  .collection-edit,
+  .global-edit {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tabs-field__tabs-wrap {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .doc-controls__wrapper,
+  .doc-controls__controls {
+    flex-wrap: wrap;
+  }
+}
+
+// Payload's smallest targets, large enough for a finger and for WCAG 2.2.
+.sort-column__button,
+.collapsible__drag,
+.array-actions__button,
+.date-time-picker__clear-button,
+.clear-indicator,
+.rs__multi-value__remove {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.array-field__add-row .btn__label,
+.blocks-field__drawer-toggler .btn__label {
+  color: var(--bone-dim);
+}
+
+// The list writes its own width on this field: two pixels while it is empty.
+.rs__input {
+  min-width: 24px !important;
+}
+
+// The button brings a version back as a draft (ADR-0030): the menu beside it offered the same.
+.restore-version .popup {
+  display: none;
 }
 
 kbd {
@@ -1416,6 +1497,10 @@ kbd {
     color: var(--stone-400);
   }
 
+  &__save {
+    margin-left: 14px;
+  }
+
   &__foot {
     display: flex;
     justify-content: space-between;
@@ -1435,7 +1520,8 @@ kbd {
   .phq-finder {
     margin-top: 16px;
 
-    &__detail {
+    &__detail,
+    &__save {
       display: none;
     }
 

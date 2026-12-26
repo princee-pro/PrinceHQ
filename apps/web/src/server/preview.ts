@@ -13,8 +13,8 @@ import { readBoundaryConfig } from './host-boundary'
 // The owner's preview (ADR-0022): the real pages, with every saved change on
 // them as if it were published. It exists only when all four are true, checked
 // again on every request: Next.js's signed draft cookie, a valid Control Room
-// session, an admin host, and a page (src/proxy.ts removes the cookie from
-// everything else). If any is missing, or anything fails, the reader below is
+// session of the account that opened it, an admin host, and a page
+// (src/proxy.ts removes the cookie from everything else). If any is missing, or anything fails, the reader below is
 // never used and the page is the visitors' page.
 
 export const FOCUS_COOKIE = 'phq-preview'
@@ -26,6 +26,13 @@ export type Preview = { user: TypedUser; focus: Focus | null; slug: string | nul
 export function parseFocus(value: string | undefined): Focus | null {
   const [, collection, id] = /^([a-z-]{1,40}):(\d{1,12})$/.exec(value ?? '') ?? []
   return isPreviewCollection(collection) ? { collection, id: Number(id) } : null
+}
+
+/** A preview belongs to the account that opened it: "<account>.<record or nothing>" (ADR-0030). */
+export const grantFor = (user: Pick<TypedUser, 'id'>, focus: string | null): string => `${user.id}.${focus ?? ''}`
+export function readGrant(value: string | undefined, user: Pick<TypedUser, 'id'>): { focus: Focus | null } | null {
+  const prefix = `${user.id}.`
+  return value?.startsWith(prefix) ? { focus: parseFocus(value.slice(prefix.length)) } : null
 }
 
 async function currentPreview(): Promise<Preview | null> {
@@ -40,7 +47,9 @@ async function currentPreview(): Promise<Preview | null> {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: requestHeaders })
   if (!user) return null
-  const focus = parseFocus((await cookies()).get(FOCUS_COOKIE)?.value)
+  const grant = readGrant((await cookies()).get(FOCUS_COOKIE)?.value, user)
+  if (!grant) return null
+  const { focus } = grant
   const record = focus
     ? ((await payload.findByID({ collection: focus.collection, id: focus.id, draft: true, depth: 0, user, overrideAccess: false, disableErrors: true })) as { slug?: unknown } | null)
     : null

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { listReviewQueue, publishFromQueue } from '@/admin/review'
 
-import { anonymousRest, quiet, startTestPayload, stopTestPayload } from './helpers'
+import { visitorRead, quiet, startTestPayload, stopTestPayload } from './helpers'
 
 // P2-03 section 1.4: the review queue's publish action. It authenticates the
 // request headers itself, acts only on items in the user's queue, and runs
@@ -142,7 +142,7 @@ describe('publishFromQueue', () => {
     const outcome = await publishFromQueue(payload, { headers, keys: [key('projects', id)], mode: 'publish' })
     expect(outcome).toEqual({ ok: true, succeeded: [{ key: key('projects', id), title: `${title} revised` }], failed: [] })
     expect(await payload.findByID({ collection: 'projects', id, draft: false, overrideAccess: true })).toMatchObject({ title: `${title} revised`, _status: 'published', visibility: liveVisibility })
-    const anonymous = await anonymousRest(`/projects/${id}?depth=0`)
+    const anonymous = await visitorRead(`/projects/${id}?depth=0`)
     expect(anonymous.status).toBe(anonymousStatus)
     if (liveVisibility === 'private') expect(JSON.stringify(anonymous.body)).not.toContain(title)
   })

@@ -3,7 +3,7 @@ import { cookies, draftMode } from 'next/headers'
 import { getPayload } from 'payload'
 
 import { globalPage, isPreviewCollection, isPreviewGlobal, needsProject, recordPage } from '@/content/preview'
-import { FOCUS_COOKIE } from '@/server/preview'
+import { FOCUS_COOKIE, grantFor } from '@/server/preview'
 
 // Opens a page as the owner's saved changes would make it (ADR-0022). Under
 // /api, so it answers only on an admin host (src/proxy.ts), and only to a
@@ -29,8 +29,7 @@ export async function GET(request: Request): Promise<Response> {
   if (!page) return gone()
 
   const jar = await cookies()
-  if (focus) jar.set(FOCUS_COOKIE, focus, { httpOnly: true, sameSite: 'lax', path: '/', secure: new URL(request.url).protocol === 'https:' })
-  else jar.delete(FOCUS_COOKIE)
+  jar.set(FOCUS_COOKIE, grantFor(user, focus), { httpOnly: true, sameSite: 'lax', path: '/', secure: new URL(request.url).protocol === 'https:' })
   ;(await draftMode()).enable()
   return new Response(null, { status: 307, headers: { location: page, 'cache-control': 'no-store' } })
 }

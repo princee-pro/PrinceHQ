@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ContentPackageError, formatReport, importContentPackage } from '@/import/content-package'
 import { getContactPublic, getProjectBySlug } from '@/server/public-data'
 
-import { anonymousRest, quiet, startTestPayload, stopTestPayload } from './helpers'
+import { visitorRead, quiet, startTestPayload, stopTestPayload } from './helpers'
 
 // P2-01 sections 5 and 8: the content import. A dry run writes nothing; an
 // import creates private drafts only; a second import changes nothing; a
@@ -101,7 +101,7 @@ describe('the import command', () => {
     expect(course?.issuer).toBe(organization?.id)
     // Nothing public.
     expect(await getProjectBySlug('example-imported-cabinet')).toBeNull()
-    const { body } = await anonymousRest('/projects?depth=0&draft=true&limit=100')
+    const { body } = await visitorRead('/projects?depth=0&draft=true&limit=100')
     expect((body as { docs: unknown[] }).docs).toEqual([])
     // The Contact global gained a draft; the public side still has nothing.
     const draftContact = await payload.findGlobal({ slug: 'contact', draft: true, overrideAccess: true })

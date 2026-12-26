@@ -5,7 +5,8 @@ import { openPage } from './support'
 
 // The search palette (S1 section 2, S1-V finding 1): Ctrl+K, typing, arrows,
 // Enter, Escape and focus return; the index is fetched again on every open,
-// one request at a time, and the previous results stay while it loads.
+// one request at a time, and nothing an earlier open knew is offered before
+// the server has confirmed it (S7-V).
 
 const INDEX_PATH = '/search-index.json'
 
@@ -60,7 +61,7 @@ test('Escape closes the palette and returns focus to Search', async ({ browser }
   await close()
 })
 
-test('every open fetches the index again, one request at a time, keeping the last results while it loads', async ({
+test('every open fetches the index again, one request at a time, and offers nothing the server has not confirmed', async ({
   browser,
 }) => {
   const { page, close } = await openPage(browser, 1440)
@@ -90,15 +91,18 @@ test('every open fetches the index again, one request at a time, keeping the las
   await expect(dialog).not.toHaveAttribute('data-reading', '')
   expect(requests).toHaveLength(1)
 
-  // Opened again a while after it arrived: a new request, and the previous
-  // results meanwhile (well before the held response can arrive).
+  // Opened again a while after it arrived: a new request, and until it is
+  // answered only the pages of the menu, because a record may be gone by now.
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(4_100)
+  await page.waitForTimeout(1_600)
   await page.keyboard.press('Control+K')
   await expect.poll(() => requests.length, { timeout: 500 }).toBe(2)
   await expect(options.first()).toBeVisible({ timeout: 500 })
-  await page.keyboard.type('demo')
-  await expect(status).toHaveText(/results/, { timeout: 500 })
+  await page.keyboard.type('demo flagship')
+  await expect(status).toHaveText('Reading everything published here…', { timeout: 500 })
+  expect(await options.filter({ hasText: 'Demo Flagship' }).count()).toBe(0)
+  await expect(status).toHaveText(/results/)
+  await expect(options.filter({ hasText: 'Demo Flagship' }).first()).toBeVisible()
   await close()
 })
 

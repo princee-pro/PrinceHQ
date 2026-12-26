@@ -5,11 +5,11 @@
  * first frame: the pages of the site come from the menu that is already in
  * the document, and are searched like everything else until the index is here.
  *
- * The index is asked for again on every open (ADR-0008 R3), so a record
- * withdrawn while the page stays open leaves the results at the next open;
- * an index that did not change comes back without its body. One request at a
- * time; the last results stay visible meanwhile. If it cannot be read, the
- * old index is dropped, the pages stay, and the search says so and offers to
+ * The index is asked for again on every open, and what an earlier open knew is
+ * not used before the server has confirmed it (ADR-0008 R3): a record
+ * withdrawn while the page stays open is not offered once more. An index that
+ * did not change comes back without its body, so this costs one short answer.
+ * If it cannot be read, the pages stay, and the search says so and offers to
  * try again.
  *
  * The last pages a visitor read are kept in their own browser and nowhere
@@ -24,8 +24,8 @@ import { pieces, rank, suggest, why, wordsOf } from './search.js'
 const RECENT = 'princehq.recent'
 const RECENT_LIMIT = 5
 const PER_GROUP = 5
-/** An index asked for this lately, by a hand on its way to the button, is not asked for again. */
-const FRESH = 4_000
+/** An index confirmed this lately, by a hand on its way to the button, is not asked for again. */
+const FRESH = 1_500
 
 /** @returns {{ title: string, url: string }[]} */
 function recent() {
@@ -37,11 +37,11 @@ function recent() {
   }
 }
 
-/** Notes this page as read, on this device. The homepage, the search and pages that do not exist are left out. */
+/** Notes this page as read, on this device. The homepage, the search, a preview and pages that do not exist are left out. */
 export function remember() {
   const title = document.querySelector('main h1')?.textContent?.trim()
   const { pathname } = window.location
-  if (!title || pathname === '/' || pathname.startsWith('/search') || !document.querySelector('main')?.dataset.place) return
+  if (!title || pathname === '/' || pathname.startsWith('/search') || !document.querySelector('main')?.dataset.place || document.querySelector('[data-preview-bar]')) return
   try {
     const next = [{ title, url: pathname }, ...recent().filter((item) => item.url !== pathname)].slice(0, RECENT_LIMIT + 1)
     localStorage.setItem(RECENT, JSON.stringify(next))
@@ -49,6 +49,20 @@ export function remember() {
     // Storage may be full or forbidden: the search works without it.
   }
 }
+
+/** Forgets the pages that are no longer published. @param {Set<string>} published */
+function keepOnly(published) {
+  try {
+    const kept = recent()
+    const still = kept.filter((item) => published.has(item.url))
+    if (still.length < kept.length) localStorage.setItem(RECENT, JSON.stringify(still))
+  } catch {
+    // Storage may be forbidden: there is nothing to forget.
+  }
+}
+
+/** Whether there is more to say about an entry than its line does. @param {Entry | null} entry */
+const tells = (entry) => Boolean(entry && (entry.figure || entry.facts?.length || entry.links?.length || entry.check))
 
 const text = (/** @type {unknown} */ value) => (typeof value === 'string' && value !== '' ? value : null)
 
@@ -170,6 +184,7 @@ export function palette() {
       })
       .then((data) => {
         index = readIndex(data)
+        keepOnly(new Set(index.entries.map((entry) => entry.url)))
         failed = false
         readAt = performance.now()
       })
@@ -202,8 +217,8 @@ export function palette() {
 
   /** What the line does not say: a drawing, facts, and where to go on. @param {Entry | null} entry */
   const show = (entry) => {
-    // Before the index is here there is nothing to add to a line.
-    preview.hidden = !entry || !index || input.value.trim() === ''
+    // Before the index is here, or when none of the results has more to say, there is nothing to add to a line.
+    preview.hidden = !entry || !index || input.value.trim() === '' || !options.some((option) => tells(option.entry))
     if (!entry || preview.hidden) return
     /** @type {Node[]} */
     const nodes = []
@@ -226,8 +241,8 @@ export function palette() {
       link.textContent = entry.check.title
       nodes.push(link)
     }
-    // An action, or a page with nothing listed on it: at least where it leads.
-    if (nodes.length === 0) nodes.push(make('dl', {}, [make('div', {}, [make('dt', {}, ['Opens']), make('dd', {}, [`${window.location.host}${entry.url}`])])]))
+    // Beside results that say more, one that does not keeps its place with its own sentence.
+    if (nodes.length === 0 && entry.summary) nodes.push(make('p', {}, [entry.summary]))
     preview.replaceChildren(...nodes)
     preview.scrollTop = 0
   }
@@ -404,7 +419,10 @@ export function palette() {
     for (const menu of find('details[data-menu]', HTMLDetailsElement)) menu.open = false
     input.value = ''
     filter = ''
-    if (performance.now() - readAt > FRESH) void load()
+    if (performance.now() - readAt > FRESH) {
+      index = null
+      void load()
+    }
     dialog.showModal()
     input.focus()
     render()
