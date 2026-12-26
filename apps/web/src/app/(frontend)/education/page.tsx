@@ -1,12 +1,15 @@
-import { Band, LearningMap, PageOpening, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
+import Link from 'next/link'
+
+import { Band, LearningMap, PageOpening } from '@/components/learning'
 import { educationOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
-import { formatPeriod, plural } from '@/content/format'
+import { byPeriod, formatPeriod, plural } from '@/content/format'
 import { buildLearningMap } from '@/content/learning-map'
-import { ordered } from '@/content/record'
+import { EDUCATION_STATUSES, labelFor } from '@/content/options'
 import { credentialHref, getLearning, getWings } from '@/server/public-data'
 
 import { shared } from '../_components/shared'
+import page from './education.module.css'
 
 export const revalidate = 60
 
@@ -15,9 +18,6 @@ export const generateMetadata = () => shared('/education', {
   description: 'Schools, programmes and courses, and the map from each of them to the skills and projects they fed.',
 })
 
-/** "IBM Data Science Professional Certificate" is "IBM Data Science" in a tab. */
-const shortTitle = (title: string) => title.replace(/\s+(Professional Certificate|Developer Professional Certificate|Programme|Program)$/i, '').replace(/ Developer$/, '')
-
 export default async function EducationPage() {
   const [learning, wings] = await Promise.all([getLearning(), getWings()])
   const map = buildLearningMap(
@@ -25,9 +25,6 @@ export default async function EducationPage() {
     learning.skills.map(({ skill }) => skill),
     learning.projects,
   )
-  const withCourses = learning.programmes.filter((programme) => programme.courses.length > 0)
-  const others = [...learning.programmes.filter((programme) => programme.courses.length === 0), ...learning.standalone]
-
   return (
     <>
       <PageOpening
@@ -42,9 +39,8 @@ export default async function EducationPage() {
         here={{ title: 'Education', href: '#main' }}
         tabs={[
           ...(map.left.length > 0 ? [{ label: 'The map', href: '#map-title' }] : []),
-          ...(learning.studies.length > 0 ? [{ label: 'Schools', href: '#schools-title' }] : []),
-          ...withCourses.map((programme) => ({ label: shortTitle(programme.title), href: `#programme-${programme.id}` })),
-          ...(others.length > 0 ? [{ label: 'More', href: '#others-title' }] : []),
+          ...(learning.education.length > 0 ? [{ label: 'Schools', href: '#schools-title' }] : []),
+          ...(learning.programmes.length > 0 ? [{ label: 'Programmes', href: '#programmes-title' }] : []),
         ]}
       />
 
@@ -59,47 +55,52 @@ export default async function EducationPage() {
         </Band>
       ) : null}
 
-      {learning.studies.length > 0 ? (
+      {learning.education.length > 0 ? (
         <Band id="schools-title" title="Where I studied" surface="paper">
-          <ul className={styles.rows}>
-            {learning.studies.map((study) => (
-              <Row key={study.key} title={study.title} href={study.href} meta={[study.institution, study.status].filter(Boolean).join(', ')}>
-                {study.period ? <p>{formatPeriod(study.period)}</p> : null}
-                {study.programme && !study.title.includes(study.programme) ? <p>{study.programme}</p> : null}
-              </Row>
+          <div className={page.schools}>
+            {[...learning.education].sort((a, b) => byPeriod(a.period, b.period)).map((school) => (
+              <article key={school.slug ?? school.title} className={page.school}>
+                <p className={page.when}>{school.period ? formatPeriod(school.period) : null}</p>
+                <div>
+                  <h3>{school.slug ? <Link href={`/education/${school.slug}`}>{school.institution?.name ?? school.title}</Link> : (school.institution?.name ?? school.title)}</h3>
+                  <p className={page.what}>{[school.institution ? school.title : null, school.programme && !school.title.includes(school.programme) ? school.programme : null, labelFor(EDUCATION_STATUSES, school.status)].filter(Boolean).join('. ')}.</p>
+                </div>
+                {school.modules.length > 0 ? (
+                  <ul className={page.subjects} aria-label={`Subjects at ${school.institution?.name ?? school.title}`}>
+                    {school.modules.map((module) => (
+                      <li key={module.name}>{school.slug && module.slug ? <Link href={`/education/${school.slug}/${module.slug}`}>{module.name}</Link> : module.name}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </article>
             ))}
-          </ul>
+          </div>
         </Band>
       ) : null}
 
-      {withCourses.map((programme) => (
+      {/* The courses themselves are in the credential library, once (ADR-0037). */}
+      {learning.programmes.length > 0 ? (
         <Band
-          key={programme.id}
-          id={`programme-${programme.id}`}
-          title={programme.title}
+          id="programmes-title"
+          title="Programmes beside school"
           surface="paper"
           tone="linen"
-          lede={`${plural(programme.courses.length, 'course', 'courses')}${programme.issuer ? ` from ${programme.issuer.name}` : ''}${ordered(programme.courses) ? ', in the order I completed them' : ''}.`}
+          lede={
+            <>
+              Each with its certificates and its courses in the <Link href="/credentials">credential library</Link>.
+            </>
+          }
         >
-          <ol className={`${styles.rows} ${ordered(programme.courses) ? styles.path : ''}`}>
-            {programme.courses.map((course) => (
-              <Row key={course.id} title={course.title} href={credentialHref(course)}>
-                {course.syllabus.length > 0 ? <p>{course.syllabus.slice(0, 2).join('. ')}.</p> : null}
-                <SkillLinks skills={course.skills} label={`Skills from ${course.title}`} />
-              </Row>
-            ))}
-          </ol>
-        </Band>
-      ))}
-
-      {others.length > 0 ? (
-        <Band id="others-title" title="Other programmes">
-          <ul className={styles.rows}>
-            {others.map((credential) => (
-              <Row key={credential.id} title={credential.title} href={credentialHref(credential)} meta={credential.issuer?.name}>
-                {credential.period ? <p>{formatPeriod(credential.period)}</p> : null}
-                <SkillLinks skills={credential.skills} label={`Skills from ${credential.title}`} />
-              </Row>
+          <ul className={page.programmes}>
+            {learning.programmes.map((programme) => (
+              <li key={programme.id}>
+                <p className={page.when}>{programme.period ? formatPeriod(programme.period) : null}</p>
+                <h3>{credentialHref(programme) ? <Link href={credentialHref(programme) ?? ''}>{programme.title}</Link> : programme.title}</h3>
+                <p className={page.what}>{programme.issuer?.name}</p>
+                <p className={page.open}>
+                  <Link href={`/credentials#c-${programme.id}`}>{programme.courses.length > 0 ? `${plural(programme.courses.length, 'course')} in the library` : 'In the library'}</Link>
+                </p>
+              </li>
             ))}
           </ul>
         </Band>
