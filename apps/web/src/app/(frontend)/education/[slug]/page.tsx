@@ -9,6 +9,7 @@ import { EDUCATION_LEVELS, EDUCATION_STATUSES, labelFor } from '@/content/option
 import { getJourney, listEducation, type PublicModule } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
+import { shared } from '../../_components/shared'
 
 export const revalidate = 60
 
@@ -23,7 +24,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const entry = (await load()).find((item) => item.slug === slug)
-  return entry ? { title: entry.title } : {}
+  return entry ? shared(`/education/${slug}`, { title: entry.title, description: entry.institution ? `${entry.title}, ${entry.institution.name}.` : undefined }) : {}
 }
 
 /** The owner's own projects near a subject. Said plainly: they are independent, not coursework. */

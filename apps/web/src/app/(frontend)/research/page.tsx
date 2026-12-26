@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Band, ConnectionMap, PageOpening, Row, learningStyles as styles } from '@/components/learning'
@@ -11,12 +10,14 @@ import { neighbourhood } from '@/content/learning-map'
 import { standing } from '@/content/projects'
 import { getLearning, getWings, listHomeProjects, listRooms, type PublicHomeProject } from '@/server/public-data'
 
+import { shared } from '../_components/shared'
+
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const generateMetadata = () => shared('/research', {
   title: 'Research',
   description: 'The questions I am working on, the methods behind them, and what I may not claim yet.',
-}
+})
 
 const isResearch = (project: PublicHomeProject): boolean => project.nature === 'research' || project.discipline.includes('research')
 

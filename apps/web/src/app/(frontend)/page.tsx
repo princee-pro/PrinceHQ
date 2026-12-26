@@ -1,9 +1,10 @@
 import { Fragment, type ReactNode } from 'react'
 
 import { AxiisBand, Bench, ContactBand, Desk, FxilBand, HomeHero, Method, RecordBand } from '@/components/home'
-import { VisuallyHidden } from '@/components/studio'
+import { StructuredData, VisuallyHidden } from '@/components/studio'
 import { bandProject, type HomeSection } from '@/content/home'
 import { programmesByCompletion } from '@/content/record'
+import { siteUrl } from '@/content/site-url'
 import {
   getContactPublic,
   getHome,
@@ -20,11 +21,19 @@ import {
 } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME, Frame } from './_components/frame'
+import { shared } from './_components/shared'
 
 // Static generation, regenerated on demand by the publish hooks and otherwise
 // after 60 seconds. `expireTime` (next.config.ts) is the 300-second hard
 // ceiling for withdrawals (ADR-0008 R3, ADR-0010 D2).
 export const revalidate = 60
+
+/** Who he is and what he does, as a search result shows it. */
+export async function generateMetadata() {
+  const [settings, profile] = await Promise.all([getSiteSettings(), getProfile()])
+  const name = settings?.ownerName ?? profile?.name
+  return shared('/', name && profile?.title ? { title: { absolute: `${name}, ${profile.title}` } } : {})
+}
 
 /** "On my desk now" shows three projects. */
 const DESK_LIMIT = 3
@@ -43,6 +52,7 @@ function deskProjects(projects: PublicHomeProject[], featured: readonly string[]
  * to show is left out.
  */
 export default async function HomePage() {
+  const base = siteUrl()
   const home = await getHome()
   const shows = (section: HomeSection) => home.sections.includes(section)
   const needsProjects = shows('desk') || shows('axiis') || shows('fxil') || shows('bench')
@@ -50,7 +60,7 @@ export default async function HomePage() {
     getProfile(),
     getSiteSettings(),
     getContactPublic(),
-    shows('contact') ? getProfiles() : Promise.resolve([]),
+    shows('contact') || base ? getProfiles() : Promise.resolve([]),
     needsProjects ? listHomeProjects() : Promise.resolve([]),
     shows('record') ? listExperience() : Promise.resolve([]),
     shows('record') ? listEducation() : Promise.resolve([]),
@@ -100,6 +110,25 @@ export default async function HomePage() {
 
   return (
     <Frame section="home" bleed>
+      {/* Who and what this is, in the terms of schema.org: only what the page itself says (ADR-0032). */}
+      {base ? (
+        <StructuredData
+          data={{
+            '@graph': [
+              { '@type': 'WebSite', '@id': `${base}/#site`, name: settings?.siteName ?? FALLBACK_SITE_NAME, url: base, description: settings?.description ?? undefined, inLanguage: 'en', publisher: { '@id': `${base}/#person` } },
+              {
+                '@type': 'Person',
+                '@id': `${base}/#person`,
+                name: settings?.ownerName ?? name,
+                url: base,
+                jobTitle: profile?.title ?? undefined,
+                homeLocation: profile?.location ? { '@type': 'Place', name: profile.location } : undefined,
+                sameAs: profiles.filter((link) => link.placements.length > 0).map((link) => link.url),
+              },
+            ],
+          }}
+        />
+      ) : null}
       {/* One h1 on every page: the hero's, or this one when the owner hides the hero. */}
       {shows('hero') ? null : (
         <h1>

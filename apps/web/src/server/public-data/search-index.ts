@@ -186,16 +186,19 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
           : [],
       ),
     ),
-    ...skills.map(({ skill, learnedIn, usedIn, practisedAt }) =>
-      entry({
+    ...skills.map(({ skill, learnedIn, usedIn, practisedAt }) => {
+      // A design uses nothing yet (ADR-0031).
+      const [built, designs] = [usedIn.filter((project) => project.built), usedIn.filter((project) => !project.built)]
+      const listed = (refs: { title: string }[]) => refs.map(({ title }) => title).join(', ')
+      return entry({
         title: skill.name,
         group: 'skills',
         url: `/skills/${skill.slug}`,
         note: skill.kind === 'tool' ? 'Tool' : null,
-        summary: usedIn.length > 0 ? oneLine(`Used in ${usedIn.map((project) => project.title).join(', ')}`) : learnedIn[0] ? oneLine(`Learned in ${learnedIn[0].title}`) : null,
-        links: links(['Used in', hrefs(usedIn)], ['Learned in', hrefs(learnedIn)], ['Practised as', hrefs(practisedAt.map((role) => ({ title: role.from ? `${role.title}, ${role.from}` : role.title, href: role.href })))]),
-      }),
-    ),
+        summary: built.length > 0 ? oneLine(`Used in ${listed(built)}`) : learnedIn[0] ? oneLine(`Learned in ${learnedIn[0].title}`) : designs.length > 0 ? oneLine(`In the design of ${listed(designs)}`) : null,
+        links: links(['Used in', hrefs(built)], ['In designs, not built yet', hrefs(designs)], ['Learned in', hrefs(learnedIn)], ['Practised as', hrefs(practisedAt.map((role) => ({ title: role.from ? `${role.title}, ${role.from}` : role.title, href: role.href })))]),
+      })
+    }),
     ...credentialList.map(({ credential, note, courses, partOf }) =>
       entry({
         title: credential.title,

@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { learningStyles, PageOpening } from '@/components/learning'
@@ -11,9 +10,10 @@ import { stateOf } from '@/content/projects'
 import { listExhibits, listProjectsInFull, listRooms, type PublicProject } from '@/server/public-data'
 
 import { queryValue, type SearchParams } from '../../_components/query'
+import { shared } from '../../_components/shared'
 import styles from './compare.module.css'
 
-export const metadata: Metadata = { title: 'Compare projects', description: 'Two or three projects side by side: the question, the kind of work, where each one stands, and what they share.' }
+export const generateMetadata = () => shared('/projects/compare', { title: 'Compare projects', description: 'Two or three projects side by side: the question, the kind of work, where each one stands, and what they share.' })
 
 type Way = { href: string; title: string }
 /** What one project says on one line: a sentence, or links. */

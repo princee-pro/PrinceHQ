@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Band, PageOpening } from '@/components/learning'
@@ -9,9 +8,10 @@ import { HONEYPOT_FIELD } from '@/server/correspondence/inquiries'
 import { getContactPublic, getProfiles, getWings } from '@/server/public-data'
 
 import { optionValue, queryValue, type SearchParams } from '../_components/query'
+import { shared } from '../_components/shared'
 import styles from './page.module.css'
 
-export const metadata: Metadata = { title: 'Contact' }
+export const generateMetadata = () => shared('/contact', { title: 'Contact' })
 
 const FIELD_LABELS: Record<string, string> = {
   name: 'your name',

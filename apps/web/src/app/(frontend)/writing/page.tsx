@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Band, Folded, PageOpening, Row } from '@/components/learning'
@@ -9,11 +8,12 @@ import { labelFor, NOTE_KINDS } from '@/content/options'
 import { getWings, listNotes, type PublicNoteCard } from '@/server/public-data'
 
 import { missing } from '../_components/missing'
+import { shared } from '../_components/shared'
 import writing from './writing.module.css'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'Writing', description: 'Essays and notes about the systems I build, the research behind them, and what went wrong.' }
+export const generateMetadata = () => shared('/writing', { title: 'Writing', description: 'Essays and notes about the systems I build, the research behind them, and what went wrong.' })
 
 const SHELVES_FROM = 8
 

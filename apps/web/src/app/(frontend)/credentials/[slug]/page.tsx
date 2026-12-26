@@ -12,6 +12,7 @@ import { ordered } from '@/content/record'
 import { credentialHref, getCredentialBySlug, getLearning, listCredentialExhibitSlugs } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
+import { shared } from '../../_components/shared'
 import { Certificate, CertificateThumbnail } from './Certificate'
 
 export const revalidate = 60
@@ -27,7 +28,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const credential = await loadCredential((await params).slug)
-  return credential ? { title: credential.title } : {}
+  return credential ? shared(`/credentials/${credential.slug}`, { title: credential.title, description: credential.narrative?.split('\n')[0] ?? (credential.issuer ? `${credential.title}, ${credential.issuer.name}.` : undefined) }) : {}
 }
 
 /**

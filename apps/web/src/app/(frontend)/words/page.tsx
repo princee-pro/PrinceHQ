@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { learningStyles as styles, PageOpening } from '@/components/learning'
@@ -8,10 +7,11 @@ import { numberInWords } from '@/content/format'
 import { listWords, wordsWithPages } from '@/server/public-data'
 
 import { missing } from '../_components/missing'
+import { shared } from '../_components/shared'
 
 export const revalidate = 60
 
-export const metadata: Metadata = { title: 'In plain words', description: 'The technical words this site uses, each explained in a sentence or two.' }
+export const generateMetadata = () => shared('/words', { title: 'In plain words', description: 'The technical words this site uses, each explained in a sentence or two.' })
 
 /** The glossary, with the pages that use each word (S6-C). */
 export default async function WordsPage() {

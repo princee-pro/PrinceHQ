@@ -97,7 +97,7 @@ export async function getLearning(): Promise<Learning> {
       .map((entry) => ({ title: entry.role, href: entry.slug ? `/experience/${entry.slug}` : null, from: entry.organization?.name ?? null, period: entry.period })),
   }))
   const uses = [
-    ...projects.map(({ slug, title, href, skills: needed }) => ({ slug, title, href, skills: needed })),
+    ...projects.map(({ slug, title, href, built, skills: needed }) => ({ slug, title: built ? title : `${title} (design)`, href, skills: needed })),
     ...experience.map((entry, index) => ({
       slug: `role-${entry.slug ?? index}`,
       title: entry.organization?.name ? `${entry.organization.name} (role)` : entry.role,

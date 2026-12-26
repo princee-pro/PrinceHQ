@@ -192,6 +192,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource/geist-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/newsreader':
         specifier: 5.3.1
         version: 5.3.1
@@ -991,6 +994,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/geist-sans@5.3.1':
+    resolution: {integrity: sha512-uSKsOZOxmOnGwLeliFyzojmLwTrVoi45AzY2bOPUOwQP7dBl14y8ck0TpwX9filu59SjdLUOZMItNxBL1xzRRA==}
 
   '@fontsource/newsreader@5.3.1':
     resolution: {integrity: sha512-J5p6/1kMOBRwz09Jg+7S2TI3nIe/zYrIIW9ZK1LA4Xm2onRR2vd5BYMoisQ3/jeu/i9bzbTuf6i8b6BJCrdRdw==}
@@ -4830,6 +4836,8 @@ snapshots:
       tabbable: 6.5.3
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/geist-sans@5.3.1': {}
 
   '@fontsource/newsreader@5.3.1': {}
 

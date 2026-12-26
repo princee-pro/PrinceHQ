@@ -13,6 +13,7 @@ import { standing } from '@/content/projects'
 import { getJourney, getLearning, getRecordEntryBySlug, listExperience, listProjects, listRecordEntrySlugs } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
+import { shared } from '../../_components/shared'
 
 export const revalidate = 60
 
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = await loadEntry((await params).slug)
   if (!entry) return {}
   if (entry.kind === 'education') return { title: entry.title }
-  return { title: entry.organization ? `${entry.role}, ${entry.organization.name}` : entry.role, description: entry.summary ?? undefined }
+  return shared(`/experience/${entry.slug}`, { title: entry.organization ? `${entry.role}, ${entry.organization.name}` : entry.role, description: entry.summary ?? undefined })
 }
 
 /** A role (S4-B): what it was, what I did, what ran beside it, and where it leads on this site. */

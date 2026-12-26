@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="PrinceHQ">
-  <!-- The PrinceHQ mark (P2-03): Strata ink, the signal accent and a hairline. Shared by the public site and the Control Room. -->
-  <rect width="32" height="32" rx="6" fill="#0e0f0f"/>
-  <text x="15" y="23" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="22" fill="#ece8e1">P</text>
-  <rect x="7" y="26" width="18" height="1.5" fill="#7b93ff"/>
+  <!-- The PrinceHQ mark: the P of the site's own type (Geist, drawn as a path) on Studio ink, over the brass line that marks where a visitor is. Shared by the public site and the Control Room. -->
+  <rect width="32" height="32" rx="6" fill="#0b0c0c"/>
+  <path d="M16.07 6H10.29V21H13.05V15.61H16.07C19.6 15.61 21.71 13.8 21.71 10.77C21.71 7.8 19.6 6 16.07 6ZM13.05 13.18V8.43H15.97C17.85 8.43 18.84 9.21 18.84 10.77C18.84 12.38 17.83 13.18 15.97 13.18Z" fill="#ece8e1"/>
+  <rect x="10.29" y="24.5" width="11.43" height="1.5" fill="#c9a46a"/>
 </svg>

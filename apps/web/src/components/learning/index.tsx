@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import type { Opening } from '@/components/openings'
 import openings from '@/components/openings/openings.module.css'
 import { LinkIcon } from '@/components/studio/icons'
+import { StructuredData } from '@/components/studio/StructuredData'
+import { siteUrl } from '@/content/site-url'
 
 import styles from './learning.module.css'
 
@@ -26,6 +28,14 @@ export function Breadcrumb({ trail }: { trail: Crumb[] }) {
   )
 }
 
+/** The same way for a search engine, once the site has an address: every step of it needs one. */
+function Trail({ trail, title }: { trail: Crumb[]; title: string }) {
+  const base = siteUrl()
+  const above = trail.flatMap(({ label, href }) => (href ? [{ name: label, item: base + href }] : []))
+  if (!base || above.length === 0) return null
+  return <StructuredData data={{ '@type': 'BreadcrumbList', itemListElement: [...above, { name: title }].map((step, index) => ({ '@type': 'ListItem', position: index + 1, ...step })) }} />
+}
+
 /**
  * The opening of a page: the way back, the title, one lede, and the drawing
  * that belongs to it (ADR-0020).
@@ -35,6 +45,7 @@ export function PageOpening({ trail, title, lede, art, children }: { trail: Crum
     <header className={`${styles.opening} ${art ? styles.openingDrawn : ''}`} data-surface="dark">
       <div className={styles.wrap}>
         <Breadcrumb trail={trail} />
+        <Trail trail={trail} title={title} />
         <h1 className={`${styles.h1} ${title.length > 26 ? styles.h1Long : ''}`}>{title}</h1>
         {lede ? <p className={styles.openingLede}>{lede}</p> : null}
         {children}

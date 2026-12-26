@@ -1724,6 +1724,22 @@ kbd {
 }
 
 // The panel beside the form: src/admin/components/Desk.tsx.
+.phq-card {
+  display: block;
+  margin-top: 8px;
+  border: var(--hairline) solid var(--ink-700);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &:hover {
+    border-color: var(--stone-400);
+  }
+}
+
 .phq-desk {
   padding: 16px 18px 18px;
   border-radius: 8px;

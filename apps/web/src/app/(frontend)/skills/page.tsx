@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Band, PageOpening, learningStyles as styles } from '@/components/learning'
@@ -9,12 +8,14 @@ import { labelFor, SKILL_GROUPS_SHORT } from '@/content/options'
 import { groupSkills } from '@/content/skill-groups'
 import { getLearning, getWings, hasEvidence, type SkillEvidence } from '@/server/public-data'
 
+import { shared } from '../_components/shared'
+
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const generateMetadata = () => shared('/skills', {
   title: 'Skills',
   description: 'Every skill with its evidence: what taught it, and which projects use it.',
-}
+})
 
 const evidence = ({ learnedIn, usedIn, practisedAt }: SkillEvidence): string =>
   [

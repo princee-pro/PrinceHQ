@@ -1,5 +1,3 @@
-import type { Metadata } from 'next'
-
 import { Band, LearningMap, PageOpening, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
 import { educationOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
@@ -8,12 +6,14 @@ import { buildLearningMap } from '@/content/learning-map'
 import { ordered } from '@/content/record'
 import { credentialHref, getLearning, getWings } from '@/server/public-data'
 
+import { shared } from '../_components/shared'
+
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const generateMetadata = () => shared('/education', {
   title: 'Education',
   description: 'Schools, programmes and courses, and the map from each of them to the skills and projects they fed.',
-}
+})
 
 /** "IBM Data Science Professional Certificate" is "IBM Data Science" in a tab. */
 const shortTitle = (title: string) => title.replace(/\s+(Professional Certificate|Developer Professional Certificate|Programme|Program)$/i, '').replace(/ Developer$/, '')
