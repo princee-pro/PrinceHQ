@@ -10,6 +10,9 @@ type Client = Pick<pg.Client, 'query'>
 
 const quoted = (name: string): string => `"${name.replaceAll('"', '""')}"`
 
+/** Every row of a table holds all its columns, also the empty ones. */
+const columnsOf = (rows: readonly Record<string, unknown>[]): string[] => Object.keys(rows[0] ?? {})
+
 const tablesOf = async (client: Client, schema: string): Promise<string[]> =>
   (await client.query(`SELECT c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind = 'r' AND n.nspname = $1 ORDER BY 1`, [schema])).rows.map((row: { name: string }) => row.name)
 
@@ -38,6 +41,10 @@ export class RestoreRefusedError extends Error {}
  * Puts a copy into a database that has the same tables and nothing in them.
  * One transaction: it is all there or nothing is. The links between tables
  * are taken off and put back, which also proves that every one of them fits.
+ *
+ * The database may be made by a later version of the code. A column the copy
+ * does not know gets its own default, and the migrations that made it stay
+ * noted, so that they are not run a second time.
  */
 export async function restoreDatabase(client: Client, copy: DatabaseCopy, schema = 'public'): Promise<{ tables: number; rows: number }> {
   if (copy.format !== 1) throw new RestoreRefusedError('This file is not a copy this script knows.')
@@ -53,16 +60,20 @@ export async function restoreDatabase(client: Client, copy: DatabaseCopy, schema
   try {
     const links = (await client.query(`SELECT c.conname AS name, r.relname AS of, pg_get_constraintdef(c.oid) AS says FROM pg_constraint c JOIN pg_class r ON r.oid = c.conrelid JOIN pg_namespace n ON n.oid = r.relnamespace WHERE c.contype = 'f' AND n.nspname = $1`, [schema])).rows as { name: string; of: string; says: string }[]
     for (const { name, of } of links) await client.query(`ALTER TABLE ${at(of)} DROP CONSTRAINT ${quoted(name)}`)
+    const known = new Set((copy.tables.payload_migrations ?? []).map((row) => row.name))
+    const later = ((await client.query(`SELECT name, batch, created_at, updated_at FROM ${at('payload_migrations')} ORDER BY id`)).rows as { name: string; batch: string; created_at: Date; updated_at: Date }[]).filter(({ name }) => !known.has(name))
     await client.query(`DELETE FROM ${at('payload_migrations')}`)
     let rows = 0
     for (const [name, own] of Object.entries(copy.tables)) {
       if (own.length === 0) continue
-      await client.query(`INSERT INTO ${at(name)} SELECT * FROM json_populate_recordset(NULL::${at(name)}, $1::json)`, [JSON.stringify(own)])
+      const columns = columnsOf(own).map(quoted).join(', ')
+      await client.query(`INSERT INTO ${at(name)} (${columns}) SELECT ${columns} FROM json_populate_recordset(NULL::${at(name)}, $1::json)`, [JSON.stringify(own)])
       rows += own.length
     }
     // The next record gets the next number, not one that is taken.
     const counters = (await client.query(`SELECT t.relname AS of, a.attname AS field, s.relname AS name FROM pg_class s JOIN pg_depend d ON d.objid = s.oid AND d.deptype IN ('a', 'i') JOIN pg_class t ON t.oid = d.refobjid JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = d.refobjsubid JOIN pg_namespace n ON n.oid = s.relnamespace WHERE s.relkind = 'S' AND n.nspname = $1`, [schema])).rows as { of: string; field: string; name: string }[]
     for (const { of, field, name } of counters) await client.query(`SELECT setval('${at(name)}', coalesce((SELECT max(${quoted(field)}) FROM ${at(of)}), 1), (SELECT count(*) > 0 FROM ${at(of)}))`)
+    for (const { name, batch, created_at, updated_at } of later) await client.query(`INSERT INTO ${at('payload_migrations')} (name, batch, created_at, updated_at) VALUES ($1, $2, $3, $4)`, [name, batch, created_at, updated_at])
     for (const { name, of, says } of links) await client.query(`ALTER TABLE ${at(of)} ADD CONSTRAINT ${quoted(name)} ${says}`)
     await client.query('COMMIT')
     return { tables: Object.values(copy.tables).filter((own) => own.length > 0).length, rows }
@@ -72,6 +83,18 @@ export async function restoreDatabase(client: Client, copy: DatabaseCopy, schema
   }
 }
 
-/** The names of the tables whose content differs between two copies. The notes of the migrations hold moments and are left out. */
-export const differences = (a: DatabaseCopy, b: DatabaseCopy): string[] =>
-  [...new Set([...Object.keys(a.tables), ...Object.keys(b.tables)])].filter((name) => name !== 'payload_migrations' && JSON.stringify(a.tables[name] ?? []) !== JSON.stringify(b.tables[name] ?? []))
+/**
+ * The names of the tables in which something of the copy is missing or not the
+ * same in the other one. A column only the other one has comes from a later
+ * version of the code, and is no difference; a row only it has is one. The
+ * notes of the migrations hold moments and are left out.
+ */
+export function differences(copy: DatabaseCopy, other: DatabaseCopy): string[] {
+  const compared = (rows: Record<string, unknown>[], columns: readonly string[]) => JSON.stringify(rows.map((row) => JSON.stringify(columns.map((column) => row[column]))).sort())
+  return [...new Set([...Object.keys(copy.tables), ...Object.keys(other.tables)])].filter((name) => {
+    if (name === 'payload_migrations') return false
+    const [own, theirs] = [copy.tables[name] ?? [], other.tables[name] ?? []]
+    const columns = columnsOf(own)
+    return own.length !== theirs.length || compared(own, columns) !== compared(theirs, columns)
+  })
+}

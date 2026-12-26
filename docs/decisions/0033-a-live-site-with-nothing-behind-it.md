@@ -8,6 +8,8 @@
 | Amends | ADR-0004 (hosting, storage), ADR-0023 decision 5 (a host must run `next start`) |
 | Builds on | ADR-0008 (boundaries, withdrawal), ADR-0010, ADR-0024, ADR-0030, ADR-0032 |
 
+> **Amended 2026-12-26 by the owner's brief.** Hosting is a stage of its own (`docs/status/roadmap.md`). A trial address is locked before it is used; being unlisted is not protection. Decision 6 (the host) is open again until its terms were read against the professional purpose of the site.
+
 ## Context
 The owner set the limits: free resources that last, no automatic billing, and a public site that can never be a way into anything private. The plan of 10 December was one server at five dollars a month with the Control Room on it, behind a second gate, and a store for pictures at a third company.
 

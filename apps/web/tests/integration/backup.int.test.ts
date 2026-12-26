@@ -50,6 +50,25 @@ describe('a copy of the database', () => {
     const next = await payload.create({ collection: 'credentials', data: { title: 'After', slug: 'after', kind: 'single', status: 'completed', ...published } as never, ...quiet })
     expect(Number(next.id)).toBeGreaterThan(Number(course.id))
   })
+  it('of an earlier version of the code goes into a later one: new columns get their default, and their migration stays noted', async () => {
+    await empty()
+    await client.query(`ALTER TABLE "${schema}".credentials ADD COLUMN added_later text NOT NULL DEFAULT 'as made'`)
+    await client.query(`INSERT INTO "${schema}".payload_migrations (name, batch) VALUES ('20990101_000000_later', 7)`)
+    try {
+      await restoreDatabase(client, copy, schema)
+      const after = await copyDatabase(client, schema)
+      expect(differences(copy, after)).toEqual([])
+      expect(after.tables.credentials.every((row) => row.added_later === 'as made')).toBe(true)
+      expect(after.migrations).toContain('20990101_000000_later')
+      // It still sees a value that changed, and a row too many.
+      await client.query(`UPDATE "${schema}".credentials SET title = 'Another' WHERE slug = 'course'`)
+      expect(differences(copy, await copyDatabase(client, schema))).toEqual(['credentials'])
+      expect(differences({ ...copy, tables: { ...copy.tables, credentials: [] } }, after)).toEqual(['credentials'])
+    } finally {
+      await client.query(`ALTER TABLE "${schema}".credentials DROP COLUMN added_later`)
+      await client.query(`DELETE FROM "${schema}".payload_migrations WHERE name = '20990101_000000_later'`)
+    }
+  })
   it('is all there or not at all: a link that fits nowhere stops the whole of it', async () => {
     await empty()
     const broken = JSON.parse(JSON.stringify(copy)) as DatabaseCopy
