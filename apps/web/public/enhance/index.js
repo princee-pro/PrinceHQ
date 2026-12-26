@@ -18,6 +18,7 @@
  *   choiceQuery fieldset[data-choice-query]  a radio choice kept in the address (ADR-0023)
  *   maps        [data-map]             paths, holding, filters, months (map.js)
  *   labs        [data-lab]             the exhibits a visitor can work (labs.js, loaded only where there is one)
+ *   library     [data-library]         the credential library (library.js, loaded only where there is one)
  *   cite        details[data-cite]     a reference, completed and copied (ADR-0024)
  *   reveal      [data-reveal]          IntersectionObserver; visible until this module runs
  *   magnetic    [data-magnetic]        4–8 px pull of [data-magnetic-target]
@@ -219,19 +220,26 @@ function copyLink() {
 // labs: the exhibits a visitor can work. Their code is fetched only on a page
 // that shows one.
 
-function labs() {
-  if (!document.querySelector('[data-lab]')) return
+/**
+ * A module that is fetched only by a page that needs it.
+ * @param {string} selector
+ * @param {() => Promise<() => Cleanup | undefined>} load
+ */
+function later(selector, load) {
+  if (!document.querySelector(selector)) return
   /** @type {Cleanup | undefined} */
   let stop
   let stopped = false
-  void import('./labs.js').then((module) => {
-    if (!stopped) stop = module.labs()
+  void load().then((start) => {
+    if (!stopped) stop = start()
   })
   return () => {
     stopped = true
     stop?.()
   }
 }
+const labs = () => later('[data-lab]', async () => (await import('./labs.js')).labs)
+const library = () => later('[data-library]', async () => (await import('./library.js')).libraries)
 
 // ---------------------------------------------------------------------------
 // choiceQuery: a set of radio buttons that is also in the address, so a
@@ -553,7 +561,7 @@ function lightbox() {
 // Start, and start again when the motion or pointer preferences change.
 
 /** @type {Record<string, () => Cleanup | undefined>} */
-const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
+const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, library, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
 
 /** @type {Cleanup[]} */
 const running = []

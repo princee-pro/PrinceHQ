@@ -13,7 +13,7 @@ import { credentialHref, getCredentialBySlug, getLearning, listCredentialExhibit
 
 import { missing } from '../../_components/missing'
 import { shared } from '../../_components/shared'
-import { Certificate, CertificateThumbnail } from './Certificate'
+import { Certificate, CertificateThumbnail } from '@/components/credentials/Certificate'
 
 export const revalidate = 60
 

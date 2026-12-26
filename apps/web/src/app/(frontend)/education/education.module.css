@@ -1,0 +1,97 @@
+/* Education (ADR-0037): each school as a spread with its subjects, and the
+   programmes beside them in two columns. Values are tokens. */
+
+.when {
+  color: var(--fg-muted);
+  font-family: var(--font-serif);
+  font-size: var(--text-lede);
+  line-height: var(--leading-snug);
+}
+
+.schools h3,
+.programmes h3 {
+  max-inline-size: 22ch;
+  font-size: var(--text-row);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-row);
+}
+
+.schools h3 a,
+.programmes h3 a {
+  text-decoration: none;
+}
+
+.schools h3 a:hover,
+.programmes h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.what {
+  margin-block-start: var(--space-3);
+  color: var(--fg-muted);
+}
+
+.school {
+  display: grid;
+  gap: var(--space-4) var(--space-7);
+  padding-block: var(--space-7);
+  border-block-start: var(--hairline) solid var(--line-strong);
+}
+
+.subjects {
+  align-content: start;
+  columns: 1;
+}
+
+.subjects li {
+  break-inside: avoid;
+}
+
+.subjects a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
+  text-underline-offset: 0.3em;
+}
+
+.programmes {
+  display: grid;
+  gap: 0 var(--space-8);
+}
+
+.programmes > li {
+  padding-block: var(--space-6) var(--space-7);
+  border-block-start: var(--hairline) solid var(--line-strong);
+}
+
+.programmes h3 {
+  margin-block-start: var(--space-5);
+}
+
+.open {
+  margin-block-start: var(--space-4);
+}
+
+.open a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+@media (width >= 760px) {
+  .programmes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1000px) {
+  .school {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+  }
+}

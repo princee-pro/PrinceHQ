@@ -1,0 +1,510 @@
+/* The credential library (ADR-0037): an index, and one certificate at a time
+   on a dark table. Values are tokens. */
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The certificates along the time */
+.rail {
+  display: none;
+}
+
+.pile,
+.bar {
+  cursor: pointer;
+  transition:
+    transform var(--dur-micro-3) var(--ease-standard),
+    opacity var(--dur-micro-3) var(--ease-standard),
+    fill var(--dur-micro-2) var(--ease-standard);
+}
+
+.pile {
+  fill: var(--paper-100);
+  stroke: var(--ink-950);
+  stroke-width: 1;
+}
+
+.pile[data-proof='none'] {
+  fill: var(--ink-950);
+  stroke: var(--stone-400);
+}
+
+.pile:hover,
+.pile[data-on] {
+  transform: translateY(-5px);
+}
+
+.pile[data-on],
+.bar[data-on] rect {
+  fill: var(--accent);
+}
+
+.pile[data-off],
+.bar[data-off] {
+  opacity: 0.22;
+}
+
+.axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.bar rect {
+  fill: var(--stone-600);
+}
+
+.rail text {
+  fill: var(--fg-muted);
+  font-size: 14px;
+}
+
+.bar:hover text,
+.bar[data-on] text {
+  fill: var(--fg);
+}
+
+.rail .year {
+  font-size: 13px;
+}
+
+/* What to arrange by, and what to look for */
+.controls {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+  margin-block-end: var(--space-6);
+}
+
+.controls[hidden] {
+  display: none;
+}
+
+.controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.controls legend {
+  float: inline-start;
+  margin-inline-end: var(--space-5);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.controls fieldset label {
+  position: relative;
+  cursor: pointer;
+}
+
+.controls fieldset input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.controls fieldset span {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-min, 44px);
+  border-block-end: 2px solid transparent;
+  color: var(--fg-muted);
+}
+
+.controls fieldset label:hover span {
+  color: var(--fg);
+}
+
+.controls fieldset input:checked + span {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.controls fieldset input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.find {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-label);
+}
+
+.find input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-item);
+}
+
+.find input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* The index */
+.room {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.group {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.group > summary {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: var(--space-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.groupTitle {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+}
+
+.group > summary:hover .groupTitle {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.groupCount {
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.group[open] > summary .groupCount {
+  color: var(--accent);
+}
+
+.groupNote {
+  max-inline-size: 46ch;
+  padding-block-end: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.group ul {
+  padding-block-end: var(--space-5);
+}
+
+.entry > a {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  min-block-size: 44px;
+  padding-block: 10px;
+  color: var(--fg-muted);
+  text-decoration: none;
+}
+
+.entry > a:hover,
+.entry > a[aria-current] {
+  color: var(--fg);
+}
+
+.entry > a[aria-current] .entryTitle {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.sheet {
+  align-self: center;
+  inline-size: 14px;
+  block-size: 11px;
+  border: 1px solid var(--stone-400);
+}
+
+.sheet[data-proof='some'] {
+  border-color: var(--paper-100);
+  background: var(--paper-100);
+}
+
+.entry > a[aria-current] .sheet {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.entryTitle {
+  line-height: var(--leading-item);
+}
+
+.entryWhen {
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.nothing {
+  padding-block: var(--space-5);
+  border-block-start: var(--hairline) solid var(--line);
+  color: var(--fg-muted);
+}
+
+/* One certificate at a time */
+.panel {
+  display: none;
+}
+
+.library:not([data-live]) .room:not(:has(.panel:target)) .panel[data-first],
+.library:not([data-live]) .panel:target {
+  display: block;
+}
+
+.library[data-live] .panel[data-shown] {
+  display: block;
+}
+
+.panel {
+  scroll-margin-block-start: 96px;
+}
+
+.panel figure {
+  max-inline-size: none;
+}
+
+.panelHead {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-5);
+}
+
+.panelHead h3 {
+  max-inline-size: 26ch;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-snug);
+}
+
+.panelHead h3:focus {
+  outline: none;
+}
+
+.panelHead > p {
+  color: var(--fg-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--fg);
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.35em;
+}
+
+.empty {
+  display: grid;
+  align-content: end;
+  aspect-ratio: 1210 / 935;
+  max-block-size: 420px;
+  inline-size: 100%;
+  padding: var(--space-6);
+  border: 1px solid var(--line-strong);
+}
+
+.empty p {
+  max-inline-size: 24ch;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.empty span {
+  display: block;
+  margin-block-start: var(--space-4);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+}
+
+.part {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.part h4 {
+  font-size: var(--text-item);
+  font-weight: var(--weight-medium);
+}
+
+.topics {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+}
+
+.applied {
+  display: grid;
+}
+
+.applied > div {
+  display: grid;
+  gap: 0 var(--space-5);
+  padding-block: var(--space-2);
+}
+
+.applied dt a,
+.applied dd a {
+  display: inline-block;
+  padding-block: 4px;
+  text-underline-offset: 0.3em;
+}
+
+.applied dd {
+  margin: 0;
+  color: var(--fg-muted);
+}
+
+.unused {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-5);
+  justify-content: flex-end;
+  margin-block-end: var(--space-3);
+}
+
+.steps[hidden] {
+  display: none;
+}
+
+.steps button {
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.steps button:hover:not(:disabled) {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.steps button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The glass: a part of the certificate, larger, under the pointer */
+.library :global([data-glass]) {
+  position: absolute;
+  inline-size: 220px;
+  block-size: 150px;
+  border: 1px solid var(--ink-950);
+  border-radius: var(--radius-1);
+  background-repeat: no-repeat;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+
+@media (width >= 700px) {
+  .topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .applied > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+@media (width >= 1000px) {
+  .rail {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+    margin-block-end: var(--space-6);
+  }
+
+  .controls {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+    align-items: end;
+  }
+
+  .room {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(var(--space-7), 6vw, var(--space-9));
+  }
+
+  .viewer {
+    align-self: start;
+  }
+
+  .library[data-live] .viewer {
+    position: sticky;
+    inset-block-start: 88px;
+    max-block-size: calc(100svh - 104px);
+    overflow-y: auto;
+    overscroll-behavior: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-700) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pile,
+  .bar {
+    transition: none;
+  }
+}
+
+@media print {
+  .rail,
+  .controls,
+  .steps {
+    display: none;
+  }
+}

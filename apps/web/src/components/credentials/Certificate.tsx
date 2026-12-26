@@ -10,8 +10,7 @@ const srcSet = (image: PublicImage) => image.sources.map((source) => `${source.u
  * instead, and closing it returns focus to the link. Plain <img> elements:
  * the public media route serves the sizes (S1 section 5).
  */
-export function Certificate({ image, title }: { image: PublicImage; title: string }) {
-  const dialogId = 'certificate-full'
+export function Certificate({ image, title, dialogId = 'certificate-full' }: { image: PublicImage; title: string; dialogId?: string }) {
   return (
     <figure className={styles.certificate}>
       <a className={styles.open} href={image.full.url} data-lightbox={dialogId}>
@@ -24,6 +23,7 @@ export function Certificate({ image, title }: { image: PublicImage; title: strin
           width={image.width}
           height={image.height}
           alt={image.alt}
+          loading="lazy"
           decoding="async"
         />
       </a>
