@@ -1,0 +1,105 @@
+/* What stands behind a skill, drawn (S20-E). Values are tokens. */
+.marks {
+  flex: none;
+  overflow: visible;
+}
+
+.course {
+  fill: none;
+  stroke: var(--stone-600);
+  stroke-width: 1;
+}
+
+.role {
+  fill: var(--fg);
+}
+
+.project {
+  fill: var(--accent);
+}
+
+.design {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-block-end: var(--space-8);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.key li {
+  display: inline-flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* The fields: a name, and its skills in as many columns as there is room for. */
+.fields {
+  display: grid;
+  gap: var(--space-9);
+}
+
+.field h3 {
+  margin-block-end: var(--space-5);
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.field ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  column-gap: var(--band-gap);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+.skill {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding-block: var(--space-4) var(--space-5);
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.skill a,
+.skill b {
+  font-size: var(--text-stage);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-row);
+  text-decoration: none;
+}
+
+/* The whole row leads to the skill. */
+.skill a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.skill a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.nothing {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+/* The marks in words, for whoever does not see them. */
+.said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

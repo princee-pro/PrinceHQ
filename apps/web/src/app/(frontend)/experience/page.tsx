@@ -11,6 +11,7 @@ import { programmesByCompletion } from '@/content/record'
 import { credentialHref, getJourney, getWings, listCredentialsGrouped, listEducation, listExperience, listProjects, studiesOf } from '@/server/public-data'
 
 import { shared } from '../_components/shared'
+import columns from './columns.module.css'
 
 export const revalidate = 60
 
@@ -18,6 +19,26 @@ export const generateMetadata = () => shared('/experience', {
   title: 'Experience',
   description: 'Four roles with their dates, and the study, training and projects that ran beside them.',
 })
+
+/** What ran beside the roles, as three short lists that each lead to a page of their own. */
+function Column({ id, title, entries, more }: { id: string; title: string; entries: { key: string; title: string; href: string | null; says: string }[]; more: { label: string; href: string } }) {
+  return (
+    <section id={id} className={columns.column} aria-labelledby={`${id}-title`}>
+      <h3 id={`${id}-title`}>{title}</h3>
+      <ul>
+        {entries.map((entry) => (
+          <li key={entry.key}>
+            {entry.href ? <Link href={entry.href}>{entry.title}</Link> : <b>{entry.title}</b>}
+            <span>{entry.says}</span>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <Link href={more.href}>{more.label}</Link>
+      </p>
+    </section>
+  )
+}
 
 const sentence = (parts: (string | null | undefined)[]): string => parts.filter(Boolean).join('. ')
 
@@ -58,9 +79,7 @@ export default async function RecordPage() {
         tabs={[
           ...(experience.length > 0 ? [{ label: 'Roles', href: '#roles' }] : []),
           ...(journey.bars.length > 0 ? [{ label: 'The journey', href: '#journey' }] : []),
-          ...(studies.length > 0 ? [{ label: 'Education', href: '#studies' }] : []),
-          ...(credentialList.length > 0 ? [{ label: 'Training', href: '#training' }] : []),
-          ...(built.length > 0 ? [{ label: 'Projects', href: '#built' }] : []),
+          ...(studies.length + credentialList.length + built.length > 0 ? [{ label: 'Beside the work', href: '#beside' }] : []),
         ]}
       />
 
@@ -91,53 +110,39 @@ export default async function RecordPage() {
         </Band>
       ) : null}
 
-      {studies.length > 0 ? (
-        <Band id="studies" title="Education" surface="paper" tone="linen">
-          <ul className={styles.rows}>
-            {studies.map((study) => (
-              <Row key={study.key} title={study.title} href={study.href} meta={sentence([study.institution, study.status])}>
-                {study.period ? <p>{formatPeriod(study.period)}</p> : null}
-              </Row>
-            ))}
-          </ul>
-        </Band>
-      ) : null}
-
-      {credentialList.length > 0 ? (
-        <Band id="training" title="Training" surface="paper">
-          <ul className={styles.rows}>
-            {credentialList.map((credential) => (
-              <Row key={credential.id} title={credential.title} href={credentialHref(credential)} meta={credential.issuer?.name}>
-                <p>
-                  {sentence([
-                    credential.period ? formatPeriod(credential.period) : credential.completedOn ? formatDate(credential.completedOn) : null,
-                    credential.courses.length > 0 ? plural(credential.courses.length, 'course') : null,
-                  ])}
-                </p>
-              </Row>
-            ))}
-          </ul>
-        </Band>
-      ) : null}
-
-      {built.length > 0 ? (
-        <Band
-          id="built"
-          title="Projects"
-          lede={projects.length > built.length ? `The ones that exist. The library holds ${projects.length} in all, with the designs I have not built yet.` : undefined}
-        >
-          <ul className={styles.rows}>
-            {built.map((project) => (
-              <Row key={project.slug} title={project.title} href={`/projects/${project.slug}`} meta={standing(project)}>
-                {project.summary ? <p>{project.summary}</p> : null}
-              </Row>
-            ))}
-          </ul>
-          <p className={styles.after}>
-            <Link href="/projects">Open the library</Link>
-          </p>
-        </Band>
-      ) : null}
+      <Band id="beside" title="And beside the work" surface="paper" tone="linen">
+        <div className={columns.columns}>
+          {studies.length > 0 ? (
+            <Column
+              id="studies"
+              title="Education"
+              entries={studies.map((study) => ({ key: study.key, title: study.title, href: study.href, says: sentence([study.institution, study.period ? formatPeriod(study.period) : null]) }))}
+              more={{ label: 'Every subject, and the map from course to work', href: '/education' }}
+            />
+          ) : null}
+          {credentialList.length > 0 ? (
+            <Column
+              id="training"
+              title="Training"
+              entries={credentialList.map((credential) => ({
+                key: String(credential.id),
+                title: credential.title,
+                href: credentialHref(credential),
+                says: sentence([credential.period ? formatPeriod(credential.period) : credential.completedOn ? formatDate(credential.completedOn) : null, credential.courses.length > 0 ? plural(credential.courses.length, 'course') : null]),
+              }))}
+              more={{ label: 'The certificates, in the credential library', href: '/credentials' }}
+            />
+          ) : null}
+          {built.length > 0 ? (
+            <Column
+              id="built"
+              title="Projects that exist"
+              entries={built.map((project) => ({ key: project.slug, title: project.title, href: `/projects/${project.slug}`, says: standing(project) ?? '' }))}
+              more={{ label: projects.length > built.length ? `All ${projects.length}, with the designs I have not built yet` : 'The library', href: '/projects' }}
+            />
+          ) : null}
+        </div>
+      </Band>
     </>
   )
 }

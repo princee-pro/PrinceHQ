@@ -83,7 +83,7 @@ export function ExhibitBlocks({ blocks, facts = [], citeAs = null, ground = 'dar
   })
   if (blocks.length === 0) return null
   return (
-    <div className={styles.blocks}>
+    <div className={styles.blocks} data-ground={ground}>
       {blocks.map((block) =>
         block.heading ? (
           <section key={block.id} {...place(block)} aria-labelledby={`${block.id}-title`}>

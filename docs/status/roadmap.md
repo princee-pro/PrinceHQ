@@ -20,9 +20,18 @@ The site is technically ready to be hosted. That is not the end of it: the produ
 - A stage can be left early or returned to. The tracker says which one we are in, and why.
 - An idea needs a reason: who uses it, and what they can do then that they cannot do now.
 
+## Wave 20, 26 December
+| Built | Where |
+| --- | --- |
+| The credential library: by programme, issuer, subject, skill, year and proof | `/credentials`, ADR-0037 |
+| Guided tours, arranged by the owner | `/tours`, ADR-0038 |
+| One place to confirm skills, and four dates per skill that are not the same thing | `/admin/confirm`, ADR-0039 |
+| Parts to move, copy and keep; templates; undo; four looks for a part; the picture library as shelves; checks before publishing | ADR-0040 |
+| Website health for what grows old, and for links that are gone | ADR-0041 |
+| Skills, Experience and Things to try without their long lists | S20-E |
+
 ## Next, in order
-1. Certificates as a wall that can be explored, and Education without the lists it repeats.
-2. Guided tours for a recruiter, an engineer and a professor, arranged by the owner in the Control Room.
-3. The library of pictures as pictures; what a shared link shows, per page; changes to many records at once, with a way back.
-4. The history of a project, for more than AXIIS. Every number with its proof.
-5. Then stage 3 is prepared: the lock, and the host's terms read again.
+1. What a shared link shows, per page, and changes to many records at once, with a way back.
+2. The history of a project, for more than AXIIS. Every number with its proof.
+3. The owner does his ten common jobs in the Control Room, and every section is looked at once more on a real phone. That closes stages 1 and 2.
+4. Then stage 3 is prepared: the lock, the host's terms read again, and access for single named people, each let in by the owner and nobody else.

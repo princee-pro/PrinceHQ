@@ -1,0 +1,52 @@
+/* The page of all exhibits (S20-E): one works on the spot, the others lead to
+   where they stand. Values are tokens. */
+.here {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.stage {
+  overflow-x: auto;
+}
+
+.belongs {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.belongs a {
+  color: var(--fg);
+  text-underline-offset: 0.25em;
+}
+
+.more {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-6) var(--band-gap);
+  margin-block-start: var(--space-8);
+}
+
+.more li {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding-block-start: var(--space-4);
+  border-block-start: 2px solid var(--fg);
+}
+
+.more a {
+  font-size: var(--text-stage);
+  line-height: var(--leading-row);
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.more a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.more span {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}

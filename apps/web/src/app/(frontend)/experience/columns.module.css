@@ -1,0 +1,52 @@
+/* What ran beside the roles: three short lists (S20-E). Values are tokens. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: var(--space-8) var(--band-gap);
+}
+
+.column {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  scroll-margin-block-start: calc(var(--header-height) + 72px);
+}
+
+.column h3 {
+  font-size: var(--text-row);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-row);
+}
+
+.column li {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--space-4);
+  border-block-start: var(--hairline) solid var(--line-strong);
+}
+
+.column li a,
+.column li b {
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.column li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.column li span {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.column p a {
+  color: var(--fg-muted);
+  text-underline-offset: 0.25em;
+}
+
+.column p a:hover {
+  color: var(--fg);
+}

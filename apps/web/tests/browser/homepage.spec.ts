@@ -146,6 +146,7 @@ test('the bands follow the reference: order and surfaces, then a dark footer', a
   })
   expect(bands.order).toEqual([
     'home-name',
+    'tours-title',
     'desk-title',
     'axiis-title',
     'fxil-title',
@@ -154,7 +155,7 @@ test('the bands follow the reference: order and surfaces, then a dark footer', a
     'record-title',
     'contact-title',
   ])
-  expect(bands.surfaces).toEqual(['dark', 'dark', 'dark', 'dark', 'light', 'light', 'dark', 'light', 'dark'])
+  expect(bands.surfaces).toEqual(['dark', 'dark', 'dark', 'dark', 'dark', 'light', 'light', 'dark', 'light', 'dark'])
   await close()
 })
 
