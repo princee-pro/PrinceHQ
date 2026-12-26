@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | **Proposed**, amended by ADR-0008. Plain Node is the reference runtime; the compute host is decided by measurements in P1-04 (ADR-0008 R5, R6; Gate G1). Nothing is provisioned or paid for without owner approval. |
+| Status | **Superseded for the host, the storage and the admin's front door by ADR-0033** (2026-12-26): free hosting for the public pages only, files in the database, the Control Room on the owner's computer. Neon and the domain stand. Before: Proposed, amended by ADR-0008. Plain Node is the reference runtime; the compute host is decided by measurements in P1-04 (ADR-0008 R5, R6; Gate G1). Nothing is provisioned or paid for without owner approval. |
 | Date | 2026-12-10 |
 | Decided by | Owner (involves cost and accounts) |
 | Reversibility | Moderate. The app stays a standard Node, PostgreSQL and S3 application, so moving host is a migration, not a rewrite. |

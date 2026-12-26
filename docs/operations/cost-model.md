@@ -1,5 +1,7 @@
 # Cost model
 
+> **Since 2026-12-26 (ADR-0033) the plan costs $0 a month:** Vercel's free plan and Neon's free plan, neither with a payment card. The address is the only cost, about $11 to $14 a year. The table below is the plan of 10 December and stays as the way up, if the site outgrows the free plans.
+
 **Status:** Estimate, checked against public pricing pages on 2026-12-10. No account exists and nothing is paid for yet. Every paid item needs the owner's approval (governance §6).
 
 | Category | Item | Expected cost | Notes |

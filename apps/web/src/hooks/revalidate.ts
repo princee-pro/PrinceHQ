@@ -1,6 +1,8 @@
 import { revalidatePath } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook, Payload } from 'payload'
 
+import { tellSoon } from '@/live/tell'
+
 import { notePublished } from './published'
 
 // Withdrawal groundwork (ADR-0008 R3). Whenever a document enters or leaves
@@ -30,6 +32,7 @@ export const isPublishedGlobal: IsPublic = (doc) => doc?._status === 'published'
 export const EVERY_PUBLIC_ROUTE: RevalidationTarget[] = [{ path: '/', type: 'layout' }]
 
 function revalidate(targets: RevalidationTarget[], payload: Payload): void {
+  tellSoon(payload)
   const seen = new Set<string>()
   for (const target of targets) {
     const key = `${target.type ?? ''}:${target.path}`

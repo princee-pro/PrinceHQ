@@ -55,3 +55,4 @@ Production build on the build machine, database beside it. 149 projects, 423 pro
 | S7-V, S8-A | Control Room, search and reading, by Codex and then by the architect | Twelve findings, all but one real, two worse than reported: `reports/reviews/S7-V-response.md`, ADR-0030 |
 | S8-B | Programme pages, and where a skill is said to be used | ADR-0031 |
 | S8-C | What the site tells other machines, and the mark | ADR-0032 |
+| S8-D | The way to the live site: what its database login sees, files, publishing | ADR-0033, `docs/operations/launch.md` |

@@ -8,6 +8,7 @@ import { getPayload } from 'payload'
 
 import { machineDate } from '@/content/format'
 import { downloadPath, FILES_STATIC_DIR, fileType, mayDownload } from '@/content/materials'
+import { readCopy } from '@/live/copies'
 import type { Material } from '@/payload-types'
 
 import { assertPublic, isEligible, type PublicRecord } from './eligibility'
@@ -131,7 +132,7 @@ export async function readPublicDownload(slug: string, root = path.resolve(FILES
   const filename = text(file?.filename)
   const type = filename ? fileType(filename) : null
   if (!file || !filename || !type || !mayDownload(material, file.sha256)) return null
-  const body = await readContainedFile(filename, root)
+  const body = (await readContainedFile(filename, root)) ?? (await readCopy(payload, 'files', filename))
   if (!body || createHash('sha256').update(body).digest('hex') !== file.sha256) return null
   return { body, filename, contentType: type.type }
 }

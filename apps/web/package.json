@@ -18,13 +18,14 @@
     "seed:grow": "NODE_OPTIONS=--no-deprecation payload run src/seed/grow.ts",
     "import:content": "NODE_OPTIONS=--no-deprecation payload run scripts/import-content.ts --",
     "attach:certificates": "NODE_OPTIONS=--no-deprecation payload run scripts/attach-certificates.ts --",
+    "live": "NODE_OPTIONS=--no-deprecation payload run scripts/live.ts --",
     "screenshots": "NODE_OPTIONS=--no-deprecation payload run scripts/screenshots.ts --",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap"
   },
   "dependencies": {
-    "@fontsource/geist-sans": "^5.3.1",
+    "@fontsource/geist-sans": "5.3.1",
     "@fontsource/newsreader": "5.3.1",
     "@payloadcms/db-postgres": "3.95.0",
     "@payloadcms/next": "3.95.0",

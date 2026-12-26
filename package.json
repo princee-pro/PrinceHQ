@@ -15,6 +15,7 @@
     "seed": "pnpm --filter web seed",
     "import:content": "pnpm --filter web import:content",
     "attach:certificates": "pnpm --filter web attach:certificates",
+    "live": "pnpm --filter web live",
     "check-env": "pnpm --filter web check-env",
     "guard:test": "sh tools/guard/test-guard.sh"
   }
