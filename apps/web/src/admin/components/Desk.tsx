@@ -168,7 +168,7 @@ export function Desk() {
       {about.card ? (
         <section>
           <h3>A shared link to it</h3>
-          <a className="phq-card" href={about.card} target="_blank" rel="noreferrer" aria-label="Open the picture a shared link shows">
+          <a className="phq-share" href={about.card} target="_blank" rel="noreferrer" aria-label="Open the picture a shared link shows">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`${about.card}?at=${encodeURIComponent(String(lastUpdateTime ?? ''))}`} alt="" width={1200} height={630} loading="lazy" />
           </a>
