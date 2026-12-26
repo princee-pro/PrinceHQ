@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
 
-import { Band, PageOpening, PreviousNext, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
+import { Band, PageOpening, PreviousNext, PutToUse, SkillLinks, learningStyles as styles } from '@/components/learning'
+import { putToUse } from '@/content/programme'
 import { getLearning } from '@/server/public-data'
 
 import { missing } from '../../../_components/missing'
@@ -38,7 +39,7 @@ export default async function SubjectPage(props: Props) {
   const { learning, entry, modules, index, subject } = found
   const base = `/education/${entry.slug}`
   const taught = new Set(subject.skills.map((skill) => skill.slug))
-  // The owner's own links; without any, the projects that use a skill taught here.
+  // The owner's own links; without any, the projects that call on a skill taught here.
   const named = new Set(subject.projects.map((project) => project.slug))
   const projects = learning.projects.filter((project) => (named.size > 0 ? named.has(project.slug) : project.skills.some((slug) => taught.has(slug))))
   const neighbour = (at: number) => (modules[at] ? { title: modules[at].name, href: `${base}/${modules[at].slug}` } : null)
@@ -69,13 +70,7 @@ export default async function SubjectPage(props: Props) {
       ) : null}
       {projects.length > 0 ? (
         <Band id="projects-title" title="Related independent work" lede="My own projects, not coursework.">
-          <ul className={styles.rows}>
-            {projects.map((project) => (
-              <Row key={project.slug} title={project.title} href={project.href} meta={project.stateNote}>
-                {project.summary ? <p>{project.summary}</p> : null}
-              </Row>
-            ))}
-          </ul>
+          <PutToUse {...putToUse(projects, subject.skills, named)} />
         </Band>
       ) : null}
       <PreviousNext label="Other subjects" previous={neighbour(index - 1)} next={neighbour(index + 1)} />

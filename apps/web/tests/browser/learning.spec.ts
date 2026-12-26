@@ -124,3 +124,15 @@ test('the words under an opening never stand on its drawing', async ({ browser }
   }
   await close()
 })
+
+test('a programme: what each course added, and designs apart from what exists', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/credentials/demo-program')
+  await expect(page.getByRole('list', { name: 'What Demo Course One (synthetic) added' }).getByRole('link')).toHaveCount(1)
+  const used = page.locator('section[aria-labelledby="projects-title"]')
+  await expect(used.locator('h3').first()).toContainText('Demo')
+  const designs = used.locator('div', { has: page.getByRole('heading', { name: /designs that are not built yet/ }) }).last()
+  await expect(designs.getByRole('link').first()).toBeVisible()
+  // A programme's own courses are its steps, not another place where the skill was learned.
+  await expect(page.locator('section[aria-labelledby="skills-title"]')).not.toContainText('Demo Course One')
+  await close()
+})

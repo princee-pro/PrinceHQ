@@ -5,7 +5,7 @@ import { credentialsOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { formatDate, formatPeriod, plural, siteNameOf } from '@/content/format'
 import { CREDENTIAL_STATUSES, labelFor } from '@/content/options'
-import { ordered, programmesByCompletion } from '@/content/record'
+import { inOrder, ordered, programmesByCompletion } from '@/content/record'
 import { credentialHref, getWings, listCredentialsGrouped, type PublicCredential } from '@/server/public-data'
 
 export const revalidate = 60
@@ -45,7 +45,7 @@ function CredentialRow({ credential }: { credential: PublicCredential }) {
 export default async function CredentialsPage() {
   const [wings, credentials] = await Promise.all([getWings(), listCredentialsGrouped()])
   // Courses run in the order they were completed, when that is known.
-  const programmes = programmesByCompletion(credentials.programs).map((programme) => ({ ...programme, courses: ordered(programme.courses) ? [...programme.courses].reverse() : programme.courses }))
+  const programmes = programmesByCompletion(credentials.programs).map((programme) => ({ ...programme, courses: inOrder(programme.courses) }))
   const withCourses = programmes.filter((programme) => programme.courses.length > 0)
   const courses = withCourses.reduce((sum, programme) => sum + programme.courses.length, 0)
   const total = [...programmes, ...withCourses.flatMap((programme) => programme.courses), ...credentials.standalone]

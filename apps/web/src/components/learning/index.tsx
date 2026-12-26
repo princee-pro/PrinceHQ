@@ -139,6 +139,44 @@ export function SkillLinks({ skills, label }: { skills: { slug: string; name: st
   )
 }
 
+type Used = { project: { slug: string; title: string; href: string; summary: string | null; stateNote: string | null }; shared: { slug: string; name: string }[] }
+
+/**
+ * Where something taught here went. What exists comes first, with its words;
+ * a design that is not built yet uses nothing, so designs stand apart and say
+ * what they would need (ADR-0031).
+ */
+export function PutToUse({ built, designs }: { built: Used[]; designs: Used[] }) {
+  const names = (shared: Used['shared']) => shared.map((skill) => skill.name).join(', ')
+  return (
+    <>
+      {built.length > 0 ? (
+        <ul className={styles.rows}>
+          {built.map(({ project, shared }) => (
+            <Row key={project.slug} title={project.title} href={project.href} meta={project.stateNote}>
+              {project.summary ? <p>{project.summary}</p> : null}
+              {shared.length > 0 ? <p className={styles.quiet}>Calls on {names(shared)}</p> : null}
+            </Row>
+          ))}
+        </ul>
+      ) : null}
+      {designs.length > 0 ? (
+        <div className={styles.designs}>
+          <h3 className={styles.rowTitle}>{built.length > 0 ? 'And in designs that are not built yet' : 'In designs that are not built yet'}</h3>
+          <ul>
+            {designs.map(({ project, shared }) => (
+              <li key={project.slug}>
+                <Link href={project.href}>{project.title}</Link>
+                {shared.length > 0 ? <span className={styles.quiet}>{names(shared)}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </>
+  )
+}
+
 export function Facts({ facts }: { facts: { label: string; value: ReactNode }[] }) {
   return (
     <dl className={styles.facts}>
