@@ -48,10 +48,7 @@ export async function ConfirmView(view: AdminViewServerProps) {
     ...globals.filter(({ state }) => state !== 'published').map((entry) => ({ key: `global:${entry.global}`, title: entry.title, state: entry.state, type: 'page', updatedAt: entry.updatedAt ?? '', edit: `/admin/globals/${entry.global}`, preview: `/api/preview?global=${entry.global}` })),
   ].sort((a, b) => Number(b.state === 'draft') - Number(a.state === 'draft') || b.updatedAt.localeCompare(a.updatedAt))
   const proof = findings.filter(({ check }) => check === 'proof')
-  const conflicts = [
-    ...findings.filter(({ check }) => check === 'dates'),
-    ...rows.flatMap(({ id, name, dates, edit }) => (dates.contradicts && dates.met ? [{ id: `met:${id}`, record: name, says: `you say you first met it in ${dates.met.year}, and ${dates.contradicts.title} (${formatPeriod(dates.contradicts.period)}) already lists it.`, href: edit }] : [])),
-  ]
+  const conflicts = findings.filter(({ check }) => check === 'dates' || check === 'unsettled')
   const open = cards.filter(({ key }) => !done.has(key)).length
   const count: Record<Part, number> = { skills: open, dates: undated, texts: texts.length + proof.length + conflicts.length }
 
@@ -140,13 +137,13 @@ export async function ConfirmView(view: AdminViewServerProps) {
             </ul>
           </section>
           <section className="phq-section" aria-labelledby="phq-conflicts">
-            <h2 id="phq-conflicts">Dates that contradict each other</h2>
+            <h2 id="phq-conflicts">Dates that contradict each other, or are missing</h2>
             {conflicts.length === 0 ? <p className="phq-quiet">None. {counted(rows.length, 'skill').replace(/^./, (letter) => letter.toUpperCase())}, every school and every role were compared.</p> : null}
             <ul className="phq-rows">
               {conflicts.map((finding) => (
                 <li key={finding.id}>
                   <p className="phq-rows__main">
-                    <a href={finding.href}>{finding.record}</a>: {finding.says}
+                    <a href={finding.href}>{finding.record}</a> {finding.says}
                   </p>
                 </li>
               ))}

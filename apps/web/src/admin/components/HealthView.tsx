@@ -1,9 +1,12 @@
 import type { AdminViewServerProps } from 'payload'
 
+import { ago } from '@/admin/content'
 import { CHECKS, type CheckKey, type Finding, type Level } from '@/admin/health'
 import { counted } from '@/admin/overview'
+import { readOutside } from '@/admin/outside'
 import { readHealth } from '@/admin/site-health'
 
+import { AskOutside } from './AskOutside'
 import { SetAside } from './SetAside'
 import { ownerOf, Shell } from './Shell'
 
@@ -26,7 +29,7 @@ function Findings({ check, findings }: { check: CheckKey; findings: Finding[] })
             <p className="phq-rows__main">
               <a href={finding.href}>{finding.record}</a> {finding.says}
             </p>
-            <SetAside id={finding.id} label={`${finding.record} ${finding.says}`} />
+            <SetAside id={finding.id} label={`${finding.record} ${finding.says}`} stillTrue={check === 'old'} />
           </li>
         ))}
       </ul>
@@ -37,10 +40,11 @@ function Findings({ check, findings }: { check: CheckKey; findings: Finding[] })
 
 export async function HealthView(view: AdminViewServerProps) {
   const user = ownerOf(view, PATH)
-  const { findings, setAside, records } = await readHealth(view.payload, user)
+  const [{ findings, setAside, records }, outside] = await Promise.all([readHealth(view.payload, user), readOutside(view.payload, user)])
   const of = (check: CheckKey) => findings.filter((finding) => finding.check === check)
   const keys = Object.keys(CHECKS) as CheckKey[]
-  const passed = keys.filter((check) => of(check).length === 0)
+  // Nobody asked yet: that check has not passed.
+  const passed = keys.filter((check) => of(check).length === 0 && (check !== 'outside' || outside !== null))
   const broken = findings.filter(({ level }) => level === 'broken').length
   return (
     <Shell
@@ -64,6 +68,15 @@ export async function HealthView(view: AdminViewServerProps) {
           </section>
         )
       })}
+      <section className="phq-section" aria-labelledby="phq-outside">
+        <h2 id="phq-outside">Links to other sites</h2>
+        <p className="phq-quiet">
+          {outside
+            ? `Asked ${ago(outside.at)}: ${outside.asked - outside.gone.length - outside.unsure.length} of ${outside.asked} answered, ${outside.gone.length === 0 ? 'none is gone' : `${outside.gone.length} ${outside.gone.length === 1 ? 'is' : 'are'} gone`}.${outside.unsure.length > 0 ? ` ${outside.unsure.length} would not say: ${[...new Set(outside.unsure.map((address) => new URL(address).hostname.replace(/^www\./, '')))].slice(0, 6).join(', ')}. Some sites turn every program away, so open those yourself.` : ''}`
+            : 'Your computer asks each address once whether something is still there. It happens only when you press the button.'}
+        </p>
+        <AskOutside again={outside !== null} />
+      </section>
       <section className="phq-section" aria-labelledby="phq-passed">
         <h2 id="phq-passed">In order</h2>
         <ul className="phq-passed">

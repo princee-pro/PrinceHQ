@@ -13,6 +13,7 @@ import * as migration_20261226_145800_s9b_pages from './20261226_145800_s9b_page
 import * as migration_20261226_151546_s9c_first_met from './20261226_151546_s9c_first_met';
 import * as migration_20261226_190115_s20b_tours from './20261226_190115_s20b_tours';
 import * as migration_20261226_191622_s20c_first_met from './20261226_191622_s20c_first_met';
+import * as migration_20261226_200335_s20d_parts from './20261226_200335_s20d_parts';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261226_191622_s20c_first_met.up,
     down: migration_20261226_191622_s20c_first_met.down,
-    name: '20261226_191622_s20c_first_met'
+    name: '20261226_191622_s20c_first_met',
+  },
+  {
+    up: migration_20261226_200335_s20d_parts.up,
+    down: migration_20261226_200335_s20d_parts.down,
+    name: '20261226_200335_s20d_parts'
   },
 ];

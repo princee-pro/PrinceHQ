@@ -19,7 +19,6 @@ export type StudioRow = {
   updatedAt: string
   page: string | null
   preview: string | null
-  picture: string | null
   note: string | null
 }
 
@@ -56,7 +55,6 @@ export function recordRows(workspace: Workspace, entries: readonly Entry[]): Stu
     updatedAt: entry.updatedAt,
     page: publicPath(entry),
     preview: `/api/preview?collection=${entry.collection}&id=${entry.id}`,
-    picture: null,
     note: null,
   })
   return mine.flatMap((collection) =>
@@ -69,29 +67,58 @@ export function recordRows(workspace: Workspace, entries: readonly Entry[]): Stu
 
 const size = (bytes: number | null): string => (bytes === null ? '' : bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`)
 
-/** The library: each picture and file with everything that uses it. */
-export function assetRows(assets: readonly Asset[], references: ReadonlyMap<string, Reference[]>, titleOf: (key: string) => string): StudioRow[] {
+export type Shelf = 'certificates' | 'pages' | 'files' | 'unused'
+export type Shown = {
+  key: string
+  title: string
+  /** Its form in the Control Room. */
+  href: string
+  shelf: Shelf
+  /** A small one for the shelf, and the picture itself. Null for a file, and for a certificate that has no picture yet. */
+  small: string | null
+  full: string | null
+  /** What the file is, for the ones that are no picture: "PDF", "Notebook". */
+  sort: string | null
+  facts: string[]
+  usedBy: { title: string; href: string }[]
+  missing: boolean
+  updatedAt: string
+}
+
+const SORTS: Record<string, string> = { pdf: 'PDF', ipynb: 'Notebook', csv: 'Table', md: 'Text' }
+const editOf = (key: string): string => {
+  const [kind, id] = key.split(':')
+  return kind === 'global' ? `/admin/globals/${id}` : `/admin/collections/${kind}/${id}`
+}
+
+/**
+ * The library (ADR-0040): each picture and file with everything that uses it,
+ * and every certificate that should have a picture and has none.
+ */
+export function shelves(assets: readonly Asset[], references: ReadonlyMap<string, Reference[]>, titleOf: (key: string) => string, entries: readonly Entry[] = []): Shown[] {
   const users = new Map<string, Set<string>>()
-  for (const [from, own] of references) for (const { to, id } of own) users.set(`${to}:${id}`, (users.get(`${to}:${id}`) ?? new Set()).add(titleOf(from)))
-  return assets.map((asset) => {
+  for (const [from, own] of references) for (const { to, id } of own) users.set(`${to}:${id}`, (users.get(`${to}:${id}`) ?? new Set()).add(from))
+  const shown = assets.map((asset): Shown => {
     const by = [...(users.get(`${asset.collection}:${asset.id}`) ?? [])]
+    const { width, height } = asset.doc
     return {
       key: `${asset.collection}:${asset.id}`,
-      href: `/admin/collections/${asset.collection}/${asset.id}`,
       title: asset.title,
-      type: nounOf(asset.collection),
-      collection: asset.collection,
-      under: by.length === 0 ? null : `${by.slice(0, 3).join(', ')}${by.length > 3 ? ` and ${by.length - 3} more` : ''}`,
-      child: false,
-      state: null,
-      visible: asset.visible === true,
+      href: `/admin/collections/${asset.collection}/${asset.id}`,
+      shelf: asset.collection === 'files' ? 'files' : by.length === 0 ? 'unused' : by.every((from) => from.startsWith('credentials:')) ? 'certificates' : 'pages',
+      small: asset.preview,
+      full: asset.collection === 'media' && asset.filename ? (typeof asset.doc.url === 'string' ? asset.doc.url : asset.preview) : null,
+      sort: asset.collection === 'files' ? (SORTS[asset.filename?.split('.').pop()?.toLowerCase() ?? ''] ?? 'File') : null,
+      facts: [asset.filename ?? '', typeof width === 'number' && typeof height === 'number' ? `${width} by ${height}` : '', size(asset.bytes), asset.visible === null ? 'Private: only a download offers it' : asset.visible ? 'Public' : 'Private'].filter(Boolean),
+      usedBy: by.map((from) => ({ title: titleOf(from), href: editOf(from) })),
+      missing: false,
       updatedAt: asset.updatedAt,
-      page: null,
-      preview: null,
-      picture: asset.preview,
-      note: [asset.filename, size(asset.bytes)].filter(Boolean).join(', ') || null,
     }
   })
+  const without = entries
+    .filter(({ collection, latest, visible }) => collection === 'credentials' && visible && !latest.certificateImage)
+    .map((entry): Shown => ({ key: `credentials:${entry.id}`, title: entry.title, href: `/admin/collections/credentials/${entry.id}`, shelf: 'certificates', small: null, full: null, sort: null, facts: [typeof entry.latest.verificationUrl === 'string' && entry.latest.verificationUrl ? 'No picture. Its link confirms it.' : 'No picture and no link yet.'], usedBy: [], missing: true, updatedAt: entry.updatedAt }))
+  return [...shown, ...without]
 }
 
 export const labelsOf = (rows: readonly StudioRow[]): { collection: string; label: string; count: number }[] =>

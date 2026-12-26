@@ -20,3 +20,12 @@
     align-items: start;
   }
 }
+
+/* Across the page: a long text in two columns, as in print. */
+@media (min-width: 960px) {
+  [data-look~='across'] .narrative:not(.withQuote) > * {
+    max-inline-size: none;
+    columns: 2;
+    column-gap: var(--band-gap);
+  }
+}

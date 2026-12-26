@@ -1,5 +1,5 @@
 import { type Doc, type Entry, refId } from './content'
-import { wordsOf } from './health'
+import { wordsOf } from './texts'
 
 // Help that needs no model (ADR-0029, step 1). Pure functions: the words of a
 // record compared with what is already there. Every suggestion carries the

@@ -1,7 +1,9 @@
-import { plural } from '@/content/format'
+import { formatPeriod, plural } from '@/content/format'
 
+import { skillRows } from './confirm'
 import { type Asset, type Doc, type Entry, type GlobalEntry, refId } from './content'
 import { addressesOf, type Reference } from './relations'
+import { wordsOf } from './texts'
 
 // The site checks itself (ADR-0025). Pure functions over what the Control Room
 // loaded: no network, no model, no guess. Each check says what is wrong, on
@@ -14,10 +16,11 @@ export type Finding = { id: string; check: CheckKey; level: Level; record: strin
 
 export const CHECKS = {
   address: { level: 'broken', title: 'Addresses that lead nowhere', about: 'Every link in your texts leads to a page that exists, or is a complete https address.' },
+  outside: { level: 'broken', title: 'Links to other sites that are gone', about: 'Every page of another site that you link to was still there when you last asked.' },
   hidden: { level: 'broken', title: 'Pages that use something private', about: 'What a public page refers to is public as well.' },
   orphan: { level: 'broken', title: 'Pages nobody can reach', about: 'Every public page belongs to a project that is public too.' },
   lost: { level: 'broken', title: 'Files that are not on this machine', about: 'Every picture and file in the library can be opened.' },
-  dates: { level: 'broken', title: 'Dates that contradict each other', about: 'Nothing ends before it began, and no two schools claim the same months.' },
+  dates: { level: 'broken', title: 'Dates that contradict each other', about: 'Nothing ends before it began, no two schools claim the same months, no course is older than its programme, and no year of yours is later than a record.' },
   stops: { level: 'gap', title: 'Tours with a stop that is closed', about: 'Every stop of a guided tour stands on a page that visitors can open.' },
   text: { level: 'gap', title: 'Records without an introduction', about: 'Each public record has the sentence that lists, search results and shared links show.' },
   source: { level: 'gap', title: 'Numbers without a source', about: 'Every figure on a page says where it comes from.' },
@@ -25,11 +28,14 @@ export const CHECKS = {
   proof: { level: 'gap', title: 'Certificates without proof', about: 'A completed certificate has a link or a picture that confirms it.' },
   skills: { level: 'gap', title: 'Skills that nothing shows', about: 'Each public skill is used by a project, a role or a course.' },
   taught: { level: 'gap', title: 'Schools and roles that name no skill', about: 'Each school with subjects, and each role, names the skills it taught or used.' },
-  unused: { level: 'gap', title: 'Pictures and files nobody uses', about: 'What is in the library is used somewhere.' },
+  unused: { level: 'gap', title: 'Things nobody uses', about: 'Every picture, file and organisation is used somewhere.' },
   connect: { level: 'idea', title: 'Connections worth making', about: 'Each project is linked to the skills its texts name.' },
   words: { level: 'idea', title: 'Short forms without an explanation', about: 'Short forms used on several pages are explained under Plain words.' },
   empty: { level: 'idea', title: 'Places that are still empty', about: 'Every section of the site has something in it.' },
-  old: { level: 'idea', title: 'Not looked at for a while', about: 'Every public project was looked at in the last half year.' },
+  stale: { level: 'gap', title: 'Pages that say how old they are', about: 'A page that shows when it was last changed was changed in the last five weeks.' },
+  unsettled: { level: 'gap', title: 'States that no longer fit their dates', about: 'Nothing is called in progress after its last day, or completed without one.' },
+  thin: { level: 'idea', title: 'Pages with little on them', about: 'Each page has enough to read that opening it was worth it.' },
+  old: { level: 'idea', title: 'Is this still true?', about: 'Each record was looked at as often as you asked, and each project at least twice a year.' },
 } as const satisfies Record<string, { level: Level; title: string; about: string }>
 export type CheckKey = keyof typeof CHECKS
 
@@ -43,21 +49,20 @@ export type HealthInput = {
   onDisk: (asset: Asset) => boolean
   /** Every address of the site that answers, without its trailing slash. */
   pages: ReadonlySet<string>
+  /** Addresses of other sites that answered that there is nothing there. */
+  gone?: ReadonlySet<string>
   now?: number
 }
 
-const HALF_YEAR = 183 * 24 * 3_600_000
+const DAY = 24 * 3_600_000
+const WEEK = 7 * DAY
+/** How long a page that shows its own date stays fresh, and how long a project does. In weeks. */
+const FRESH = 5
+const PROJECT = 26
+/** Fewer words than this on a page of its own, and nothing drawn or to try. */
+const LITTLE = 60
 const editOf = (entry: Entry) => `/admin/collections/${entry.collection}/${entry.id}`
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
-
-/** All words of a value, without addresses, ids and private notes. */
-export function wordsOf(value: unknown, name = ''): string {
-  if (['internalNotes', 'sources', 'searchTerms', 'slug', 'id', 'blockType', 'updatedAt', 'createdAt', '_status', 'visibility', 'verification', 'exhibitKey'].includes(name) || /(?:url|href|website)$/i.test(name)) return ''
-  if (typeof value === 'string') return value
-  if (Array.isArray(value)) return value.map((item) => wordsOf(item)).join(' \n ')
-  if (typeof value === 'object' && value !== null) return Object.entries(value).map(([key, item]) => wordsOf(item, key)).join(' \n ')
-  return ''
-}
 
 const whole = (term: string) => new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u')
 
@@ -80,7 +85,7 @@ const INTRODUCTION: Partial<Record<Entry['collection'], { field: string; says: s
   materials: { field: 'summary', says: 'has no summary.' },
 }
 
-export function findProblems({ entries, globals, assets, references, onDisk, pages, now = Date.now() }: HealthInput): Finding[] {
+export function findProblems({ entries, globals, assets, references, onDisk, pages, gone = new Set(), now = Date.now() }: HealthInput): Finding[] {
   const found: Finding[] = []
   const add = (check: CheckKey, key: string, record: string, says: string, href: string) => found.push({ id: `${check}:${key}`, check, level: CHECKS[check].level, record, says, href })
   const byKey = new Map(entries.map((entry) => [`${entry.collection}:${entry.id}`, entry]))
@@ -92,6 +97,7 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
     const key = `${entry.collection}:${entry.id}`
     for (const address of new Set(addressesOf(live))) {
       if (!addressWorks(address, pages)) add('address', `${key}:${address}`, entry.title, `links to ${address}`, editOf(entry))
+      else if (gone.has(address.replace(/#.*$/, ''))) add('outside', `${key}:${address}`, entry.title, `links to ${address}, and nothing is there any more.`, editOf(entry))
     }
     const hidden = new Set<string>()
     for (const { to, id } of references.get(key) ?? []) {
@@ -120,7 +126,38 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
     if (entry.collection === 'education' && subjects > 0 && skills === 0) add('taught', key, entry.title, `lists ${plural(subjects, 'subject')}, and none of them names a skill it taught.`, `/admin/confirm?record=${key}`)
     if (entry.collection === 'experience' && skills < 2) add('taught', key, entry.title, skills === 0 ? 'names no skill you used there.' : 'names one skill only. What else did you use there?', `/admin/confirm?record=${key}`)
     if (entry.collection === 'skills' && !used.has(key)) add('skills', key, entry.title, 'is on the site, and no project, role or course uses it.', editOf(entry))
-    if (entry.collection === 'projects' && now - new Date(entry.updatedAt).getTime() > HALF_YEAR) add('old', key, entry.title, 'has not changed for more than half a year. Is it still true?', editOf(entry))
+
+    // How long nothing was changed. The number of times that went by is part of
+    // the name, so "still true" is an answer for this time and not for ever.
+    const weeks = Math.floor((now - new Date(text(live.updatedAt) || entry.updatedAt).getTime()) / WEEK)
+    const asked = Number(live.remind) || null
+    if (live.showUpdated === true && weeks >= FRESH && !asked) add('stale', `${key}:${Math.floor(weeks / FRESH)}`, entry.title, `shows that it was last changed ${weeks} weeks ago.`, editOf(entry))
+    else {
+      const every = asked ?? (entry.collection === 'projects' ? PROJECT : null)
+      if (every !== null && weeks >= every) add('old', `${key}:${Math.floor(weeks / every)}`, entry.title, `was last changed ${weeks} weeks ago${asked ? `, and you asked to look at it every ${asked}` : ''}. Is it still true?`, editOf(entry))
+    }
+
+    const over = until !== '' && new Date(until).getTime() < now - 31 * DAY
+    if (entry.collection === 'education' && live.status === 'in-progress' && over) add('unsettled', key, entry.title, 'is called in progress, and its last month is over.', editOf(entry))
+    if (entry.collection === 'credentials') {
+      const day = text(live.completedOn)
+      if (live.status === 'in-progress' && day !== '' && new Date(day).getTime() < now) add('unsettled', key, entry.title, 'is called in progress, and it has a day of completion.', editOf(entry))
+      const courses = open.filter((course) => course.collection === 'credentials' && refId(course.live?.parent) === entry.id)
+      if (live.kind !== 'course' && live.status === 'completed') {
+        const undated = [...(day === '' ? [entry] : []), ...courses.filter((course) => course.live?.status === 'completed' && text(course.live?.completedOn) === '')]
+        if (undated.length > 0) add('unsettled', key, entry.title, undated[0] === entry && undated.length === 1 ? 'is completed, and has no day of completion.' : `has ${plural(undated.filter((one) => one !== entry).length, 'completed course')} without a day of completion.`, editOf(entry))
+      }
+      for (const course of courses) {
+        const [first, last, own] = [text(live.startedOn).slice(0, 7), day.slice(0, 7), text(course.live?.completedOn).slice(0, 7)]
+        if (own !== '' && ((first !== '' && own < first) || (last !== '' && own > last))) add('dates', `credentials:${course.id}`, course.title, `was completed ${own < first ? 'before its programme began' : 'after its programme was completed'}.`, editOf(course))
+      }
+    }
+
+    if ((entry.collection === 'rooms' || entry.collection === 'pages' || entry.collection === 'notes') && live.blocks !== undefined) {
+      const parts = Array.isArray(live.blocks) ? (live.blocks as Doc[]) : []
+      const count = wordsOf({ blocks: live.blocks, body: live.body }).split(/\s+/).filter((word) => /\p{L}/u.test(word)).length
+      if (count < LITTLE && !parts.some(({ blockType }) => ['interfaceStudy', 'diagram', 'figure', 'material', 'table'].includes(String(blockType)))) add('thin', key, entry.title, count === 0 ? 'has nothing on it below its opening.' : `has ${plural(count, 'word')} below its opening, and nothing to look at.`, editOf(entry))
+    }
   }
 
   for (const entry of entries) {
@@ -135,6 +172,16 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
       const says = !entry.latest.file ? 'has no file yet.' : checks > 0 ? `has a file. ${checks === 3 ? 'Its three checks are' : checks === 2 ? 'Two of its checks are' : 'One of its checks is'} still open, so nobody can download it.` : 'has a file and all its checks. The download is switched off.'
       add('download', `materials:${entry.id}`, entry.title, says, editOf(entry))
     }
+  }
+
+  // An organisation that no school, role, certificate or project names.
+  for (const entry of open.filter(({ collection }) => collection === 'organizations')) {
+    if (!used.has(`organizations:${entry.id}`)) add('unused', `organizations:${entry.id}`, entry.title, 'is an organisation that no record names.', editOf(entry))
+  }
+
+  // His own year for a skill, against what the records say: both as visitors have them.
+  for (const { id, name, met, dates, edit } of skillRows(open.map((entry) => ({ ...entry, latest: entry.live as Doc })))) {
+    if (met && dates.contradicts) add('dates', `skills:${id}`, name, `is first met in ${met.year}, you say, and ${dates.contradicts.title} (${formatPeriod(dates.contradicts.period)}) already lists it.`, edit)
   }
 
   // Two schools at once: more than a month in common.
@@ -152,6 +199,7 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
     if (!live) continue
     for (const address of new Set(addressesOf(live))) {
       if (!addressWorks(address, pages)) add('address', `global:${global}:${address}`, title, `links to ${address}`, `/admin/globals/${global}`)
+      else if (gone.has(address.replace(/#.*$/, ''))) add('outside', `global:${global}:${address}`, title, `links to ${address}, and nothing is there any more.`, `/admin/globals/${global}`)
     }
   }
 

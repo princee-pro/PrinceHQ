@@ -350,3 +350,52 @@
   font-size: var(--text-reading);
   line-height: var(--leading-note);
 }
+
+/* Across the page (ADR-0040): what was a list becomes columns. */
+@media (width >= 900px) {
+  [data-look~='across'] .layer {
+    grid-template-columns: minmax(0, 3.6fr) minmax(0, 5fr) minmax(0, 3.4fr);
+  }
+
+  [data-look~='across'] .layerHead {
+    display: grid;
+    align-content: start;
+    justify-content: start;
+  }
+
+  [data-look~='across'] .layer .more {
+    grid-column: 2 / -1;
+  }
+
+  [data-look~='across'] .standings {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: var(--space-7) var(--space-6);
+    align-items: start;
+  }
+
+  [data-look~='across'] .part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-look~='across'] .list:has(> .row > .question),
+  [data-look~='across'] .list:has(> .row > .decision) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--band-gap);
+    align-items: start;
+  }
+
+  [data-look~='across'] .list:has(> .row > .decision) .reasons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-look~='across'] .turn {
+    gap: var(--space-6) var(--band-gap);
+    padding-block: var(--space-6);
+  }
+
+  [data-look~='across'] .turn p {
+    font-family: var(--font-serif);
+    font-size: var(--text-reading);
+  }
+}

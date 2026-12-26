@@ -33,7 +33,7 @@ test('the page beside the form follows what he writes', async ({ browser, baseUR
   const summary = page.locator('#field-summary')
   await summary.fill(mark)
   await expect(site.getByText(mark).first()).toBeVisible({ timeout: 20_000 })
-  await expect(beside.getByRole('status')).toHaveText('Draft kept. Visitors do not see it.')
+  await expect(beside.getByRole('status').first()).toHaveText('Draft kept. Visitors do not see it.')
   await summary.fill(`${mark}, and more`)
   await expect(site.getByText(`${mark}, and more`).first()).toBeVisible({ timeout: 20_000 })
   await expect.poll(() => versions(mark)).toBe(1)

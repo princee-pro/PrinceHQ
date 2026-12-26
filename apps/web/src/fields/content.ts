@@ -74,6 +74,20 @@ export const searchTermsField: Field = {
   },
 }
 
+/** For what is true for a while (S20-E): Website health asks again after this many weeks without a change. */
+export const remindField: Field = {
+  name: 'remind',
+  type: 'select',
+  label: 'Ask me whether it is still true',
+  options: [
+    { label: 'Every five weeks', value: '5' },
+    { label: 'Every three months', value: '13' },
+    { label: 'Twice a year', value: '26' },
+    { label: 'Once a year', value: '52' },
+  ],
+  admin: { position: 'sidebar', description: 'Website health asks when nothing was changed for that long. Visitors see nothing of it.' },
+}
+
 /** The column beside the form: the panel about the record, then who can see it. Kept outside the tabs, or Payload would not put it there. */
 export const sideFields: Field[] = [deskField, visibilityField]
 /** The rest of that column, after what belongs to the kind of record. */

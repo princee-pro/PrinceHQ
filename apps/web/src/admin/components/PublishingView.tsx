@@ -3,6 +3,7 @@ import type { AdminViewServerProps } from 'payload'
 
 import { ago, formatMoment, keyed, loadRecords, parentOf } from '@/admin/content'
 import { counted, publications } from '@/admin/overview'
+import { readChecks } from '@/admin/site-health'
 import { readWaiting } from '@/admin/waiting'
 import { nounOf } from '@/admin/workspaces'
 import { siteUrl } from '@/content/site-url'
@@ -21,10 +22,10 @@ export function ReviewMoved(): never {
 
 export async function PublishingView(view: AdminViewServerProps) {
   const user = ownerOf(view, PATH)
-  const [waiting, entries] = await Promise.all([readWaiting(view.payload, user), loadRecords(view.payload, user)])
+  const [waiting, entries, checks] = await Promise.all([readWaiting(view.payload, user), loadRecords(view.payload, user), readChecks(view.payload, user)])
   const byKey = keyed(entries)
   const [address, news] = [speaksToLive() ? siteUrl() : null, liveNews()]
-  const cards = waiting.map((item) => ({ ...item, when: ago(item.updatedAt) }))
+  const cards = waiting.map((item) => ({ ...item, when: ago(item.updatedAt), checks: checks.get(item.anchor) ?? [] }))
   const [ready, kept] = [cards.filter((card) => !card.kept), cards.filter((card) => card.kept)]
   return (
     <Shell

@@ -9,7 +9,7 @@ import type { Waiting } from '@/admin/waiting'
 // for the pending state, the result and the second question before something
 // leaves or joins the site; the work is the server action.
 
-export type WaitingCard = Waiting & { when: string }
+export type WaitingCard = Waiting & { when: string; /** What publishing it would bring that is not there now. */ checks: string[] }
 
 const SHOWN = 5
 
@@ -104,6 +104,16 @@ export function PublishForm({ cards, empty }: { cards: WaitingCard[]; empty: str
                 {card.under ? ` of ${card.under}` : ''}, edited {card.when}
               </p>
             </header>
+            {card.checks.length > 0 ? (
+              <div className="phq-first">
+                <h4>Look at this first</h4>
+                <ul>
+                  {card.checks.map((says) => (
+                    <li key={says}>{says}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {card.changes.length > 0 ? (
               <table className="phq-changes">
                 <caption className="phq-visually-hidden">What would change in {card.title}</caption>

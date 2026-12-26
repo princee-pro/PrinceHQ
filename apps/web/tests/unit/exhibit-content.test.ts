@@ -183,7 +183,7 @@ describe('toPublicBlocks', () => {
       { blockType: 'principles', heading: 'Rules', items: [{ statement: 'One' }] },
     ])
     expect(blocks).toEqual([
-      { id: 'exhibit-2', heading: 'Rules', type: 'principles', items: [{ statement: 'One', rationale: null }] },
+      { id: 'exhibit-2', heading: 'Rules', look: '', type: 'principles', items: [{ statement: 'One', rationale: null }] },
     ])
   })
 

@@ -5,6 +5,7 @@ import { isPreviewCollection, needsParent, type PreviewCollection, type PreviewG
 import { BESIDE } from '@/hooks/thin-versions'
 
 import { Beside } from './Beside'
+import { Undo } from './Undo'
 
 // The ways from the edit view to the site (P2-03 section 1.5, ADR-0022,
 // ADR-0034). "Edit beside the page" shows the page next to the form.
@@ -48,6 +49,7 @@ export async function ViewOnSite({ collection, id, payload, user }: Props) {
     <>
       {isPreviewCollection(collection) ? (
         <>
+          <Undo />
           <Beside query={`collection=${collection}&id=${encodeURIComponent(String(id))}`} action={`/api/${collection}/${encodeURIComponent(String(id))}${DRAFT}`} method="PATCH" />
           <Preview query={`collection=${collection}&id=${encodeURIComponent(String(id))}`} />
         </>
@@ -66,6 +68,7 @@ export function PreviewGlobalControl({ global, user }: { global: PreviewGlobal; 
   if (!user) return null
   return (
     <>
+      <Undo />
       <Beside query={`global=${global}`} action={`/api/globals/${global}${DRAFT}`} method="POST" />
       <Preview query={`global=${global}`} />
     </>

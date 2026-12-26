@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { contentAccess } from '@/access'
+import { noGuideWords } from '@/hooks/guide-words'
 import { type RevalidationTarget, revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
 import { thinVersions } from '@/hooks/thin-versions'
 
@@ -14,6 +15,7 @@ export function contentCollectionDefaults(
     access: contentAccess,
     versions: { drafts: true, maxPerDoc: 20 },
     hooks: {
+      beforeChange: [noGuideWords],
       afterChange: [thinVersions, revalidateAfterChange(targetsFor)],
       afterDelete: [revalidateAfterDelete(targetsFor)],
     },

@@ -4,7 +4,7 @@ import { editControls } from '@/admin/edit-view'
 import { blocksField, ROOM_BLOCKS } from '@/blocks/exhibit-blocks'
 import { ROOM_DRAWINGS } from '@/content/options'
 import { OWN_PLACES, RESERVED } from '@/content/own-pages'
-import { internalFields, moreSideFields, orderField, sideFields, slugField, tabs } from '@/fields/content'
+import { internalFields, moreSideFields, orderField, remindField, sideFields, slugField, tabs } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
 import { contentCollectionDefaults } from './shared'
@@ -82,6 +82,7 @@ export const Pages: CollectionConfig = {
     },
     slugField({ taken: [...RESERVED] }),
     orderField,
+    remindField,
     ...moreSideFields,
   ],
 }

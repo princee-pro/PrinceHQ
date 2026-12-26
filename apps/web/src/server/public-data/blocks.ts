@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { type DiagramGraph, hasSource, parseDiagramGraph } from '@/content/exhibit-rules'
+import { type Look, readLook } from '@/content/looks'
 import { parseTable, type TextTable } from '@/content/table-text'
 import type { Project } from '@/payload-types'
 
@@ -16,7 +17,7 @@ import { httpUrl, number, type PublicImage, safeHref, text, toImage } from './va
 
 export type RichTextData = NonNullable<Project['body']>
 
-type BlockBase = { id: string; heading: string | null }
+type BlockBase = { id: string; heading: string | null; look: Look }
 
 export type PublicBlock =
   | (BlockBase & { type: 'narrative'; body: RichTextData | null; dropCap: boolean; pullQuote: string | null })
@@ -56,7 +57,7 @@ const rows = (value: unknown): PublicRecord[] =>
   Array.isArray(value) ? value.filter((row): row is PublicRecord => typeof row === 'object' && row !== null) : []
 
 function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
-  const base: BlockBase = { id: `exhibit-${index + 1}`, heading: text(raw.heading) }
+  const base: BlockBase = { id: `exhibit-${index + 1}`, heading: text(raw.heading), look: readLook(raw.look) }
   switch (raw.blockType) {
     case 'narrative':
       return {
