@@ -21,6 +21,7 @@ import { Pages } from './collections/Pages'
 import { Projects } from './collections/Projects'
 import { Rooms } from './collections/Rooms'
 import { Skills } from './collections/Skills'
+import { Tours } from './collections/Tours'
 import { Users } from './collections/Users'
 import { About } from './globals/About'
 import { Contact } from './globals/Contact'
@@ -90,6 +91,7 @@ export default buildConfig({
     Projects,
     Rooms,
     Pages,
+    Tours,
     Materials,
     Notes,
     Education,

@@ -1,0 +1,147 @@
+/* The companion of a guided tour (ADR-0038): one line at the foot of the
+   window. Values are tokens. */
+
+.bar {
+  position: fixed;
+  z-index: 60;
+  inset-block-end: 0;
+  inset-inline: 0;
+  border-block-start: 1px solid var(--line-strong);
+  background: var(--ink-900);
+  color: var(--fg);
+}
+
+.bar[hidden] {
+  display: none;
+}
+
+:global(body:has([data-preview-bar])) .bar {
+  inset-block-end: 72px;
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-2) var(--space-6);
+  align-items: center;
+  max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
+  margin-inline: auto;
+  padding: var(--space-3) var(--studio-gutter);
+}
+
+.where {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  color: var(--fg-muted);
+  font-size: var(--text-label);
+}
+
+.where a {
+  color: var(--fg);
+  text-underline-offset: 0.3em;
+}
+
+.say {
+  max-inline-size: 78ch;
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+
+.moves {
+  display: flex;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.moves a,
+.moves button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--text-md);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.moves a[hidden] {
+  display: none;
+}
+
+.moves a:hover,
+.moves button:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.moves .next {
+  padding-inline: var(--space-4);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.moves .next:hover {
+  background: var(--accent);
+  color: var(--bg);
+  text-decoration: none;
+}
+
+.moves button {
+  margin-inline-start: auto;
+}
+
+.progress {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  appearance: none;
+}
+
+.progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+@media (width >= 1000px) {
+  .inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+/* Room for the bar at the end of the page, and the part a stop speaks of. */
+:global(html[data-touring] body) {
+  padding-block-end: 96px;
+}
+
+:global(html[data-touring]) {
+  scroll-padding-block-end: 110px;
+}
+
+:global(html[data-touring] [data-tour-here]) {
+  box-shadow: -3px 0 0 var(--accent);
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+}

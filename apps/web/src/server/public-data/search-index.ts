@@ -20,6 +20,7 @@ import { listEducation, listExperience } from './record'
 import { remembered } from './remembered'
 import { listOwnPages, type OwnPageCard } from './own-pages'
 import { listRoomsInFull, type PublicRoom } from './rooms'
+import { listTourCards, type TourCard } from './tours'
 import type { PublicDecisionRecord, PublicNoteCard } from './writing'
 import { listDecisionRecords, listNotes } from './writing'
 
@@ -54,6 +55,7 @@ export type SearchIndexInput = {
   projects: SearchProject[]
   rooms: PublicRoom[]
   own: OwnPageCard[]
+  tours: TourCard[]
   notes: PublicNoteCard[]
   credentials: PublicCredentialGroups
   experience: PublicExperience[]
@@ -97,7 +99,7 @@ function actions(contact: SearchIndexInput['contact'], projects: SearchProject[]
 }
 
 export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
-  const { projects, rooms, own, notes, credentials, experience, education, decisions, skills, pages, contact } = input
+  const { projects, rooms, own, tours, notes, credentials, experience, education, decisions, skills, pages, contact } = input
   const credentialList = [
     ...credentials.programs.map((credential) => ({ credential, note: `${credential.courses.length > 0 ? `${credential.courses.length} courses` : 'Programme'}`, courses: credential.courses, partOf: null })),
     ...credentials.programs.flatMap((program) => program.courses.map((credential) => ({ credential, note: 'Course', courses: [], partOf: program.title }))),
@@ -117,6 +119,7 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
   return [
     ...actions(contact, projects, rooms),
     ...pages.map((page) => entry({ title: page.label, group: 'pages', url: page.href, summary: page.note, terms: NAV_ENTRIES.find(({ key }) => key === page.key)?.label ?? null, links: links(['On it', onPage[page.key] ?? []]) })),
+    ...tours.map((tour) => entry({ title: `A tour: ${tour.title}`, group: 'pages', url: tour.href, summary: oneLine(tour.question), terms: joined(tour.searchTerms, 'guided tour, start here, where to begin, short') })),
     ...own.map((page) =>
       entry({
         title: page.title,
@@ -235,10 +238,11 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
 export const listSearchIndex = (): Promise<SearchIndexEntry[]> => remembered('search-index', readSearchIndex)
 
 async function readSearchIndex(): Promise<SearchIndexEntry[]> {
-  const [projects, rooms, own, notes, credentials, experience, education, decisions, learning, menu, contact] = await Promise.all([
+  const [projects, rooms, own, tours, notes, credentials, experience, education, decisions, learning, menu, contact] = await Promise.all([
     listHomeProjects(),
     listRoomsInFull(),
     listOwnPages(),
+    listTourCards(),
     listNotes(),
     listCredentialsGrouped(),
     listExperience(),
@@ -252,6 +256,7 @@ async function readSearchIndex(): Promise<SearchIndexEntry[]> {
     projects,
     rooms,
     own,
+    tours,
     notes,
     credentials,
     experience,

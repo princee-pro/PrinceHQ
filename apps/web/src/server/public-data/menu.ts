@@ -12,6 +12,7 @@ import { getNavigation } from './globals'
 import { listHomeProjects } from './projects'
 import { listEducation, listExperience, studiesOf } from './record'
 import { listOwnPages } from './own-pages'
+import { listTourCards } from './tours'
 import { remembered } from './remembered'
 import { listWords } from './words'
 import { listNotes } from './writing'
@@ -35,7 +36,7 @@ const SHELF = 8
 export const getMenu = (): Promise<PublicMenu> => remembered('menu', readMenu)
 
 async function readMenu(): Promise<PublicMenu> {
-  const [settings, projects, experience, education, credentials, notes, exhibits, words, own] = await Promise.all([
+  const [settings, projects, experience, education, credentials, notes, exhibits, words, own, tours] = await Promise.all([
     getNavigation(),
     listHomeProjects(),
     listExperience(),
@@ -45,9 +46,10 @@ async function readMenu(): Promise<PublicMenu> {
     listExhibits(),
     listWords(),
     listOwnPages(),
+    listTourCards(),
   ])
   // A page with nothing on it is linked nowhere.
-  const hidden: NavSection[] = [...(notes.length === 0 ? (['writing'] as const) : []), ...(exhibits.length === 0 ? (['exhibits'] as const) : []), ...(words.length === 0 ? (['words'] as const) : [])]
+  const hidden: NavSection[] = [...(notes.length === 0 ? (['writing'] as const) : []), ...(exhibits.length === 0 ? (['exhibits'] as const) : []), ...(words.length === 0 ? (['words'] as const) : []), ...(tours.length === 0 ? (['tours'] as const) : [])]
   const link = (project: (typeof projects)[number]): MenuLink => ({ title: project.title, href: `/projects/${project.slug}`, detail: project.tagline ?? project.question })
   const library = projects.filter((project) => project.gallery !== 'flagship')
   return {

@@ -1127,6 +1127,27 @@ async function seedOwnPages(payload: Payload): Promise<void> {
   await page('demo-hidden', { title: 'Hidden (synthetic)', lede: 'A synthetic private page.', place: 'about', order: 3, visibility: 'private' })
 }
 
+/** ADR-0038: two tours, one with a short way, and a stop on a page that is not public. */
+async function seedTours(payload: Payload): Promise<void> {
+  const tour = (slug: string, data: Record<string, unknown>) => upsert(payload, 'tours', { slug: { equals: slug } }, { slug, visibility: 'public', ...published, ...data } as never)
+  await tour('demo-hiring', {
+    title: 'I am testing',
+    question: 'Does a synthetic tour lead somewhere?',
+    lede: 'It shows three synthetic pages.',
+    order: 1,
+    stops: [
+      { address: '/projects/demo-flagship-two', say: 'A synthetic project, from its top.', minutes: 2, short: true },
+      { address: '/demo-hidden', say: 'Nobody sees this stop.', minutes: 9, short: true },
+      { address: '/credentials', part: 'library', title: 'The proof', say: 'A synthetic library.', minutes: 3 },
+      { address: '/skills', say: 'Synthetic skills.', minutes: 1, short: true },
+    ],
+    ending: 'The synthetic end.',
+    limits: 'Everything that is real.',
+    next: 'cv',
+  })
+  await tour('demo-reading', { title: 'I am reading', question: 'Is there a second one?', order: 2, stops: [{ address: '/about', say: 'One stop only.', minutes: 1 }] })
+}
+
 refuseProduction()
 const payload = await getPayload({ config })
 try {
@@ -1134,6 +1155,7 @@ try {
   await seedCollections(payload)
   await seedRooms(payload)
   await seedOwnPages(payload)
+  await seedTours(payload)
   await seedGlobals(payload)
   await seedWords(payload)
   await seedHome(payload)
@@ -1144,6 +1166,7 @@ try {
     'projects',
     'rooms',
     'pages',
+    'tours',
     'materials',
     'credentials',
     'education',

@@ -2143,6 +2143,22 @@ kbd {
   }
 }
 
+// A stop of a guided tour: the page and its part, side by side.
+.phq-stop {
+  display: grid;
+  gap: 16px 24px;
+
+  &__gone {
+    color: var(--phq-bad, #f0a59a);
+  }
+}
+
+@media (width > 900px) {
+  .phq-stop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 // The drawings of the parts in the picker.
 .blocks-drawer__blocks .thumbnail-card__thumbnail img,
 .blocks-drawer__default-image {

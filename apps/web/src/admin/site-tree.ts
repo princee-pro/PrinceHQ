@@ -75,13 +75,14 @@ export function siteTree(entries: readonly Entry[], globals: readonly GlobalEntr
     education: () => of('education').map((entry) => leafOf(entry)),
     credentials: () => of('credentials', ({ latest }) => latest.kind !== 'course').map((entry) => leafOf(entry, of('credentials', ({ latest }) => refId(latest.parent) === entry.id).map((course) => leafOf(course)))),
     writing: () => of('notes').map((entry) => leafOf(entry)),
+    tours: () => of('tours').map((entry) => leafOf(entry)),
   }
 
   const section = (entry: NavEntry): Leaf => {
     const edited = EDITED_IN[entry.key]
     const mine = own.filter(({ place }) => place === entry.key).map(({ leaf }) => leaf)
     const below = [...(inside[entry.key]?.() ?? []), ...mine]
-    const empty = entry.key === 'writing' && !below.some(({ visible }) => visible)
+    const empty = (entry.key === 'writing' || entry.key === 'tours') && !below.some(({ visible }) => visible)
     return {
       key: `page:${entry.key}`,
       title: entry.label,

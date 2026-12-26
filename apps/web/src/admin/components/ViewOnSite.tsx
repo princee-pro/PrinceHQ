@@ -15,7 +15,7 @@ import { Beside } from './Beside'
 
 type Props = { collection: SiteCollection | PreviewCollection; id?: number | string; payload: Payload; user?: TypedUser | null }
 
-const WITH_PAGE: readonly string[] = ['projects', 'notes', 'education', 'experience', 'credentials', 'rooms', 'pages'] satisfies SiteCollection[]
+const WITH_PAGE: readonly string[] = ['projects', 'notes', 'education', 'experience', 'credentials', 'rooms', 'pages', 'tours'] satisfies SiteCollection[]
 const hasPage = (collection: string): collection is SiteCollection => WITH_PAGE.includes(collection)
 
 /** How the panel keeps a draft: Payload's own save, marked so that one sitting leaves one version. */

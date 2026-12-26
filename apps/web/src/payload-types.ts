@@ -70,6 +70,7 @@ export interface Config {
     projects: Project;
     rooms: Room;
     pages: Page;
+    tours: Tour;
     materials: Material;
     notes: Note;
     education: Education;
@@ -92,6 +93,7 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     rooms: RoomsSelect<false> | RoomsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    tours: ToursSelect<false> | ToursSelect<true>;
     materials: MaterialsSelect<false> | MaterialsSelect<true>;
     notes: NotesSelect<false> | NotesSelect<true>;
     education: EducationSelect<false> | EducationSelect<true>;
@@ -1823,6 +1825,81 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Short ways through your site for one kind of visitor: a recruiter, an engineer, a professor.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tours".
+ */
+export interface Tour {
+  id: number;
+  /**
+   * For example: I am hiring
+   */
+  title: string;
+  /**
+   * For example: Can he do the work, and can I check it?
+   */
+  question: string;
+  lede?: string | null;
+  /**
+   * Drag to change the order.
+   */
+  stops?:
+    | {
+        address: string;
+        part?: string | null;
+        /**
+         * One or two sentences. It stands beside the page while they look.
+         */
+        say: string;
+        /**
+         * Empty: the name of the page.
+         */
+        title?: string | null;
+        minutes?: number | null;
+        /**
+         * For someone with three minutes.
+         */
+        short?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  ending?: string | null;
+  /**
+   * Said openly at the end. It makes the rest believable.
+   */
+  limits?: string | null;
+  next?: ('cv' | 'contact' | 'research' | 'projects' | 'exhibits' | 'credentials') | null;
+  /**
+   * The documents or files behind this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
+   */
+  slug: string;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Essays and shorter notes. The section appears on the site with the first public one.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2686,6 +2763,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'tours';
+        value: number | Tour;
       } | null)
     | ({
         relationTo: 'materials';
@@ -3578,6 +3659,39 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tours_select".
+ */
+export interface ToursSelect<T extends boolean = true> {
+  title?: T;
+  question?: T;
+  lede?: T;
+  stops?:
+    | T
+    | {
+        address?: T;
+        part?: T;
+        say?: T;
+        title?: T;
+        minutes?: T;
+        short?: T;
+        id?: T;
+      };
+  ending?: T;
+  limits?: T;
+  next?: T;
+  sources?: T;
+  internalNotes?: T;
+  visibility?: T;
+  slug?: T;
+  order?: T;
+  searchTerms?: T;
+  verification?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "materials_select".
  */
 export interface MaterialsSelect<T extends boolean = true> {
@@ -4315,7 +4429,8 @@ export interface Navigation {
           | 'cv'
           | 'colophon'
           | 'exhibits'
-          | 'words';
+          | 'words'
+          | 'tours';
         /**
          * Another name for it. Short: at most 18 characters. Empty keeps the usual name.
          */
@@ -4452,7 +4567,8 @@ export interface Home {
           | 'axiis'
           | 'fxil'
           | 'bench'
-          | 'method';
+          | 'method'
+          | 'tours';
         visible?: boolean | null;
         id?: string | null;
       }[]

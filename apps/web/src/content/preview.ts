@@ -2,11 +2,13 @@
 // Control Room's config, the preview route and the tests share it.
 
 import { ownPath } from './own-pages'
+import { tourHref } from './tours'
 
 export const PREVIEW_COLLECTIONS = [
   'projects',
   'rooms',
   'pages',
+  'tours',
   'materials',
   'notes',
   'education',
@@ -71,6 +73,7 @@ export function recordPage(collection: PreviewCollection, doc: Record<string, un
   if (!slug) return null
   if (collection === 'credentials' && doc.exhibit !== true) return '/credentials'
   if (collection === 'pages') return ownAddress(doc)
+  if (collection === 'tours') return typeof doc.slug === 'string' && doc.slug !== '' ? tourHref(doc.slug) : null
   if (collection === 'rooms' || collection === 'materials') {
     const project = doc.project as Record<string, unknown> | null | undefined
     const home = typeof project === 'object' && project !== null && typeof project.slug === 'string' ? `/projects/${encodeURIComponent(project.slug)}` : null

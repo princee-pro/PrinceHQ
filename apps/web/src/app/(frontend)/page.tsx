@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 
 import { AxiisBand, Bench, ContactBand, Desk, FxilBand, HomeHero, Method, RecordBand } from '@/components/home'
+import { TourDoors } from '@/components/tours/TourDoors'
 import { StructuredData, VisuallyHidden } from '@/components/studio'
 import { bandProject, type HomeSection } from '@/content/home'
 import { programmesByCompletion } from '@/content/record'
@@ -15,6 +16,7 @@ import {
   listEducation,
   listExperience,
   listHomeProjects,
+  listTours,
   type PublicAction,
   type PublicHomeProject,
   studiesOf,
@@ -56,7 +58,7 @@ export default async function HomePage() {
   const home = await getHome()
   const shows = (section: HomeSection) => home.sections.includes(section)
   const needsProjects = shows('desk') || shows('axiis') || shows('fxil') || shows('bench')
-  const [profile, settings, contact, profiles, projects, experience, education, credentials] = await Promise.all([
+  const [profile, settings, contact, profiles, projects, experience, education, credentials, tours] = await Promise.all([
     getProfile(),
     getSiteSettings(),
     getContactPublic(),
@@ -65,6 +67,7 @@ export default async function HomePage() {
     shows('record') ? listExperience() : Promise.resolve([]),
     shows('record') ? listEducation() : Promise.resolve([]),
     shows('record') ? listCredentialsGrouped() : Promise.resolve({ programs: [], standalone: [] }),
+    shows('tours') ? listTours() : Promise.resolve([]),
   ])
 
   const name = profile?.name ?? settings?.ownerName ?? FALLBACK_SITE_NAME
@@ -91,6 +94,7 @@ export default async function HomePage() {
         portrait={home.portrait}
       />
     ),
+    tours: () => (tours.length > 0 ? <TourDoors tours={tours} /> : null),
     desk: () => (desk.length > 0 ? <Desk projects={desk} /> : null),
     axiis: () => (axiis ? <AxiisBand project={axiis} /> : null),
     fxil: () => (fxil ? <FxilBand project={fxil} /> : null),

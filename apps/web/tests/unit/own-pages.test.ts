@@ -89,7 +89,7 @@ describe('the tree of the site', () => {
 
   it('can show only what visitors cannot open, with the way down to it', () => {
     const closed = tree.flatMap(({ leaves }) => only(leaves, 'closed'))
-    expect(closed.map(({ title }) => title).sort()).toEqual(['Projects', 'Writing'])
-    expect(count(closed)).toEqual({ all: 4, open: 2, waiting: 1 })
+    expect(closed.map(({ title }) => title).sort()).toEqual(['Guided tours', 'Projects', 'Writing'])
+    expect(count(closed)).toEqual({ all: 5, open: 2, waiting: 1 })
   })
 })
