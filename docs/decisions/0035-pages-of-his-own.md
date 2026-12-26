@@ -25,3 +25,4 @@ The site's own pages (Projects, Research, Experience and so on), because each is
 ## Consequences
 - One migration (`s9b_pages`): new tables only.
 - A wrong address that looks like one of ours now goes to `/not-found` with a redirect, as under `/projects/`; the answer there is 404.
+- Known limit: a refused address is always refused and always named in the message at the top. The reason beside the field is sometimes missing when Publish is pressed within a moment of another change (1 of 6 tries by a script): a late answer of Payload's form state replaces it. Nothing is saved either way.

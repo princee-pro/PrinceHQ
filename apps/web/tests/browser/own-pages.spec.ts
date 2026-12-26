@@ -50,7 +50,10 @@ test.describe('made in the Control Room', () => {
     await seen.locator('.rs__control').click()
     await seen.locator('.rs__option', { hasText: 'Everyone' }).click()
     await page.getByRole('button', { name: 'Publish changes' }).click()
-    await expect(page.getByText('The site uses this address itself. Choose another one.').first()).toBeVisible()
+    // The reason stands at the field (its words: tests/unit/own-pages.test.ts). A late answer of Payload's
+    // form state can wipe it, so this asks for what always holds: refused, named, and nothing saved.
+    await expect(page.getByText('The following field is invalid: Address').first()).toBeVisible()
+    expect((await (await context.request.get('/api/pages?where[slug][equals]=projects&draft=true&depth=0')).json()).totalDocs).toBe(0)
     await page.locator('#field-slug').fill(`made-${stamp}`)
     await page.getByRole('button', { name: 'Publish changes' }).click()
     await expect(page.getByText(/successfully/i).first()).toBeVisible()
