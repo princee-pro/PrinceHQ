@@ -1,3 +1,5 @@
+import { plural } from '@/content/format'
+
 import { type Asset, type Doc, type Entry, type GlobalEntry, refId } from './content'
 import { addressesOf, type Reference } from './relations'
 
@@ -21,6 +23,7 @@ export const CHECKS = {
   download: { level: 'gap', title: 'Downloads that are not finished', about: 'A download has a file, its three checks and a decision.' },
   proof: { level: 'gap', title: 'Certificates without proof', about: 'A completed certificate has a link or a picture that confirms it.' },
   skills: { level: 'gap', title: 'Skills that nothing shows', about: 'Each public skill is used by a project, a role or a course.' },
+  taught: { level: 'gap', title: 'Schools and roles that name no skill', about: 'Each school with subjects, and each role, names the skills it taught or used.' },
   unused: { level: 'gap', title: 'Pictures and files nobody uses', about: 'What is in the library is used somewhere.' },
   connect: { level: 'idea', title: 'Connections worth making', about: 'Each project is linked to the skills its texts name.' },
   words: { level: 'idea', title: 'Short forms without an explanation', about: 'Short forms used on several pages are explained under Plain words.' },
@@ -112,6 +115,9 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
     // A programme is confirmed by its own certificate, or by those of its courses.
     const proven = (doc: Doc | null) => text(doc?.verificationUrl) !== '' || Boolean(doc?.certificateImage)
     if (entry.collection === 'credentials' && live.kind !== 'course' && live.status === 'completed' && !proven(live) && !open.some((course) => course.collection === 'credentials' && refId(course.live?.parent) === entry.id && proven(course.live))) add('proof', key, entry.title, 'is completed, and has no link or picture that confirms it.', editOf(entry))
+    const [skills, subjects] = [new Set((references.get(key) ?? []).filter(({ to }) => to === 'skills').map(({ id }) => id)).size, Array.isArray(live.modules) ? live.modules.length : 0]
+    if (entry.collection === 'education' && subjects > 0 && skills === 0) add('taught', key, entry.title, `lists ${plural(subjects, 'subject')}, and none of them names a skill it taught.`, editOf(entry))
+    if (entry.collection === 'experience' && skills < 2) add('taught', key, entry.title, skills === 0 ? 'names no skill you used there.' : 'names one skill only. What else did you use there?', editOf(entry))
     if (entry.collection === 'skills' && !used.has(key)) add('skills', key, entry.title, 'is on the site, and no project, role or course uses it.', editOf(entry))
     if (entry.collection === 'projects' && now - new Date(entry.updatedAt).getTime() > HALF_YEAR) add('old', key, entry.title, 'has not changed for more than half a year. Is it still true?', editOf(entry))
   }

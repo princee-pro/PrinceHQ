@@ -183,6 +183,13 @@ describe('website health', () => {
     expect(material({ file: 1, offerDownload: true })).toEqual([])
   })
 
+  it('names the schools and roles that name no skill, and is quiet where they do', () => {
+    const [school, role, full] = [entry('education', 'Diploma', { modules: [{}, {}] }), entry('experience', 'Freelancer', {}), entry('experience', 'Engineer', {})]
+    const to = (...ids: number[]) => ids.map((id) => ({ to: 'skills' as const, id, field: 'stack' }))
+    const found = health({ entries: [school, role, full], references: new Map([[`experience:${role.id}`, to(901)], [`experience:${full.id}`, to(901, 902)]]) }).filter(({ check }) => check === 'taught')
+    expect(found.map(({ record, says }) => `${record} ${says}`)).toEqual(['Diploma lists 2 subjects, and none of them names a skill it taught.', 'Freelancer names one skill only. What else did you use there?'])
+  })
+
   it('sees a picture that is missing, and one that nothing uses', () => {
     const [lost, spare, used] = [asset(1, 'lost'), asset(2, 'spare'), asset(3, 'used')]
     const found = health({ assets: [lost, spare, used], onDisk: ({ id }) => id !== 1, references: new Map([['global:home', [{ to: 'media', id: 3, field: 'portrait' }]]]) })

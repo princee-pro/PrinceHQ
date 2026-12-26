@@ -4986,6 +4986,10 @@ export interface Wing {
      * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
+    /**
+     * A staircase of your skills, each at the first dated school, role or course that names it. Switch it on when your schools and roles name their skills. Until then it would say you met Python later than you did. Website health lists the records that are missing some.
+     */
+    showFirstMet?: boolean | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5514,6 +5518,7 @@ export interface WingsSelect<T extends boolean = true> {
         label?: T;
         intro?: T;
         hideDrawing?: T;
+        showFirstMet?: T;
       };
   _status?: T;
   updatedAt?: T;

@@ -65,6 +65,21 @@ const researchExtras: Field[] = [
   },
 ]
 
+// ADR-0036: every sentence of it follows from the records, and with thin
+// records it still says something untrue. So it waits for him.
+const skillsExtras: Field[] = [
+  {
+    name: 'showFirstMet',
+    type: 'checkbox',
+    label: 'Show “In the order I met them”',
+    defaultValue: false,
+    admin: {
+      description:
+        'A staircase of your skills, each at the first dated school, role or course that names it. Switch it on when your schools and roles name their skills. Until then it would say you met Python later than you did. Website health lists the records that are missing some.',
+    },
+  },
+]
+
 export const Wings: GlobalConfig = {
   slug: 'wings',
   label: 'Page texts',
@@ -81,6 +96,6 @@ export const Wings: GlobalConfig = {
     // Two wings that became part of Projects (ADR-0019). Their words are kept, and not shown.
     { ...wingGroup('collections', 'Collections (retired: part of Projects)'), admin: { hidden: true } } as Field,
     { ...wingGroup('laboratory', 'Laboratory (retired: part of Projects)'), admin: { hidden: true } } as Field,
-    ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : wing.key === 'research' ? researchExtras : [])),
+    ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : wing.key === 'research' ? researchExtras : wing.key === 'skills' ? skillsExtras : [])),
   ],
 }

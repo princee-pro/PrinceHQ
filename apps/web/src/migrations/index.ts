@@ -10,6 +10,7 @@ import * as migration_20261224_164531_s6b_materials from './20261224_164531_s6b_
 import * as migration_20261224_171425_s6c_words from './20261224_171425_s6c_words';
 import * as migration_20261224_171928_s6d_cv from './20261224_171928_s6d_cv';
 import * as migration_20261226_145800_s9b_pages from './20261226_145800_s9b_pages';
+import * as migration_20261226_151546_s9c_first_met from './20261226_151546_s9c_first_met';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261226_145800_s9b_pages.up,
     down: migration_20261226_145800_s9b_pages.down,
-    name: '20261226_145800_s9b_pages'
+    name: '20261226_145800_s9b_pages',
+  },
+  {
+    up: migration_20261226_151546_s9c_first_met.up,
+    down: migration_20261226_151546_s9c_first_met.down,
+    name: '20261226_151546_s9c_first_met'
   },
 ];

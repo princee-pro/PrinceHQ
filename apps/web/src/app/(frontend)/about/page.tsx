@@ -1,7 +1,6 @@
 import Link from 'next/link'
 
 import { ExhibitBlocks, tocEntries } from '@/components/blocks/ExhibitBlocks'
-import { JourneyMap } from '@/components/journey/JourneyMap'
 import { Band, Facts, learningStyles, PageOpening } from '@/components/learning'
 import { aboutOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
@@ -15,7 +14,7 @@ export const revalidate = 60
 
 export const generateMetadata = () => shared('/about', { title: 'About' })
 
-/** Who I am and how I got here (S4-B): the portrait, the story, the journey, and a few small facts. */
+/** Who I am and how I got here (S4-B): the portrait, the story and a few small facts. The years are on the Experience page, once (ADR-0036). */
 export default async function AboutPage() {
   const [wings, about, profile, journey] = await Promise.all([getWings(), getAbout(), getProfile(), getJourney()])
   const location = about?.location ?? profile?.location ?? null
@@ -41,7 +40,6 @@ export default async function AboutPage() {
         here={{ title: 'About', href: '#main' }}
         tabs={[
           ...(about && about.blocks.length > 0 ? tocEntries(about.blocks).map((entry) => ({ label: entry.label, href: `#${entry.id}` })) : []),
-          ...(journey.bars.length > 0 ? [{ label: 'The journey', href: '#journey-title' }] : []),
           { label: 'Where next', href: '#next-title' },
         ]}
       />
@@ -69,12 +67,6 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {journey.bars.length > 0 ? (
-        <Band id="journey-title" title="The journey so far" surface="paper" lede="Several of these ran at the same time. Open any of them to read about it.">
-          <JourneyMap journey={journey} />
-        </Band>
-      ) : null}
-
       <Band id="next-title" title="Where to go next" surface="paper" tone="linen">
         <ul className={styles.doors}>
           <li>
@@ -85,6 +77,12 @@ export default async function AboutPage() {
             <Link href="/skills">Skills</Link>
             <span>Each one next to what taught it and what uses it.</span>
           </li>
+          {journey.bars.length > 0 ? (
+            <li>
+              <Link href="/experience#journey">The journey</Link>
+              <span>Study, work and training on one line of time. Several of them ran at once.</span>
+            </li>
+          ) : null}
           <li>
             <Link href="/contact">Contact</Link>
             <span>If any of it is useful to you.</span>

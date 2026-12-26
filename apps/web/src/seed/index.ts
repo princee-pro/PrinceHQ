@@ -786,6 +786,7 @@ async function seedGlobals(payload: Payload): Promise<void> {
       record: intro('record'),
       writing: intro('writing wing'),
       about: { intro: 'A synthetic portrait of a synthetic maker.' },
+      skills: { showFirstMet: true },
       colophon: {
         intro: 'How this demo is built (synthetic).',
         team: [

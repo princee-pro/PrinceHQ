@@ -98,6 +98,8 @@ export type PublicWings = Record<WingKey | 'atrium', PublicWingText> & {
   governance: string[]
   /** The rules of the research page. */
   researchRules: { rule: string; why: string | null }[]
+  /** “In the order I met them” on the skills page: the owner's switch (ADR-0036). */
+  showFirstMet: boolean
 }
 
 const WING_KEYS: (WingKey | 'atrium')[] = [
@@ -138,7 +140,7 @@ export async function getWings(): Promise<PublicWings> {
         return rule ? [{ rule, why: text(row.why) }] : []
       })
     : []
-  return { ...wings, team, governance: textList(colophon.governance, 'rule'), researchRules }
+  return { ...wings, team, governance: textList(colophon.governance, 'rule'), researchRules, showFirstMet: group('skills').showFirstMet === true }
 }
 
 // The Navigation global (ADR-0020): names and order of the pages, and what the search knows.
