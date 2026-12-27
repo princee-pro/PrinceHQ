@@ -4654,6 +4654,17 @@ export interface SiteSetting {
    */
   description?: string | null;
   footerNote?: string | null;
+  /**
+   * Easier under Site, Shared links: there you see what the link looks like while you write.
+   */
+  shares?:
+    | {
+        address: string;
+        title?: string | null;
+        sentence?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -5482,6 +5493,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   ownerName?: T;
   description?: T;
   footerNote?: T;
+  shares?:
+    | T
+    | {
+        address?: T;
+        title?: T;
+        sentence?: T;
+        id?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -172,6 +172,9 @@ export function Desk() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`${about.card}?at=${encodeURIComponent(String(lastUpdateTime ?? ''))}`} alt="" width={1200} height={630} loading="lazy" />
           </a>
+          <Link className="phq-link" href={`/admin/shares?page=${about.card.replace(/^\/share|\.png$/g, '')}`} prefetch={false}>
+            See it in a message, or give it other words
+          </Link>
         </section>
       ) : null}
     </aside>

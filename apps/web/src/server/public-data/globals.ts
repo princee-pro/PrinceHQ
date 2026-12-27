@@ -17,12 +17,14 @@ import {
   targetPath,
 } from '@/content/home'
 import type { NavRow } from '@/content/navigation'
+import { readShares, type Share } from '@/content/shares'
 import type { WingKey } from '@/content/wings'
 import type { About } from '@/payload-types'
 
 import { type PublicBlock, toPublicBlocks } from './blocks'
 import { type PublicRecord, publicRelations } from './eligibility'
 import { findPublishedGlobal } from './global-read'
+import { remembered } from './remembered'
 import {
   httpUrl,
   IMAGE_SELECT,
@@ -85,6 +87,13 @@ export async function getSiteSettings(): Promise<PublicSiteSettings | null> {
     footerNote: text(doc.footerNote),
   }
 }
+
+/** Other words for the link of a page, by its address (ADR-0045). */
+export const getShares = (): Promise<Map<string, Share>> =>
+  remembered('shares', async () => {
+    const doc = await findPublishedGlobal('site-settings', { shares: true })
+    return new Map(readShares(doc?.shares).map((share) => [share.address, share]))
+  })
 
 /** Whose site this is, as he signs his work. */
 export async function getAuthor(): Promise<string | null> {

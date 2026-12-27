@@ -2,7 +2,7 @@ import { NAV_ENTRIES } from '@/content/navigation'
 import type { ProjectFigureKey } from '@/content/project-figures'
 import { pathOfCard } from '@/content/share'
 import { siteUrl } from '@/content/site-url'
-import { getProfile, getSiteSettings, listSearchIndex } from '@/server/public-data'
+import { getProfile, getShares, getSiteSettings, listSearchIndex } from '@/server/public-data'
 import { type Card, renderCard } from '@/server/share-card'
 
 import { FALLBACK_SITE_NAME } from '../../_components/frame'
@@ -21,15 +21,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const none = () => new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
   const path = pathOfCard((await params).slug)
   if (!path) return none()
-  const [entries, settings, profile] = await Promise.all([listSearchIndex(), getSiteSettings(), getProfile()])
+  const [entries, settings, profile, shares] = await Promise.all([listSearchIndex(), getSiteSettings(), getProfile(), getShares()])
+  const own = shares.get(path)
   // "Explore AXIIS" leads to the same page as AXIIS: the card carries the name.
   const entry = entries.find(({ url, group }) => url === path && group !== 'actions') ?? entries.find(({ url }) => url === path)
   const fixed = NAV_ENTRIES.find(({ href }) => href === path)
   if (!entry && path !== '/') return none()
   const owner = settings?.ownerName ?? profile?.name ?? settings?.siteName ?? FALLBACK_SITE_NAME
   const card: Card = {
-    title: entry?.title ?? owner,
-    summary: entry?.summary ?? (path === '/' ? (profile?.title ?? settings?.description ?? null) : null),
+    title: own?.title ?? entry?.title ?? owner,
+    summary: own?.sentence ?? entry?.summary ?? (path === '/' ? (profile?.title ?? settings?.description ?? null) : null),
     // A page of the menu is its own kind.
     kind: fixed || path === '/' ? null : (entry?.note ?? null),
     owner: path === '/' ? (settings?.siteName ?? FALLBACK_SITE_NAME) : owner,

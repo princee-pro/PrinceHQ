@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { cardHref, described } from '@/content/share'
 import { siteUrl } from '@/content/site-url'
-import { getSiteSettings, listNotes } from '@/server/public-data'
+import { getShares, getSiteSettings, listNotes } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME } from './frame'
 
@@ -15,11 +15,14 @@ type Page = { title?: string | { absolute: string }; description?: string; publi
  */
 export async function shared(path: string, { publishedOn, ...given }: Page): Promise<Metadata> {
   const base = siteUrl()
-  const page = { ...given, ...(given.description ? { description: described(given.description) } : {}) }
+  // Where he wrote other words for a message (ADR-0045), they come before the page's own. The tab keeps the page's title.
+  const own = (await getShares()).get(path)
+  const said = own?.sentence ?? given.description
+  const page = { ...given, ...(said ? { description: described(said) } : {}) }
   if (!base) return page
   const [settings, notes] = await Promise.all([getSiteSettings(), listNotes()])
   const siteName = settings?.siteName ?? FALLBACK_SITE_NAME
-  const title = typeof page.title === 'string' ? page.title : (page.title?.absolute ?? siteName)
+  const title = own?.title ?? (typeof page.title === 'string' ? page.title : (page.title?.absolute ?? siteName))
   const description = page.description ?? settings?.description ?? undefined
   return {
     ...page,

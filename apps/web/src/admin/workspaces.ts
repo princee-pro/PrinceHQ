@@ -80,6 +80,7 @@ export const WORKSPACES: readonly Workspace[] = [
     hint: 'Every page of the site: what there is, how it looks, what it is called and where a link to it stands.',
     places: [
       { label: 'All pages', href: '/admin/map', hint: 'The whole site as a tree: every page, where it stands and whether visitors see it.' },
+      { label: 'Shared links', href: '/admin/shares', hint: 'What somebody sees when you send a link: the picture, the title and the sentence of each page.' },
       collection('pages', 'Pages of your own', 'Pages you make yourself, with their own address and place in the menu.', 'page of your own'),
       collection('tours', 'Guided tours', 'Short ways through your site for a recruiter, an engineer, a professor.', 'guided tour'),
       collection('templates', 'Templates', 'Parts of a page, and whole pages, that you keep to use again.'),

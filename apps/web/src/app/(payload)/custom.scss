@@ -1997,6 +1997,233 @@ kbd {
 }
 
 // The panel beside the form: src/admin/components/Desk.tsx.
+// Shared links (ADR-0045): the pages, and what a link to one of them looks like.
+.phq-shares {
+  display: grid;
+  gap: 28px 48px;
+  align-items: start;
+  margin-top: 8px;
+
+  &__list {
+    display: grid;
+    gap: 10px;
+
+    ul {
+      overflow: auto;
+      max-height: 560px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li button {
+      display: grid;
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--bone-dim);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--paper-100);
+      }
+
+      &[aria-current] {
+        background: var(--ink-800);
+        color: var(--paper-100);
+      }
+    }
+
+    small {
+      overflow: hidden;
+      color: var(--stone-400);
+      font-size: 14px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__desk {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+
+      &:focus {
+        outline: none;
+      }
+    }
+
+    header p {
+      margin: 4px 0 0;
+    }
+  }
+
+  &__remarks {
+    margin: 0;
+    padding: 0 0 0 18px;
+    color: var(--brass-400);
+  }
+
+  &__fields {
+    display: grid;
+    gap: 16px;
+    max-width: 640px;
+
+    label > span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--stone-400);
+      font-size: 15px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: var(--hairline) solid var(--control-line-dark);
+      border-radius: 6px;
+      background: var(--ink-950);
+      color: var(--paper-100);
+      font: inherit;
+      resize: vertical;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+}
+
+.phq-places {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+
+  figure {
+    margin: 0;
+  }
+
+  figcaption {
+    margin-bottom: 8px;
+    color: var(--stone-400);
+    font-size: 15px;
+  }
+}
+
+// Rough drawings of the kind of place a link ends up in. Light, like most of them.
+.phq-place {
+  display: grid;
+  max-width: 420px;
+  color: #1c1c1b;
+  background: #fff;
+  line-height: 1.35;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  small {
+    overflow-wrap: anywhere;
+    color: #5b5a57;
+    font-size: 13px;
+  }
+
+  span {
+    color: #45443f;
+    font-size: 14px;
+  }
+
+  &--chat {
+    max-width: 330px;
+    padding-bottom: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #e9f2e4;
+
+    b,
+    span,
+    small {
+      margin-inline: 12px;
+    }
+
+    b {
+      margin-top: 10px;
+    }
+
+    span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    small {
+      margin-top: 4px;
+    }
+  }
+
+  &--network {
+    border: 1px solid #d6d3cd;
+
+    b {
+      margin: 10px 14px 0;
+    }
+
+    small {
+      margin: 2px 14px 12px;
+    }
+  }
+
+  &--search {
+    gap: 3px;
+    max-width: 560px;
+    padding: 16px 18px;
+
+    b {
+      color: #1a3f8f;
+      font-size: 19px;
+      font-weight: 400;
+    }
+
+    span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+}
+
+@media (min-width: 1000px) {
+  .phq-shares {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .phq-places {
+    grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+
+    figure:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 .phq-share {
   display: block;
   margin-top: 8px;
