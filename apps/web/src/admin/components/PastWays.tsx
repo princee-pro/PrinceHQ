@@ -40,7 +40,8 @@ export function PastWays({ id, label, past, gone }: { id: number; label: string;
   )
 }
 
-export function SeenPast({ fresh }: { fresh: number }) {
+/** From here on, only what comes later is new. */
+export function SeenPast() {
   const router = useRouter()
   const [busy, begin] = useTransition()
   return (
@@ -55,7 +56,7 @@ export function SeenPast({ fresh }: { fresh: number }) {
         })
       }
     >
-      {fresh > 0 ? 'I have seen these' : 'Count from now'}
+      Mark all as seen
     </button>
   )
 }
