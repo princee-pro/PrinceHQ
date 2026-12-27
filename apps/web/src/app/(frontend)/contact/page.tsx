@@ -11,7 +11,7 @@ import { optionValue, queryValue, type SearchParams } from '../_components/query
 import { shared } from '../_components/shared'
 import styles from './page.module.css'
 
-export const generateMetadata = () => shared('/contact', { title: 'Contact' })
+export const generateMetadata = () => shared('/contact', { title: 'Contact', description: 'The ways to reach me: a message about work, research or an idea of yours, and what I can answer best.' })
 
 const FIELD_LABELS: Record<string, string> = {
   name: 'your name',

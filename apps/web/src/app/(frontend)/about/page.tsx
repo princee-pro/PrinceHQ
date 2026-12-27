@@ -12,7 +12,7 @@ import { shared } from '../_components/shared'
 
 export const revalidate = 60
 
-export const generateMetadata = () => shared('/about', { title: 'About' })
+export const generateMetadata = () => shared('/about', { title: 'About', description: 'Who I am, how I came to build systems, how I work and what I care about beyond it.' })
 
 /** Who I am and how I got here (S4-B): the portrait, the story and a few small facts. The years are on the Experience page, once (ADR-0036). */
 export default async function AboutPage() {

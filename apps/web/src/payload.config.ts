@@ -82,6 +82,7 @@ export default buildConfig({
         confirm: { Component: '/admin/components/ConfirmView#ConfirmView', path: '/confirm', exact: true, meta: { title: 'To confirm' } },
         map: { Component: '/admin/components/MapView#MapView', path: '/map', exact: true, meta: { title: 'All pages' } },
         many: { Component: '/admin/components/ManyView#ManyView', path: '/many', exact: true, meta: { title: 'Changes to many' } },
+        shares: { Component: '/admin/components/SharesView#SharesView', path: '/shares', exact: true, meta: { title: 'Shared links' } },
         health: { Component: '/admin/components/HealthView#HealthView', path: '/health', exact: true, meta: { title: 'Website health' } },
         recovery: { Component: '/admin/components/RecoveryView#RecoveryView', path: '/recovery', exact: true, meta: { title: 'Copies and recovery' } },
         studio: { Component: '/admin/components/StudioView#StudioView', path: '/studio/:workspace', exact: true, meta: { title: 'Workspace' } },
