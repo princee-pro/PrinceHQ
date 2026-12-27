@@ -1,0 +1,15 @@
+/* What the parts of a project's object stand for. */
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 34px clamp(28px, 3vw, 48px);
+}
+
+.parts li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+  padding-block-start: 16px;
+  border-block-start: 2px solid var(--accent);
+}

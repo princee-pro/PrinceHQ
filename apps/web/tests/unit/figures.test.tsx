@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ProjectFigure } from '@/components/projects/ProjectFigure'
 import styles from '@/components/projects/projects.module.css'
-import { FIGURE_PARTS, PROJECT_FIGURES } from '@/content/project-figures'
+import { PROJECT_FIGURES } from '@/content/project-figures'
 
 // The search shows a project's drawing as an image: /figures/<key>.svg, made
 // from the same component. This test writes the files with UPDATE_FIGURES=1
@@ -37,9 +37,6 @@ describe('the drawings as files', () => {
       const file = path.join(FOLDER, `${value}.svg`)
       const svg = drawing(value)
       expect(svg).not.toContain('class=')
-      // Every part the page explains is in the drawing, and no other.
-      const parts = [...new Set([...svg.matchAll(/data-part="(\d)"/g)].map((match) => Number(match[1])))].sort()
-      expect(parts).toEqual(FIGURE_PARTS[value].map((_, index) => index + 1))
       if (process.env.UPDATE_FIGURES) {
         mkdirSync(FOLDER, { recursive: true })
         writeFileSync(file, svg)

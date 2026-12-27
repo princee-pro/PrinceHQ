@@ -38,6 +38,8 @@ export type ProjectCategory = NonNullable<Project['category']>
 export type ProjectNature = NonNullable<Project['nature']>
 
 export type PublicProjectCard = {
+  /** What it is made with, in the owner's words; else the names of its stack are shown. */
+  madeWith: string | null
   slug: string
   title: string
   gallery: Gallery
@@ -70,6 +72,8 @@ export type PublicProject = PublicProjectCard & {
   blocks: PublicBlock[]
   /** The owner's words for the parts of the drawing, in the drawing's order; empty for the site's own. */
   figureParts: { label: string; text: string; href: string | null }[]
+  /** Its parts, and how far each one is: what the lab's rooms are drawn from. */
+  parts: PublicPart[]
   /** A flagship's own colours, on its own pages. */
   identity: NonNullable<Project['identity']> | null
   /** What the owner wants read next, in order. */
@@ -93,6 +97,7 @@ const CARD_SELECT = {
   question: true,
   stateNote: true,
   standing: true,
+  madeWith: true,
   skills: true,
   searchTerms: true,
   ...ELIGIBILITY_FIELDS,
@@ -114,6 +119,7 @@ function toProjectCard(record: PublicRecord): PublicProjectCard {
     question: text(record.question),
     stateNote: text(record.stateNote),
     standing: standingOf(record.standing, record.status),
+    madeWith: text(record.madeWith),
     skills: toSkills(record.skills),
     searchTerms: text(record.searchTerms),
   }
@@ -159,6 +165,7 @@ const PROJECT_SELECT = {
   links: true,
   blocks: true,
   figureParts: true,
+  parts: true,
   related: true,
   identity: true,
   updatedAt: true,
@@ -175,6 +182,7 @@ function toProject(record: PublicRecord): PublicProject {
     organizations: publicRelations(record.organizations).map(toOrganization),
     links: toLinks(record.links),
     blocks: toPublicBlocks(record.blocks),
+    parts: toParts(record.parts),
     figureParts: (Array.isArray(record.figureParts) ? (record.figureParts as PublicRecord[]) : []).flatMap((row) => {
       const label = text(row?.label)
       const words = text(row?.text)

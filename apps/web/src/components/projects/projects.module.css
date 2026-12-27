@@ -166,41 +166,65 @@
 /* The doors: each page of the room with its own first sentence. */
 .doors {
   display: grid;
-  border-block-start: var(--hairline) solid var(--line);
+  gap: 0 clamp(32px, 5vw, 80px);
 }
 
 .doors li {
-  border-block-end: var(--hairline) solid var(--line);
+  border-block-start: 1.5px solid var(--line-strong);
 }
 
 .doors a {
   display: grid;
-  gap: var(--space-2) var(--band-gap);
-  padding-block: var(--space-5);
+  gap: 8px;
+  align-content: start;
+  block-size: 100%;
+  padding-block: 20px 40px;
   text-decoration: none;
 }
 
 .doors b {
-  font-size: var(--text-row);
+  font-size: var(--text-title);
   font-weight: var(--weight-heading);
-  line-height: var(--leading-row);
-  letter-spacing: var(--tracking-row);
+  letter-spacing: -0.028em;
+  line-height: 1.1;
 }
 
 .doors span {
-  max-inline-size: var(--note-measure);
+  max-inline-size: 46ch;
   color: var(--fg-muted);
-  line-height: var(--leading-note);
+  line-height: 1.5;
 }
 
 .doors a:hover b {
   color: var(--accent);
 }
 
-@media (width >= 1000px) {
-  .doors a {
-    grid-template-columns: 5fr 7fr;
-    align-items: baseline;
+@media (width >= 760px) {
+  .doors {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* What to read next: other objects on their own grounds. */
+.next {
+  display: grid;
+  gap: 24px 16px;
+  margin-block: clamp(28px, 3vw, 44px) 36px;
+}
+
+.next li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+}
+
+.next article {
+  block-size: 430px;
+}
+
+@media (width >= 860px) {
+  .next {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   }
 }
 

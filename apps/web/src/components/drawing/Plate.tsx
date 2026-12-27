@@ -7,8 +7,8 @@ import { objectName, type Standing } from '@/drawing'
 import styles from './drawing.module.css'
 import { Drawing } from './index'
 
-/** The ground each object lies on. What is only a design lies on none. */
-const PLATES: Partial<Record<ProjectFigureKey, 'oxblood' | 'slate' | 'olive' | 'stone' | 'navy'>> = {
+export type PlateGround = 'oxblood' | 'slate' | 'olive' | 'stone' | 'navy' | 'ink' | 'none'
+const PLATES: Partial<Record<ProjectFigureKey, PlateGround>> = {
   storefront: 'oxblood',
   'brick-course': 'slate',
   'survey-weights': 'olive',
@@ -16,6 +16,9 @@ const PLATES: Partial<Record<ProjectFigureKey, 'oxblood' | 'slate' | 'olive' | '
   strata: 'stone',
   gate: 'navy',
 }
+
+/** The ground each object lies on. What is only a design lies on none. */
+export const groundOf = (figure: ProjectFigureKey | null, standing: Standing): PlateGround => (standing === 'design' ? 'none' : ((figure && PLATES[figure]) ?? 'ink'))
 
 /** In words, beside a mark that is full, half full or ruled: the state of a project or of a part. */
 export function State({ standing, children }: { standing: Standing; children?: string | null }) {
@@ -36,7 +39,7 @@ export type PlateProject = { slug: string; title: string; figure: ProjectFigureK
  */
 export function Plate({ project, size = 'plain', level = 3 }: { project: PlateProject; size?: 'plain' | 'large' | 'small'; level?: 2 | 3 }) {
   const design = project.standing === 'design'
-  const plate = design ? 'none' : ((project.figure && PLATES[project.figure]) ?? 'ink')
+  const plate = groundOf(project.figure, project.standing)
   const Title = `h${level}` as const
   return (
     <article className={styles.plate} data-plate={plate} data-size={size}>

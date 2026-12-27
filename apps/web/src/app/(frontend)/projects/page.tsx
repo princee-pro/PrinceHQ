@@ -57,7 +57,7 @@ function Beside({ projects }: { projects: PublicHomeProject[] }) {
   const rows: { label: string; cells: (project: PublicHomeProject) => React.ReactNode }[] = [
     { label: 'The question', cells: (project) => project.question },
     { label: 'Where it stands', cells: (project) => <State standing={project.standing}>{project.stateNote}</State> },
-    { label: 'Built with', cells: (project) => plainList((project.stack.length > 0 ? project.stack : project.skills).slice(0, 5).map((skill) => skill.name)) },
+    { label: 'Built with', cells: (project) => project.madeWith ?? plainList((project.stack.length > 0 ? project.stack : project.skills).slice(0, 5).map((skill) => skill.name)) },
   ]
   return (
     <section className={ui.band} data-surface="stone" id="beside" aria-labelledby="beside-title">
