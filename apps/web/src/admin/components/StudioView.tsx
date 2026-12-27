@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
 import { ago, keyed, loadAssets, loadContent, loadGlobals, loadRecords } from '@/admin/content'
+import { listViews } from '@/admin/many-store'
 import { loadReferences } from '@/admin/site-health'
 import { labelsOf, recordRows, type Shown, shelves, type StudioRow } from '@/admin/studio'
 import { isWorkspace, workspaceOf } from '@/admin/workspaces'
@@ -108,6 +109,8 @@ export async function StudioView(view: AdminViewServerProps) {
       ) : rows.length > 0 || create.length > 0 || key === 'people' ? (
         <StudioList
           key={key}
+          workspace={key === 'people' ? null : key}
+          views={(await listViews(payload, user)).filter((saved) => saved.workspace === key)}
           rows={rows.map((row) => ({ ...row, edited: ago(row.updatedAt) }))}
           kinds={labelsOf(rows)}
           kind={kind}

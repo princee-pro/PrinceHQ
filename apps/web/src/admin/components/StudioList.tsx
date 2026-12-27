@@ -1,15 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
 import { fold } from '@/admin/find'
+import type { SavedView } from '@/admin/many-fields'
+import { dropViewAction, keepViewAction } from '@/admin/many-actions'
 import type { StudioRow } from '@/admin/studio'
+import { plural } from '@/content/format'
 
 import { Icon } from './Icon'
+import { Many } from './Many'
 
 type Row = StudioRow & { edited: string }
-type Props = { rows: Row[]; kinds: { collection: string; label: string; count: number }[]; kind: string | null; tables: { collection: string; label: string; href: string }[]; empty: string }
+type Props = { /** The workspace, for the lists he keeps. Null: these rows cannot be chosen. */ workspace: string | null; views: SavedView[]; rows: Row[]; kinds: { collection: string; label: string; count: number }[]; kind: string | null; tables: { collection: string; label: string; href: string }[]; empty: string }
 
 const PAGE = 100
 const STATES = [
@@ -34,12 +38,87 @@ function State({ row }: { row: Row }) {
   )
 }
 
-export function StudioList({ rows, kinds, kind, tables, empty }: Props) {
+/** The lists he keeps, and the way to keep this one. */
+function Views({ views, now, chosen, onOpen }: { views: SavedView[]; now: Omit<SavedView, 'id' | 'name' | 'keys'>; chosen: string[]; onOpen: (view: SavedView) => void }) {
+  const [own, setOwn] = useState(views)
+  const [naming, setNaming] = useState<'filter' | 'selection' | null>(null)
+  const [name, setName] = useState('')
+  const [busy, begin] = useTransition()
+  const field = useRef<HTMLInputElement>(null)
+  // He pressed "Keep": the next thing he does is type its name.
+  useEffect(() => {
+    if (naming) field.current?.focus()
+  }, [naming])
+  const filtered = now.query.trim() !== '' || now.kind !== null || now.state !== 'all'
+  const keep = () =>
+    begin(async () => {
+      const answer = await keepViewAction({ ...now, id: `${Date.now().toString(36)}`, name: name.trim(), keys: naming === 'selection' ? chosen : null })
+      if (answer.ok) setOwn(answer.views.filter(({ workspace }) => workspace === now.workspace))
+      setNaming(null)
+      setName('')
+    })
+  const drop = (id: string) =>
+    begin(async () => {
+      const answer = await dropViewAction(id)
+      if (answer.ok) setOwn(answer.views.filter(({ workspace }) => workspace === now.workspace))
+    })
+  if (own.length === 0 && !filtered && chosen.length === 0) return null
+  return (
+    <div className="phq-views">
+      {own.map((view) => (
+        <span key={view.id} className="phq-views__one">
+          <button type="button" onClick={() => onOpen(view)}>
+            {view.name}
+            {view.keys ? <small> {view.keys.length}</small> : null}
+          </button>
+          <button type="button" disabled={busy} aria-label={`Forget the list ${view.name}`} onClick={() => drop(view.id)}>
+            <Icon name="close" size={12} />
+          </button>
+        </span>
+      ))}
+      {naming ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (name.trim() !== '') keep()
+          }}
+        >
+          <input type="text" ref={field} value={name} maxLength={60} aria-label={naming === 'filter' ? 'Name of this filter' : 'Name of this selection'} placeholder="Its name" onChange={(event) => setName(event.target.value)} />
+          <button type="submit" className="phq-text-button" disabled={busy || name.trim() === ''}>
+            Keep
+          </button>
+          <button type="button" className="phq-text-button" onClick={() => setNaming(null)}>
+            Not now
+          </button>
+        </form>
+      ) : (
+        <>
+          {filtered ? (
+            <button type="button" className="phq-text-button" onClick={() => setNaming('filter')}>
+              Keep this filter
+            </button>
+          ) : null}
+          {chosen.length > 0 ? (
+            <button type="button" className="phq-text-button" onClick={() => setNaming('selection')}>
+              Keep this selection
+            </button>
+          ) : null}
+        </>
+      )}
+    </div>
+  )
+}
+
+export function StudioList({ workspace, views, rows, kinds, kind, tables, empty }: Props) {
   const [query, setQuery] = useState('')
   const [chosen, setChosen] = useState(kinds.some(({ collection }) => collection === kind) ? kind : null)
   const [state, setState] = useState<(typeof STATES)[number]['key']>('all')
   const [order, setOrder] = useState<(typeof ORDERS)[number]['key']>(rows.some(({ child }) => child) ? 'place' : 'edited')
   const [most, setMost] = useState(PAGE)
+  // Null: he is reading. A list: he is choosing.
+  const [picked, setPicked] = useState<string[] | null>(null)
+  const [last, setLast] = useState<number | null>(null)
+  const [changing, setChanging] = useState(false)
 
   const shown = useMemo(() => {
     const asked = fold(query).split(/\s+/).filter(Boolean)
@@ -50,6 +129,29 @@ export function StudioList({ rows, kinds, kind, tables, empty }: Props) {
     return found
   }, [rows, query, chosen, state, order])
   const asTree = order === 'place' && query.trim() === '' && state === 'all' && !chosen
+  const choose = (index: number, on: boolean, range: boolean) => {
+    const now = picked ?? []
+    // With Shift, everything from the last one to this one.
+    const [from, to] = range && last !== null ? [Math.min(last, index), Math.max(last, index)] : [index, index]
+    const keys = shown.slice(from, to + 1).map(({ key }) => key)
+    setPicked(on ? [...now, ...keys.filter((key) => !now.includes(key))] : now.filter((key) => !keys.includes(key)))
+    setLast(index)
+  }
+  // In the order of the list, so that numbering them follows what he sees.
+  const chosenRows = (() => {
+    const own = new Set(picked ?? [])
+    const inView = shown.filter(({ key }) => own.has(key))
+    const seen = new Set(inView.map(({ key }) => key))
+    return [...inView, ...rows.filter(({ key }) => own.has(key) && !seen.has(key))]
+  })()
+  const open = (view: SavedView) => {
+    setQuery(view.query)
+    setChosen(kinds.some(({ collection }) => collection === view.kind) ? view.kind : null)
+    setState(STATES.find(({ key }) => key === view.state)?.key ?? 'all')
+    setOrder(ORDERS.find(({ key }) => key === view.order)?.key ?? 'edited')
+    setPicked(view.keys ? view.keys.filter((key) => rows.some((row) => row.key === key)) : null)
+    setMost(PAGE)
+  }
   const table = tables.find(({ collection }) => collection === chosen) ?? (tables.length === 1 ? tables[0] : null)
 
   if (rows.length === 0) return <p className="phq-quiet phq-section">{empty}</p>
@@ -95,10 +197,38 @@ export function StudioList({ rows, kinds, kind, tables, empty }: Props) {
         <p className="phq-quiet" role="status">
           {shown.length === rows.length ? `${rows.length} in all` : `${shown.length} of ${rows.length}`}
         </p>
+        {workspace ? (
+          <button type="button" className="phq-button phq-button--quiet" aria-pressed={picked !== null} onClick={() => { setPicked(picked === null ? [] : null); setLast(null); setChanging(false) }}>
+            {picked === null ? 'Choose several' : 'Stop choosing'}
+          </button>
+        ) : null}
       </div>
-      <ul className="phq-rows phq-rows--studio">
-          {shown.slice(0, most).map((row) => (
-            <li key={row.key} data-child={(asTree && row.child) || undefined}>
+      {workspace ? <Views views={views} now={{ workspace, query, kind: chosen, state, order }} chosen={picked ?? []} onOpen={open} /> : null}
+      {picked !== null ? (
+        <div className="phq-picked">
+          <p role="status">
+            <b>{plural(chosenRows.length, 'record')}</b> chosen
+          </p>
+          {shown.some(({ key }) => !picked.includes(key)) ? (
+            <button type="button" className="phq-text-button" onClick={() => setPicked([...picked, ...shown.map(({ key }) => key).filter((key) => !picked.includes(key))])}>
+              Choose all {shown.length} in this list
+            </button>
+          ) : null}
+          {picked.length > 0 ? (
+            <button type="button" className="phq-text-button" onClick={() => setPicked([])}>
+              Choose none
+            </button>
+          ) : null}
+          <button type="button" className="phq-button" disabled={chosenRows.length === 0 || changing} onClick={() => setChanging(true)}>
+            Change them
+          </button>
+        </div>
+      ) : null}
+      {changing ? <Many chosen={chosenRows.map(({ key, title, collection }) => ({ key, title, collection }))} onClose={() => setChanging(false)} /> : null}
+      <ul className="phq-rows phq-rows--studio" data-choosing={picked !== null || undefined}>
+          {shown.slice(0, most).map((row, index) => (
+            <li key={row.key} data-child={(asTree && row.child) || undefined} data-picked={picked?.includes(row.key) || undefined}>
+              {picked !== null ? <input type="checkbox" className="phq-pick" checked={picked.includes(row.key)} aria-label={`Choose ${row.title}`} onChange={() => undefined} onClick={(event) => choose(index, event.currentTarget.checked, event.shiftKey)} /> : null}
               <Link className="phq-rows__main" href={row.href} prefetch={false}>
                 {row.title}
               </Link>

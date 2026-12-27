@@ -41,13 +41,13 @@ export function Shell({ view, steps, title, lede, actions, children }: { view: A
 
 export function PageHead({ title, lede, actions }: { title: string; lede?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="phq-head">
+    <div className="phq-head">
       <div>
         <h1>{title}</h1>
         {lede ? <p className="phq-lede">{lede}</p> : null}
       </div>
       {actions ? <div className="phq-head__actions">{actions}</div> : null}
-    </header>
+    </div>
   )
 }
 

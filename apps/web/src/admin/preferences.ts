@@ -12,8 +12,10 @@ export const OUTSIDE = 'phq-outside'
 export const PREPARED = 'phq-prepared'
 export const SETTLED = 'phq-settled'
 export type PreferenceKey = typeof PINS | typeof SET_ASIDE | typeof CONFIRMED | typeof SETTLED
+/** The lists he keeps: saved filters and saved selections (ADR-0044). */
+export const VIEWS = 'phq-views'
 /** Notes that are not a list of names. */
-export type NoteKey = typeof OUTSIDE | typeof PREPARED
+export type NoteKey = typeof OUTSIDE | typeof PREPARED | typeof VIEWS
 
 const mine = (user: TypedUser, key: PreferenceKey | NoteKey): Where => ({ and: [{ key: { equals: key } }, { 'user.relationTo': { equals: user.collection } }, { 'user.value': { equals: user.id } }] })
 
