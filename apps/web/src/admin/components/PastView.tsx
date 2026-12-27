@@ -82,7 +82,7 @@ export async function PastView(view: AdminViewServerProps) {
       steps={[{ label: 'What was public', ...(one ? { url: PATH } : {}) }, ...(one && title ? [{ label: title }] : [])]}
       title={one && title ? `${title}, over time` : 'What was public'}
       lede={one ? 'Every version of it that visitors could read.' : 'Every change of what visitors can read, and what it said before. Only you see this page: something you took off the site stays off it.'}
-      actions={one ? null : <SeenPast fresh={fresh} />}
+      actions={one || (since && fresh === 0) ? null : <SeenPast />}
     >
       {since && !one && !before ? <p className="phq-message">{fresh === 0 ? `Nothing on the site has changed since you last looked, on ${formatMoment(since)}.` : `${plural(fresh, 'change')} since you last looked, on ${formatMoment(since)}.`}</p> : null}
       {entries.length === 0 ? <p className="phq-quiet phq-section">Nothing is written down yet. It begins with the next thing you publish.</p> : null}
