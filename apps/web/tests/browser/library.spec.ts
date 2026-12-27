@@ -50,6 +50,22 @@ test('on a phone the certificate opens under its row', async ({ browser, baseURL
   await group.locator('a[data-entry]').first().click()
   await expect(group.locator(`li ${shown}`)).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+
+  // An open programme names its courses. Pressed there, a course opens under its own row, where it can be seen.
+  const inside = page.locator(`${shown} a[data-entry]`)
+  if ((await inside.count()) > 0) {
+    const id = (await inside.first().getAttribute('data-entry')) ?? ''
+    await inside.first().click()
+    const panel = page.locator(`[data-panel="${id}"]`)
+    await expect(panel).toBeVisible()
+    await expect(panel.locator('h3')).toBeInViewport()
+  }
+  // The row he presses stays where it is, whatever closes above it.
+  const last = page.locator('[data-library] details[open] li > a[data-entry]').last()
+  await last.scrollIntoViewIfNeeded()
+  const top = await last.evaluate((row) => row.getBoundingClientRect().top)
+  await last.click()
+  expect(Math.abs((await last.evaluate((row) => row.getBoundingClientRect().top)) - top)).toBeLessThan(4)
   await context.close()
 })
 
