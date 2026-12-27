@@ -94,3 +94,26 @@ test.describe('arranged in the Control Room', () => {
     await context.close()
   })
 })
+
+// A tour for any skill (ADR-0042): made from the records of the seed.
+test('a skill has a tour that nobody wrote', async ({ page }) => {
+  await page.goto('/tours')
+  const first = page.locator('[data-skill-tours] a').first()
+  await first.click()
+  await expect(page).toHaveURL(/\/skills\/[a-z0-9-]+#way-title$/)
+  const stops = page.locator('[data-tour-stop]')
+  const count = await stops.count()
+  expect(count).toBeGreaterThanOrEqual(3)
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('link', { name: /^Follow it through my work/ }).click()
+  const bar = page.getByRole('complementary', { name: 'Guided tour' })
+  for (let at = 1; at <= count; at++) {
+    await expect(bar).toContainText(`${at} of ${count}`)
+    expect((await page.request.get(page.url())).status()).toBe(200)
+    await bar.getByRole('link', { name: at < count ? /^Next: / : 'Where it ends' }).click()
+  }
+  await expect(page).toHaveURL(/\/skills\/[a-z0-9-]+#end$/)
+  await expect(page.locator('[data-tour-stop][data-seen]')).toHaveCount(count)
+  await page.waitForTimeout(500)
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})

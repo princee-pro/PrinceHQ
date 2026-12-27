@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ComfortButton } from './ReadingComfort'
 
 import styles from './footer.module.css'
+import { BackToTop } from './SiteHeader'
 
 /** "GitHub" for a github.com address; otherwise the link's own label. */
 function hostName(url: string, label: string): string {
@@ -52,6 +53,8 @@ export function SiteFooter({
           </p>
         ) : null}
       </div>
+      {/* Inside a landmark, so a screen reader finds it with the rest of the foot. */}
+      <BackToTop />
     </footer>
   )
 }

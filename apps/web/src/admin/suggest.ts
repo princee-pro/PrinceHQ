@@ -1,3 +1,5 @@
+import { plain, said, waysToSay } from '@/content/ways-to-say'
+
 import { type Doc, type Entry, refId } from './content'
 import { wordsOf } from './texts'
 
@@ -11,20 +13,6 @@ export type Twin = { title: string; href: string; because: string }
 
 /** Where a new skill goes: the field of each kind of record that holds them. */
 export const SKILL_FIELD: Partial<Record<string, string>> = { projects: 'skills', credentials: 'skills', experience: 'stack' }
-
-const plain = (value: string): string => value.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
-const escaped = (term: string): string => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const said = (text: string, term: string): boolean => new RegExp(`(?<![\\p{L}\\p{N}])${escaped(plain(term))}(?![\\p{L}\\p{N}])`, 'u').test(text)
-
-/** "Retrieval-augmented generation (RAG)" is also "RAG"; "HTML5 and CSS3" is also "HTML5" and "CSS3". Only a short form in brackets is another name. */
-export function waysToSay(name: string, searchTerms: unknown = null): string[] {
-  const inside = [...name.matchAll(/\(([^)]+)\)/g)].map(([, words]) => words).filter((words) => /^[A-Z0-9][\w-]*[A-Z0-9]$/.test(words))
-  const bare = name.replace(/\s*\([^)]*\)/g, '').trim()
-  const parts = bare.includes(' and ') ? bare.split(/\s+and\s+|,\s*/) : []
-  const terms = typeof searchTerms === 'string' ? searchTerms.split(',') : []
-  // A part of one short word says too little ("Data", "Go").
-  return [...new Set([bare, ...inside, ...parts.filter((part) => part.length > 3 || /\d/.test(part)), ...terms].map((term) => term.trim()).filter((term) => term.length > 1))]
-}
 
 /** Skills whose name the record's own words contain, and which it is not linked to. The most telling first. */
 export function skillHints(record: Doc, skills: readonly Pick<Entry, 'id' | 'title' | 'latest'>[], extra: readonly Doc[] = [], limit = 8): SkillHint[] {

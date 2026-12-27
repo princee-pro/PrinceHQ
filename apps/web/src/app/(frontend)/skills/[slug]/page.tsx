@@ -5,12 +5,13 @@ import { cache } from 'react'
 import { Band, ConnectionMap, PageOpening, PutToUse, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
 import { SkillYears } from '@/components/skills/SkillYears'
 import { SectionTabs } from '@/components/studio'
+import { SkillTourStart, SkillWay } from '@/components/tours/SkillWay'
 import { formatPeriod, plainList, plural } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { DISCIPLINES, labelFor, SKILL_GROUPS } from '@/content/options'
 import { putToUse } from '@/content/programme'
 import { skillDates } from '@/content/skill-dates'
-import { getDatedRecords, getLearning, getWings, hasEvidence, relatedSkills } from '@/server/public-data'
+import { getDatedRecords, getLearning, getSkillTour, getWings, hasEvidence, relatedSkills } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
 import { shared } from '../../_components/shared'
@@ -42,6 +43,7 @@ export default async function SkillPage({ params }: Props) {
   const dates = skillDates(slug, records, skill.met)
   // Shown once he has given his own word for this skill, or has said that his records are complete (ADR-0036).
   const dated = dates.met !== null || ((await getWings()).showFirstMet && dates.all.length > 0)
+  const tour = await getSkillTour(item, learning)
   const near = neighbourhood([skill], learning.sources, learning.uses, { limit: 14 })
   const counts = [
     learnedIn.length > 0 ? `taught in ${plural(learnedIn.length, 'course', 'courses')}` : null,
@@ -55,12 +57,15 @@ export default async function SkillPage({ params }: Props) {
         trail={[{ label: 'Skills', href: '/skills' }]}
         title={skill.name}
         lede={`${skill.groups.length > 0 ? plainList(skill.groups.map((group) => labelFor(SKILL_GROUPS, group))) : labelFor(DISCIPLINES, skill.discipline)}${counts.length > 0 ? `: ${counts.join(', ')}` : ''}.`}
-      />
+      >
+        {tour ? <SkillTourStart tour={tour} /> : null}
+      </PageOpening>
       <SectionTabs
         label="On this page"
         here={{ title: skill.name, href: '#main' }}
         tabs={[
           { label: 'At a glance', href: '#glance-title' },
+          ...(tour ? [{ label: 'Its way', href: '#way-title' }] : []),
           ...(dated ? [{ label: 'When', href: '#when-title' }] : []),
           ...(usedIn.length > 0 ? [{ label: 'Projects', href: '#used-title' }] : []),
           ...(practisedAt.length > 0 ? [{ label: 'Roles', href: '#roles-title' }] : []),
@@ -71,6 +76,11 @@ export default async function SkillPage({ params }: Props) {
       <Band id="glance-title" title="At a glance" tone="raised" lede="Where it came from on the left, where it goes on the right.">
         <ConnectionMap map={near} titles={{ left: 'Learned in', middle: 'Skill', right: 'Used in' }} />
       </Band>
+      {tour ? (
+        <Band id="way-title" title={`How ${skill.name} runs through my work`} lede="From where I learned it to where it is needed. Start the tour above, or enter at any stop.">
+          <SkillWay tour={tour} name={skill.name} />
+        </Band>
+      ) : null}
       {dated ? (
         <Band id="when-title" title="When" surface="paper" tone="linen" lede="To meet something, to study it, to use it at work and to have a document for it are four different things.">
           <SkillYears dates={dates} today={new Date().toISOString().slice(0, 7)} />
