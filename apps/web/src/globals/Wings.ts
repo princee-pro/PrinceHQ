@@ -97,5 +97,22 @@ export const Wings: GlobalConfig = {
     { ...wingGroup('collections', 'Collections (retired: part of Projects)'), admin: { hidden: true } } as Field,
     { ...wingGroup('laboratory', 'Laboratory (retired: part of Projects)'), admin: { hidden: true } } as Field,
     ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : wing.key === 'research' ? researchExtras : wing.key === 'skills' ? skillsExtras : [])),
+    {
+      type: 'collapsible',
+      label: 'Every number',
+      admin: { description: 'The page /numbers collects each number of your pages with its source. Only this list is written here.' },
+      fields: [
+        {
+          name: 'uncounted',
+          type: 'array',
+          label: 'Numbers you do not give, and why',
+          labels: { singular: 'Number', plural: 'Numbers you do not give' },
+          fields: [
+            { name: 'what', type: 'text', label: 'The number', required: true, maxLength: 120 },
+            { name: 'why', type: 'textarea', label: 'Why it is not there', required: true },
+          ],
+        },
+      ],
+    },
   ],
 }

@@ -183,6 +183,7 @@ function everyBlock() {
       items: [
         { value: 3, unit: 'layers', label: 'Demo layers (synthetic)', source: 'https://example.com/demo-source' },
         { value: 42, label: 'Demo count (synthetic)', source: 'Seed data, src/seed/index.ts' },
+        { value: 7, label: 'Demo days (synthetic)', source: 'A synthetic report', link: 'https://example.com/report', countedOn: '2026-01-15T00:00:00.000Z' },
       ],
     },
     {
@@ -787,6 +788,7 @@ async function seedGlobals(payload: Payload): Promise<void> {
       writing: intro('writing wing'),
       about: { intro: 'A synthetic portrait of a synthetic maker.' },
       skills: { showFirstMet: true },
+      uncounted: [{ what: 'A synthetic number nobody has', why: 'Nobody counted it.' }],
       colophon: {
         intro: 'How this demo is built (synthetic).',
         team: [
@@ -1035,6 +1037,21 @@ async function seedRooms(payload: Payload): Promise<void> {
           { part: 'Demo part one', state: 'works', note: 'Synthetic.' },
           { part: 'Demo part two', state: 'experimental' },
           { part: 'Demo part three', state: 'ruled-out', note: 'Synthetic.' },
+        ],
+      },
+      {
+        blockType: 'history',
+        heading: 'How it changed (synthetic)',
+        basis: 'Synthetic reports.',
+        steps: [
+          { name: 'A first one (synthetic)', was: 'A synthetic thing with two parts.' },
+          { name: 'A second one (synthetic)', was: 'The same, with a synthetic third part.', changed: 'Somebody synthetic asked for it.' },
+          { name: 'Today (synthetic)', was: 'One part is gone.', changed: 'Nobody synthetic used it.' },
+        ],
+        parts: [
+          { name: 'A core (synthetic)', first: 1, turns: '2' },
+          { name: 'An old part (synthetic)', first: 1, last: 2 },
+          { name: 'A new part (synthetic)', first: 2, turns: '3' },
         ],
       },
       { blockType: 'turns', heading: 'Where I changed my mind (synthetic)', items: [{ before: 'A synthetic belief.', happened: 'A synthetic surprise.', after: 'A synthetic habit, with an example term in it.' }] },

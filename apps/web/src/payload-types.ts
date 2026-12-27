@@ -395,9 +395,14 @@ export interface Project {
               unit?: string | null;
               label: string;
               /**
-               * Required. A URL or a document reference. A metric without a source is never shown.
+               * Required. The document it comes from. A number without a source is never shown.
                */
               source: string;
+              /**
+               * An address they can open. Leave it empty when the document is private: the page then says so.
+               */
+              link?: string | null;
+              countedOn?: string | null;
               id?: string | null;
             }[];
             look?: string | null;
@@ -577,6 +582,44 @@ export interface Project {
             id?: string | null;
             blockName?: string | null;
             blockType: 'turns';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            /**
+             * The releases, the reports, the repository. Visitors see it below the drawing.
+             */
+            basis: string;
+            steps: {
+              name: string;
+              was: string;
+              /**
+               * For every step but the first.
+               */
+              changed?: string | null;
+              id?: string | null;
+            }[];
+            /**
+             * Each is one line of the drawing: when it came, when it changed, when it went.
+             */
+            parts?:
+              | {
+                  name: string;
+                  first: number;
+                  turns?: string | null;
+                  /**
+                   * Empty: it is still there.
+                   */
+                  last?: number | null;
+                  id?: string | null;
+                }[]
+              | null;
+            look?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'history';
           }
         | {
             /**
@@ -1176,9 +1219,14 @@ export interface Room {
               unit?: string | null;
               label: string;
               /**
-               * Required. A URL or a document reference. A metric without a source is never shown.
+               * Required. The document it comes from. A number without a source is never shown.
                */
               source: string;
+              /**
+               * An address they can open. Leave it empty when the document is private: the page then says so.
+               */
+              link?: string | null;
+              countedOn?: string | null;
               id?: string | null;
             }[];
             look?: string | null;
@@ -1358,6 +1406,44 @@ export interface Room {
             id?: string | null;
             blockName?: string | null;
             blockType: 'turns';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            /**
+             * The releases, the reports, the repository. Visitors see it below the drawing.
+             */
+            basis: string;
+            steps: {
+              name: string;
+              was: string;
+              /**
+               * For every step but the first.
+               */
+              changed?: string | null;
+              id?: string | null;
+            }[];
+            /**
+             * Each is one line of the drawing: when it came, when it changed, when it went.
+             */
+            parts?:
+              | {
+                  name: string;
+                  first: number;
+                  turns?: string | null;
+                  /**
+                   * Empty: it is still there.
+                   */
+                  last?: number | null;
+                  id?: string | null;
+                }[]
+              | null;
+            look?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'history';
           }
         | {
             /**
@@ -1624,9 +1710,14 @@ export interface Page {
               unit?: string | null;
               label: string;
               /**
-               * Required. A URL or a document reference. A metric without a source is never shown.
+               * Required. The document it comes from. A number without a source is never shown.
                */
               source: string;
+              /**
+               * An address they can open. Leave it empty when the document is private: the page then says so.
+               */
+              link?: string | null;
+              countedOn?: string | null;
               id?: string | null;
             }[];
             look?: string | null;
@@ -1806,6 +1897,44 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'turns';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            /**
+             * The releases, the reports, the repository. Visitors see it below the drawing.
+             */
+            basis: string;
+            steps: {
+              name: string;
+              was: string;
+              /**
+               * For every step but the first.
+               */
+              changed?: string | null;
+              id?: string | null;
+            }[];
+            /**
+             * Each is one line of the drawing: when it came, when it changed, when it went.
+             */
+            parts?:
+              | {
+                  name: string;
+                  first: number;
+                  turns?: string | null;
+                  /**
+                   * Empty: it is still there.
+                   */
+                  last?: number | null;
+                  id?: string | null;
+                }[]
+              | null;
+            look?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'history';
           }
         | {
             /**
@@ -2190,9 +2319,14 @@ export interface Note {
               unit?: string | null;
               label: string;
               /**
-               * Required. A URL or a document reference. A metric without a source is never shown.
+               * Required. The document it comes from. A number without a source is never shown.
                */
               source: string;
+              /**
+               * An address they can open. Leave it empty when the document is private: the page then says so.
+               */
+              link?: string | null;
+              countedOn?: string | null;
               id?: string | null;
             }[];
             look?: string | null;
@@ -2576,9 +2710,14 @@ export interface Experience {
               unit?: string | null;
               label: string;
               /**
-               * Required. A URL or a document reference. A metric without a source is never shown.
+               * Required. The document it comes from. A number without a source is never shown.
                */
               source: string;
+              /**
+               * An address they can open. Leave it empty when the document is private: the page then says so.
+               */
+              link?: string | null;
+              countedOn?: string | null;
               id?: string | null;
             }[];
             look?: string | null;
@@ -3129,6 +3268,8 @@ export interface ProjectsSelect<T extends boolean = true> {
                     unit?: T;
                     label?: T;
                     source?: T;
+                    link?: T;
+                    countedOn?: T;
                     id?: T;
                   };
               look?: T;
@@ -3250,6 +3391,32 @@ export interface ProjectsSelect<T extends boolean = true> {
                     before?: T;
                     happened?: T;
                     after?: T;
+                    id?: T;
+                  };
+              look?: T;
+              id?: T;
+              blockName?: T;
+            };
+        history?:
+          | T
+          | {
+              heading?: T;
+              basis?: T;
+              steps?:
+                | T
+                | {
+                    name?: T;
+                    was?: T;
+                    changed?: T;
+                    id?: T;
+                  };
+              parts?:
+                | T
+                | {
+                    name?: T;
+                    first?: T;
+                    turns?: T;
+                    last?: T;
                     id?: T;
                   };
               look?: T;
@@ -3431,6 +3598,8 @@ export interface RoomsSelect<T extends boolean = true> {
                     unit?: T;
                     label?: T;
                     source?: T;
+                    link?: T;
+                    countedOn?: T;
                     id?: T;
                   };
               look?: T;
@@ -3552,6 +3721,32 @@ export interface RoomsSelect<T extends boolean = true> {
                     before?: T;
                     happened?: T;
                     after?: T;
+                    id?: T;
+                  };
+              look?: T;
+              id?: T;
+              blockName?: T;
+            };
+        history?:
+          | T
+          | {
+              heading?: T;
+              basis?: T;
+              steps?:
+                | T
+                | {
+                    name?: T;
+                    was?: T;
+                    changed?: T;
+                    id?: T;
+                  };
+              parts?:
+                | T
+                | {
+                    name?: T;
+                    first?: T;
+                    turns?: T;
+                    last?: T;
                     id?: T;
                   };
               look?: T;
@@ -3703,6 +3898,8 @@ export interface PagesSelect<T extends boolean = true> {
                     unit?: T;
                     label?: T;
                     source?: T;
+                    link?: T;
+                    countedOn?: T;
                     id?: T;
                   };
               look?: T;
@@ -3824,6 +4021,32 @@ export interface PagesSelect<T extends boolean = true> {
                     before?: T;
                     happened?: T;
                     after?: T;
+                    id?: T;
+                  };
+              look?: T;
+              id?: T;
+              blockName?: T;
+            };
+        history?:
+          | T
+          | {
+              heading?: T;
+              basis?: T;
+              steps?:
+                | T
+                | {
+                    name?: T;
+                    was?: T;
+                    changed?: T;
+                    id?: T;
+                  };
+              parts?:
+                | T
+                | {
+                    name?: T;
+                    first?: T;
+                    turns?: T;
+                    last?: T;
                     id?: T;
                   };
               look?: T;
@@ -4071,6 +4294,8 @@ export interface NotesSelect<T extends boolean = true> {
                     unit?: T;
                     label?: T;
                     source?: T;
+                    link?: T;
+                    countedOn?: T;
                     id?: T;
                   };
               look?: T;
@@ -4302,6 +4527,8 @@ export interface ExperienceSelect<T extends boolean = true> {
                     unit?: T;
                     label?: T;
                     source?: T;
+                    link?: T;
+                    countedOn?: T;
                     id?: T;
                   };
               look?: T;
@@ -4695,7 +4922,8 @@ export interface Navigation {
           | 'colophon'
           | 'exhibits'
           | 'words'
-          | 'tours';
+          | 'tours'
+          | 'numbers';
         /**
          * Another name for it. Short: at most 18 characters. Empty keeps the usual name.
          */
@@ -5121,9 +5349,14 @@ export interface About {
               unit?: string | null;
               label: string;
               /**
-               * Required. A URL or a document reference. A metric without a source is never shown.
+               * Required. The document it comes from. A number without a source is never shown.
                */
               source: string;
+              /**
+               * An address they can open. Leave it empty when the document is private: the page then says so.
+               */
+              link?: string | null;
+              countedOn?: string | null;
               id?: string | null;
             }[];
             look?: string | null;
@@ -5382,6 +5615,13 @@ export interface Wing {
      */
     showFirstMet?: boolean | null;
   };
+  uncounted?:
+    | {
+        what: string;
+        why: string;
+        id?: string | null;
+      }[]
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -5746,6 +5986,8 @@ export interface AboutSelect<T extends boolean = true> {
                     unit?: T;
                     label?: T;
                     source?: T;
+                    link?: T;
+                    countedOn?: T;
                     id?: T;
                   };
               look?: T;
@@ -5928,6 +6170,13 @@ export interface WingsSelect<T extends boolean = true> {
         intro?: T;
         hideDrawing?: T;
         showFirstMet?: T;
+      };
+  uncounted?:
+    | T
+    | {
+        what?: T;
+        why?: T;
+        id?: T;
       };
   _status?: T;
   updatedAt?: T;

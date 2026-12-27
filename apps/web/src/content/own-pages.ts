@@ -11,7 +11,7 @@ import type { NavEntry, NavSection } from './navigation'
  */
 export const RESERVED: readonly string[] = [
   'about', 'admin', 'api', 'archive', 'ask', 'collections', 'colophon', 'contact', 'correspondence', 'credentials', 'cv', 'downloads', 'education', 'enhance', 'exhibits', 'experience',
-  'feed', 'figures', 'laboratory', 'media', 'not-found', 'parts', 'projects', 'record', 'refresh', 'research', 'robots', 'search', 'search-index', 'share', 'site-pages', 'sitemap', 'skills', 'tours', 'words', 'work', 'writing',
+  'feed', 'figures', 'laboratory', 'media', 'not-found', 'numbers', 'parts', 'projects', 'record', 'refresh', 'research', 'robots', 'search', 'search-index', 'share', 'site-pages', 'sitemap', 'skills', 'tours', 'words', 'work', 'writing',
 ]
 export const isReserved = (slug: string): boolean => RESERVED.includes(slug)
 

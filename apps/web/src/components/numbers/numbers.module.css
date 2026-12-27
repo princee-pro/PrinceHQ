@@ -1,0 +1,151 @@
+/* Numbers and what they rest on (ADR-0047). A ledger: the amounts end on one
+   line, so that they can be compared by eye. */
+.rows {
+  border-block-end: var(--hairline) solid var(--line);
+}
+
+.row {
+  display: grid;
+  gap: var(--space-2) var(--space-6);
+  padding-block: var(--space-5);
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+/* The amount is read first and stands first; the term it belongs to follows. */
+.value {
+  order: -1;
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.value small {
+  font-size: var(--text-row);
+  letter-spacing: 0;
+}
+
+.row dt {
+  max-inline-size: 34ch;
+  font-size: var(--text-row);
+  line-height: var(--leading-row);
+  text-wrap: balance;
+}
+
+.proof {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.mark {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.mark::before {
+  content: '';
+  flex: none;
+  inline-size: 11px;
+  block-size: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.mark[data-open] {
+  color: var(--fg);
+}
+
+.mark[data-open]::before {
+  background: currentColor;
+}
+
+.source {
+  max-inline-size: 48ch;
+  overflow-wrap: anywhere;
+}
+
+.source a,
+.place a {
+  color: var(--fg);
+  text-underline-offset: 0.24em;
+}
+
+.group + .group {
+  margin-block-start: var(--space-8);
+}
+
+.group h3 {
+  margin-block-end: var(--space-4);
+  font-size: var(--text-stage);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+}
+
+.group h3 a {
+  text-decoration: none;
+}
+
+.group h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The numbers that are not there. */
+.absent {
+  display: grid;
+  gap: var(--space-6) var(--band-gap, var(--space-8));
+}
+
+.absent dt {
+  position: relative;
+  padding-block-start: var(--space-5);
+  font-size: var(--text-row);
+  line-height: var(--leading-row);
+  text-wrap: balance;
+}
+
+.absent dt::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 56px;
+  border-block-start: 2px dashed var(--fg);
+}
+
+.absent dd {
+  max-inline-size: 46ch;
+  margin-block-start: var(--space-2);
+  color: var(--fg-muted);
+}
+
+.all {
+  margin-block-start: var(--space-4);
+  font-size: var(--text-md);
+}
+
+.all a {
+  color: var(--fg-muted);
+  text-underline-offset: 0.24em;
+}
+
+@media (width >= 900px) {
+  .row {
+    grid-template-columns: minmax(150px, 0.55fr) minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: baseline;
+  }
+
+  .value {
+    justify-self: end;
+    padding-inline-end: var(--space-4);
+  }
+
+  .absent {
+    grid-template-columns: 1fr 1fr;
+  }
+}
