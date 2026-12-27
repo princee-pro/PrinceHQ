@@ -2621,7 +2621,7 @@ kbd {
   &__line {
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr);
-    gap: 12px;
+    gap: 0 12px;
     align-items: start;
     padding: 9px 0;
     cursor: pointer;
@@ -2631,11 +2631,11 @@ kbd {
     }
 
     b {
-      display: block;
       font-weight: 500;
     }
 
-    span > span {
+    span {
+      grid-column: 2;
       color: var(--stone-400);
       font-size: 15px;
     }

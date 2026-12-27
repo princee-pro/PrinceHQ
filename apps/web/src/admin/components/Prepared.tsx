@@ -51,12 +51,10 @@ function Lines({ level, items, busy, onSave, onSettle }: { level: Level; items: 
                 <li key={item.id}>
                   <label className="phq-prepared__line">
                     <input type="checkbox" checked={on(item.id)} disabled={busy} onChange={() => turn(item.id)} />
+                    <b>{item.skill?.name}</b>
                     <span>
-                      <b>{item.skill?.name}</b>
-                      <span>
-                        {item.evidence}
-                        {item.where ? <small>{item.where}</small> : null}
-                      </span>
+                      {item.evidence}
+                      {item.where ? <small>{item.where}</small> : null}
                     </span>
                   </label>
                   <button type="button" className="phq-text-button" disabled={busy} onClick={() => onSettle([item.id])}>
