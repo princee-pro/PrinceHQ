@@ -755,6 +755,255 @@ kbd {
   }
 }
 
+// Choosing several, and one change to all of them (ADR-0044).
+.phq-rows--studio[data-choosing] > li {
+  grid-template-columns: 24px minmax(0, 1.5fr) minmax(0, 1.2fr) 116px 120px 96px;
+  padding-inline: 12px;
+
+  &[data-picked] {
+    background: var(--ink-900);
+  }
+}
+
+.phq-pick {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.phq-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  min-height: 40px;
+
+  &__one {
+    display: inline-flex;
+    align-items: center;
+    border: var(--hairline) solid var(--ink-700);
+    border-radius: 6px;
+
+    button {
+      min-height: 32px;
+      padding: 0 10px;
+      border: 0;
+      background: transparent;
+      color: var(--bone-dim);
+      font: inherit;
+      font-size: 15px;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--paper-100);
+      }
+
+      + button {
+        padding-inline: 8px;
+        border-left: var(--hairline) solid var(--ink-700);
+      }
+    }
+
+    small {
+      color: var(--stone-400);
+    }
+  }
+
+  form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  input {
+    min-height: 36px;
+    padding: 0 12px;
+    border: var(--hairline) solid var(--control-line-dark);
+    border-radius: 6px;
+    background: var(--ink-950);
+    color: var(--paper-100);
+    font: inherit;
+  }
+}
+
+.phq-picked {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin: 8px 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--ink-800);
+
+  p {
+    margin: 0;
+  }
+
+  .phq-button {
+    margin-left: auto;
+  }
+}
+
+.phq-many {
+  display: grid;
+  gap: 18px;
+  margin: 8px 0 20px;
+  padding: 22px 26px 24px;
+  border-radius: 8px;
+  background: var(--ink-900);
+
+  > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 600;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  > .phq-button {
+    justify-self: start;
+  }
+
+  .phq-field {
+    max-width: 420px;
+
+    > span {
+      color: var(--stone-400);
+      font-size: 14px;
+    }
+  }
+
+  &__what,
+  &__pair,
+  &__ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    align-items: end;
+    margin: 0;
+
+    .phq-tabs {
+      width: auto;
+    }
+  }
+
+  &__ways {
+    align-items: center;
+  }
+
+  &__pair .phq-field,
+  &__words {
+    flex: 1 1 260px;
+  }
+
+  .phq-ticks {
+    margin-top: 12px;
+  }
+
+  &__done {
+    display: grid;
+    gap: 14px;
+
+    p {
+      margin: 0;
+      max-width: 72ch;
+    }
+
+    ul {
+      margin: 0;
+      color: var(--stone-400);
+    }
+  }
+}
+
+.phq-plan {
+  display: grid;
+  gap: 14px;
+
+  > p:first-child {
+    max-width: 76ch;
+    margin: 0;
+  }
+
+  &__scroll {
+    overflow: auto;
+    max-height: 460px;
+    border-block: var(--hairline) solid var(--ink-700);
+  }
+
+  table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  th,
+  td {
+    padding: 10px 20px 10px 0;
+    border-bottom: var(--hairline) solid var(--ink-700);
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--ink-900);
+    color: var(--stone-400);
+    font-size: 14px;
+  }
+
+  tbody th {
+    font-weight: 500;
+
+    small {
+      display: block;
+      color: var(--stone-400);
+      font-weight: 400;
+    }
+  }
+
+  td {
+    color: var(--bone-dim);
+  }
+
+  [data-skip] {
+    th,
+    td {
+      color: var(--stone-400);
+    }
+  }
+}
+
+.phq-operation {
+  color: var(--stone-400);
+  font-size: 15px;
+
+  summary {
+    cursor: pointer;
+  }
+
+  p {
+    max-width: 76ch;
+    margin: 6px 0 0;
+  }
+}
+
 .phq-rows__ways {
   display: flex;
   gap: 14px;

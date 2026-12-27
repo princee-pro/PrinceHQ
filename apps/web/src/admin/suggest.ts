@@ -59,3 +59,24 @@ export function twins(entry: Pick<Entry, 'id' | 'collection' | 'title' | 'latest
     .slice(0, limit)
     .map(({ title, href, because }) => ({ title, href, because }))
 }
+
+/** Every pair of records of one kind that may be the same one twice, each pair once. For the checks over the whole site. */
+export function pairsAlike(entries: readonly Entry[]): { one: Entry; other: Entry; because: string }[] {
+  const kinds = new Map<string, { entry: Entry; words: Set<string>; proofs: Set<string> }[]>()
+  for (const entry of entries) {
+    const kind = `${entry.collection}:${refId(entry.latest.project) ?? ''}`
+    kinds.set(kind, [...(kinds.get(kind) ?? []), { entry, words: tokens(entry.title), proofs: new Set(links(entry.latest).keys()) }])
+  }
+  return [...kinds.values()].flatMap((own) =>
+    own.flatMap((a, index) =>
+      own.slice(index + 1).flatMap((b) => {
+        if ([...a.proofs].some((proof) => b.proofs.has(proof))) return [{ one: a.entry, other: b.entry, because: 'the same link' }]
+        const [small, large] = a.words.size < b.words.size ? [a.words, b.words] : [b.words, a.words]
+        // Too different in length to be alike: most pairs end here.
+        if (small.size === 0 || small.size / large.size < 0.8) return []
+        const both = [...small].filter((word) => large.has(word)).length
+        return both / (small.size + large.size - both) >= 0.8 ? [{ one: a.entry, other: b.entry, because: 'nearly the same name' }] : []
+      }),
+    ),
+  )
+}

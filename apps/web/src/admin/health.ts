@@ -3,6 +3,7 @@ import { formatPeriod, plural } from '@/content/format'
 import { skillRows } from './confirm'
 import { type Asset, type Doc, type Entry, type GlobalEntry, refId } from './content'
 import { addressesOf, type Reference } from './relations'
+import { pairsAlike } from './suggest'
 import { wordsOf } from './texts'
 
 // The site checks itself (ADR-0025). Pure functions over what the Control Room
@@ -34,6 +35,7 @@ export const CHECKS = {
   empty: { level: 'idea', title: 'Places that are still empty', about: 'Every section of the site has something in it.' },
   stale: { level: 'gap', title: 'Pages that say how old they are', about: 'A page that shows when it was last changed was changed in the last five weeks.' },
   unsettled: { level: 'gap', title: 'States that no longer fit their dates', about: 'Nothing is called in progress after its last day, or completed without one.' },
+  twice: { level: 'gap', title: 'Records that may be there twice', about: 'No two records of one kind share a link or nearly a name. Choose both in their list to compare them.' },
   thin: { level: 'idea', title: 'Pages with little on them', about: 'Each page has enough to read that opening it was worth it.' },
   old: { level: 'idea', title: 'Is this still true?', about: 'Each record was looked at as often as you asked, and each project at least twice a year.' },
 } as const satisfies Record<string, { level: Level; title: string; about: string }>
@@ -91,6 +93,7 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
   const byKey = new Map(entries.map((entry) => [`${entry.collection}:${entry.id}`, entry]))
   const open = entries.filter((entry) => entry.visible && entry.live)
   const used = new Set([...references.values()].flat().map(({ to, id }) => `${to}:${id}`))
+  for (const { one, other, because } of pairsAlike(open)) add('twice', `${one.collection}:${one.id}:${other.id}`, one.title, `and ${other.title} have ${because}.`, editOf(one))
 
   for (const entry of open) {
     const live = entry.live as Doc
