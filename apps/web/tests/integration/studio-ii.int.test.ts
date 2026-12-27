@@ -193,7 +193,7 @@ beforeAll(async () => {
       contactHeading: 'Published contact heading',
       sections: [
         { section: 'hero', visible: true },
-        { section: 'focus', visible: true },
+        { section: 'flagships', visible: true },
         { section: 'bench', visible: false },
       ],
       _status: 'published',
@@ -280,8 +280,8 @@ describe('the public projections of the S2 fields (no private leaks)', () => {
     expect(home.method).toEqual({ heading: 'Published method', lede: 'Published method lede', steps: [{ title: 'One', detail: 'First' }] })
     expect(home.recordNote).toBe('Published record note')
     expect(home.contactHeading).toBe('Published contact heading')
-    // A retired S1 value maps to its Studio II section; a hidden section stays out.
-    expect(home.sections).toEqual(['hero', 'desk'])
+    // A retired value reads as the sections that took its place; a hidden section stays out.
+    expect(home.sections).toEqual(['hero', 'axiis', 'fxil'])
     expect(JSON.stringify(home)).not.toContain('Draft hero lede')
   })
 })

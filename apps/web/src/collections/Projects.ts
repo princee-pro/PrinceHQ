@@ -15,6 +15,7 @@ import {
   PROJECT_TIERS,
 } from '@/content/options'
 import { PROJECT_FIGURES } from '@/content/project-figures'
+import { PROJECT_STANDINGS } from '@/content/projects'
 import { internalFields, moreSideFields, orderField, periodField, remindField, sideFields, slugField, tabs } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
@@ -94,7 +95,32 @@ export const Projects: CollectionConfig = {
       {
         label: 'Its look',
         fields: [
-          { name: 'figure', type: 'select', label: 'Its drawing', options: [...PROJECT_FIGURES], admin: { description: 'The line drawing that stands for it in the library and opens its page.' } },
+          {
+            type: 'row',
+            fields: [
+              { name: 'figure', type: 'select', label: 'Its drawing', options: [...PROJECT_FIGURES], admin: { width: '50%', description: 'The object that stands for it on the homepage and in the library.' } },
+              { name: 'standing', type: 'select', label: 'How much of it stands', options: [...PROJECT_STANDINGS], admin: { width: '50%', description: 'It is drawn solid, half, or as an outline. Empty: the site goes by “How far it is”.' } },
+            ],
+          },
+          {
+            name: 'parts',
+            type: 'array',
+            label: 'Its parts, and how far each one is',
+            labels: { singular: 'Part', plural: 'Its parts, and how far each one is' },
+            maxRows: 12,
+            admin: { initCollapsed: true, description: 'For AXIIS and FX Intelligence Lab: the homepage draws these. The lab has six rooms, in the order a number walks through them.' },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'name', type: 'text', required: true, maxLength: 40, admin: { width: '60%' } },
+                  { name: 'standing', type: 'select', label: 'How much of it stands', required: true, defaultValue: 'building', options: [...PROJECT_STANDINGS], admin: { width: '40%' } },
+                ],
+              },
+              { name: 'text', type: 'textarea', label: 'What it does', maxLength: 240 },
+              { name: 'href', type: 'text', label: 'Where to read more', admin: { description: 'For example #architecture or /projects/axiis/memory.' } },
+            ],
+          },
           {
             name: 'figureParts',
             type: 'array',

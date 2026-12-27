@@ -269,6 +269,8 @@ export type PublicPortrait = PublicImage & {
   focusX: number
   focusY: number
   scrim: Scrim
+  /** The same picture drawn in lines, for the other side of the seam. */
+  drawing: PublicImage | null
 }
 export type PublicMotion = {
   level: MotionLevel
@@ -289,6 +291,9 @@ export type PublicHome = {
   bench: { heading: string | null; lede: string | null }
   /** Null while it has no heading: the section is then left out. */
   method: { heading: string; lede: string | null; steps: PublicMethodStep[] } | null
+  /** Null while it has no heading: the section is then left out. */
+  sides: { heading: string; lede: string | null } | null
+  recordHeading: string | null
   recordNote: string | null
   contactHeading: string | null
   /** The visible sections, in order. */
@@ -302,6 +307,7 @@ const HOME_SELECT = {
   primaryAction: true,
   secondaryAction: true,
   portrait: true,
+  portraitDrawing: true,
   portraitFocusX: true,
   portraitFocusY: true,
   showPortrait: true,
@@ -309,6 +315,8 @@ const HOME_SELECT = {
   featuredProjects: true,
   bench: true,
   method: true,
+  sides: true,
+  recordHeading: true,
   recordNote: true,
   contactHeading: true,
   sections: true,
@@ -333,6 +341,8 @@ export const DEFAULT_HOME: PublicHome = {
   featuredProjects: [],
   bench: { heading: null, lede: null },
   method: null,
+  sides: null,
+  recordHeading: null,
   recordNote: null,
   contactHeading: null,
   sections: [...DEFAULT_SECTIONS],
@@ -357,6 +367,7 @@ function toPortrait(doc: PublicRecord): PublicPortrait | null {
     focusX: focusStep(doc.portraitFocusX),
     focusY: focusStep(doc.portraitFocusY),
     scrim: isScrim(doc.scrim) ? doc.scrim : DEFAULT_SCRIM,
+    drawing: toImage(doc.portraitDrawing),
   }
 }
 
@@ -389,6 +400,8 @@ export async function getHome(): Promise<PublicHome> {
   const doc = await findPublishedGlobal('home', HOME_SELECT, 1, { media: IMAGE_SELECT, projects: PROJECT_REF_SELECT })
   if (!doc) return DEFAULT_HOME
   const bench = groupOf(doc.bench)
+  const sides = groupOf(doc.sides)
+  const sidesHeading = text(sides.heading)
   return {
     heroLede: text(doc.heroLede),
     positioning: text(doc.positioning),
@@ -398,6 +411,8 @@ export async function getHome(): Promise<PublicHome> {
     featuredProjects: publicRelations(doc.featuredProjects).map(toRef),
     bench: { heading: text(bench.heading), lede: text(bench.lede) },
     method: toMethod(doc.method),
+    sides: sidesHeading ? { heading: sidesHeading, lede: text(sides.lede) } : null,
+    recordHeading: text(doc.recordHeading),
     recordNote: text(doc.recordNote),
     contactHeading: text(doc.contactHeading),
     sections: toSections(doc.sections),

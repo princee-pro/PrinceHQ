@@ -74,6 +74,9 @@ const NON_TEXT = 3
 const ROOT = palette(':root')
 const DARK = palette("[data-surface='dark']")
 const PAPER = palette("[data-surface='paper']")
+const STONE = palette("[data-surface='stone']")
+const BRASS = palette("[data-surface='brass']")
+const NAVY = palette("[data-surface='navy']")
 const hex = (name: string) => resolveColour(ROOT, name)
 
 describe('Strata / Studio tokens: contrast (DESIGN.md §2.2)', () => {
@@ -110,6 +113,8 @@ describe('Strata / Studio tokens: contrast (DESIGN.md §2.2)', () => {
 // Semantic tokens of each surface (§2.3): every text token on every
 // background of that surface, the control and focus colours, and the buttons.
 const SURFACES = { dark: DARK, paper: PAPER } as const
+// The grounds of ADR-0049 carry no success, warning or danger of their own.
+const GROUNDS = { stone: STONE, brass: BRASS, navy: NAVY } as const
 const BACKGROUNDS = ['--bg', '--bg-raised', '--bg-overlay']
 const TEXT_TOKENS = ['--fg', '--fg-muted', '--accent', '--success', '--warning', '--danger']
 const NON_TEXT_TOKENS = ['--line-strong', '--focus']
@@ -123,6 +128,27 @@ const SEMANTIC = Object.entries(SURFACES).flatMap(([surface, tokens]) => [
   { surface, tokens, text: '--button-fg-hover', background: '--button-bg-hover', minimum: TEXT },
   { surface, tokens, text: '--selection-fg', background: '--selection-bg', minimum: TEXT },
 ])
+
+const ON_GROUNDS = Object.entries(GROUNDS).flatMap(([surface, tokens]) => [
+  ...BACKGROUNDS.flatMap((background) => [
+    ...['--fg', '--fg-muted', '--accent'].map((text) => ({ surface, tokens, text, background, minimum: TEXT })),
+    ...NON_TEXT_TOKENS.map((text) => ({ surface, tokens, text, background, minimum: NON_TEXT })),
+  ]),
+  { surface, tokens, text: '--button-fg', background: '--button-bg', minimum: TEXT },
+  { surface, tokens, text: '--button-fg-hover', background: '--button-bg-hover', minimum: TEXT },
+  { surface, tokens, text: '--selection-fg', background: '--selection-bg', minimum: TEXT },
+])
+
+describe('the grounds of ADR-0049', () => {
+  it.each(ON_GROUNDS)('$surface: $text on $background is at least $minimum:1', ({ tokens, text, background, minimum }) => {
+    const ratio = contrast(resolveColour(tokens, text), resolveColour(tokens, background))
+    expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(minimum)
+  })
+
+  it.each(['--plate-ink', '--plate-oxblood', '--plate-slate', '--plate-olive', '--axiis-bg'].flatMap((plate) => ['--on-plate', '--on-plate-2', '--on-plate-3'].map((text) => ({ plate, text }))))('$text on $plate', ({ plate, text }) => {
+    expect(contrast(hex(text), hex(plate))).toBeGreaterThanOrEqual(TEXT)
+  })
+})
 
 describe('Strata / Studio tokens: semantic surfaces (DESIGN.md §2.3)', () => {
   it('the dark surface is also the default (:root)', () => {
@@ -147,11 +173,11 @@ describe('Strata / Studio tokens: semantic surfaces (DESIGN.md §2.3)', () => {
 // Project identities (§2.4): the documented ratios, and every derived text
 // colour on the identity's backgrounds.
 const IDENTITIES: { text: string; background: string; ratio?: number }[] = [
-  { text: '--axiis-violet', background: '--axiis-bg', ratio: 7.97 },
-  { text: '--axiis-teal', background: '--axiis-bg', ratio: 10.34 },
-  { text: '--axiis-amber', background: '--axiis-bg', ratio: 11.2 },
+  { text: '--axiis-sky', background: '--axiis-bg', ratio: 10.52 },
+  { text: '--axiis-teal', background: '--axiis-bg', ratio: 11.43 },
+  { text: '--axiis-amber', background: '--axiis-bg', ratio: 10.61 },
   { text: '--fxil-brass', background: '--fxil-bg', ratio: 7.87 },
-  ...['--axiis-violet', '--axiis-teal', '--axiis-amber', '--axiis-fg', '--axiis-muted'].flatMap((text) =>
+  ...['--axiis-sky', '--axiis-teal', '--axiis-amber', '--axiis-fg', '--axiis-muted'].flatMap((text) =>
     ['--axiis-bg', '--axiis-surface'].map((background) => ({ text, background })),
   ),
   ...['--fxil-brass', '--fxil-fg', '--fxil-olive-300'].flatMap((text) =>
@@ -219,7 +245,7 @@ describe('Strata / Studio tokens: the hero fade (DESIGN.md §2.2, S2)', () => {
 const STUDIO_TEXT: { text: string; background: string }[] = [
   ...['--paper-100', '--bone-dim', '--stone-400'].map((text) => ({ text, background: '--ink-950' })),
   ...['--paper-100', '--stone-400'].map((text) => ({ text, background: '--ink-925' })),
-  ...['--axiis-quiet', '--axiis-text', '--axiis-strong', '--axiis-fg', '--axiis-violet', '--axiis-teal', '--axiis-amber'].map((text) => ({
+  ...['--axiis-quiet', '--axiis-text', '--axiis-strong', '--axiis-fg', '--axiis-sky', '--axiis-teal', '--axiis-amber'].map((text) => ({
     text,
     background: '--axiis-bg',
   })),
@@ -239,7 +265,7 @@ const STUDIO_BOUNDARIES: { line: string; background: string }[] = [
   { line: '--brass-400', background: '--ink-950' },
   { line: '--brass-700', background: '--paper-50' },
   { line: '--brass-700', background: '--paper-200' },
-  { line: '--axiis-violet', background: '--axiis-bg' },
+  { line: '--axiis-sky', background: '--axiis-bg' },
   { line: '--fxil-brass', background: '--fxil-bg' },
 ]
 

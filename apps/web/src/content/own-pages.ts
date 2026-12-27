@@ -10,7 +10,7 @@ import type { NavEntry, NavSection } from './navigation'
  * list with the routes, the moved addresses and the public folder.
  */
 export const RESERVED: readonly string[] = [
-  'about', 'admin', 'api', 'archive', 'ask', 'collections', 'colophon', 'contact', 'correspondence', 'credentials', 'cv', 'downloads', 'education', 'enhance', 'exhibits', 'experience',
+  'about', 'admin', 'api', 'archive', 'ask', 'collections', 'colophon', 'contact', 'correspondence', 'credentials', 'cv', 'downloads', 'drawings', 'education', 'enhance', 'exhibits', 'experience',
   'feed', 'figures', 'laboratory', 'media', 'not-found', 'numbers', 'parts', 'projects', 'record', 'refresh', 'research', 'robots', 'search', 'search-index', 'share', 'site-pages', 'sitemap', 'skills', 'tours', 'words', 'work', 'writing',
 ]
 export const isReserved = (slug: string): boolean => RESERVED.includes(slug)

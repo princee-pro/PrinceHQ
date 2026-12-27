@@ -1,6 +1,8 @@
 import 'server-only'
 
 import { isProjectFigure, type ProjectFigureKey } from '@/content/project-figures'
+import { standingOf } from '@/content/projects'
+import type { Standing } from '@/drawing/scene'
 import type { Project } from '@/payload-types'
 
 import { type PublicBlock, type RichTextData, toPublicBlocks } from './blocks'
@@ -50,6 +52,8 @@ export type PublicProjectCard = {
   summary: string | null
   question: string | null
   stateNote: string | null
+  /** How much of it stands: what its drawing shows (ADR-0049). */
+  standing: Standing
   skills: PublicSkill[]
   searchTerms: string | null
 }
@@ -88,6 +92,7 @@ const CARD_SELECT = {
   summary: true,
   question: true,
   stateNote: true,
+  standing: true,
   skills: true,
   searchTerms: true,
   ...ELIGIBILITY_FIELDS,
@@ -108,6 +113,7 @@ function toProjectCard(record: PublicRecord): PublicProjectCard {
     summary: text(record.summary),
     question: text(record.question),
     stateNote: text(record.stateNote),
+    standing: standingOf(record.standing, record.status),
     skills: toSkills(record.skills),
     searchTerms: text(record.searchTerms),
   }
@@ -227,7 +233,9 @@ export type PublicHomeProject = PublicProjectCard & {
   organizations: PublicOrganization[]
   links: PublicLink[]
   exhibits: string[]
+  parts: PublicPart[]
 }
+export type PublicPart = { name: string; standing: Standing; text: string | null; href: string | null }
 
 const HOME_PROJECT_SELECT = {
   ...CARD_SELECT,
@@ -238,7 +246,15 @@ const HOME_PROJECT_SELECT = {
   organizations: true,
   links: true,
   blocks: true,
+  parts: true,
 } as const
+
+function toParts(value: unknown): PublicPart[] {
+  return (Array.isArray(value) ? (value as PublicRecord[]) : []).flatMap((row) => {
+    const name = text(row?.name)
+    return name ? [{ name, standing: standingOf(row.standing, null), text: text(row.text), href: safeHref(row.href) }] : []
+  })
+}
 
 /** Every published, public project, by the owner's order, then title: the homepage picks from these. */
 export async function listHomeProjects(): Promise<PublicHomeProject[]> {
@@ -265,6 +281,7 @@ export async function listHomeProjects(): Promise<PublicHomeProject[]> {
       organizations: publicRelations(record.organizations).map(toOrganization),
       links: toLinks(record.links),
       exhibits,
+      parts: toParts(record.parts),
     }
   })
 }

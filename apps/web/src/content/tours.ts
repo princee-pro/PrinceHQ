@@ -22,7 +22,7 @@ const PART = /^[a-z0-9][a-z0-9-]{0,80}$/i
 
 /** An address of this site, without a host, a query or a part: what a stop may hold. */
 export const validAddressOf = (value: unknown): string | true =>
-  typeof value === 'string' && PATH.test(value) && !['admin', 'api', 'refresh', 'media', 'downloads'].includes(value.split('/')[1]) ? true : 'Choose a page of this site, like /projects/axiis.'
+  typeof value === 'string' && PATH.test(value) && !['admin', 'api', 'refresh', 'media', 'downloads', 'drawings'].includes(value.split('/')[1]) ? true : 'Choose a page of this site, like /projects/axiis.'
 export const validPart = (value: unknown): string | true => (value === null || value === undefined || value === '' || (typeof value === 'string' && PART.test(value)) ? true : 'Choose a part of the page, or leave it empty.')
 
 /**

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { GeistSans, NewsreaderText } from './(frontend)/fonts'
+import { MonaSans, NewsreaderText } from './(frontend)/fonts'
 import '@/styles/tokens.css'
 import './(frontend)/global.css'
 import styles from './global-not-found.module.css'
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  */
 export default function GlobalNotFound() {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${NewsreaderText.variable}`}>
+    <html lang="en" className={`${MonaSans.variable} ${NewsreaderText.variable}`}>
       <body>
         <main className={styles.page}>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

@@ -100,15 +100,18 @@ describe('getHome()', () => {
         'method',
         'motionLevel',
         'portrait',
+        'portraitDrawing',
         'portraitFocusX',
         'portraitFocusY',
         'positioning',
         'primaryAction',
+        'recordHeading',
         'recordNote',
         'scrim',
         'secondaryAction',
         'sections',
         'showPortrait',
+        'sides',
       ].sort(),
     )
     expect(options.populate.media).not.toHaveProperty('filename')
@@ -135,9 +138,11 @@ describe('getHome()', () => {
         'portrait',
         'positioning',
         'primaryAction',
+        'recordHeading',
         'recordNote',
         'secondaryAction',
         'sections',
+        'sides',
       ].sort(),
     )
     for (const marker of [
@@ -163,6 +168,7 @@ describe('getHome()', () => {
       focusX: 35,
       focusY: 100,
       scrim: 'soft',
+      drawing: null,
       sources: [
         { variant: 'hero-390', url: '/media/9/hero-390', width: 390, height: 260 },
         { variant: 'hero-1440', url: '/media/9/hero-1440', width: 1440, height: 960 },
@@ -183,6 +189,13 @@ describe('getHome()', () => {
     }
   })
 
+  it('returns the drawn side of the portrait only when its picture is public', async () => {
+    findGlobal.mockResolvedValue({ ...published, portraitDrawing: { ...publicImage, id: 12 } })
+    expect((await getHome()).portrait?.drawing?.sources.map((source) => source.url)).toEqual(['/media/12/hero-390', '/media/12/hero-1440'])
+    findGlobal.mockResolvedValue({ ...published, portraitDrawing: { ...publicImage, id: 12, visibility: 'private' } })
+    expect((await getHome()).portrait?.drawing).toBeNull()
+  })
+
   it('keeps only eligible featured projects, as slug and title, in order', async () => {
     findGlobal.mockResolvedValue(published)
     expect((await getHome()).featuredProjects).toEqual([{ slug: 'public-one', title: 'Public one' }])
@@ -201,10 +214,10 @@ describe('getHome()', () => {
     expect((await getHome()).sections).toEqual(['hero', 'axiis', 'fxil', 'record'])
   })
 
-  it('maps an S1 default order to the Studio II order', async () => {
+  it('maps an S1 default order to the sections of today', async () => {
     const s1 = ['hero', 'focus', 'flagships', 'feature', 'capabilities', 'record', 'credentials', 'contact']
     findGlobal.mockResolvedValue({ ...published, sections: s1.map((section) => ({ section, visible: true })) })
-    expect((await getHome()).sections).toEqual(['hero', 'desk', 'axiis', 'fxil', 'bench', 'method', 'record', 'contact'])
+    expect((await getHome()).sections).toEqual(['hero', 'axiis', 'fxil', 'bench', 'method', 'record', 'contact'])
   })
 
   it('returns the Studio II copy, the method without untitled steps, and no method without a heading', async () => {

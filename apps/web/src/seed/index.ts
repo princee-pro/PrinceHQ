@@ -33,9 +33,9 @@ import { refuseNonSyntheticDatabase, SEED_OWNER_NAME, SEED_SITE_NAME, SeedRefuse
 // drawing and a question; one without a status; a skill in two CV groups; a
 // programme also listed under Education; every contact channel turned on.
 //
-// S2 cases: the Studio II homepage's fields (a profile title, each
+// S2 cases: the homepage's fields (a profile title, each
 // project's tagline, state note and headline, the homepage's band copy), a
-// neutral placeholder in the portrait slot, and two synthetic certificate
+// plain shape in the portrait slot, and two synthetic certificate
 // images: one on a public course, one on a private course whose image must
 // never be served.
 //
@@ -295,6 +295,10 @@ async function seedCollections(payload: Payload): Promise<void> {
     tagline: 'A synthetic research system, seeded for the homepage (synthetic).',
     stateNote: 'Paused for a synthetic reason',
     headline: 'A synthetic laboratory that distrusts its own numbers.',
+    parts: [
+      { name: 'Synthetic quotes', standing: 'design', text: 'A synthetic first room.' },
+      { name: 'Synthetic clocks', standing: 'runs', text: 'A synthetic second room.' },
+    ],
     body: richText(
       'This record is seed data. It exists so the public pages have something to render.',
       'It is published and public, so anonymous visitors may see it.',
@@ -861,25 +865,20 @@ async function seedGlobals(payload: Payload): Promise<void> {
 }
 
 // Seed images are drawn here, so no image file enters Git, and none shows a
-// person. S2: the portrait slot holds the reference's neutral placeholder
-// (docs/design/reference/home.html, .hero__photo without its photograph),
-// which replaces S1's concentric-ring texture; and two synthetic
-// certificates. The contrast test checks a white pixel behind the hero's
-// text, so any image is safe (DESIGN.md §2.2).
+// person: the two sides of the portrait slot, and two synthetic certificates.
 type SeedImage = { alt: string; name: string; svg: string }
 
+/** ADR-0049: a plain shape where a person would stand, once as a surface and once in lines, in the same place. */
+const FIGURE = 'M960 150c110 0 180 90 180 210 0 130-70 240-180 240s-180-110-180-240c0-120 70-210 180-210zM560 900c20-180 200-260 400-260s380 80 400 260z'
 const PLACEHOLDER: SeedImage = {
-  alt: 'Neutral placeholder in the portrait slot (synthetic seed image, not a photograph)',
-  name: 'seed-portrait-placeholder.webp',
-  svg: `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
-  <defs>
-    <linearGradient id="g" x1="0.33" y1="0" x2="0.67" y2="1">
-      <stop offset="0" stop-color="#2a2b2a"/>
-      <stop offset="0.7" stop-color="#111212"/>
-    </linearGradient>
-  </defs>
-  <rect width="2400" height="1600" fill="url(#g)"/>
-</svg>`,
+  alt: 'A plain shape in the portrait slot (synthetic seed image, not a photograph)',
+  name: 'seed-portrait-shape.webp',
+  svg: `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#0b0c0c"/><path d="${FIGURE}" fill="#4a4c4a"/></svg>`,
+}
+const PLACEHOLDER_DRAWN: SeedImage = {
+  alt: 'The same plain shape, drawn in lines (synthetic seed image)',
+  name: 'seed-portrait-lines.webp',
+  svg: `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 1440 900"><defs><clipPath id="c"><path d="${FIGURE}"/></clipPath></defs><rect width="1440" height="900" fill="#0b0c0c"/><g clip-path="url(#c)">${Array.from({ length: 90 }, (_, line) => `<rect y="${line * 10}" width="1440" height="4" fill="#c9a46a"/>`).join('')}</g></svg>`,
 }
 
 function certificateSvg(title: string): string {
@@ -1078,7 +1077,7 @@ async function seedWords(payload: Payload): Promise<void> {
 }
 
 async function seedHome(payload: Payload): Promise<void> {
-  const placeholder = await seedImage(payload, PLACEHOLDER)
+  const [placeholder, drawn] = [await seedImage(payload, PLACEHOLDER), await seedImage(payload, PLACEHOLDER_DRAWN)]
   const projects = await payload.find({
     collection: 'projects',
     where: { slug: { in: ['demo-public-flagship', 'demo-flagship-two', 'demo-flagship-three'] } },
@@ -1088,8 +1087,7 @@ async function seedHome(payload: Payload): Promise<void> {
     select: { slug: true },
   })
   const idOf = (slug: string) => projects.docs.find((doc) => doc.slug === slug)?.id
-  // "On my desk now" in the reference's order: the AXIIS-style project, the
-  // FXIL-style project, then the PrinceHQ-style one.
+  // The projects he chose, before the others.
   const featured = ['demo-flagship-two', 'demo-public-flagship', 'demo-flagship-three'].flatMap((slug) => idOf(slug) ?? [])
   await payload.updateGlobal({
     slug: 'home',
@@ -1101,11 +1099,14 @@ async function seedHome(payload: Payload): Promise<void> {
       primaryAction: { label: 'See the systems', target: 'work' },
       secondaryAction: { label: 'Read my record', target: 'record' },
       portrait: placeholder,
+      portraitDrawing: drawn,
       portraitFocusX: 50,
       portraitFocusY: 15,
       showPortrait: true,
       // The reference's fade.
       scrim: 'strong',
+      sides: { heading: 'Everything synthetic has two sides.', lede: 'A synthetic paragraph about the two sides, above what the three ways of drawing mean.' },
+      recordHeading: 'A synthetic record, often at once.',
       bench: {
         heading: 'Synthetic platforms and products.',
         lede: 'A synthetic paragraph above the other projects. The rows come from the projects themselves.',
