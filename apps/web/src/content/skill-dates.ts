@@ -7,8 +7,8 @@ import type { Period } from './format'
 // proves it are read from the records, and nobody types them in. Where there
 // is nothing to read, there is no date.
 
-/** His own word: a year, and whether he is sure of it. */
-export type Met = { year: number; about: boolean; how: string | null }
+/** His own word: a year and whether he is sure of it, or the two years between which it was. */
+export type Met = { year: number; until?: number | null; about: boolean; how: string | null }
 export type Dated = DatedRecord & { period: Period }
 
 export type SkillDates = {
@@ -43,8 +43,8 @@ export function skillDates(slug: string, records: readonly DatedRecord[], met: M
   }
 }
 
-/** "about 2019", "2019". */
-export const sayMet = ({ year, about }: Met): string => (about ? `about ${year}` : String(year))
+/** "about 2019", "2019", "between 2019 and 2021". */
+export const sayMet = ({ year, until, about }: Met): string => (until && until > year ? `between ${year} and ${until}` : about ? `about ${year}` : String(year))
 
 /** What the record knows: a course says when, a school or a role only says within which months. */
 export const isSpan = ({ period }: { period: Period }): boolean => period.end === null || Boolean(period.endUnknown) || period.end.slice(0, 7) !== period.start.slice(0, 7)

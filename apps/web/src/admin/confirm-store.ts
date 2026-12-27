@@ -80,19 +80,22 @@ export async function saveMet(payload: Payload, headers: Headers, rows: unknown)
   const user = await owner(payload, headers)
   if (!user) return refuse('Log in first.')
   if (!Array.isArray(rows) || rows.length === 0 || rows.length > 300) return refuse('Nothing was changed.')
-  const wanted: { id: number; metYear: number | null; metAbout: boolean; metHow: string | null }[] = []
+  const wanted: { id: number; metYear: number | null; metUntil: number | null; metAbout: boolean; metHow: string | null; metUnknown: boolean }[] = []
   for (const row of rows as Record<string, unknown>[]) {
     const empty = row?.year === null || row?.year === ''
     const year = empty ? null : readYear(row?.year)
     if (!Number.isInteger(row?.id) || (!empty && year === null)) return refuse('A year is between 1990 and this one.')
+    const open = row?.until === undefined || row.until === null || row.until === ''
+    const until = open || year === null ? null : readYear(row.until)
+    if (!open && year !== null && (until === null || until <= year)) return refuse('The second year of a stretch comes after the first one.')
     const how = typeof row.how === 'string' ? row.how.trim().slice(0, 140) : ''
-    wanted.push({ id: row.id as number, metYear: year, metAbout: row.about !== false, metHow: year === null || how === '' ? null : how })
+    wanted.push({ id: row.id as number, metYear: year, metUntil: until, metAbout: row.about !== false, metHow: year === null || how === '' ? null : how, metUnknown: year === null && row.unknown === true })
   }
   let changed = 0
   try {
     for (const { id, ...met } of wanted) {
       const latest = (await payload.findByID({ ...asDraft(user), collection: 'skills', id })) as unknown as Doc
-      if ((latest.metYear ?? null) === met.metYear && (met.metYear === null || ((latest.metAbout !== false) === met.metAbout && (latest.metHow || null) === met.metHow))) continue
+      if ((latest.metYear ?? null) === met.metYear && (latest.metUntil ?? null) === met.metUntil && (latest.metUnknown === true) === met.metUnknown && (met.metYear === null || ((latest.metAbout !== false) === met.metAbout && (latest.metHow || null) === met.metHow))) continue
       await payload.update({ ...asDraft(user), collection: 'skills', id, data: { ...met, _status: 'draft' } })
       changed += 1
     }

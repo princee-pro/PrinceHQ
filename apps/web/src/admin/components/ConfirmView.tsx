@@ -5,12 +5,14 @@ import { skillCards, skillRows } from '@/admin/confirm'
 import { ago, loadContent, loadGlobals, waits } from '@/admin/content'
 import { counted } from '@/admin/overview'
 import { CONFIRMED, readPreference } from '@/admin/preferences'
+import { readPrepared } from '@/admin/prepared-store'
 import { readHealth } from '@/admin/site-health'
 import { nounOf } from '@/admin/workspaces'
 import { formatDay, formatPeriod } from '@/content/format'
 import { SKILL_GROUPS } from '@/content/options'
 import type { Dated } from '@/content/skill-dates'
 
+import { Prepared } from './Prepared'
 import { ownerOf, Shell } from './Shell'
 import { SkillReview } from './SkillReview'
 import { SkillTimes, type TimeRow } from './SkillTimes'
@@ -22,6 +24,7 @@ import { SkillTimes, type TimeRow } from './SkillTimes'
 
 const PATH = '/admin/confirm'
 const PARTS = [
+  { key: 'prepared', label: 'Prepared for you' },
   { key: 'skills', label: 'Skills by record' },
   { key: 'dates', label: 'When you met them' },
   { key: 'texts', label: 'Texts, proof and dates' },
@@ -33,13 +36,13 @@ const say = (record: Dated | null) => (record ? { title: record.title, when: for
 export async function ConfirmView(view: AdminViewServerProps) {
   const user = ownerOf(view, PATH)
   const { part: asked, record } = view.searchParams ?? {}
-  const part: Part = PARTS.find(({ key }) => key === asked)?.key ?? 'skills'
-  const [entries, globals, confirmed, { findings }] = await Promise.all([loadContent(view.payload, user), loadGlobals(view.payload, user), readPreference(view.payload, user, CONFIRMED), readHealth(view.payload, user)])
+  const part: Part = PARTS.find(({ key }) => key === asked)?.key ?? (record ? 'skills' : 'prepared')
+  const [entries, globals, confirmed, { findings }, prepared] = await Promise.all([loadContent(view.payload, user), loadGlobals(view.payload, user), readPreference(view.payload, user, CONFIRMED), readHealth(view.payload, user), readPrepared(view.payload, user)])
 
   const { cards, schools } = skillCards(entries)
   const done = new Set(confirmed)
   const rows = skillRows(entries)
-  const undated = rows.filter(({ met }) => met === null).length
+  const undated = rows.filter(({ met, unknown }) => met === null && !unknown).length
   // New texts, and changed ones: what a visitor would read in his name.
   const TEXTS = new Set(['pages', 'notes', 'rooms', 'projects', 'experience', 'education', 'tours'])
   const texts = [
@@ -50,22 +53,23 @@ export async function ConfirmView(view: AdminViewServerProps) {
   const proof = findings.filter(({ check }) => check === 'proof')
   const conflicts = findings.filter(({ check }) => check === 'dates' || check === 'unsettled')
   const open = cards.filter(({ key }) => !done.has(key)).length
-  const count: Record<Part, number> = { skills: open, dates: undated, texts: texts.length + proof.length + conflicts.length }
+  const count: Record<Part, number> = { prepared: prepared.items.length, skills: open, dates: undated, texts: texts.length + proof.length + conflicts.length }
 
   return (
     <Shell
       view={view}
       steps={[{ label: 'To confirm' }]}
       title="To confirm"
-      lede="What only you can say, prepared so that you can go through it quickly. Nothing is ticked for you, and what you change here is a draft until you publish it."
+      lede="What only you can say, prepared so that you can go through it quickly. Every line names what it rests on, and what you save here is a draft until you publish it."
     >
       <nav className="phq-tabs phq-tabs--links" aria-label="Parts">
         {PARTS.map(({ key, label }) => (
-          <Link key={key} href={key === 'skills' ? PATH : `${PATH}?part=${key}`} prefetch={false} aria-current={key === part ? 'page' : undefined}>
+          <Link key={key} href={key === 'prepared' ? PATH : `${PATH}?part=${key}`} prefetch={false} aria-current={key === part ? 'page' : undefined}>
             {label} <span className="phq-count">{count[key]}</span>
           </Link>
         ))}
       </nav>
+      {part === 'prepared' ? <Prepared items={prepared.items} settled={prepared.settled} asOf={prepared.asOf} /> : null}
       {part === 'skills' ? (
         <SkillReview
           cards={cards}
@@ -82,11 +86,12 @@ export async function ConfirmView(view: AdminViewServerProps) {
       {part === 'dates' ? (
         <SkillTimes
           rows={rows.map(
-            ({ id, name, met, dates, edit }): TimeRow => ({
+            ({ id, name, met, unknown, dates, edit }): TimeRow => ({
               id,
               name,
               edit,
               met,
+              unknown,
               studied: say(dates.studied),
               atWork: say(dates.atWork),
               documented: dates.documented ? { title: dates.documented.title, when: formatDay(dates.documented.provenOn), href: dates.documented.href } : null,

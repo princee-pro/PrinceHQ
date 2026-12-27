@@ -917,11 +917,16 @@ export interface Skill {
    */
   groups?: ('ai-ml' | 'data-science' | 'software' | 'cloud-devops' | 'data-engineering')[] | null;
   metYear?: number | null;
+  metUntil?: number | null;
   metAbout?: boolean | null;
   /**
    * One line, if you want to: "A friend showed me", "In the school lab".
    */
   metHow?: string | null;
+  /**
+   * An answer too: the Control Room stops asking, and visitors see nothing.
+   */
+  metUnknown?: boolean | null;
   /**
    * It takes effect when you publish.
    */
@@ -4399,8 +4404,10 @@ export interface SkillsSelect<T extends boolean = true> {
   discipline?: T;
   groups?: T;
   metYear?: T;
+  metUntil?: T;
   metAbout?: T;
   metHow?: T;
+  metUnknown?: T;
   visibility?: T;
   kind?: T;
   slug?: T;

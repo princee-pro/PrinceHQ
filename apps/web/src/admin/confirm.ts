@@ -150,7 +150,7 @@ export function skillCards(entries: readonly Entry[]): { cards: SkillCard[]; sch
   }
 }
 
-export type SkillRow = { id: number; name: string; edit: string; waits: boolean; met: Met | null; dates: SkillDates }
+export type SkillRow = { id: number; name: string; edit: string; waits: boolean; met: Met | null; /** He said that he does not remember. */ unknown: boolean; dates: SkillDates }
 
 /** Each skill with his word and with what the records say, from the versions he is working on. */
 export function skillRows(entries: readonly Entry[]): SkillRow[] {
@@ -173,8 +173,8 @@ export function skillRows(entries: readonly Entry[]): SkillRow[] {
     .filter(({ collection }) => collection === 'skills')
     .map((entry): SkillRow => {
       const year = readYear(entry.latest.metYear)
-      const met = year === null ? null : { year, about: entry.latest.metAbout !== false, how: text(entry.latest.metHow) }
-      return { id: entry.id, name: entry.title, edit: `/admin/collections/skills/${entry.id}`, waits: entry.state !== 'published', met, dates: skillDates(String(entry.id), records, met) }
+      const met = year === null ? null : { year, until: readYear(entry.latest.metUntil), about: entry.latest.metAbout !== false, how: text(entry.latest.metHow) }
+      return { id: entry.id, name: entry.title, edit: `/admin/collections/skills/${entry.id}`, waits: entry.state !== 'published', met, unknown: met === null && entry.latest.metUnknown === true, dates: skillDates(String(entry.id), records, met) }
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 }
