@@ -3,6 +3,7 @@ import type { GlobalConfig } from 'payload'
 import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { deskField, editControls } from '@/admin/edit-view'
 import { PROFILE_PLACEMENTS } from '@/content/options'
+import { chronicleGlobal } from '@/hooks/chronicle'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 import { thinGlobalVersions } from '@/hooks/thin-versions'
 
@@ -19,7 +20,7 @@ export const Profiles: GlobalConfig = {
   typescript: { interface: 'PublicProfiles' },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, chronicleGlobal, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     {

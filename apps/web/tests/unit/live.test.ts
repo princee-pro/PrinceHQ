@@ -27,7 +27,7 @@ describe('views', () => {
     expect(views[1].sql).toContain('EXISTS (SELECT 1 FROM "live"."projects" p WHERE p.id = c."_parent_id")')
   })
   it('has nothing of logins, sessions, versions, and what belongs to them', () => {
-    const tables = [table('users', ['email']), table('users_sessions', ['x'], { table: 'users', column: '_parent_id' }), table('payload_preferences', ['value']), table('_projects_v', ['version_title']), table('_projects_v_rels', ['x'], { table: '_projects_v', column: 'parent_id' })]
+    const tables = [table('users', ['email']), table('chronicle', ['said']), table('operations', ['says']), table('users_sessions', ['x'], { table: 'users', column: '_parent_id' }), table('payload_preferences', ['value']), table('_projects_v', ['version_title']), table('_projects_v_rels', ['x'], { table: '_projects_v', column: 'parent_id' })]
     expect(liveViews(tables)).toEqual([])
   })
   it('gives a course a rule of its own, not the one of its programme', () => {

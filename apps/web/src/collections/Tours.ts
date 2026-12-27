@@ -23,7 +23,7 @@ export const Tours: CollectionConfig = {
     listSearchableFields: ['title', 'question', 'slug'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'tours' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('tours', () => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'title', type: 'text', label: 'Who it is for, in their words', required: true, maxLength: 48, admin: { description: 'For example: I am hiring' } },
     tabs([

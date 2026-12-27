@@ -19,7 +19,7 @@ export const Notes: CollectionConfig = {
     defaultColumns: ['title', 'kind', 'publishedOn', 'visibility', '_status', 'updatedAt'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'notes' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('notes', () => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'title', type: 'text', label: 'Title', required: true },
     { name: 'summary', type: 'textarea', label: 'In two sentences', admin: { description: 'What lists, the search and a shared link show.' } },

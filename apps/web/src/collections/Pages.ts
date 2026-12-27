@@ -39,7 +39,7 @@ export const Pages: CollectionConfig = {
     listSearchableFields: ['title', 'navLabel', 'slug'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'pages' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('pages', () => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'title', type: 'text', label: 'Name', required: true, maxLength: 80 },
     tabs([

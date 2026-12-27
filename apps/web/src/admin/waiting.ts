@@ -3,7 +3,7 @@ import 'server-only'
 import type { Payload, TypedUser } from 'payload'
 
 import { type Change, changesBetween } from './changes'
-import { type Doc, type Entry, keyed, loadGlobals, loadRecords, parentOf } from './content'
+import { type Doc, type Entry, keyed, loadGlobals, loadNames, loadRecords, parentOf } from './content'
 import { waysToPublish, type Way } from './ways'
 import { nounOf } from './workspaces'
 
@@ -38,7 +38,7 @@ function sayNow(state: 'changed' | 'draft', visible: boolean, wanted: boolean): 
 
 /** Everything that waits, each with what it would change. Only what waits is read in full. */
 export async function readWaiting(payload: Payload, user: TypedUser): Promise<Waiting[]> {
-  const [entries, globals] = await Promise.all([loadRecords(payload, user), loadGlobals(payload, user)])
+  const [entries, globals, names] = await Promise.all([loadRecords(payload, user), loadGlobals(payload, user), loadNames(payload, user)])
   const byKey = keyed(entries)
   const base = { user, overrideAccess: false, depth: 0, disableErrors: true } as const
   const records = await Promise.all(
@@ -47,7 +47,7 @@ export async function readWaiting(payload: Payload, user: TypedUser): Promise<Wa
       .map(async (entry): Promise<Waiting> => {
         const { collection, id, state } = entry
         const [latest, live] = (await Promise.all([payload.findByID({ ...base, collection, id, draft: true }), state === 'changed' ? payload.findByID({ ...base, collection, id, draft: false }) : null])) as unknown as [Doc | null, Doc | null]
-        const changes = latest ? changesBetween(payload.collections[collection].config.flattenedFields, live, latest) : []
+        const changes = latest ? changesBetween(payload.collections[collection].config.flattenedFields, live, latest, names) : []
         const editUrl = `/admin/collections/${collection}/${id}`
         return {
           key: `c:${collection}:${id}`,
@@ -80,7 +80,7 @@ export async function readWaiting(payload: Payload, user: TypedUser): Promise<Wa
       editUrl: `/admin/globals/${entry.global}`,
       versionsUrl: `/admin/globals/${entry.global}/versions`,
       previewUrl: `/api/preview?global=${entry.global}`,
-      changes: changesBetween(payload.globals.config.find(({ slug }) => slug === entry.global)?.flattenedFields ?? [], entry.live, entry.latest),
+      changes: changesBetween(payload.globals.config.find(({ slug }) => slug === entry.global)?.flattenedFields ?? [], entry.live, entry.latest, names),
       now: entry.live ? 'Visitors see the old version until you publish.' : 'Visitors see the texts the site came with until you publish.',
       kept: false,
       ways: [{ mode: 'publish', label: 'Publish the changes', confirm: false }],

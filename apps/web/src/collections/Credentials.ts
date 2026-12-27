@@ -19,7 +19,7 @@ export const Credentials: CollectionConfig = {
     components: { edit: { beforeDocumentControls: editControls({ collection: 'credentials' }) } },
   },
   // Shown in the archive, the record, the CV and search: revalidate the whole layout.
-  ...contentCollectionDefaults(() => [...EVERY_PUBLIC_ROUTE, { path: '/' }, { path: '/experience' }]),
+  ...contentCollectionDefaults('credentials', () => [...EVERY_PUBLIC_ROUTE, { path: '/' }, { path: '/experience' }]),
   fields: [
     { name: 'title', type: 'text', label: 'Name', required: true },
     tabs([

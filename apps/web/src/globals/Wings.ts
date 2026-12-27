@@ -3,6 +3,7 @@ import type { Field, GlobalConfig } from 'payload'
 import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { deskField, editControls } from '@/admin/edit-view'
 import { WINGS } from '@/content/wings'
+import { chronicleGlobal } from '@/hooks/chronicle'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 import { thinGlobalVersions } from '@/hooks/thin-versions'
 
@@ -89,7 +90,7 @@ export const Wings: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, chronicleGlobal, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     { ...wingGroup('atrium', 'Atrium (retired)'), admin: { hidden: true } } as Field,

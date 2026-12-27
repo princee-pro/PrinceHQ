@@ -70,7 +70,7 @@ describe('what the live site can see', () => {
     expect(await asLive('SELECT slug FROM pages ORDER BY slug')).toEqual([{ slug: 'below-seen' }, { slug: 'seen' }])
   })
   it('has no login, no session, no earlier version, no draft and no older message', async () => {
-    for (const name of ['users', 'users_sessions', 'payload_preferences', '_projects_v']) expect(await refused(`SELECT * FROM ${name}`), name).toBe('refused')
+    for (const name of ['users', 'users_sessions', 'payload_preferences', '_projects_v', 'chronicle', 'operations', 'templates']) expect(await refused(`SELECT * FROM ${name}`), name).toBe('refused')
     for (const name of ['projects', 'inquiries']) expect(await refused(`SELECT * FROM "${schema}".${name}`), name).toBe('refused')
     expect(await asLive('SELECT * FROM inquiries')).toEqual([])
   })

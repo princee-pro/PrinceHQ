@@ -5,6 +5,8 @@ import { useActionState, useEffect, useRef, useState } from 'react'
 import { publishSelection, type ReviewActionState } from '@/admin/review-actions'
 import type { Waiting } from '@/admin/waiting'
 
+import { Changes } from './Changes'
+
 // What waits, each with what it would change (ADR-0025). A client component
 // for the pending state, the result and the second question before something
 // leaves or joins the site; the work is the server action.
@@ -115,25 +117,7 @@ export function PublishForm({ cards, empty }: { cards: WaitingCard[]; empty: str
               </div>
             ) : null}
             {card.changes.length > 0 ? (
-              <table className="phq-changes">
-                <caption className="phq-visually-hidden">What would change in {card.title}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Changes</th>
-                    <th scope="col">On the site now</th>
-                    <th scope="col">After publishing</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {card.changes.slice(0, SHOWN).map((change) => (
-                    <tr key={change.field}>
-                      <th scope="row">{change.label}</th>
-                      <td>{change.before ?? <i>{change.after === 'Changed inside' ? 'The parts as they are' : 'Empty'}</i>}</td>
-                      <td>{change.after ?? <i>Empty</i>}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <Changes caption={`What would change in ${card.title}`} heads={['On the site now', 'After publishing']} changes={card.changes.slice(0, SHOWN)} />
             ) : (
               <p className="phq-quiet">{card.state === 'changed' ? 'The draft says the same as the site. Publishing only settles it.' : null}</p>
             )}

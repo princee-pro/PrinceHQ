@@ -19,7 +19,7 @@ export const Skills: CollectionConfig = {
     defaultColumns: ['name', 'kind', 'groups', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'skills' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('skills', () => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'name', type: 'text', label: 'Name', required: true },
     { name: 'discipline', type: 'select', label: 'Field of work', required: true, options: DISCIPLINES },

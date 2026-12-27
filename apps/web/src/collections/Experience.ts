@@ -21,7 +21,7 @@ export const Experience: CollectionConfig = {
     defaultColumns: ['role', 'organization', 'startDate', 'endDate', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'experience' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('experience', () => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'role', type: 'text', label: 'Your title', required: true },
     tabs([

@@ -7,7 +7,7 @@ import type { PreviewCollection, PreviewGlobal } from '@/content/preview'
 
 export type WorkspaceKey = 'overview' | 'work' | 'record' | 'site' | 'library' | 'people' | 'system'
 
-export type OtherCollection = 'operations' | 'templates' | 'media' | 'files' | 'inquiries' | 'users'
+export type OtherCollection = 'operations' | 'chronicle' | 'templates' | 'media' | 'files' | 'inquiries' | 'users'
 export type AdminCollection = PreviewCollection | OtherCollection
 
 export type Place = {
@@ -38,6 +38,7 @@ export const WORKSPACES: readonly Workspace[] = [
       { label: 'Today', href: '/admin', hint: 'What needs you, what you were doing, and what is on the site.' },
       { label: 'Publishing', href: '/admin/publishing', hint: 'Changes that wait, what they would change, and what went live lately.' },
       { label: 'To confirm', href: '/admin/confirm', hint: 'What only you can say: the skills of each school, course, role and project, when you met them, and the texts that wait for your reading.' },
+      { label: 'What was public', href: '/admin/history', hint: 'Every change of what visitors can read, day by day, and the way back.', collection: 'chronicle' },
       { label: 'Changes to many', href: '/admin/many', hint: 'What you changed in many records at once, and the way to take it back.', collection: 'operations' },
       { label: 'Website health', href: '/admin/health', hint: 'Broken links, missing texts, and connections worth making.' },
     ],

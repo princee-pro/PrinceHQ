@@ -24,7 +24,7 @@ export const Rooms: CollectionConfig = {
     listSearchableFields: ['title', 'navLabel', 'slug'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'rooms' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('rooms', () => EVERY_PUBLIC_ROUTE),
   indexes: [{ fields: ['project', 'slug'], unique: true }],
   fields: [
     { name: 'title', type: 'text', label: 'Name', required: true, maxLength: 80 },

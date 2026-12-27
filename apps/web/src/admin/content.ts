@@ -129,6 +129,13 @@ export const loadAssets = cache(async (payload: Payload, user: TypedUser): Promi
   return [...media.docs.map(toAsset('media')), ...files.docs.map(toAsset('files'))]
 })
 
+/** The title of any record, picture or file, by where it is kept. */
+export const loadNames = cache(async (payload: Payload, user: TypedUser): Promise<(collection: string, id: number) => string> => {
+  const [entries, assets] = await Promise.all([loadRecords(payload, user), loadAssets(payload, user)])
+  const titles = new Map([...entries, ...assets].map(({ collection, id, title }) => [`${collection}:${id}`, title]))
+  return (collection, id) => titles.get(`${collection}:${id}`) ?? 'a record that is gone'
+})
+
 export const loadUnread = cache(async (payload: Payload, user: TypedUser) => {
   const { docs, totalDocs } = await payload.find({
     collection: 'inquiries',
