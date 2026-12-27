@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { type DiagramGraph, hasSource, parseDiagramGraph } from '@/content/exhibit-rules'
+import { historyErrors, type HistoryPart, type HistoryStep, readTurns } from '@/content/history'
 import { type Look, readLook } from '@/content/looks'
 import { parseTable, type TextTable } from '@/content/table-text'
 import type { Project } from '@/payload-types'
@@ -35,7 +36,7 @@ export type PublicBlock =
   | (BlockBase & { type: 'interfaceStudy'; exhibitKey: string; caption: string | null })
   | (BlockBase & {
       type: 'metrics'
-      items: { value: number; unit: string | null; label: string; source: string; sourceUrl: string | null }[]
+      items: { value: number; unit: string | null; label: string; source: string; /** Where a visitor can check it himself. */ sourceUrl: string | null; countedOn: string | null }[]
     })
   | (BlockBase & { type: 'evidence'; items: { label: string; url: string; kind: string }[] })
   | (BlockBase & {
@@ -49,6 +50,7 @@ export type PublicBlock =
   | (BlockBase & { type: 'table'; caption: string; table: TextTable; note: string | null })
   | (BlockBase & { type: 'standings'; items: { part: string; state: string; note: string | null }[] })
   | (BlockBase & { type: 'turns'; items: { before: string; happened: string; after: string }[] })
+  | (BlockBase & { type: 'history'; basis: string; steps: HistoryStep[]; parts: HistoryPart[] })
   | (BlockBase & { type: 'questions'; items: { question: string; answer: string }[] })
   // ADR-0024.
   | (BlockBase & { type: 'material'; material: PublicMaterial })
@@ -122,7 +124,7 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         const label = text(row.label)
         if (value === null || !label || !hasSource(row.source)) return []
         const source = String(row.source).trim()
-        return [{ value, unit: text(row.unit), label, source, sourceUrl: httpUrl(source) }]
+        return [{ value, unit: text(row.unit), label, source, sourceUrl: safeHref(row.link) ?? httpUrl(source), countedOn: text(row.countedOn)?.slice(0, 10) ?? null }]
       })
       return items.length > 0 ? { ...base, type: 'metrics', items } : null
     }
@@ -184,6 +186,20 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         return before && happened && after ? [{ before, happened, after }] : []
       })
       return items.length > 0 ? { ...base, type: 'turns', items } : null
+    }
+    case 'history': {
+      const basis = text(raw.basis)
+      const steps = rows(raw.steps).flatMap((row) => {
+        const [name, was] = [text(row.name), text(row.was)]
+        return name && was ? [{ name, was, changed: text(row.changed) }] : []
+      })
+      // Without what it rests on, or with one step only, it is not a history.
+      if (!basis || steps.length < 2 || historyErrors(steps, raw.parts) !== true) return null
+      const parts = rows(raw.parts).flatMap((row) => {
+        const [name, first] = [text(row.name), number(row.first)]
+        return name && first !== null ? [{ name, first, last: number(row.last), turns: readTurns(row.turns, steps.length) }] : []
+      })
+      return { ...base, type: 'history', basis, steps, parts }
     }
     case 'questions': {
       const items = rows(raw.items).flatMap((row) => {

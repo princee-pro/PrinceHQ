@@ -17,6 +17,7 @@ import * as migration_20261226_200335_s20d_parts from './20261226_200335_s20d_pa
 import * as migration_20261227_063200_s21b_first_met_range from './20261227_063200_s21b_first_met_range';
 import * as migration_20261227_065020_s21c_operations from './20261227_065020_s21c_operations';
 import * as migration_20261227_070159_s21d_shares from './20261227_070159_s21d_shares';
+import * as migration_20261227_071108_s21e_histories from './20261227_071108_s21e_histories';
 
 export const migrations = [
   {
@@ -112,6 +113,11 @@ export const migrations = [
   {
     up: migration_20261227_070159_s21d_shares.up,
     down: migration_20261227_070159_s21d_shares.down,
-    name: '20261227_070159_s21d_shares'
+    name: '20261227_070159_s21d_shares',
+  },
+  {
+    up: migration_20261227_071108_s21e_histories.up,
+    down: migration_20261227_071108_s21e_histories.down,
+    name: '20261227_071108_s21e_histories'
   },
 ];

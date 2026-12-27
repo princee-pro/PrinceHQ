@@ -60,6 +60,8 @@ export function blocksText(blocks: PublicBlock[]): string {
           return [heading, block.material.title, block.material.summary ?? '', ...block.material.contents.map((item) => `${item.part}. ${item.says ?? ''}`), ...block.material.limits].join(' ')
         case 'turns':
           return [heading, ...block.items.map((item) => `${item.before} ${item.happened} ${item.after}`)].join(' ')
+        case 'history':
+          return [heading, ...block.steps.map((step) => `${step.name}. ${step.was} ${step.changed ?? ''}`), ...block.parts.map((part) => part.name)].join(' ')
         case 'questions':
           return [heading, ...block.items.map((item) => `${item.question} ${item.answer}`)].join(' ')
         case 'standings':

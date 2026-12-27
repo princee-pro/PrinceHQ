@@ -1,0 +1,268 @@
+/* How a project changed (ADR-0046): a score, with one line for each part. */
+.history {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.score {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.score caption {
+  margin-block-start: var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  text-align: start;
+  caption-side: bottom;
+}
+
+.score th {
+  position: relative;
+  padding: 0;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+}
+
+.score thead th:first-child {
+  inline-size: 26%;
+}
+
+.score thead a {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--space-2) var(--space-3);
+  padding-inline-end: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.score thead b {
+  color: var(--fg);
+  font-size: var(--text-row);
+  font-weight: var(--weight-medium);
+}
+
+.score thead a:hover span {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.score tbody th {
+  padding-block: 11px;
+  padding-inline-end: var(--space-4);
+  line-height: 1.3;
+  vertical-align: middle;
+}
+
+.score td {
+  position: relative;
+  block-size: 46px;
+  padding: 0;
+}
+
+.score tbody tr {
+  border-block-start: var(--hairline) solid var(--line);
+}
+
+/* The line of a part: from the middle of the step it came with to the end of
+   the one it was last part of. */
+.score td::before,
+.score td::after {
+  content: none;
+  position: absolute;
+  inset-block-start: 50%;
+}
+
+.score td:is([data-mark='new'], [data-mark='there'], [data-mark='changed'], [data-mark='gone'])::before {
+  content: '';
+  inset-inline: 0;
+  border-block-start: 2px solid var(--fg);
+}
+
+.score td[data-mark='new']::before {
+  inset-inline-start: 10px;
+}
+
+.score td[data-mark='gone']::before {
+  inset-inline-end: calc(100% - 10px);
+}
+
+.score td:is([data-mark='new'], [data-mark='changed'], [data-mark='gone'])::after {
+  content: '';
+  inset-inline-start: 3px;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-block-start: -6px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.score td[data-mark='changed']::after {
+  border: 3px solid var(--accent);
+  background: var(--bg);
+}
+
+.score td[data-mark='gone']::after {
+  border-radius: 0;
+  background: linear-gradient(45deg, transparent 43%, var(--fg) 43%, var(--fg) 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--fg) 43%, var(--fg) 57%, transparent 57%), var(--bg);
+}
+
+/* One step at a time: its column stands out, and what comes later waits. */
+.history[data-at] td[data-later]::before,
+.history[data-at] td[data-later]::after {
+  opacity: 0.22;
+}
+
+.history[data-at] th[data-now] span {
+  color: var(--fg);
+}
+
+.history[data-at] th[data-now]::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0 var(--space-3);
+  border-block-end: 3px solid var(--accent);
+}
+
+.moves {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.moves[hidden] {
+  display: none;
+}
+
+.moves label {
+  flex: 1;
+  max-inline-size: 420px;
+}
+
+.moves input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  accent-color: var(--accent);
+}
+
+.moves button {
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.moves button:hover:not(:disabled) {
+  border-color: var(--fg);
+}
+
+.moves button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.steps li {
+  display: grid;
+  gap: var(--space-3) var(--band-gap, var(--space-8));
+}
+
+.steps li[hidden] {
+  display: none;
+}
+
+.steps h3 {
+  font-size: var(--text-stage);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-row);
+}
+
+.steps h3 span {
+  color: var(--fg-muted);
+}
+
+.steps p {
+  max-inline-size: 58ch;
+}
+
+.steps .why b {
+  display: block;
+  margin-block-end: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+.basis {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+@media (width >= 900px) {
+  .steps li {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .steps h3 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* On a phone the numbers stand for the names; the words below say them. */
+@media (width < 700px) {
+  .score thead th:first-child {
+    inline-size: 38%;
+  }
+
+  .score thead span:not(.hidden) {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+
+  .score tbody th {
+    font-size: var(--text-md);
+  }
+}
+
+@media (forced-colors: active) {
+  .score td::after {
+    forced-color-adjust: none;
+  }
+}
+
+@media print {
+  .moves {
+    display: none;
+  }
+
+  .steps li[hidden] {
+    display: grid;
+  }
+}

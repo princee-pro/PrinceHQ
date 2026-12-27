@@ -49,6 +49,7 @@ const MADE_OF: Partial<Record<NavEntry['key'], string>> = {
   skills: 'Made of your skills and what shows them.',
   cv: 'Made of your profile, roles, schools and certificates.',
   exhibits: 'Made of the exhibits your project pages use.',
+  numbers: 'Made of the numbers on your pages. The ones you do not give are under Page texts.',
   colophon: 'Made of your decisions and the texts of this page.',
 }
 

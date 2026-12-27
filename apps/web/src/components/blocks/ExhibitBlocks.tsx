@@ -6,6 +6,7 @@ import { Diagram } from './Diagram'
 import { Evidence } from './Evidence'
 import styles from './exhibit-blocks.module.css'
 import { Figure } from './Figure'
+import { History } from './History'
 import { InterfaceStudy } from './InterfaceStudy'
 import { MaterialCard } from './MaterialCard'
 import { Metrics } from './Metrics'
@@ -53,6 +54,8 @@ function renderBlock(block: PublicBlock, facts: SpecimenFact[], citeAs: CiteAs |
       return <Standings block={block} />
     case 'turns':
       return <Turns block={block} />
+    case 'history':
+      return <History block={block} />
     case 'questions':
       return <Questions block={block} />
     case 'material':
@@ -61,7 +64,7 @@ function renderBlock(block: PublicBlock, facts: SpecimenFact[], citeAs: CiteAs |
 }
 
 /** An exhibit a visitor can work, a drawing or a material takes the whole width. */
-const isWide = (block: PublicBlock): boolean => block.type === 'interfaceStudy' || block.type === 'material'
+const isWide = (block: PublicBlock): boolean => block.type === 'interfaceStudy' || block.type === 'material' || block.type === 'history'
 
 /** Table-of-contents entries: every block with a heading. */
 export function tocEntries(blocks: PublicBlock[]): { id: string; label: string }[] {

@@ -21,6 +21,7 @@ export type NavSection =
   | 'exhibits'
   | 'words'
   | 'tours'
+  | 'numbers'
   /** A page the owner made himself (ADR-0035). */
   | `own:${string}`
 
@@ -49,6 +50,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { key: 'exhibits', label: 'Things to try', href: '/exhibits', note: 'Exhibits you can work yourself, one lesson each.', parent: 'projects' },
   { key: 'words', label: 'In plain words', href: '/words', note: 'The technical words this site uses, explained.', parent: 'projects' },
   { key: 'tours', label: 'Guided tours', href: '/tours', note: 'Short ways through this site, for what you came for.', parent: 'about' },
+  { key: 'numbers', label: 'Every number', href: '/numbers', note: 'What each one counts, and the document behind it.', parent: 'about' },
 ]
 
 /** The header, until the owner arranges it. */

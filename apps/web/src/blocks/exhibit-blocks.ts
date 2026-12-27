@@ -2,6 +2,7 @@ import type { Block, Field } from 'payload'
 
 import { EXHIBIT_NAMES } from '@/content/exhibit-names'
 import { diagramGraphErrors, metricsWithoutSource } from '@/content/exhibit-rules'
+import { historyErrors } from '@/content/history'
 import { LOOKS } from '@/content/looks'
 import { DIAGRAM_BASES, EVIDENCE_KINDS, PART_STATES, PERIOD_PRECISIONS, STAGE_STATUSES } from '@/content/options'
 import { PARTS, type PartKind } from '@/content/parts'
@@ -177,7 +178,14 @@ const metrics: Block = {
           name: 'source',
           type: 'text',
           required: true,
-          admin: { description: 'Required. A URL or a document reference. A metric without a source is never shown.' },
+          admin: { description: 'Required. The document it comes from. A number without a source is never shown.' },
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'link', type: 'text', label: 'Where a visitor can check it', admin: { description: 'An address they can open. Leave it empty when the document is private: the page then says so.' }, validate: (value: string | null | undefined) => !value || /^https:\/\/[^\s/]+\.[^\s/]+|^\/(?!\/)[\w\-./#]*$/.test(value) || 'A complete https address, or a page of this site.' },
+            { name: 'countedOn', type: 'date', label: 'When it was counted' },
+          ],
         },
       ],
     },
@@ -343,6 +351,48 @@ const turns: Block = {
   ],
 }
 
+const history: Block = {
+  slug: 'history',
+  labels: { singular: 'How it changed', plural: 'How it changed' },
+  fields: [
+    heading,
+    { name: 'basis', type: 'text', label: 'What this is read from', required: true, admin: { description: 'The releases, the reports, the repository. Visitors see it below the drawing.' } },
+    {
+      name: 'steps',
+      type: 'array',
+      label: 'Steps, the first version first',
+      required: true,
+      minRows: 2,
+      maxRows: 8,
+      labels: { singular: 'Step', plural: 'Steps' },
+      fields: [
+        { name: 'name', type: 'text', label: 'Its name', required: true, maxLength: 60 },
+        { name: 'was', type: 'textarea', label: 'What it was then', required: true },
+        { name: 'changed', type: 'textarea', label: 'What changed, and why', admin: { description: 'For every step but the first.' } },
+      ],
+    },
+    {
+      name: 'parts',
+      type: 'array',
+      label: 'The parts of it',
+      labels: { singular: 'Part', plural: 'Parts' },
+      admin: { description: 'Each is one line of the drawing: when it came, when it changed, when it went.' },
+      validate: (parts: unknown, { siblingData }: { siblingData: unknown }) => historyErrors((siblingData as { steps?: unknown })?.steps, parts),
+      fields: [
+        { name: 'name', type: 'text', label: 'Its name', required: true, maxLength: 60 },
+        {
+          type: 'row',
+          fields: [
+            { name: 'first', type: 'number', label: 'Came with step', required: true, min: 1, max: 8 },
+            { name: 'turns', type: 'text', label: 'Changed at steps', admin: { placeholder: '3, 5' } },
+            { name: 'last', type: 'number', label: 'Last step it was there', min: 1, max: 8, admin: { description: 'Empty: it is still there.' } },
+          ],
+        },
+      ],
+    },
+  ],
+}
+
 const questions: Block = {
   slug: 'questions',
   labels: { singular: 'Ask me about this', plural: 'Ask me about this' },
@@ -382,7 +432,7 @@ const standings: Block = {
   ],
 }
 
-export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, ...[layers, decisions, table, standings, material, turns, questions].map(drawn)]
+export const ROOM_BLOCKS: Block[] = [...EXHIBIT_BLOCKS, ...[layers, decisions, table, standings, material, turns, history, questions].map(drawn)]
 
 export function blocksField(description = 'The page, part by part.', blocks: Block[] = EXHIBIT_BLOCKS): Field {
   return { name: 'blocks', type: 'blocks', label: 'Parts of the page', labels: { singular: 'Part', plural: 'Parts' }, blocks, admin: { description, components: { afterInput: ['/admin/components/Parts#PartButtons'] } } }

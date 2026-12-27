@@ -10,6 +10,7 @@ export const PARTS = {
   pipeline: { name: 'Steps', group: 'Showing how it works' },
   layers: { name: 'Layers', group: 'Showing how it works' },
   decisions: { name: 'Decisions', group: 'Showing how it works' },
+  history: { name: 'How it changed', group: 'Showing how it works' },
   timeline: { name: 'Timeline', group: 'Showing how it works' },
   interfaceStudy: { name: 'Something to try', group: 'Showing how it works' },
   specimen: { name: 'Data sheet', group: 'Facts' },
