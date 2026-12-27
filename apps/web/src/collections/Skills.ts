@@ -33,10 +33,21 @@ export const Skills: CollectionConfig = {
           type: 'row',
           fields: [
             { name: 'metYear', type: 'number', label: 'Year', validate: (value: number | null | undefined) => value === null || value === undefined || readYear(value) !== null || 'A year between 1990 and this one.' },
+            {
+              name: 'metUntil',
+              type: 'number',
+              label: 'Or until, for a stretch of years',
+              validate: (value: number | null | undefined, { siblingData }: { siblingData: unknown }) => {
+                if (value === null || value === undefined) return true
+                const from = readYear((siblingData as { metYear?: unknown })?.metYear)
+                return (readYear(value) !== null && from !== null && value > from) || 'A year after the first one.'
+              },
+            },
             { name: 'metAbout', type: 'checkbox', label: 'About then, I am not sure', defaultValue: true },
           ],
         },
         { name: 'metHow', type: 'text', label: 'Where or how', maxLength: 140, admin: { description: 'One line, if you want to: "A friend showed me", "In the school lab".' } },
+        { name: 'metUnknown', type: 'checkbox', label: 'I do not remember when', admin: { description: 'An answer too: the Control Room stops asking, and visitors see nothing.' } },
       ],
     },
     ...sideFields,

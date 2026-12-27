@@ -19,7 +19,7 @@ test.afterAll(() => context.close())
 
 test('one record at a time: tick, confirm, and the next one is there', async () => {
   const page = await context.newPage()
-  await page.goto('/admin/confirm')
+  await page.goto('/admin/confirm?part=skills')
   const title = page.locator('#phq-confirm-title')
   const first = await title.textContent()
   await page.getByPlaceholder('Find a skill').fill('demo')
@@ -57,11 +57,27 @@ test('his own year is saved as a draft, beside what the records say', async () =
 
 test('each part is usable by keyboard and screen reader', async () => {
   const page = await context.newPage()
-  for (const part of ['', '?part=dates', '?part=texts']) {
+  for (const part of ['', '?part=skills', '?part=dates', '?part=texts']) {
     await page.goto(`/admin/confirm${part}`)
     await page.waitForLoadState('networkidle')
     const { violations } = await new AxeBuilder({ page }).include('.phq-view').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].target}`)).toEqual([])
   }
+  await page.close()
+})
+
+test('what is prepared is settled with a word, and asked again when he wants it', async () => {
+  const page = await context.newPage()
+  await page.goto('/admin/confirm')
+  const status = page.locator('.phq-view').getByRole('status')
+  const count = page.locator('#phq-unknown .phq-count')
+  const before = Number(await count.textContent())
+  expect(before).toBeGreaterThan(0)
+  await page.getByRole('button', { name: /^Leave it as it is/ }).first().click()
+  await expect(status).toContainText('Nothing on the site has changed')
+  await expect(count).toHaveText(String(before - 1))
+  await page.getByRole('button', { name: /^Ask me again/ }).click()
+  await expect(status).toContainText('on the list again')
+  await expect(count).toHaveText(String(before))
   await page.close()
 })

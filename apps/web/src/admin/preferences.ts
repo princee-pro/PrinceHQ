@@ -8,17 +8,22 @@ export const SET_ASIDE = 'phq-set-aside'
 export const CONFIRMED = 'phq-confirmed'
 /** What the links to other sites answered, and when (ADR-0041). */
 export const OUTSIDE = 'phq-outside'
-export type PreferenceKey = typeof PINS | typeof SET_ASIDE | typeof CONFIRMED
+/** Notes prepared outside this site for him to confirm, and what he has settled (ADR-0043). */
+export const PREPARED = 'phq-prepared'
+export const SETTLED = 'phq-settled'
+export type PreferenceKey = typeof PINS | typeof SET_ASIDE | typeof CONFIRMED | typeof SETTLED
+/** Notes that are not a list of names. */
+export type NoteKey = typeof OUTSIDE | typeof PREPARED
 
-const mine = (user: TypedUser, key: PreferenceKey | typeof OUTSIDE): Where => ({ and: [{ key: { equals: key } }, { 'user.relationTo': { equals: user.collection } }, { 'user.value': { equals: user.id } }] })
+const mine = (user: TypedUser, key: PreferenceKey | NoteKey): Where => ({ and: [{ key: { equals: key } }, { 'user.relationTo': { equals: user.collection } }, { 'user.value': { equals: user.id } }] })
 
 /** One thing the owner's Control Room remembers for him. */
-export async function readNote(payload: Payload, user: TypedUser, key: PreferenceKey | typeof OUTSIDE): Promise<unknown> {
+export async function readNote(payload: Payload, user: TypedUser, key: PreferenceKey | NoteKey): Promise<unknown> {
   const { docs } = await payload.find({ collection: 'payload-preferences', depth: 0, limit: 1, pagination: false, user, where: mine(user, key) })
   return docs[0]?.value ?? null
 }
 /** Payload's own form of a preference, so that its client reads the same one. */
-export async function writeNote(payload: Payload, user: TypedUser, key: PreferenceKey | typeof OUTSIDE, value: string[] | Record<string, unknown>): Promise<void> {
+export async function writeNote(payload: Payload, user: TypedUser, key: PreferenceKey | NoteKey, value: string[] | Record<string, unknown>): Promise<void> {
   const { docs } = await payload.update({ collection: 'payload-preferences', depth: 0, user, where: mine(user, key), data: { value } })
   if (docs.length === 0) await payload.create({ collection: 'payload-preferences', depth: 0, user, data: { key, value, user: { relationTo: user.collection, value: user.id } } })
 }

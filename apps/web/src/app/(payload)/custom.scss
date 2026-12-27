@@ -2571,6 +2571,151 @@ kbd {
   }
 }
 
+// Prepared for him (ADR-0043): one record, its lines, and what each rests on.
+.phq-prepared {
+  display: grid;
+  gap: 4px 48px;
+
+  > section {
+    padding: 16px 0;
+    border-top: var(--hairline) solid var(--ink-700);
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+
+    small {
+      color: var(--stone-400);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    a {
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: start;
+  }
+
+  li > .phq-text-button {
+    min-height: 40px;
+  }
+
+  &__line {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: start;
+    padding: 9px 0;
+    cursor: pointer;
+
+    input {
+      margin: 4px 0 0;
+    }
+
+    b {
+      font-weight: 500;
+    }
+
+    span {
+      grid-column: 2;
+      color: var(--stone-400);
+      font-size: 15px;
+    }
+
+    small {
+      display: block;
+      font-size: 14px;
+    }
+  }
+
+  &__save {
+    position: sticky;
+    bottom: 0;
+    margin: 0;
+    padding: 14px 0;
+    background: var(--ink-950);
+  }
+
+  &__why {
+    display: block;
+    max-width: 74ch;
+    color: var(--stone-400);
+    font-size: 15px;
+  }
+}
+
+.phq-disagree {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 20px 24px;
+    border-left: 3px solid var(--brass-400);
+    background: var(--ink-900);
+  }
+
+  h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  dl {
+    display: grid;
+    gap: 14px 40px;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--stone-400);
+    font-size: 14px;
+  }
+
+  dd {
+    max-width: 62ch;
+    margin: 2px 0 0;
+  }
+
+  &__ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    margin: 18px 0 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .phq-disagree dl {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .phq-prepared {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
 .phq-ticks {
   display: flex;
   flex-wrap: wrap;

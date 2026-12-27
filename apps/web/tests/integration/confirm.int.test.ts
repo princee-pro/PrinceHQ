@@ -2,7 +2,8 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { addSubject, confirmSkills, reopen, saveMet } from '@/admin/confirm-store'
-import { CONFIRMED, readPreference } from '@/admin/preferences'
+import { acceptPrepared, askAgain, readPrepared, settlePrepared, takeWay } from '@/admin/prepared-store'
+import { CONFIRMED, PREPARED, readPreference, writeNote } from '@/admin/preferences'
 
 import { quiet, startTestPayload, stopTestPayload } from './helpers'
 
@@ -82,5 +83,58 @@ describe('to confirm', () => {
     // Taken back: the year and what belongs to it.
     expect(await saveMet(payload, signedIn, [{ id: id.sql, year: null }])).toMatchObject({ ok: true, changed: 1 })
     expect((await payload.findByID({ collection: 'skills', id: id.sql, depth: 0, draft: true })).metHow ?? null).toBeNull()
+  })
+
+  it('knows a stretch of years, and that he does not remember', async () => {
+    const read = async () => {
+      const draft = await payload.findByID({ collection: 'skills', id: id.sql, depth: 0, draft: true })
+      return [draft.metYear ?? null, draft.metUntil ?? null, draft.metUnknown ?? false]
+    }
+    expect(await saveMet(payload, signedIn, [{ id: id.sql, year: 2019, until: 2021 }])).toMatchObject({ ok: true, changed: 1 })
+    expect(await read()).toEqual([2019, 2021, false])
+    expect(await saveMet(payload, signedIn, [{ id: id.sql, year: 2019, until: 2018 }])).toMatchObject({ ok: false })
+    expect(await saveMet(payload, signedIn, [{ id: id.sql, year: '', unknown: true }])).toMatchObject({ ok: true, changed: 1 })
+    expect(await read()).toEqual([null, null, true])
+    expect(await saveMet(payload, signedIn, [{ id: id.sql, year: '', unknown: true }])).toMatchObject({ ok: true, changed: 0 })
+  })
+})
+
+describe('prepared for him', () => {
+  const me = async () => (await payload.auth({ headers: signedIn })).user as never
+  const all = async () => (await readPrepared(payload, await me())).items
+
+  it('changes nothing before he says so, then saves drafts, and never publishes', async () => {
+    const other = Number((await payload.create({ collection: 'projects', data: { visibility: 'public', verification: 'unverified', _status: 'published', title: 'B', slug: 'b', gallery: 'collection', tier: 'standard', summary: 'Second.' } as never, ...quiet })).id)
+    const course = Number((await payload.create({ collection: 'credentials', data: { visibility: 'public', verification: 'unverified', _status: 'published', title: 'A course', slug: 'a-course', kind: 'single', status: 'completed', completedOn: '2026-06-01T00:00:00.000Z' } as never, ...quiet })).id)
+    await writeNote(payload, await me(), PREPARED, {
+      asOf: '2026-12-27T00:00:00.000Z',
+      notes: [
+        { id: 'sql', level: 'documented', record: 'projects:b', skill: 'sql', evidence: 'In its files.', where: 'The repository' },
+        { id: 'docker', level: 'documented', record: 'projects:b', skill: 'docker', evidence: 'In its files.', where: 'The repository' },
+        { id: 'course', level: 'conflict', record: 'credentials:a-course', says: 'Completed.', evidence: 'It still runs.', where: 'A message', ways: [{ label: 'It runs', change: { status: 'in-progress', completedOn: null } }, { label: 'No', change: { visibility: 'private' } }] },
+      ],
+    })
+    const items = await all()
+    expect(items.filter(({ id: name }) => name.startsWith('n:')).map(({ id: name, level }) => [name, level])).toEqual([['n:course', 'conflict'], ['n:sql', 'documented'], ['n:docker', 'documented']])
+    expect((await payload.findByID({ collection: 'projects', id: other, depth: 0, draft: true })).skills ?? []).toEqual([])
+
+    for (const answer of [await acceptPrepared(payload, nobody, ['n:sql']), await settlePrepared(payload, nobody, ['n:sql']), await takeWay(payload, nobody, 'n:course', 0), await askAgain(payload, nobody)]) expect(answer).toEqual({ ok: false, says: 'Log in first.' })
+    expect(await acceptPrepared(payload, signedIn, ['n:gone'])).toMatchObject({ ok: false })
+    expect(await acceptPrepared(payload, signedIn, ['n:sql', 'n:docker'])).toMatchObject({ ok: true, changed: 1 })
+    const [live, draft] = await Promise.all([payload.findByID({ collection: 'projects', id: other, depth: 0 }), payload.findByID({ collection: 'projects', id: other, depth: 0, draft: true })])
+    expect([live._status, live.skills ?? [], live.stack ?? [], draft._status, draft.skills, draft.stack]).toEqual(['published', [], [], 'draft', [id.sql], [id.docker]])
+
+    expect(await takeWay(payload, signedIn, 'n:course', 1)).toMatchObject({ ok: false })
+    expect(await takeWay(payload, signedIn, 'n:course', 0)).toMatchObject({ ok: true })
+    const [before, after] = await Promise.all([payload.findByID({ collection: 'credentials', id: course, depth: 0 }), payload.findByID({ collection: 'credentials', id: course, depth: 0, draft: true })])
+    expect([before.status, after.status, after.completedOn ?? null, after._status]).toEqual(['completed', 'in-progress', null, 'draft'])
+  })
+
+  it('does not ask again what he settled, until he wants it', async () => {
+    const [first] = await all()
+    expect(await settlePrepared(payload, signedIn, [first.id])).toMatchObject({ ok: true, changed: 1 })
+    expect((await all()).some(({ id: name }) => name === first.id)).toBe(false)
+    expect(await askAgain(payload, signedIn)).toMatchObject({ ok: true })
+    expect((await all()).some(({ id: name }) => name === first.id)).toBe(true)
   })
 })

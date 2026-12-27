@@ -6,6 +6,7 @@ import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 
 import { addSubject, type Answer, confirmSkills, reopen, saveMet } from './confirm-store'
+import { acceptPrepared, askAgain, settlePrepared, takeWay } from './prepared-store'
 
 // The server actions of the page "To confirm" (ADR-0039). Each hands the
 // request headers to confirm-store.ts, which authenticates them before it
@@ -32,4 +33,20 @@ export async function addSubjectAction(school: unknown, name: unknown): Promise<
 
 export async function saveMetAction(rows: unknown): Promise<Answer> {
   return run((payload, from) => saveMet(payload, from, rows))
+}
+
+export async function acceptPreparedAction(ids: unknown): Promise<Answer> {
+  return run((payload, from) => acceptPrepared(payload, from, ids))
+}
+
+export async function settlePreparedAction(ids: unknown): Promise<Answer> {
+  return run((payload, from) => settlePrepared(payload, from, ids))
+}
+
+export async function takeWayAction(id: unknown, way: unknown): Promise<Answer> {
+  return run((payload, from) => takeWay(payload, from, id, way))
+}
+
+export async function askAgainAction(): Promise<Answer> {
+  return run((payload, from) => askAgain(payload, from))
 }

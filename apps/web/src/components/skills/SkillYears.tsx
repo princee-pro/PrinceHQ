@@ -33,9 +33,9 @@ function Years({ dates, today }: { dates: SkillDates; today: string }) {
         </g>
       ))}
       {dates.met ? (
-        <g className={styles.met} data-about={dates.met.about || undefined}>
-          <line x1={x(dates.met.year * 12)} x2={x(dates.met.year * 12 + 12)} y1="6" y2="6" />
-          <text x={x(dates.met.year * 12 + 12)} dx="8" y="11">
+        <g className={styles.met} data-about={dates.met.about || Boolean(dates.met.until) || undefined}>
+          <line x1={x(dates.met.year * 12)} x2={x((dates.met.until ?? dates.met.year) * 12 + 12)} y1="6" y2="6" />
+          <text x={x((dates.met.until ?? dates.met.year) * 12 + 12)} dx="8" y="11">
             first met, as I remember it
           </text>
         </g>
