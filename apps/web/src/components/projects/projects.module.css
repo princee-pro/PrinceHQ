@@ -147,114 +147,11 @@
   }
 }
 
-/* The library: a catalogue in two columns, ruled, each entry under its drawing */
-.kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-6);
-}
-
-.kinds legend {
-  position: absolute;
-  overflow: hidden;
-  inline-size: 1px;
-  block-size: 1px;
-  clip-path: inset(50%);
-}
-
-.kinds label {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--control-min);
-  cursor: pointer;
-}
-
-.kinds input {
-  position: absolute;
-  opacity: 0;
-}
-
-.kinds label:hover span,
-.kinds input:checked + span {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.kinds input:checked + span {
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-}
-
-.kinds input:focus-visible + span {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-
-.compare {
-  margin-block-start: var(--space-5);
-  font-size: var(--text-item);
-}
-
-/* The library shows one kind, and no shelf that would be empty */
-.library {
-  display: contents;
-}
-
-.library:has(input[value='independent-engineering']:checked) [data-nature]:not([data-nature='independent-engineering']),
-.library:has(input[value='independent-engineering']:checked) section:has([data-nature]):not(:has([data-nature='independent-engineering'])),
-.library:has(input[value='research']:checked) [data-nature]:not([data-nature='research']),
-.library:has(input[value='research']:checked) section:has([data-nature]):not(:has([data-nature='research'])),
-.library:has(input[value='design-study']:checked) [data-nature]:not([data-nature='design-study']),
-.library:has(input[value='design-study']:checked) section:has([data-nature]):not(:has([data-nature='design-study'])),
-.library:has(input[value='experiment']:checked) [data-nature]:not([data-nature='experiment']),
-.library:has(input[value='experiment']:checked) section:has([data-nature]):not(:has([data-nature='experiment'])),
-.library:has(input[value='educational']:checked) [data-nature]:not([data-nature='educational']),
-.library:has(input[value='educational']:checked) section:has([data-nature]):not(:has([data-nature='educational'])),
-.library:has(input[value='initiative']:checked) [data-nature]:not([data-nature='initiative']),
-.library:has(input[value='initiative']:checked) section:has([data-nature]):not(:has([data-nature='initiative'])) {
-  display: none;
-}
-
-.shelf {
-  display: grid;
-  gap: 0 var(--band-gap);
-}
-
-.entry {
-  display: grid;
-  gap: var(--space-5);
-  align-content: start;
-  padding-block: var(--space-6) var(--space-8);
-  border-block-start: var(--hairline) solid var(--line);
-}
-
-.entryFigure {
-  max-inline-size: 400px;
-}
-
 .entryTitle {
   font-size: var(--text-row);
   font-weight: var(--weight-heading);
   line-height: var(--leading-row);
   letter-spacing: var(--tracking-row);
-}
-
-.entryQuestion {
-  max-inline-size: var(--note-measure);
-  font-family: var(--font-serif);
-  font-size: var(--text-lede);
-  line-height: var(--leading-lede);
-}
-
-.entry .state {
-  color: inherit;
-  opacity: 0.8;
-}
-
-@media (width >= 860px) {
-  .shelf {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 /* A project's page, and the pages of its room (ADR-0021) */

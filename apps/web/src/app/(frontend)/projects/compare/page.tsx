@@ -1,12 +1,13 @@
 import Link from 'next/link'
 
+import { Drawing } from '@/components/drawing'
 import { learningStyles, PageOpening } from '@/components/learning'
 import { compareOpening } from '@/components/openings'
-import { ProjectFigure } from '@/components/projects/ProjectFigure'
 import { askedTwice, chosenFrom, COMPARE_FIELDS, COMPARE_HREF, compareHref, saysTogether, skillsBeside } from '@/content/compare'
 import { plainList } from '@/content/format'
 import { labelFor, PROJECT_CATEGORIES, PROJECT_NATURES } from '@/content/options'
 import { stateOf } from '@/content/projects'
+import { objectName } from '@/drawing'
 import { listExhibits, listProjectsInFull, listRooms, type PublicProject } from '@/server/public-data'
 
 import { queryValue, type SearchParams } from '../../_components/query'
@@ -115,7 +116,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
             <ul className={styles.heads}>
               {chosen.map((project) => (
                 <li key={project.slug}>
-                  {project.figure ? <ProjectFigure figure={project.figure} /> : null}
+                  {project.figure ? <Drawing name={objectName(project.figure, project.standing, 'light')} /> : null}
                   <Link href={`/projects/${project.slug}`}>{project.title}</Link>
                 </li>
               ))}

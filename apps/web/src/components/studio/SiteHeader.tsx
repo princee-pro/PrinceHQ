@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { ProjectFigure } from '@/components/projects/ProjectFigure'
+import { Drawing } from '@/components/drawing'
+import { objectName } from '@/drawing'
 import { CONTACT_HREF, markedEntry, type NavEntry, type NavSection, SEARCH_HREF } from '@/content/navigation'
 import type { MenuLink, PublicMenu } from '@/server/public-data'
 
@@ -55,7 +56,7 @@ function ProjectsPanel({ menu }: { menu: PublicMenu }) {
           {menu.flagships.map((project) => (
             <li key={project.href}>
               <Link href={project.href}>
-                {project.figure ? <ProjectFigure figure={project.figure} /> : null}
+                {project.figure === 'gate' ? <Drawing name="core" /> : project.figure ? <Drawing name={objectName(project.figure, project.standing, 'dark')} /> : null}
                 <span>{project.title}</span>
                 {project.detail ? <small>{project.detail}</small> : null}
               </Link>

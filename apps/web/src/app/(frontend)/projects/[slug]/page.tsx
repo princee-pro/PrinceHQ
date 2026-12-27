@@ -65,8 +65,8 @@ export default async function ProjectPage({ params }: Props) {
   const siblings = all.filter((item) => (project.gallery === 'flagship' ? item.gallery === 'flagship' : item.gallery !== 'flagship' && item.category === project.category))
   const position = siblings.findIndex((item) => item.slug === project.slug)
   const neighbour = (at: number) => (siblings[at] ? { title: siblings[at].title, href: `/projects/${siblings[at].slug}` } : null)
-  const shelf = project.gallery === 'flagship' ? { label: 'Flagships', href: '/projects#flagships-title' } : null
-  const category = project.category ? { label: labelFor(PROJECT_CATEGORIES_SHORT, project.category), href: `/projects#${project.category}` } : null
+  const shelf = project.gallery === 'flagship' ? { label: 'Flagships', href: '/projects#wall' } : null
+  const category = project.category ? { label: labelFor(PROJECT_CATEGORIES_SHORT, project.category), href: `/projects?field=${project.category}#kinds-title` } : null
 
   return (
     <article className={styles.room} data-identity={project.identity ?? undefined}>

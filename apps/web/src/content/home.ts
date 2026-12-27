@@ -70,7 +70,7 @@ export const HOME_TARGETS = [
   { value: 'work', label: 'Projects (/projects)', path: '/projects' },
   // Two older targets. Stored values stay valid and lead to the same page.
   { value: 'collections', label: 'Projects: the library (/projects#kinds-title)', path: '/projects#kinds-title' },
-  { value: 'laboratory', label: 'Projects: design studies', path: '/projects?kind=design-study#kinds-title' },
+  { value: 'laboratory', label: 'Projects: design studies', path: '/projects?state=design#kinds-title' },
   { value: 'writing', label: 'Writing (/writing)', path: '/writing' },
   { value: 'record', label: 'Record (/experience)', path: '/experience' },
   { value: 'record-experience', label: 'Record: experience (/experience#roles)', path: '/experience#roles' },

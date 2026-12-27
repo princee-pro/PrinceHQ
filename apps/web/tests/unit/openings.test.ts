@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { formatPeriod } from '@/content/format'
 import { buildLearningMap, neighbourhood } from '@/content/learning-map'
-import { busiestSkill, contours, intervals, projectLinks, skillPairs } from '@/content/openings'
+import { busiestSkill, contours, intervals, skillPairs } from '@/content/openings'
 import { FIGURE_PARTS, PROJECT_FIGURES } from '@/content/project-figures'
 import { readNext } from '@/content/projects'
 
@@ -17,10 +17,9 @@ describe('the drawings of the page openings (ADR-0020)', () => {
     expect(intervals()).toEqual(rows)
   })
 
-  it('joins skills by the projects that need both, and projects by shared skills', () => {
+  it('joins skills by the projects that need both', () => {
     const projects = [{ skills: ['a', 'b'] }, { skills: ['a', 'b', 'c'] }, { skills: ['d'] }]
     expect(skillPairs(['a', 'b', 'c', 'd'], projects)).toEqual([{ a: 0, b: 1, weight: 2 }])
-    expect(projectLinks(projects)).toEqual([[0, 1]])
   })
 
   it('finds the busiest skill of the map', () => {

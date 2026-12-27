@@ -150,10 +150,11 @@
     align-content: end;
   }
 
-  .heads svg {
-    inline-size: auto;
-    max-inline-size: 100%;
-    block-size: 170px;
+  .heads img {
+    inline-size: 100%;
+    block-size: 200px;
+    object-fit: contain;
+    object-position: 0 100%;
   }
 
   .heads a {
