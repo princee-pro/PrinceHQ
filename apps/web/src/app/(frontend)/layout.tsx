@@ -8,8 +8,9 @@ import { siteUrl } from '@/content/site-url'
 import { getHome, getMenu, getPreviewSummary, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME } from './_components/frame'
-import { GeistMono, GeistSans, NewsreaderItalic, NewsreaderText } from './fonts'
+import { GeistMono, MonaSans, NewsreaderItalic, NewsreaderText } from './fonts'
 import '@/styles/tokens.css'
+import '@/styles/steps.css'
 import './global.css'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,7 +44,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${NewsreaderItalic.variable} ${NewsreaderText.variable}`}
+      className={`${MonaSans.variable} ${GeistMono.variable} ${NewsreaderItalic.variable} ${NewsreaderText.variable}`}
       data-motion={home.motion.level}
       data-effects={home.motion.effects.join(' ')}
     >

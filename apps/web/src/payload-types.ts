@@ -662,7 +662,7 @@ export interface Project {
    */
   related?: (number | Project)[] | null;
   /**
-   * The line drawing that stands for it in the library and opens its page.
+   * The object that stands for it on the homepage and in the library.
    */
   figure?:
     | (
@@ -681,6 +681,25 @@ export interface Project {
         | 'gate'
         | 'strata'
       )
+    | null;
+  /**
+   * It is drawn solid, half, or as an outline. Empty: the site goes by “How far it is”.
+   */
+  standing?: ('runs' | 'building' | 'design') | null;
+  /**
+   * For AXIIS and FX Intelligence Lab: the homepage draws these. The lab has six rooms, in the order a number walks through them.
+   */
+  parts?:
+    | {
+        name: string;
+        standing: 'runs' | 'building' | 'design';
+        text?: string | null;
+        /**
+         * For example #architecture or /projects/axiis/memory.
+         */
+        href?: string | null;
+        id?: string | null;
+      }[]
     | null;
   /**
    * What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words.
@@ -3480,6 +3499,16 @@ export interface ProjectsSelect<T extends boolean = true> {
   organizations?: T;
   related?: T;
   figure?: T;
+  standing?: T;
+  parts?:
+    | T
+    | {
+        name?: T;
+        standing?: T;
+        text?: T;
+        href?: T;
+        id?: T;
+      };
   figureParts?:
     | T
     | {
@@ -5067,6 +5096,10 @@ export interface Home {
    */
   portrait?: (number | null) | Media;
   /**
+   * The other side of the seam: exactly the same size and place as the picture above. Empty: there is only the photograph.
+   */
+  portraitDrawing?: (number | null) | Media;
+  /**
    * 0 is the left edge, 100 the right.
    */
   portraitFocusX?: number | null;
@@ -5080,7 +5113,7 @@ export interface Home {
    */
   scrim?: ('soft' | 'standard' | 'strong') | null;
   /**
-   * In this order. The first three are under “On my desk now”.
+   * In this order, before the others. AXIIS and FX Intelligence Lab have sections of their own.
    */
   featuredProjects?: (number | Project)[] | null;
   /**
@@ -5102,7 +5135,8 @@ export interface Home {
           | 'fxil'
           | 'bench'
           | 'method'
-          | 'tours';
+          | 'tours'
+          | 'sides';
         visible?: boolean | null;
         id?: string | null;
       }[]
@@ -5135,7 +5169,14 @@ export interface Home {
       }[]
     | null;
   /**
-   * Above the list of other projects.
+   * Under your portrait. The site adds what solid, half and outline mean. Without a heading, the section is not shown.
+   */
+  sides?: {
+    heading?: string | null;
+    lede?: string | null;
+  };
+  /**
+   * Above their drawings.
    */
   bench?: {
     heading?: string | null;
@@ -5155,6 +5196,10 @@ export interface Home {
         }[]
       | null;
   };
+  /**
+   * Empty: it says My record.
+   */
+  recordHeading?: string | null;
   /**
    * For example, how your roles stay confidential.
    */
@@ -5839,6 +5884,7 @@ export interface HomeSelect<T extends boolean = true> {
         target?: T;
       };
   portrait?: T;
+  portraitDrawing?: T;
   portraitFocusX?: T;
   portraitFocusY?: T;
   showPortrait?: T;
@@ -5859,6 +5905,12 @@ export interface HomeSelect<T extends boolean = true> {
         target?: T;
         id?: T;
       };
+  sides?:
+    | T
+    | {
+        heading?: T;
+        lede?: T;
+      };
   bench?:
     | T
     | {
@@ -5878,6 +5930,7 @@ export interface HomeSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  recordHeading?: T;
   recordNote?: T;
   contactHeading?: T;
   motionLevel?: T;

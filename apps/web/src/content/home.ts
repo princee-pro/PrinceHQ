@@ -5,16 +5,16 @@
 
 import type { Option } from './options'
 
-// Studio II (S2, docs/design/reference/home.html), in the reference's order.
+// ADR-0049, in the order of its prototype.
 export const HOME_SECTIONS = [
-  { value: 'hero', label: 'Hero' },
-  { value: 'tours', label: 'What brings you here' },
-  { value: 'desk', label: 'On my desk now' },
-  { value: 'axiis', label: 'AXIIS band' },
-  { value: 'fxil', label: 'FXIL band' },
-  { value: 'bench', label: 'Also on the bench' },
+  { value: 'hero', label: 'The opening' },
+  { value: 'sides', label: 'Two sides, and how to read the drawings' },
+  { value: 'axiis', label: 'AXIIS' },
+  { value: 'fxil', label: 'FX Intelligence Lab' },
+  { value: 'bench', label: 'The other projects' },
   { value: 'method', label: 'How I work' },
-  { value: 'record', label: 'Record' },
+  { value: 'record', label: 'My record' },
+  { value: 'tours', label: 'What brings you here' },
   { value: 'contact', label: 'Contact' },
 ] as const satisfies readonly Option[]
 
@@ -24,13 +24,13 @@ export type HomeSection = (typeof HOME_SECTIONS)[number]['value']
 export const DEFAULT_SECTIONS: readonly HomeSection[] = HOME_SECTIONS.map((section) => section.value)
 
 /**
- * S1's sections. They stay in the field's options, so rows already stored
+ * Sections of earlier designs. They stay in the field's options, so rows already stored
  * remain valid and no schema change deletes data, but the admin no longer
- * offers them. A stored row reads as its Studio II successors: an S1 order
- * becomes the reference's order.
+ * offers them. A stored row reads as its successors.
  */
 export const RETIRED_SECTIONS = [
-  { value: 'focus', label: 'Focus strip (retired: On my desk now)', successors: ['desk'] },
+  { value: 'desk', label: 'On my desk now (retired: the projects below say it)', successors: [] },
+  { value: 'focus', label: 'Focus strip (retired)', successors: [] },
   { value: 'flagships', label: 'Flagship showcases (retired: the AXIIS and FXIL bands)', successors: ['axiis', 'fxil'] },
   { value: 'feature', label: 'Featured entry (retired: Also on the bench)', successors: ['bench'] },
   { value: 'capabilities', label: 'Capabilities (retired: How I work)', successors: ['method'] },
@@ -44,11 +44,13 @@ export const RETIRED_SECTIONS = [
  */
 const S1_ORDER = ['hero', 'focus', 'flagships', 'feature', 'capabilities', 'record', 'credentials', 'contact'] as const
 const ALL_SECTIONS: readonly Option[] = [...HOME_SECTIONS, ...RETIRED_SECTIONS]
+/** Added by S2, in the order they came. */
+const S2_ORDER = ['desk', 'axiis', 'fxil', 'bench', 'method'] as const
 /** Sections made after S2, in the order they came. */
-const LATER = ['tours'] as const
+const LATER = ['tours', 'sides'] as const
 export const SECTION_OPTIONS: Option[] = [
   ...S1_ORDER,
-  ...HOME_SECTIONS.map((section) => section.value).filter((value) => !([...S1_ORDER, ...LATER] as readonly string[]).includes(value)),
+  ...S2_ORDER,
   ...LATER,
 ].flatMap((value) => ALL_SECTIONS.filter((section) => section.value === value).map(({ label }) => ({ value, label })))
 

@@ -118,7 +118,7 @@ A project's colours appear only inside that project's own showcase and pages. Th
 
 | Project | Tokens |
 | --- | --- |
-| AXIIS | `--axiis-bg #0A0A0F`, `--axiis-violet #9F99FF` (7.97 on bg), `--axiis-teal #00D4AA` (10.34), `--axiis-amber #FFB454` (11.20) |
+| AXIIS | `--axiis-bg #0A111B`, `--axiis-sky #76CAFF` (10.52 on bg), `--axiis-teal #6FDCC0` (11.43), `--axiis-amber #E0BD82` (10.61): the colours of its own window |
 | FXIL | `--fxil-bg #171915`, `--fxil-brass #D9A441` (7.87), plus muted olive neutrals derived in `tokens.css` |
 | PrinceHQ | The site's own palette |
 
@@ -126,16 +126,7 @@ An identity is used inside that project's own pages only (ADR-0021). It redefine
 
 ### 2.5 Typography
 
-All fonts are self-hosted through `next/font`: Geist, Geist Mono and Newsreader.
-
-| Role | Face | Use |
-| --- | --- | --- |
-| Display | Geist 600–700, tight tracking (-0.03em at the largest sizes) | The name, page titles, section titles |
-| Expressive accent | Newsreader italic 400 | At most one phrase per section, for example the surname in the hero. Never body text. |
-| Body | Geist 400, 17–19 px, line height 1.55–1.65 | Long text is capped at 68ch (65–75 characters). |
-| Metadata | Geist Mono 400–500, 12–13 px, uppercase only below 13 px with +0.06em tracking | Labels, statuses, technical facts |
-
-The scale is fluid with `clamp()`, in steps from `--text-xs` to `--text-display`. No size outside the scale.
+All fonts are self-hosted through `next/font`: Mona Sans, Newsreader, and Geist Mono for code. The roles and sizes are in §0.4. The scale is fluid with `clamp()`, in tokens from `--text-xs` (14 px) to `--text-giant`; no size outside the scale. Long text is capped at 68ch.
 
 ### 2.6 Space, grid and shape
 
@@ -300,7 +291,7 @@ The search (ADR-0027) is useful in its first frame, is as tall as what is in it,
 | INP | ≤ 200 ms |
 | CLS | ≤ 0.1 |
 | Hero portrait | AVIF or WebP; ≤ 180 KB at 1440 px wide, ≤ 90 KB at 390 px; explicit dimensions; `fetchpriority="high"` |
-| Fonts | Geist and the upright Newsreader preloaded; Geist Mono and the italic on demand; a measured stand-in while they load (ADR-0023) |
+| Fonts | Mona Sans and the upright Newsreader preloaded; Geist Mono and the italic on demand; a measured stand-in while they load (ADR-0023) |
 | Enhancement JavaScript | ≤ 25 KB compressed; nothing that blocks rendering |
 | Excluded | WebGL, video backgrounds and canvas loops, unless an ADR shows the need |
 

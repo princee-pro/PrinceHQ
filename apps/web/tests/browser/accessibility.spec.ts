@@ -62,7 +62,7 @@ test('the AXIIS architecture scrolls by keyboard: a named, focusable region with
   const { page, close } = await openPage(browser, 1440)
   const href = await page
     .locator('section[aria-labelledby="axiis-title"]')
-    .getByRole('link', { name: 'Explore the architecture' })
+    .getByRole('link', { name: /^Walk through / })
     .getAttribute('href')
   expect(href).not.toBeNull()
   await page.goto(href ?? '/projects')

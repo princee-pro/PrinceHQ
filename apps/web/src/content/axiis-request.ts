@@ -2,11 +2,12 @@
 // server for the first state and handed to the enhancement layer as data.
 
 export type RequestStep = { name: string; say: string; at?: 'gate' | 'stop' }
-export type RequestStory = { ask: string; steps: RequestStep[]; end: string; declined?: string }
+export type RequestStory = { ask: string; /** How far it gets, in a breath: for the homepage. */ brief: string; steps: RequestStep[]; end: string; declined?: string }
 
 export const REQUESTS: RequestStory[] = [
   {
     ask: 'Summarise my notes from this week',
+    brief: 'Reading needs no permission. It is done.',
     steps: [
       { name: 'Hear it', say: 'By text or by voice. Every way in leads to the same place.' },
       { name: 'Understand it', say: 'A summary, of notes, from the last seven days. Nothing in it changes the world outside.' },
@@ -21,6 +22,7 @@ export const REQUESTS: RequestStory[] = [
   },
   {
     ask: 'Send the report to the client',
+    brief: 'It stops, shows me the draft, and waits for a yes.',
     steps: [
       { name: 'Hear it', say: 'By text or by voice. Every way in leads to the same place.' },
       { name: 'Understand it', say: 'One file, one person, by email. Once it is sent it cannot be unsent.' },
@@ -36,6 +38,7 @@ export const REQUESTS: RequestStory[] = [
   },
   {
     ask: 'Pay this invoice',
+    brief: 'Never. That ability does not exist.',
     steps: [
       { name: 'Hear it', say: 'By text or by voice. Every way in leads to the same place.' },
       { name: 'Understand it', say: 'Money would leave an account.' },

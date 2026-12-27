@@ -192,6 +192,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource-variable/mona-sans':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/geist-sans':
         specifier: 5.3.1
         version: 5.3.1
@@ -994,6 +997,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/mona-sans@5.3.1':
+    resolution: {integrity: sha512-pPgji4uOmY32JI9zfn8C0mo/l6M0BohPoUkBzE7ZjrkEogAOYzNEBTCBNOnz7Jk2I+qtypDtuYIID+AQ34H87Q==}
 
   '@fontsource/geist-sans@5.3.1':
     resolution: {integrity: sha512-uSKsOZOxmOnGwLeliFyzojmLwTrVoi45AzY2bOPUOwQP7dBl14y8ck0TpwX9filu59SjdLUOZMItNxBL1xzRRA==}
@@ -4836,6 +4842,8 @@ snapshots:
       tabbable: 6.5.3
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/mona-sans@5.3.1': {}
 
   '@fontsource/geist-sans@5.3.1': {}
 

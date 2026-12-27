@@ -1,18 +1,17 @@
 import localFont from 'next/font/local'
 
 // Self-hosted through next/font (ADR-0007 §4): no third-party font requests.
-// DESIGN.md §7: Geist Sans is one variable file with both weights. It and the
-// upright Newsreader are preloaded; Geist Mono and the italic load when a page
-// first uses them.
+// Mona Sans (ADR-0049) is one variable file with every weight, 40 KB. It and
+// the upright Newsreader are preloaded; Geist Mono and the italic load when a
+// page first uses them.
 
-// The geist package's own declarations, with our measured stand-in for the
-// sans (global.css) and no preloading for the mono.
-export const GeistSans = localFont({
-  src: '../../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2',
-  variable: '--font-geist-sans',
-  weight: '100 900',
+// While it loads, a system face stands in with its measurements (global.css).
+export const MonaSans = localFont({
+  src: '../../../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2',
+  variable: '--font-mona-sans',
+  weight: '200 900',
   adjustFontFallback: false,
-  fallback: ['Geist Stand-in', 'Geist Stand-in Android'],
+  fallback: ['Mona Stand-in', 'Mona Stand-in Android'],
 })
 
 export const GeistMono = localFont({

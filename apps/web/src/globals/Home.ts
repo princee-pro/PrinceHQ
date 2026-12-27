@@ -108,6 +108,13 @@ export const Home: GlobalConfig = {
               admin: { description: 'Shown when the switch below is on and the picture is public.' },
             },
             {
+              name: 'portraitDrawing',
+              label: 'The same portrait, drawn',
+              type: 'upload',
+              relationTo: 'media',
+              admin: { description: 'The other side of the seam: exactly the same size and place as the picture above. Empty: there is only the photograph.' },
+            },
+            {
               type: 'row',
               fields: [
                 focusPoint('portraitFocusX', 'Focal point, horizontal', '0 is the left edge, 100 the right.'),
@@ -139,7 +146,7 @@ export const Home: GlobalConfig = {
               hasMany: true,
               admin: {
                 description:
-                  'In this order. The first three are under “On my desk now”.',
+                  'In this order, before the others. AXIIS and FX Intelligence Lab have sections of their own.',
               },
             },
             {
@@ -193,10 +200,20 @@ export const Home: GlobalConfig = {
           label: 'Texts',
           fields: [
             {
+              name: 'sides',
+              type: 'group',
+              label: 'Two sides',
+              admin: { description: 'Under your portrait. The site adds what solid, half and outline mean. Without a heading, the section is not shown.' },
+              fields: [
+                { name: 'heading', type: 'text', maxLength: 120 },
+                { name: 'lede', type: 'textarea', maxLength: 320 },
+              ],
+            },
+            {
               name: 'bench',
               type: 'group',
-              label: 'Also on the bench',
-              admin: { description: 'Above the list of other projects.' },
+              label: 'The other projects',
+              admin: { description: 'Above their drawings.' },
               fields: [
                 { name: 'heading', type: 'text', maxLength: 120 },
                 { name: 'lede', type: 'textarea', maxLength: 320 },
@@ -228,6 +245,7 @@ export const Home: GlobalConfig = {
                 },
               ],
             },
+            { name: 'recordHeading', label: 'The sentence above your record', type: 'text', maxLength: 120, admin: { description: 'Empty: it says My record.' } },
             {
               name: 'recordNote',
               label: 'The note under your record',

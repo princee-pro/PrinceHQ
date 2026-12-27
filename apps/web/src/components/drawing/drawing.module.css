@@ -1,0 +1,173 @@
+/* A project as an object on its own ground (ADR-0049, DESIGN.md §0). */
+.plate {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--on-plate);
+  background: var(--plate, var(--plate-ink));
+  border-radius: var(--radius-1);
+}
+
+.plate[data-plate='oxblood'] { --plate: var(--plate-oxblood); }
+.plate[data-plate='slate'] { --plate: var(--plate-slate); }
+.plate[data-plate='olive'] { --plate: var(--plate-olive); }
+.plate[data-plate='navy'] { --plate: var(--axiis-bg); }
+
+.plate[data-plate='stone'] {
+  --plate: var(--stone-200);
+  --focus: var(--ink-text);
+  color: var(--ink-text);
+}
+
+.plate[data-plate='none'] {
+  --plate: transparent;
+  box-shadow: inset 0 0 0 1px var(--ink-700);
+}
+
+.object {
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 18px 18px 4px;
+  object-fit: contain;
+  transition: transform var(--dur-reveal-3) var(--ease-emphasized);
+}
+
+.core {
+  position: absolute;
+  inset: -12% -9% auto auto;
+  z-index: -1;
+  inline-size: 74%;
+  block-size: auto;
+  max-inline-size: none;
+}
+
+.words {
+  margin-block-start: auto;
+  padding: 0 26px 24px;
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: var(--weight-heading);
+  line-height: 1.06;
+  letter-spacing: -0.028em;
+}
+
+/* The whole plate answers to the hand; the link is its name. */
+.title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.title a:focus-visible {
+  outline: none;
+}
+
+.title a:focus-visible::after {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: -4px;
+}
+
+.words p {
+  margin-block-start: 8px;
+  max-inline-size: 44ch;
+  color: var(--on-plate-2);
+  font-size: var(--text-base);
+  line-height: 1.42;
+}
+
+.plate[data-plate='stone'] .words p {
+  color: var(--stone-700);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--state-colour, var(--fg-muted));
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.words .state,
+.quiet {
+  margin-block-start: 14px;
+}
+
+.quiet {
+  display: block;
+  color: var(--stone-400);
+  font-size: var(--text-sm);
+}
+
+.plate .state { --state-colour: var(--on-plate-3); }
+.plate[data-plate='stone'] .state { --state-colour: var(--stone-700); }
+
+.state i {
+  flex: none;
+  inline-size: 13px;
+  block-size: 13px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.state[data-standing='runs'] i { background: currentColor; }
+.state[data-standing='building'] i { background: linear-gradient(0deg, currentColor 50%, transparent 50%); }
+
+.plate[data-size='large'] .title {
+  font-size: var(--text-page);
+  letter-spacing: -0.04em;
+}
+
+.plate[data-size='large'] .words p {
+  max-inline-size: 34ch;
+  font-size: var(--text-mid);
+}
+
+.plate[data-size='small'] .title {
+  font-size: var(--text-md);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.plate[data-size='small'] .object {
+  padding: 10px 10px 0;
+}
+
+.plate[data-size='small'] .words {
+  padding: 8px 12px 14px;
+}
+
+.plate[data-size='small'] .quiet {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px transparent;
+  pointer-events: none;
+  transition: box-shadow var(--dur-micro-3) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .plate:hover::after { box-shadow: inset 0 0 0 2px var(--brass-400); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plate:hover .object { transform: translateY(-4px) scale(1.03); }
+}

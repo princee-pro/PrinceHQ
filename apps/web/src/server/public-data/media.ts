@@ -22,7 +22,7 @@ import { listNotesInFull } from './writing'
 
 // The public media route (S1 section 5, ADR-0010 D9). An image is served
 // only when it is referenced by an eligible, published, public field:
-//   - the homepage portrait, while "Show the portrait" is on;
+//   - the homepage portrait and its drawn side, while "Show the portrait" is on;
 //   - the cover of a published, public project;
 //   - the published About portrait;
 //   - the certificate image of a published, public credential (S2);
@@ -50,7 +50,7 @@ const blockPictures = (): Promise<Set<number>> =>
 async function isReferencedPublicly(id: number): Promise<boolean> {
   const payload = await payloadClient()
   const [home, about, covers, certificates] = await Promise.all([
-    findPublishedGlobal('home', { portrait: true, showPortrait: true }),
+    findPublishedGlobal('home', { portrait: true, portraitDrawing: true, showPortrait: true }),
     findPublishedGlobal('about', { portrait: true }),
     payload.find({
       collection: 'projects',
@@ -71,7 +71,7 @@ async function isReferencedPublicly(id: number): Promise<boolean> {
       select: { certificateImage: true, ...ELIGIBILITY_FIELDS },
     }),
   ])
-  if (home?.showPortrait === true && home.portrait === id) return true
+  if (home?.showPortrait === true && (home.portrait === id || home.portraitDrawing === id)) return true
   if (about?.portrait === id) return true
   if (covers.docs.some((doc) => isEligible(doc, 'versioned') && (doc as PublicRecord).cover === id)) return true
   if (certificates.docs.some((doc) => isEligible(doc, 'versioned') && (doc as PublicRecord).certificateImage === id)) return true

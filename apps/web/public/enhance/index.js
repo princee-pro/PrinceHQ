@@ -16,6 +16,7 @@
  *   backToTop   [data-back-to-top]     shown after one viewport; focus to #main
  *   lightbox    a[data-lightbox]       opens its <dialog> instead of the image; focus returns (S2)
  *   choiceQuery fieldset[data-choice-query]  a radio choice kept in the address (ADR-0023)
+ *   seam        input[data-seam]       moves the line between the two sides of a picture (ADR-0049)
  *   maps        [data-map]             paths, holding, filters, months (map.js)
  *   labs        [data-lab]             the exhibits a visitor can work (labs.js, loaded only where there is one)
  *   library     [data-library]         the credential library (library.js, loaded only where there is one)
@@ -571,10 +572,27 @@ function lightbox() {
 }
 
 // ---------------------------------------------------------------------------
+// seam (ADR-0049): a range input that moves the line between a finished thing
+// and its construction. Without this module the line stands where it is.
+
+function seam() {
+  const cleanups = []
+  for (const range of find('input[data-seam]', HTMLInputElement)) {
+    const frame = range.closest('[data-sides]')
+    if (!(frame instanceof HTMLElement)) continue
+    const move = () => frame.style.setProperty('--seam', `${range.value}%`)
+    range.disabled = false
+    if (range.value !== range.defaultValue) move()
+    cleanups.push(on(range, 'input', move))
+  }
+  return all(cleanups)
+}
+
+// ---------------------------------------------------------------------------
 // Start, and start again when the motion or pointer preferences change.
 
 /** @type {Record<string, () => Cleanup | undefined>} */
-const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, library, history, tour, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
+const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, seam, maps, labs, library, history, tour, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
 
 /** @type {Cleanup[]} */
 const running = []
