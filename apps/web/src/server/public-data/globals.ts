@@ -101,7 +101,7 @@ export async function getAuthor(): Promise<string | null> {
   return settings?.ownerName ?? profile?.name ?? null
 }
 
-export type PublicWingText = { label: string | null; intro: string | null; drawing: boolean }
+export type PublicWingText = { label: string | null; /** The sentence at the top, where a page has one. */ heading: string | null; intro: string | null; drawing: boolean }
 export type PublicWings = Record<WingKey | 'atrium', PublicWingText> & {
   team: { member: string; responsibility: string }[]
   governance: string[]
@@ -132,7 +132,7 @@ export async function getWings(): Promise<PublicWings> {
   const group = (key: string): PublicRecord =>
     doc && typeof doc[key] === 'object' && doc[key] !== null ? (doc[key] as PublicRecord) : {}
   const wings = Object.fromEntries(
-    WING_KEYS.map((key) => [key, { label: text(group(key).label), intro: text(group(key).intro), drawing: group(key).hideDrawing !== true }]),
+    WING_KEYS.map((key) => [key, { label: text(group(key).label), heading: text(group(key).heading), intro: text(group(key).intro), drawing: group(key).hideDrawing !== true }]),
   ) as Record<WingKey | 'atrium', PublicWingText>
   const colophon = group('colophon')
   const team = Array.isArray(colophon.team)

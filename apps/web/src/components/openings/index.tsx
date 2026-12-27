@@ -5,7 +5,7 @@ import { numberInWords } from '@/content/format'
 import type { Journey } from '@/content/journey'
 import type { LearningMap } from '@/content/learning-map'
 import { linePath, normal, runningTotal, sequence, strategies, WEEKS } from '../../../public/enhance/models.js'
-import { busiestSkill, contours, guilloche, intervals, projectLinks, skillPairs } from '@/content/openings'
+import { busiestSkill, contours, guilloche, intervals, skillPairs } from '@/content/openings'
 import { climbOf } from '@/content/programme'
 import { PROJECT_FIGURES, type ProjectFigureKey } from '@/content/project-figures'
 
@@ -32,41 +32,6 @@ function Sheet({ children, fit = 'xMaxYMid meet' }: { children: ReactNode; fit?:
 }
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index)
-
-/** Every project's drawing on one sheet, joined where two projects need the same skills. */
-export function projectsOpening(projects: { slug: string; figure: ProjectFigureKey | null; skills: string[] }[]): Opening {
-  const drawn = projects.filter((project) => project.figure).slice(0, 15)
-  const columns = 4
-  const cell = { w: (W - LEFT) / columns, h: H / Math.max(3, Math.ceil(drawn.length / columns)) }
-  // From the right, where the drawing is clearest: the first projects sit there.
-  const centre = (index: number) => {
-    const column = columns - 1 - (index % columns)
-    return { x: LEFT + column * cell.w + cell.w / 2, y: Math.floor(index / columns) * cell.h + cell.h / 2 + (column % 2 ? 16 : -10) }
-  }
-  return {
-    caption: 'Every project on this page as its own drawing. A line joins two that call on the same skills.',
-    drawing: (
-      <Sheet>
-        {projectLinks(drawn).map(([a, b]) => {
-          const [from, to] = [centre(a), centre(b)]
-          const middle = (from.x + to.x) / 2
-          return <path key={`${a}-${b}`} className={styles.line} d={`M${from.x} ${from.y}H${middle}V${to.y}H${to.x}`} />
-        })}
-        {drawn.map((project, index) => {
-          const { x, y } = centre(index)
-          return (
-            <g key={project.slug} className={styles.plate}>
-              <rect className={styles.knockout} x={x - 66} y={y - 43} width="132" height="86" />
-              <svg x={x - 58} y={y - 36} width="116" height="72.5" viewBox="0 0 320 200">
-                {project.figure ? <ProjectFigure figure={project.figure} bare /> : null}
-              </svg>
-            </g>
-          )
-        })}
-      </Sheet>
-    ),
-  }
-}
 
 /** The learning map itself, without its words. */
 export function educationOpening(map: LearningMap): Opening {

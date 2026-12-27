@@ -213,15 +213,11 @@
   text-decoration: none;
 }
 
-.flagships svg {
-  max-inline-size: 200px;
+.flagships img {
+  inline-size: 100%;
+  block-size: 170px;
   margin-block-end: var(--space-3);
-  color: var(--bone-dim);
-  transition: color var(--dur-micro-2) var(--ease-standard);
-}
-
-.flagships a:hover svg {
-  color: var(--paper-100);
+  object-fit: contain;
 }
 
 .flagships span {

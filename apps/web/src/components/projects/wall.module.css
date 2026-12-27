@@ -1,0 +1,250 @@
+/* The library as a wall of objects (ADR-0049). */
+.head {
+  padding-block: clamp(48px, 5vw, 84px) clamp(44px, 5vw, 76px);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 32px clamp(40px, 7vw, 110px);
+  align-items: end;
+}
+
+.top p { color: var(--fg-muted); }
+
+.key {
+  display: grid;
+  gap: 10px;
+}
+
+.key li {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: var(--text-md);
+}
+
+.key img {
+  inline-size: 64px;
+  filter: brightness(1.45);
+  block-size: 66px;
+  object-fit: contain;
+}
+
+/* The choices: radio buttons and this sheet, so they work without a script. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 44px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: clamp(36px, 4vw, 60px) 26px;
+}
+
+.choices fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend,
+.choices input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.choices label { position: relative; scroll-margin-block-start: 140px; }
+
+.choices span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  font-size: var(--text-md);
+  font-weight: 520;
+  cursor: pointer;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--ink-700);
+}
+
+.choices em {
+  color: var(--fg-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.choices i {
+  inline-size: 13px;
+  block-size: 13px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.choices i[data-standing='runs'] { background: currentColor; }
+.choices i[data-standing='building'] { background: linear-gradient(0deg, currentColor 50%, transparent 50%); }
+.choices span:hover { box-shadow: inset 0 0 0 1px var(--stone-400); }
+
+.choices input:checked + span {
+  color: var(--ink-text);
+  background: var(--paper-100);
+  box-shadow: none;
+}
+
+.choices input:checked + span em { color: var(--ink-text-3); }
+
+.choices input:focus-visible + span {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 3px;
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wall li { display: grid; min-inline-size: 0; }
+.wall li[data-row='flagship'] { block-size: clamp(500px, 41vw, 620px); }
+.wall li[data-row='tall'] { block-size: 458px; }
+.wall li[data-row='plain'] { block-size: 404px; }
+
+@media (width > 62.5rem) {
+  .wall li[data-span='3'] { grid-column: span 3; }
+  .wall li[data-span='4'] { grid-column: span 4; }
+  .wall li[data-span='5'] { grid-column: span 5; }
+  .wall li[data-span='6'] { grid-column: span 6; }
+  .wall li[data-span='7'] { grid-column: span 7; }
+  .wall li[data-span='12'] { grid-column: 1 / -1; }
+}
+
+/* One field, one state, or both. */
+.library:has([name='field'][value='data-science']:checked) .wall li:not([data-field='data-science']),
+.library:has([name='field'][value='software-engineering']:checked) .wall li:not([data-field='software-engineering']),
+.library:has([name='field'][value='ai-ml']:checked) .wall li:not([data-field='ai-ml']),
+.library:has([name='state'][value='runs']:checked) .wall li:not([data-state='runs']),
+.library:has([name='state'][value='building']:checked) .wall li:not([data-state='building']),
+.library:has([name='state'][value='design']:checked) .wall li:not([data-state='design']) {
+  display: none;
+}
+
+/* With a choice made the wall is hung again, all of a size. */
+.library:has(input:not([value='']):checked) .wall li {
+  grid-column: span 4;
+  block-size: 430px;
+}
+
+.none { display: none; }
+
+.library:has([name='field'][value='data-science']:checked):has([name='state'][value='runs']:checked) .none[data-none='data-science runs'],
+.library:has([name='field'][value='data-science']:checked):has([name='state'][value='building']:checked) .none[data-none='data-science building'],
+.library:has([name='field'][value='data-science']:checked):has([name='state'][value='design']:checked) .none[data-none='data-science design'],
+.library:has([name='field'][value='software-engineering']:checked):has([name='state'][value='runs']:checked) .none[data-none='software-engineering runs'],
+.library:has([name='field'][value='software-engineering']:checked):has([name='state'][value='building']:checked) .none[data-none='software-engineering building'],
+.library:has([name='field'][value='software-engineering']:checked):has([name='state'][value='design']:checked) .none[data-none='software-engineering design'],
+.library:has([name='field'][value='ai-ml']:checked):has([name='state'][value='runs']:checked) .none[data-none='ai-ml runs'],
+.library:has([name='field'][value='ai-ml']:checked):has([name='state'][value='building']:checked) .none[data-none='ai-ml building'],
+.library:has([name='field'][value='ai-ml']:checked):has([name='state'][value='design']:checked) .none[data-none='ai-ml design'] {
+  display: block;
+}
+
+.none {
+  max-inline-size: 34ch;
+  padding-block: 40px 60px;
+}
+
+.foot {
+  display: grid;
+  gap: 14px;
+  max-inline-size: 62ch;
+  margin-block-start: 40px;
+  color: var(--fg-muted);
+}
+
+.foot a { color: var(--fg); }
+
+/* ---------------------------------------------------------------------------
+   Side by side */
+.beside { display: grid; }
+
+.beside > div {
+  display: grid;
+  grid-template-columns: 168px repeat(var(--count, 3), minmax(0, 1fr));
+  gap: 0 34px;
+  padding-block: 20px;
+  border-block-start: 1.5px solid var(--line-strong);
+}
+
+.beside[data-count='2'] { --count: 2; }
+.beside dt { color: var(--fg-muted); font-size: var(--text-md); }
+.beside dd { margin: 0; font-size: var(--text-md); line-height: 1.5; }
+.beside .shared { grid-column: 2 / -1; }
+
+.besideHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-block-end: clamp(24px, 3vw, 40px);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 168px repeat(var(--count, 3), minmax(0, 1fr));
+  gap: 0 34px;
+}
+
+.figures[data-count='2'] { --count: 2; }
+.figures::before { content: ''; }
+
+.figures img {
+  inline-size: 100%;
+  block-size: clamp(150px, 17vw, 260px);
+  object-fit: contain;
+  object-position: 0 100%;
+}
+
+.figures h3 { padding-block: 18px 20px; }
+.figures a { color: inherit; text-decoration: none; }
+.figures a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+@media (width <= 62.5rem) {
+  .top { grid-template-columns: 1fr; }
+  .wall li, .library:has(input:not([value='']):checked) .wall li { grid-column: span 6; }
+  .wall li[data-row='flagship'] { grid-column: 1 / -1; }
+}
+
+@media (width <= 45rem) {
+  .choices { display: grid; gap: 14px; }
+
+  /* A row of choices is swiped, not stacked. */
+  .choices fieldset {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--studio-gutter) * -1);
+    padding: 4px var(--studio-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .choices label { flex: none; }
+
+  .wall { gap: 12px; }
+  .wall li, .wall li[data-row], .library:has(input:not([value='']):checked) .wall li { grid-column: 1 / -1; block-size: 460px; }
+  /* Two designs beside each other: their names are enough to choose by. */
+  .library:has(input) .wall li[data-state='design'] { grid-column: span 6; block-size: 236px; }
+  .wall li[data-state='design'] h2 { font-size: var(--text-md); letter-spacing: -0.01em; }
+  .wall li[data-state='design'] h2 ~ * { position: absolute; clip-path: inset(50%); }
+
+  .figures { display: none; }
+  .beside > div { grid-template-columns: 1fr; gap: 10px; }
+  .beside .shared { grid-column: auto; }
+  .beside dd::before { content: attr(data-of); display: block; color: var(--fg); font-weight: 580; }
+}

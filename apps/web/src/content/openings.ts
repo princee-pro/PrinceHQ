@@ -45,21 +45,6 @@ export function skillPairs(order: string[], projects: { skills: string[] }[], le
   return [...weights.values()].filter((pair) => pair.weight >= least).sort((a, b) => b.weight - a.weight || a.a - b.a || a.b - b.b)
 }
 
-/** The closest neighbours of each project by the skills they share: one line each, never drawn twice. */
-export function projectLinks(projects: { skills: string[] }[]): [number, number][] {
-  const links = new Map<string, [number, number]>()
-  projects.forEach((project, index) => {
-    const own = new Set(project.skills)
-    const best = projects
-      .map((other, at) => ({ at, shared: at === index ? 0 : other.skills.filter((slug) => own.has(slug)).length }))
-      .sort((a, b) => b.shared - a.shared || a.at - b.at)
-      .slice(0, 2)
-      .filter(({ shared }) => shared > 0)
-    for (const { at } of best) links.set([index, at].sort((a, b) => a - b).join('-'), index < at ? [index, at] : [at, index])
-  })
-  return [...links.values()]
-}
-
 const path = (points: Point[], close = false): string => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}${close ? 'Z' : ''}`
 
 /** One turn of a rose engine: a circle of radius `base` that swells `lobes` times by `swell`. */

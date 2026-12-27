@@ -81,6 +81,11 @@ const skillsExtras: Field[] = [
   },
 ]
 
+// ADR-0049: the library opens with a sentence. Its own one counts the questions.
+const workExtras: Field[] = [
+  { name: 'heading', type: 'text', label: 'The sentence at the top of the library', maxLength: 90, admin: { description: 'Empty: the site counts, for example “Fourteen questions, and what became of them”.' } },
+]
+
 export const Wings: GlobalConfig = {
   slug: 'wings',
   label: 'Page texts',
@@ -97,7 +102,7 @@ export const Wings: GlobalConfig = {
     // Two wings that became part of Projects (ADR-0019). Their words are kept, and not shown.
     { ...wingGroup('collections', 'Collections (retired: part of Projects)'), admin: { hidden: true } } as Field,
     { ...wingGroup('laboratory', 'Laboratory (retired: part of Projects)'), admin: { hidden: true } } as Field,
-    ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : wing.key === 'research' ? researchExtras : wing.key === 'skills' ? skillsExtras : [])),
+    ...WINGS.map((wing) => wingGroup(wing.key, wing.name, wing.key === 'colophon' ? colophonExtras : wing.key === 'research' ? researchExtras : wing.key === 'skills' ? skillsExtras : wing.key === 'work' ? workExtras : [])),
     {
       type: 'collapsible',
       label: 'Every number',

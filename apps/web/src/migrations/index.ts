@@ -20,6 +20,7 @@ import * as migration_20261227_070159_s21d_shares from './20261227_070159_s21d_s
 import * as migration_20261227_071108_s21e_histories from './20261227_071108_s21e_histories';
 import * as migration_20261227_073047_s21g_chronicle from './20261227_073047_s21g_chronicle';
 import * as migration_20261227_091649_s22b_both_sides from './20261227_091649_s22b_both_sides';
+import * as migration_20261227_120906_s22d_library from './20261227_120906_s22d_library';
 
 export const migrations = [
   {
@@ -130,6 +131,11 @@ export const migrations = [
   {
     up: migration_20261227_091649_s22b_both_sides.up,
     down: migration_20261227_091649_s22b_both_sides.down,
-    name: '20261227_091649_s22b_both_sides'
+    name: '20261227_091649_s22b_both_sides',
+  },
+  {
+    up: migration_20261227_120906_s22d_library.up,
+    down: migration_20261227_120906_s22d_library.down,
+    name: '20261227_120906_s22d_library'
   },
 ];

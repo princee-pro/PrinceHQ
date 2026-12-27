@@ -1,13 +1,14 @@
 import Link from 'next/link'
 
+import { Drawing } from '@/components/drawing'
 import { Band, ConnectionMap, PageOpening, Row, learningStyles as styles } from '@/components/learning'
 import { researchOpening } from '@/components/openings'
-import { ProjectFigure } from '@/components/projects/ProjectFigure'
 import { RoomLinks } from '@/components/projects/RoomLinks'
 import projects from '@/components/projects/projects.module.css'
 import { SectionTabs } from '@/components/studio'
 import { neighbourhood } from '@/content/learning-map'
 import { standing } from '@/content/projects'
+import { objectName } from '@/drawing'
 import { getLearning, getWings, listHomeProjects, listRooms, type PublicHomeProject } from '@/server/public-data'
 
 import { shared } from '../_components/shared'
@@ -61,7 +62,7 @@ export default async function ResearchPage() {
           <ul className={projects.flagships}>
             {open.map((project) => (
               <li key={project.slug} className={projects.flagship}>
-                <div>{project.figure ? <ProjectFigure figure={project.figure} /> : null}</div>
+                <div>{project.figure ? <Drawing name={objectName(project.figure, project.standing, 'light')} /> : null}</div>
                 <div className={projects.flagshipBody}>
                   <h3 className={projects.entryTitle}>
                     <Link href={`/projects/${project.slug}`}>{project.question ?? project.title}</Link>

@@ -74,10 +74,34 @@ test('the old project addresses lead to the new ones', async ({ browser }) => {
   await close()
 })
 
-test('the library shows one kind of project at a time, without JavaScript', async ({ browser }) => {
+test('the library shows one field, one state, or says that nothing is both, without JavaScript', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440, '/projects', { javaScriptEnabled: false })
-  await page.getByRole('group', { name: 'Show one kind of project' }).getByText(/^Design study/).click()
-  await expect(page.locator('main ul:not([class*="flagships"]) h3:visible')).toHaveText(['Demo Project With A Private Skill (synthetic)'])
+  const hung = page.locator('#wall h2:visible')
+  const all = await hung.count()
+  await page.getByRole('group', { name: 'Show one state' }).getByText('A design').click()
+  const designs = await hung.count()
+  expect(designs).toBeGreaterThan(0)
+  expect(designs).toBeLessThan(all)
+  for (const plate of await page.locator('#wall li:visible').all()) await expect(plate).toContainText('A design')
+  // Every pair of a field and a state shows projects, or one sentence that says there are none.
+  const [fields, states] = await Promise.all(['Show one field', 'Show one state'].map((name) => page.getByRole('group', { name }).locator('label').all()))
+  for (const field of fields) {
+    await field.click()
+    for (const state of states) {
+      await state.click()
+      const [shown, said] = [await hung.count(), await page.getByText(/^Nothing here is both/).filter({ visible: true }).count()]
+      expect(said).toBe(shown === 0 ? 1 : 0)
+    }
+  }
+  await close()
+})
+
+test('a choice in the library is in the address, and an address makes the choice', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/projects?state=design#kinds-title')
+  await page.waitForSelector('html[data-enhanced]')
+  await expect(page.getByRole('radio', { name: 'A design' })).toBeChecked()
+  await page.getByRole('group', { name: 'Show one state' }).getByText('Any state').click()
+  expect(new URL(page.url()).search).toBe('')
   await close()
 })
 
@@ -150,7 +174,7 @@ test('a role page: its dates, what ran beside it, and the way to its project', a
 
 test('the words under an opening never stand on its drawing', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440, '/about')
-  for (const path of ['/about', '/projects', '/experience', '/education', '/credentials', '/skills', '/research', '/writing', '/contact', '/exhibits']) {
+  for (const path of ['/about', '/experience', '/education', '/credentials', '/skills', '/research', '/writing', '/contact', '/exhibits']) {
     await page.goto(path)
     const drawing = await page.locator('[data-opening-drawing] > svg').boundingBox()
     const words = await page.locator('[data-opening-drawing] ~ p').last().boundingBox()

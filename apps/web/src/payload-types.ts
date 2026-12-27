@@ -5563,6 +5563,10 @@ export interface Wing {
      * Every page opens with a drawing made from its own records.
      */
     hideDrawing?: boolean | null;
+    /**
+     * Empty: the site counts, for example “Fourteen questions, and what became of them”.
+     */
+    heading?: string | null;
   };
   archive?: {
     label?: string | null;
@@ -6173,6 +6177,7 @@ export interface WingsSelect<T extends boolean = true> {
         label?: T;
         intro?: T;
         hideDrawing?: T;
+        heading?: T;
       };
   archive?:
     | T
