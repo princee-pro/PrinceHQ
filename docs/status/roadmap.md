@@ -42,19 +42,29 @@ The site is technically ready to be hosted. That is not the end of it: the produ
 | What was public, day by day, and the way back | `/admin/history`, ADR-0048 |
 | No heading behind something that sticks, on 159 pages and two sizes; a certificate opens where it can be seen on a phone | `tests/browser/frame.spec.ts` |
 
+## Wave 22, 27 December
+| Part | What | State |
+| --- | --- | --- |
+| S22-A | The design inventory, the direction (ADR-0049), the milestones below, the visual review | Merged (#52) |
+| S22-B | Mona Sans, a type scale with a middle, five grounds, the drawing hand, the seam, the new homepage | Merged (#53) |
+| S22-D | The library as a wall of objects, choices by field and state, side by side | Merged (#54) |
+| S22-E | An opening of its own for every project; "Made with, in your words" | Merged (#55) |
+
+Prototypes of the homepage, AXIIS, the library, the skills page and the Control Room are on a private canvas of the owner. S22-C was planned as a part of its own and became part of S22-B.
+
 ## The frontend milestones
 The owner asked on 27 December that frontend excellence be "a dedicated part of our roadmap before we close stages 1 and 2". The inventory (`docs/design/inventory-2026-12-27.md`) says why, ADR-0049 says how. **Stages 1 and 2 do not close before F8 is over.**
 
-| Milestone | What | It is over when |
-| --- | --- | --- |
-| **F1. Direction and design system** | Inventory, direction, prototypes on a canvas, tokens, type, the drawing engine, the seam | The owner has seen the prototypes and said what he thinks; the foundations are in the site and tested; no page is broken by them |
-| **F2. Homepage and flagships** | The homepage, the rooms of AXIIS and FXIL | Each has its own form on a desktop and on a phone; every part can be arranged in the Control Room; a person who has never seen them can say after a minute what AXIIS and FXIL are |
-| **F3. Project rooms and the library** | The library as a wall of objects, comparison, a page for every project | Every project has its object, its ground and its state; the old line drawings are gone; no two project pages of different kinds share a skeleton |
-| **F4. Education, experience, skills, credentials, research** | The learning archive, the matrix of skills and evidence, roles, research | A recruiter with one minute and an engineer with twenty both get an answer on the skills page; thin pages are merged, and their old addresses still lead somewhere |
-| **F5. Navigation, writing, contact, search, and the rest** | Menu, essays, contact, search, 404, tours, numbers, colophon | Every remaining page is redesigned or gone |
-| **F6. The Control Room** | Today, the page studio, the workspaces; "Ten minutes now" | He does his ten common jobs without asking how; every new part of the public site is changed there and not in code |
-| **F7. Every size, one system** | 320 to 1920 px, zoom, reduced motion, print, slow phones | Photographs of every kind of page at five widths, read one by one; budgets hold; visual comparison runs with the tests |
-| **F8. Independent review** | Claude Code and Codex each judge the running pages, without each other's conclusions (`docs/tasks/F-V-visual-review.md`), and then the owner on his own phone | No finding marked high is open; the owner has looked at every section |
+| Milestone | What | It is over when | State |
+| --- | --- | --- | --- |
+| **F1. Direction and design system** | Inventory, direction, prototypes on a canvas, tokens, type, the drawing engine, the seam | The owner has seen the prototypes and said what he thinks; the foundations are in the site and tested; no page is broken by them | Built. The owner looks at the canvas |
+| **F2. Homepage and flagships** | The homepage, the rooms of AXIIS and FXIL | Each has its own form on a desktop and on a phone; every part can be arranged in the Control Room; a person who has never seen them can say after a minute what AXIIS and FXIL are | Homepage and both openings built; the rooms are next |
+| **F3. Project rooms and the library** | The library as a wall of objects, comparison, a page for every project | Every project has its object, its ground and its state; the old line drawings are gone; no two project pages of different kinds share a skeleton | Library and openings built; the rooms are next |
+| **F4. Education, experience, skills, credentials, research** | The learning archive, the matrix of skills and evidence, roles, research | A recruiter with one minute and an engineer with twenty both get an answer on the skills page; thin pages are merged, and their old addresses still lead somewhere | Next |
+| **F5. Navigation, writing, contact, search, and the rest** | Menu, essays, contact, search, 404, tours, numbers, colophon | Every remaining page is redesigned or gone | Planned |
+| **F6. The Control Room** | Today, the page studio, the workspaces; "Ten minutes now" | He does his ten common jobs without asking how; every new part of the public site is changed there and not in code | Planned |
+| **F7. Every size, one system** | 320 to 1920 px, zoom, reduced motion, print, slow phones | Photographs of every kind of page at five widths, read one by one; budgets hold; visual comparison runs with the tests | Planned |
+| **F8. Independent review** | Claude Code and Codex each judge the running pages, without each other's conclusions (`docs/tasks/F-V-visual-review.md`), and then the owner on his own phone | No finding marked high is open; the owner has looked at every section | Planned |
 
 One wave can carry parts of two milestones. A milestone is not over because its tests are green.
 

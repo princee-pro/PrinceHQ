@@ -26,7 +26,7 @@ The design inventory (`docs/design/inventory-2026-12-27.md`) found one page desi
 9. **Motion answers a hand.** Drag the seam, open a part, follow a request. One thing moves by itself, the sphere of AXIIS, one turn in two minutes, and it stops for reduced motion. No entrances on scroll.
 
 ## How it stays light
-- Drawings are SVG files made at build time and kept in `public/drawings/`, loaded when they come near, in the colours of their ground. Only a drawing a visitor can operate stands in the page itself.
+- A drawing is an SVG file at `/drawings/<object>-<state>-<ground>.svg`, made from its name alone by the server, drawn once and kept by the browser for a year. Its address carries the edition of the hand. It is loaded when it comes near. Only a drawing a visitor can operate stands in the page itself.
 - The engraving of the portrait is made once, by hand, outside the repository, and uploaded in the Control Room like any picture. It never enters Git, because the portrait does not.
 - Budgets of ADR-0023 stand. The homepage may weigh more than a text page, and is measured by itself.
 
@@ -38,5 +38,6 @@ The design inventory (`docs/design/inventory-2026-12-27.md`) found one page desi
 
 ## Consequences
 - Pages not yet redesigned take the new type and colours at once and keep their old composition until their milestone. For some waves the site has two qualities. That is visible, and written on the roadmap.
-- `ProjectFigure` and the small line drawings leave with milestone F3.
-- A test draws every object and compares it with the file in the repository, so an engine change cannot alter a picture unseen.
+- `ProjectFigure`, the small line drawings, stays only on share cards and on the pages inside a project until milestone F3 is over.
+- A test draws every object in every state and compares the sum of them all with the one written down for this edition, so an engine change cannot alter a picture unseen.
+- The addresses the library had for its kinds of project (`?kind=`) are gone; it is chosen by field and state now.
