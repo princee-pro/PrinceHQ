@@ -32,7 +32,7 @@ export const Projects: CollectionConfig = {
   },
   // A project appears in several wings (galleries, record, archive, search),
   // so the whole public layout is revalidated, plus its own exhibit page.
-  ...contentCollectionDefaults((doc) => [
+  ...contentCollectionDefaults('projects', (doc) => [
     ...EVERY_PUBLIC_ROUTE,
     { path: '/' },
     ...(typeof doc.slug === 'string' && doc.slug !== '' ? [{ path: `/projects/${doc.slug}` }] : []),

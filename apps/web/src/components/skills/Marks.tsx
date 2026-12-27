@@ -35,13 +35,17 @@ export function EvidenceMarks({ item }: { item: SkillEvidence }) {
 export function MarksKey() {
   const entries: [Kind, string][] = [['course', 'a course or a subject taught it'], ['role', 'a role used it'], ['project', 'a project that exists uses it'], ['design', 'a design that is not built yet calls for it']]
   return (
-    <ul className={styles.key}>
-      {entries.map(([kind, says]) => (
-        <li key={kind}>
-          <Drawing kinds={[kind]} />
-          {says}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={styles.key}>
+        {entries.map(([kind, says]) => (
+          <li key={kind}>
+            <Drawing kinds={[kind]} />
+            {says}
+          </li>
+        ))}
+      </ul>
+      {/* The one way these marks could be misread. */}
+      <p className={styles.not}>More marks mean more records, and not that I am better at it. Nothing here measures how well I know something.</p>
+    </>
   )
 }

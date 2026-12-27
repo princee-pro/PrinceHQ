@@ -89,9 +89,9 @@ export const Materials: CollectionConfig = {
     defaultColumns: ['title', 'kind', 'version', 'offerDownload', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'materials' }) } },
   },
-  access: contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE).access,
-  versions: contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE).versions,
-  hooks: { ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE).hooks, beforeChange: [rememberCheckedFile] },
+  access: contentCollectionDefaults('materials', () => EVERY_PUBLIC_ROUTE).access,
+  versions: contentCollectionDefaults('materials', () => EVERY_PUBLIC_ROUTE).versions,
+  hooks: { ...contentCollectionDefaults('materials', () => EVERY_PUBLIC_ROUTE).hooks, beforeChange: [rememberCheckedFile] },
   fields: [
     { name: 'title', type: 'text', label: 'Name', required: true, maxLength: 120 },
     ...sideFields,

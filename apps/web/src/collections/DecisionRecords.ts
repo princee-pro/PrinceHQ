@@ -18,7 +18,7 @@ export const DecisionRecords: CollectionConfig = {
     defaultColumns: ['number', 'title', 'decisionStatus', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'decision-records' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('decision-records', () => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'number', type: 'number', required: true, min: 0, index: true },
     { name: 'title', type: 'text', required: true },

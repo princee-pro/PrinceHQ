@@ -49,13 +49,17 @@ function open(library) {
   /** @type {Set<number>} */
   let hidden = new Set()
 
+  /** A certificate that is open under its row has links of its own: they are no rows. @param {Element} link */
+  const isRow = (link) => index.contains(link) && !link.closest('[data-panel]')
+  /** @param {string} within @param {number} id */
+  const rowOf = (within, id) => [...index.querySelectorAll(`${within} a[data-entry="${id}"]`)].find(isRow)
   /** @returns {HTMLAnchorElement[]} The rows that can be seen, in their order. */
-  const listed = () => [...index.querySelectorAll('a[data-entry]')].flatMap((link) => (link instanceof HTMLAnchorElement && !link.closest('li')?.hidden ? [link] : []))
+  const listed = () => [...index.querySelectorAll('a[data-entry]')].filter(isRow).flatMap((link) => (link instanceof HTMLAnchorElement && !link.closest('li')?.hidden ? [link] : []))
 
   function mark() {
     for (const link of library.querySelectorAll('[data-entry]')) {
       const own = Number(link.getAttribute('data-entry'))
-      const inIndex = index?.contains(link)
+      const inIndex = isRow(link)
       link.toggleAttribute('data-on', own === current)
       link.toggleAttribute('data-off', hidden.has(own))
       if (inIndex && own === current) link.setAttribute('aria-current', 'true')
@@ -70,7 +74,7 @@ function open(library) {
   function place(row) {
     const panel = panels.get(current)
     if (!panel || !viewer) return
-    const item = wide.matches ? null : (row ?? index?.querySelector(`details[open] a[data-entry="${current}"]`))?.closest('li')
+    const item = wide.matches ? null : (row ?? rowOf('details[open]', current))?.closest('li')
     if (item) item.append(panel)
     else viewer.append(panel)
     // The others go home, so that a new arrangement never throws one away.
@@ -93,6 +97,11 @@ function open(library) {
     }
     if (says) says.textContent = `Showing ${panel.querySelector('h3')?.textContent ?? ''}`
     if (focus) panel.querySelector('h3')?.focus({ preventScroll: wide.matches })
+  }
+
+  /** On a narrow screen the certificate stands in the list, and may be far from what was pressed. @param {number} id */
+  function bring(id) {
+    if (!wide.matches) rowOf('details[open]', id)?.scrollIntoView({ block: 'start' })
   }
 
   function look() {
@@ -169,7 +178,10 @@ function open(library) {
   if (asked !== null) current = asked
   arrange(new URL(window.location.href).searchParams.get('by') ?? standard.key, false)
   show(current, { address: false })
-  if (asked !== null) library.scrollIntoView({ block: 'start' })
+  if (asked !== null) {
+    if (wide.matches) library.scrollIntoView({ block: 'start' })
+    else bring(asked)
+  }
 
   return all([
     on(library, 'click', (event) => {
@@ -180,23 +192,27 @@ function open(library) {
         const order = [...new Set(listed().map((link) => Number(link.dataset.entry)))]
         const next = order[order.indexOf(current) + Number(button.dataset.libraryStep)]
         if (next === undefined) return
-        const row = index.querySelector(`a[data-entry="${next}"]`)
-        const group = row?.closest('details')
+        const group = rowOf('', next)?.closest('details')
         if (group instanceof HTMLDetailsElement) group.open = true
         show(next)
+        bring(next)
         return
       }
       const link = target?.closest('[data-entry]')
       if (!link || mouse.metaKey || mouse.ctrlKey || mouse.shiftKey) return
       event.preventDefault()
       const id = Number(link.getAttribute('data-entry'))
-      const inIndex = index.contains(link)
-      if (!inIndex && !index.querySelector(`details[open] li:not([hidden]) a[data-entry="${id}"]`)) {
-        const group = index.querySelector(`a[data-entry="${id}"]`)?.closest('details')
+      const inIndex = isRow(link)
+      if (!inIndex && !rowOf('details[open] li:not([hidden])', id)) {
+        const group = rowOf('', id)?.closest('details')
         if (group instanceof HTMLDetailsElement) group.open = true
       }
+      const before = link.getBoundingClientRect().top
       // Pressed with the keyboard, the certificate takes the focus: it is what was asked for.
       show(id, { row: inIndex && link instanceof HTMLElement ? link : null, focus: inIndex && mouse.detail === 0 })
+      // On a narrow screen the one that was open above it closes: the row stays under the finger.
+      if (inIndex && !wide.matches) window.scrollBy(0, link.getBoundingClientRect().top - before)
+      else bring(id)
     }),
     on(controls, 'change', (event) => {
       if (event.target instanceof HTMLInputElement && event.target.name === 'library-by') arrange(event.target.value)
@@ -207,7 +223,9 @@ function open(library) {
     }),
     on(window, 'hashchange', () => {
       const id = fromAddress()
-      if (id !== null) show(id, { address: false })
+      if (id === null) return
+      show(id, { address: false })
+      bring(id)
     }),
     on(wide, 'change', () => place()),
     glass(library),

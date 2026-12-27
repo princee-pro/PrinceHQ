@@ -52,9 +52,8 @@ describe('the overview', () => {
   })
 
   it('takes records published together as one event', () => {
-    const at = (updatedAt: string) => ({ updatedAt })
-    const batches = publications([entry('skills', 'A', at('2026-12-24T10:00:00Z')), entry('skills', 'B', at('2026-12-24T10:05:00Z')), entry('skills', 'C', at('2026-12-23T10:00:00Z')), entry('skills', 'Never', null)], 5)
-    expect(batches.map(({ entries }) => entries.map(({ title }) => title))).toEqual([['B', 'A'], ['C']])
+    const batches = publications([{ title: 'B', at: '2026-12-24T10:05:00Z' }, { title: 'A', at: '2026-12-24T10:00:00Z' }, { title: 'B', at: '2026-12-24T09:59:00Z' }, { title: 'C', at: '2026-12-23T10:00:00Z' }], 5)
+    expect(batches.map(({ titles }) => titles)).toEqual([['B', 'A'], ['C']])
   })
 
   it('does not nag about a draft he keeps private', () => {
@@ -100,8 +99,28 @@ describe('what a draft would change', () => {
     ])
   })
 
-  it('says so when a list keeps its length and changes inside', () => {
-    expect(changesBetween(fields, { blocks: [{ text: 'x' }] }, { blocks: [{ text: 'y' }] })).toEqual([{ field: 'blocks', label: 'Blocks', before: null, after: 'Changed inside' }])
+  it('shows what changed inside a list, and says so when no words did', () => {
+    const between = (before: unknown[], after: unknown[]) => changesBetween(fields, { blocks: before }, { blocks: after }).map((change) => [change.before, change.after])
+    expect(between([{ text: 'x' }], [{ text: 'y' }])).toEqual([['x', 'y']])
+    expect(between([{ text: 'x' }], [{ text: 'x' }, { text: 'New part' }])).toEqual([['1 item', '2 items, with New part']])
+    expect(between([{ text: 'x', wide: 1 }], [{ text: 'x', wide: 2 }])).toEqual([[null, 'Changed inside']])
+  })
+
+  it('names the records that came and went', () => {
+    const skills = [{ name: 'skills', type: 'relationship', relationTo: 'skills', hasMany: true }, { name: 'parent', type: 'relationship', relationTo: 'credentials' }] as unknown as FlattenedField[]
+    const nameOf = (collection: string, id: number) => new Map([['skills:1', 'Python'], ['skills:2', 'SQL'], ['credentials:7', 'A programme']]).get(`${collection}:${id}`) ?? 'a record that is gone'
+    expect(changesBetween(skills, { skills: [1, 9], parent: null }, { skills: [1, 2], parent: 7 }, nameOf)).toEqual([
+      { field: 'skills', label: 'Skills', before: '2 items, with a record that is gone', after: '2 items, with SQL' },
+      { field: 'parent', label: 'Parent', before: null, after: 'A programme' },
+    ])
+    expect(changesBetween(skills, { skills: [1, 2] }, { skills: [2, 1] }, nameOf)[0]).toMatchObject({ after: 'The same, in another order' })
+  })
+
+  it('opens a long text where it parts from the other', () => {
+    const start = 'The same words again and again. '.repeat(12)
+    const [change] = changesBetween(fields, { summary: `${start}It ended here.` }, { summary: `${start}It went on.` })
+    expect(change.before).toMatch(/^….*It ended here\.$/)
+    expect(change.after).toMatch(/^….*It went on\.$/)
   })
 
   it('treats empty and missing as the same, and cuts a long text', () => {

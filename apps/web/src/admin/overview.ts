@@ -44,20 +44,20 @@ export function onTheSite(entries: readonly Entry[]): Count[] {
   ]
 }
 
-export type Batch = { at: string; entries: Entry[] }
+export type Batch = { at: string; titles: string[] }
 
-/** What visitors got, newest first: a record published as private went nowhere. Records published within ten minutes of each other are one event. */
-export function publications(entries: readonly Entry[], most: number): Batch[] {
-  const live = entries.filter((entry) => entry.live && entry.visible).map((entry) => ({ entry, at: String(entry.live?.updatedAt ?? '') })).sort((a, b) => b.at.localeCompare(a.at))
+/** What changed for visitors, newest first. What changed within ten minutes of each other is one event. */
+export function publications(past: readonly { title: string; at: string }[], most: number): Batch[] {
   const batches: Batch[] = []
   let last = Number.POSITIVE_INFINITY
-  for (const { entry, at } of live) {
+  for (const { title, at } of past) {
     const moment = new Date(at).getTime()
     if (last - moment > 600_000) {
       if (batches.length === most) break
-      batches.push({ at, entries: [] })
+      batches.push({ at, titles: [] })
     }
-    batches[batches.length - 1]?.entries.push(entry)
+    const titles = batches[batches.length - 1]?.titles
+    if (titles && !titles.includes(title)) titles.push(title)
     last = moment
   }
   return batches

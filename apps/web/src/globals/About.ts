@@ -5,6 +5,7 @@ import { deskField, editControls } from '@/admin/edit-view'
 import { blocksField } from '@/blocks/exhibit-blocks'
 import { LANGUAGE_LEVELS } from '@/content/options'
 import { noGlobalGuideWords } from '@/hooks/guide-words'
+import { chronicleGlobal } from '@/hooks/chronicle'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 import { thinGlobalVersions } from '@/hooks/thin-versions'
 
@@ -18,7 +19,7 @@ export const About: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { beforeChange: [noGlobalGuideWords], afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
+  hooks: { beforeChange: [noGlobalGuideWords], afterChange: [thinGlobalVersions, chronicleGlobal, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     {

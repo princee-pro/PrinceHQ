@@ -3,9 +3,9 @@ import Link from 'next/link'
 import type { Payload, TypedUser } from 'payload'
 import { Suspense } from 'react'
 
-import { ago, formatMoment, loadGlobals, loadRecords, loadUnread, waits } from '@/admin/content'
+import { ago, keyed, loadGlobals, loadRecords, loadUnread, parentOf, waits } from '@/admin/content'
 import { CHECKS, type Finding } from '@/admin/health'
-import { onTheSite, publications, statusSentence } from '@/admin/overview'
+import { onTheSite, statusSentence } from '@/admin/overview'
 import type { Level } from '@/admin/prepared'
 import { readPrepared } from '@/admin/prepared-store'
 import { readHealth } from '@/admin/site-health'
@@ -14,6 +14,7 @@ import { plainList, plural } from '@/content/format'
 import { INQUIRY_TYPES } from '@/content/options'
 
 import { Icon } from './Icon'
+import { Lately } from './Lately'
 import { PickUp, type PickUpItem } from './PickUp'
 import { PageHead } from './Shell'
 
@@ -127,12 +128,12 @@ export async function Dashboard({ payload, user }: Props) {
     ...globals.filter(({ state }) => state !== 'published').map((entry) => ({ key: `global:${entry.global}`, title: entry.title, state: entry.state, type: 'page', updatedAt: entry.updatedAt ?? '', edit: `/admin/globals/${entry.global}`, preview: `global=${entry.global}` })),
   ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
+  const byKey = keyed(entries)
   const known: (PickUpItem & { at: string })[] = [
-    ...entries.map((entry) => ({ href: `/admin/collections/${entry.collection}/${entry.id}`, title: entry.title, type: nounOf(entry.collection), state: entry.state, visible: entry.visible, edited: ago(entry.updatedAt), at: entry.updatedAt })),
+    ...entries.map((entry) => ({ href: `/admin/collections/${entry.collection}/${entry.id}`, title: entry.title, type: [nounOf(entry.collection), parentOf(entry, byKey)].filter(Boolean).join(' of '), state: entry.state, visible: entry.visible, edited: ago(entry.updatedAt), at: entry.updatedAt })),
     ...globals.filter(({ updatedAt }) => updatedAt).map((entry) => ({ href: `/admin/globals/${entry.global}`, title: placeOf(entry.global).label, type: 'page', state: entry.state, visible: true, edited: ago(entry.updatedAt), at: entry.updatedAt ?? '' })),
   ].sort((a, b) => b.at.localeCompare(a.at))
   const all: PickUpItem[] = known
-  const lately = publications(entries, 4)
 
   return (
     <Gutter className="phq-view">
@@ -203,20 +204,7 @@ export async function Dashboard({ payload, user }: Props) {
             <PickUp items={all} edited={all.slice(0, 6).map(({ href }) => href)} />
           </section>
 
-          <section aria-labelledby="phq-lately">
-            <h2 id="phq-lately">Went live lately</h2>
-            <ul className="phq-notes">
-              {lately.map(({ at, entries: own }) => (
-                <li key={at}>
-                  <time dateTime={at}>{formatMoment(at)}</time>
-                  <span>
-                    {own.slice(0, 3).map(({ title }) => title).join(', ')}
-                    {own.length > 3 ? `, and ${own.length - 3} more records` : ''}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Lately payload={payload} user={user} most={4} />
         </div>
 
         <div className="phq-overview__side">

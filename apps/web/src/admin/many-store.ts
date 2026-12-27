@@ -5,8 +5,8 @@ import type { CollectionSlug, Payload, TypedUser } from 'payload'
 import { plural } from '@/content/format'
 
 import { type Change, changesBetween } from './changes'
-import { type Doc, type Entry, keyed, loadContent, loadGlobals, loadRecords, type State } from './content'
-import { type Has, type ManyChange, type Names, outcomeOf, readChange, readKeys, readViews, sameValue, type SavedView, sayChange } from './many'
+import { type Doc, type Entry, keyed, loadContent, loadGlobals, loadNames, loadRecords, type State } from './content'
+import { type Has, outcomeOf, readChange, readKeys, readViews, sameValue, type SavedView, sayChange } from './many'
 import { readNote, VIEWS, writeNote } from './preferences'
 import { loadReferences } from './site-health'
 import { nounOf } from './workspaces'
@@ -32,10 +32,6 @@ const KEEP = 30
 const owner = async (payload: Payload, headers: Headers): Promise<TypedUser | null> => (await payload.auth({ headers })).user
 const as = (user: TypedUser) => ({ user, overrideAccess: false, depth: 0 }) as const
 const hasField = (payload: Payload): Has => (collection, field) => payload.collections[collection as CollectionSlug]?.config.flattenedFields.some((one) => 'name' in one && one.name === field) ?? false
-const namesOf = (entries: readonly Entry[]): Names => {
-  const byKey = keyed(entries)
-  return (collection, id) => byKey.get(`${collection}:${id}`)?.title ?? 'a record that is gone'
-}
 
 /** What a change would do, record by record. Nothing is written. */
 export async function planMany(payload: Payload, headers: Headers, rawKeys: unknown, rawChange: unknown): Promise<Plan | Refusal> {
@@ -45,7 +41,7 @@ export async function planMany(payload: Payload, headers: Headers, rawKeys: unkn
   if (!keys || !change) return GONE
   const [entries, globals, references] = await Promise.all([loadContent(payload, user), loadGlobals(payload, user), loadReferences(payload, user)])
   const byKey = keyed(entries)
-  const names = namesOf(entries)
+  const names = await loadNames(payload, user)
   const users = new Map<string, string[]>()
   for (const [from, own] of references) for (const { to, id } of own) users.set(`${to}:${id}`, [...(users.get(`${to}:${id}`) ?? []), from])
   const titleOf = (key: string) => byKey.get(key)?.title ?? globals.find(({ global }) => `global:${global}` === key)?.title ?? key
@@ -85,7 +81,7 @@ export async function applyMany(payload: Payload, headers: Headers, rawRows: unk
   const rows = Array.isArray(rawRows) ? (rawRows as { key?: unknown; stamp?: unknown; index?: unknown }[]) : []
   const [keys, change] = [readKeys(rows.map((row) => row?.key), 100), readChange(rawChange)]
   if (!keys || !change) return GONE
-  const names = namesOf(await loadRecords(payload, user))
+  const names = await loadNames(payload, user)
   const has = hasField(payload)
   const [kept, left]: [Kept[], Written['left']] = [[], []]
   for (const { key, collection, id } of keys) {
@@ -180,9 +176,9 @@ export async function compareTwo(payload: Payload, headers: Headers, rawKeys: un
   if (!keys || keys.length !== 2 || keys[0].collection !== keys[1].collection) return refuse('Choose two records of the same kind.')
   const [a, b] = (await Promise.all(keys.map(({ collection, id }) => payload.findByID({ collection, id, draft: true, disableErrors: true, ...as(user) })))) as unknown as (Doc | null)[]
   if (!a || !b) return GONE
-  const names = namesOf(await loadRecords(payload, user))
+  const names = await loadNames(payload, user)
   const { collection } = keys[0]
-  return { ok: true, titles: [names(collection, keys[0].id), names(collection, keys[1].id)], changes: changesBetween(payload.collections[collection].config.flattenedFields, a, b).filter(({ field }) => field !== 'slug') }
+  return { ok: true, titles: [names(collection, keys[0].id), names(collection, keys[1].id)], changes: changesBetween(payload.collections[collection].config.flattenedFields, a, b, names).filter(({ field }) => field !== 'slug') }
 }
 
 export const listViews = async (payload: Payload, user: TypedUser): Promise<SavedView[]> => readViews(await readNote(payload, user, VIEWS))

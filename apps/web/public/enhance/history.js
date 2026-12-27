@@ -36,7 +36,10 @@ function open(history) {
   const asked = () => steps.findIndex(({ id }) => id !== '' && `#${id}` === window.location.hash) + 1
 
   moves.hidden = false
-  show(asked() || steps.length, false)
+  const first = asked()
+  show(first || steps.length, false)
+  // The step was hidden when the browser looked for it.
+  if (first) history.scrollIntoView({ block: 'start' })
   return all([
     on(range, 'input', () => show(Number(range.value))),
     on(back, 'click', () => show(at() - 1)),
@@ -47,7 +50,11 @@ function open(history) {
         show(index + 1)
       }),
     ),
-    on(window, 'hashchange', () => asked() && show(asked())),
+    on(window, 'hashchange', () => {
+      if (!asked()) return
+      show(asked())
+      history.scrollIntoView({ block: 'start' })
+    }),
     () => {
       delete history.dataset.at
       moves.hidden = true

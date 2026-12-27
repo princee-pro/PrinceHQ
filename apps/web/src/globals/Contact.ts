@@ -2,6 +2,7 @@ import type { GlobalConfig, TextField } from 'payload'
 
 import { fieldIsLoggedIn, isLoggedIn, readPublishedGlobal, whileOn } from '@/access'
 import { deskField, editControls } from '@/admin/edit-view'
+import { chronicleGlobal } from '@/hooks/chronicle'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 import { thinGlobalVersions } from '@/hooks/thin-versions'
 
@@ -32,7 +33,7 @@ export const Contact: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, chronicleGlobal, revalidateGlobalAfterChange] },
   fields: [
     { name: 'visitorView', type: 'ui', admin: { position: 'sidebar', components: { Field: '/admin/components/ContactView#ContactView' } } },
     deskField,

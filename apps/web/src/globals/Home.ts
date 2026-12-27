@@ -15,6 +15,7 @@ import {
   SCRIMS,
   SECTION_OPTIONS,
 } from '@/content/home'
+import { chronicleGlobal } from '@/hooks/chronicle'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 import { thinGlobalVersions } from '@/hooks/thin-versions'
 
@@ -60,7 +61,7 @@ export const Home: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, chronicleGlobal, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     {

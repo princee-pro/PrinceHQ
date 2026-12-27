@@ -19,6 +19,7 @@
     "import:content": "NODE_OPTIONS=--no-deprecation payload run scripts/import-content.ts --",
     "attach:certificates": "NODE_OPTIONS=--no-deprecation payload run scripts/attach-certificates.ts --",
     "backup": "NODE_OPTIONS=--no-deprecation payload run scripts/backup.ts --",
+    "remember": "NODE_OPTIONS=--no-deprecation payload run scripts/remember.ts",
     "live": "NODE_OPTIONS=--no-deprecation payload run scripts/live.ts --",
     "screenshots": "NODE_OPTIONS=--no-deprecation payload run scripts/screenshots.ts --",
     "payload": "NODE_OPTIONS=--no-deprecation payload",

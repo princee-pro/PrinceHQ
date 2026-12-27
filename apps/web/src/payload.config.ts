@@ -7,6 +7,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
 import { readableConfig } from './admin/readable-rows'
+import { Chronicle } from './collections/Chronicle'
 import { Credentials } from './collections/Credentials'
 import { DecisionRecords } from './collections/DecisionRecords'
 import { Education } from './collections/Education'
@@ -82,6 +83,7 @@ export default buildConfig({
         confirm: { Component: '/admin/components/ConfirmView#ConfirmView', path: '/confirm', exact: true, meta: { title: 'To confirm' } },
         map: { Component: '/admin/components/MapView#MapView', path: '/map', exact: true, meta: { title: 'All pages' } },
         many: { Component: '/admin/components/ManyView#ManyView', path: '/many', exact: true, meta: { title: 'Changes to many' } },
+        history: { Component: '/admin/components/PastView#PastView', path: '/history', exact: true, meta: { title: 'What was public' } },
         shares: { Component: '/admin/components/SharesView#SharesView', path: '/shares', exact: true, meta: { title: 'Shared links' } },
         health: { Component: '/admin/components/HealthView#HealthView', path: '/health', exact: true, meta: { title: 'Website health' } },
         recovery: { Component: '/admin/components/RecoveryView#RecoveryView', path: '/recovery', exact: true, meta: { title: 'Copies and recovery' } },
@@ -111,6 +113,7 @@ export default buildConfig({
     Files,
     Users,
     Operations,
+    Chronicle,
   ].map(readableConfig),
   globals: [SiteSettings, Navigation, Home, Profile, About, Wings, Contact, Profiles, Words].map(readableConfig),
   editor: lexicalEditor({

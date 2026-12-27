@@ -17,7 +17,7 @@ export const Education: CollectionConfig = {
     defaultColumns: ['title', 'institution', 'startDate', 'endDate', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'education' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('education', () => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'title', type: 'text', label: 'What you studied', required: true },
     tabs([

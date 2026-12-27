@@ -41,6 +41,7 @@ import { PublishingView as PublishingView_f7397ac1468a42ebd0d326107ef140df } fro
 import { ConfirmView as ConfirmView_37f176199e591ece2232ba3c00b498c5 } from '../../../admin/components/ConfirmView'
 import { MapView as MapView_5062635167b8b285ef1f6c74134c97d0 } from '../../../admin/components/MapView'
 import { ManyView as ManyView_e2f10becb6c5349044147440229a3a62 } from '../../../admin/components/ManyView'
+import { PastView as PastView_2c3a9af8a56a0d21d378b97a07e70abd } from '../../../admin/components/PastView'
 import { SharesView as SharesView_a8e2073aface840b458687bd0a61acbf } from '../../../admin/components/SharesView'
 import { HealthView as HealthView_0bb1d41841c62a555bde6eb72768f67d } from '../../../admin/components/HealthView'
 import { RecoveryView as RecoveryView_e7f8786f96ac196d5bd008b4c179236a } from '../../../admin/components/RecoveryView'
@@ -93,6 +94,7 @@ export const importMap = {
   "/admin/components/ConfirmView#ConfirmView": ConfirmView_37f176199e591ece2232ba3c00b498c5,
   "/admin/components/MapView#MapView": MapView_5062635167b8b285ef1f6c74134c97d0,
   "/admin/components/ManyView#ManyView": ManyView_e2f10becb6c5349044147440229a3a62,
+  "/admin/components/PastView#PastView": PastView_2c3a9af8a56a0d21d378b97a07e70abd,
   "/admin/components/SharesView#SharesView": SharesView_a8e2073aface840b458687bd0a61acbf,
   "/admin/components/HealthView#HealthView": HealthView_0bb1d41841c62a555bde6eb72768f67d,
   "/admin/components/RecoveryView#RecoveryView": RecoveryView_e7f8786f96ac196d5bd008b4c179236a,

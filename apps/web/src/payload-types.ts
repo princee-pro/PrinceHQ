@@ -85,6 +85,7 @@ export interface Config {
     files: File;
     users: User;
     operations: Operation;
+    chronicle: Chronicle;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -110,6 +111,7 @@ export interface Config {
     files: FilesSelect<false> | FilesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     operations: OperationsSelect<false> | OperationsSelect<true>;
+    chronicle: ChronicleSelect<false> | ChronicleSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -3013,6 +3015,28 @@ export interface Operation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chronicle".
+ */
+export interface Chronicle {
+  id: number;
+  record: string;
+  title: string;
+  what: 'shown' | 'changed' | 'withdrawn';
+  at: string;
+  said?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -3106,6 +3130,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'operations';
         value: number | Operation;
+      } | null)
+    | ({
+        relationTo: 'chronicle';
+        value: number | Chronicle;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -4820,6 +4848,19 @@ export interface OperationsSelect<T extends boolean = true> {
   says?: T;
   records?: T;
   undoneAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chronicle_select".
+ */
+export interface ChronicleSelect<T extends boolean = true> {
+  record?: T;
+  title?: T;
+  what?: T;
+  at?: T;
+  said?: T;
   updatedAt?: T;
   createdAt?: T;
 }

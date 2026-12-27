@@ -4,6 +4,7 @@ import { isLoggedIn, readPublishedGlobal } from '@/access'
 import { SENTENCE_MOST, TITLE_MOST } from '@/content/shares'
 import { validAddressOf } from '@/content/tours'
 import { deskField, editControls } from '@/admin/edit-view'
+import { chronicleGlobal } from '@/hooks/chronicle'
 import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 import { thinGlobalVersions } from '@/hooks/thin-versions'
 
@@ -16,7 +17,7 @@ export const SiteSettings: GlobalConfig = {
   },
   access: { read: readPublishedGlobal, readVersions: isLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 20 },
-  hooks: { afterChange: [thinGlobalVersions, revalidateGlobalAfterChange] },
+  hooks: { afterChange: [thinGlobalVersions, chronicleGlobal, revalidateGlobalAfterChange] },
   fields: [
     deskField,
     { name: 'siteName', type: 'text', label: 'Name of the site', required: true },

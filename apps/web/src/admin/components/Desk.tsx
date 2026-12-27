@@ -165,6 +165,13 @@ export function Desk() {
         </Links>
       ) : null}
       {about.usedBy.length > 0 ? <Links title="Used by" links={about.usedBy} /> : null}
+      {about.past ? (
+        <p>
+          <Link className="phq-link" href={about.past} prefetch={false}>
+            What it said before
+          </Link>
+        </p>
+      ) : null}
       {about.card ? (
         <section>
           <h3>A shared link to it</h3>

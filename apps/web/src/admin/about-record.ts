@@ -30,8 +30,14 @@ export type AboutRecord = {
   twins: Twin[]
   /** The picture a link to its page shows where it is shared (ADR-0032). */
   card: string | null
+  /** What visitors read before today (ADR-0048), once there is something. */
+  past: string | null
 }
 
+const pastOf = async (payload: Payload, user: TypedUser, record: string): Promise<string | null> => {
+  const { totalDocs } = await payload.count({ collection: 'chronicle', user, overrideAccess: false, where: { record: { equals: record } } })
+  return totalDocs > 1 ? `/admin/history?record=${encodeURIComponent(record)}` : null
+}
 const globalLink = (title: string, global: string): AboutLink => ({ title, type: 'page', href: `/admin/globals/${global}`, state: null, visible: true })
 const entryLink = (entry: Entry): AboutLink => ({ title: entry.title, type: nounOf(entry.collection), href: `/admin/collections/${entry.collection}/${entry.id}`, state: entry.state, visible: entry.visible })
 
@@ -68,7 +74,7 @@ export async function readAboutRecord(payload: Payload, user: TypedUser, where: 
     const asset = (await loadAssets(payload, user)).find((option) => option.collection === collection && option.id === id)
     if (!asset) return null
     const stands = collection === 'files' ? 'Private. A visitor gets it only through a download you switched on.' : asset.visible ? 'Public: a page may show it, and its address can be opened.' : 'Private: no page can show it.'
-    return { stands, tone: asset.visible ? 'live' : 'private', review: null, parts: [], usedBy, findings, hints: null, twins: [], card: null }
+    return { stands, tone: asset.visible ? 'live' : 'private', review: null, parts: [], usedBy, findings, hints: null, twins: [], card: null, past: null }
   }
   if (!isPreviewCollection(collection)) return null
   const entry = byKey.get(key)
@@ -89,6 +95,7 @@ export async function readAboutRecord(payload: Payload, user: TypedUser, where: 
     hints: field && skills.length > 0 ? { field, skills } : null,
     twins: twins(entry, entries),
     card: page && pagesOf([{ url: page }]).length > 0 ? cardHref(page) : null,
+    past: await pastOf(payload, user, key),
   }
 }
 
@@ -104,6 +111,6 @@ async function aboutGlobal(payload: Payload, user: TypedUser, slug: PreviewGloba
   if (!global) return null
   const findings = health.findings.filter(({ href }) => href === `/admin/globals/${slug}`).map(({ id, level, says }) => ({ id, level, says }))
   const waits = global.state !== 'published'
-  return { stands: waits ? 'On the site, without your last changes.' : 'On the site, exactly as you see it here.', tone: waits ? 'waits' : 'live', review: waits ? `/admin/publishing#global:${slug}` : null, parts: [], usedBy: [], findings, hints: null, twins: [], card: null }
+  return { stands: waits ? 'On the site, without your last changes.' : 'On the site, exactly as you see it here.', tone: waits ? 'waits' : 'live', review: waits ? `/admin/publishing#global:${slug}` : null, parts: [], usedBy: [], findings, hints: null, twins: [], card: null, past: await pastOf(payload, user, `global:${slug}`) }
 }
 

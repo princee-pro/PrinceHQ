@@ -64,3 +64,7 @@ Production build on the build machine, database beside it. 149 projects, 423 pro
 | S20-C | Where the dates of a skill come from, and what only the owner can say | ADR-0039 |
 | S20-D | The visual editor after a day of use: order, reuse, going back. Found on the way: "Publish changes" stayed grey after the page beside the form had kept a draft | ADR-0040, ADR-0041 |
 | S20-E | Every public page beside every other, at one tenth of its size: three read as long lists, and all parts stood the same way. The portrait stood on About against the owner's rule of 24 December | Skills, Experience and Things to try redrawn, looks for the parts, the portrait on the homepage only |
+| S21-A, S21-E | What a skill, a project and a number say about themselves. The numbers of the site had no page, and a history existed for AXIIS only | ADR-0042, ADR-0046, ADR-0047 |
+| S21-B to S21-D | What the owner still did by hand: confirming, the same change in many records, the words of a shared link | ADR-0043 to ADR-0045 |
+| S21-F | Every link to a part of a page, 700 of them on 159 pages, at two sizes: no heading was hidden. On a phone a course inside a programme opened out of sight | `library.js`, `frame.spec.ts` |
+| S21-G | What the versions really keep. Twenty of them, most of them drafts: what visitors read a month ago was being lost | ADR-0048 |

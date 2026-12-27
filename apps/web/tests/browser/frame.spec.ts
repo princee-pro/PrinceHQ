@@ -247,3 +247,33 @@ test('until the site has an address it asks not to be listed, and every page has
   // A private page has no card, and neither has an address that is no page.
   for (const path of ['projects/demo-private-flagship', 'projects/nothing-here', 'admin']) expect((await request.get(`/share/${path}.png`)).status(), path).toBe(404)
 })
+
+// What sticks to the top must never lie on what a link leads to. Checked on
+// every link to a part, on the pages that have the most of them.
+for (const width of [390, 1440]) {
+  test(`at ${width} px a link to a part shows its heading, below everything that sticks`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (const path of ['/skills', '/experience', '/education', '/numbers', '/projects/demo-flagship-one', '/colophon']) {
+      await page.goto(path)
+      const covered = await page.evaluate(async () => {
+        const ids = [...new Set([...document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]')].filter((link) => new URL(link.href).pathname === window.location.pathname).map((link) => decodeURIComponent(link.hash.slice(1))))].filter((id) => id && id !== 'main' && document.getElementById(id))
+        const wrong: string[] = []
+        for (const id of ids) {
+          window.scrollTo(0, 0)
+          window.location.hash = ''
+          window.location.hash = id
+          await new Promise((done) => setTimeout(done, 80))
+          const target = document.getElementById(id) as HTMLElement
+          const heading = target.matches('h1, h2, h3, h4, dt') ? target : (target.querySelector<HTMLElement>('h2, h3, h4, dt') ?? target)
+          if (heading.getClientRects().length === 0) continue
+          const box = heading.getBoundingClientRect()
+          const on = document.elementFromPoint(box.left + 4, box.top + Math.min(14, box.height / 2))
+          if (!on || !(heading.contains(on) || on.contains(heading) || target.contains(on))) wrong.push(`${id} at ${Math.round(box.top)}`)
+        }
+        return wrong
+      })
+      expect([path, covered]).toEqual([path, []])
+    }
+  })
+}

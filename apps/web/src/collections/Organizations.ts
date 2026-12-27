@@ -16,7 +16,7 @@ export const Organizations: CollectionConfig = {
     defaultColumns: ['name', 'visibility', '_status'],
     components: { edit: { beforeDocumentControls: editControls({ collection: 'organizations' }) } },
   },
-  ...contentCollectionDefaults(() => EVERY_PUBLIC_ROUTE),
+  ...contentCollectionDefaults('organizations', () => EVERY_PUBLIC_ROUTE),
   fields: [
     { name: 'name', type: 'text', label: 'Name', required: true },
     // Lets content packages refer to an organisation (P2-01 section 5).

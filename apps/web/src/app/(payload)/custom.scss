@@ -1362,30 +1362,6 @@ kbd {
   }
 }
 
-.phq-batch {
-  border-bottom: var(--hairline) solid var(--ink-700);
-
-  summary {
-    display: flex;
-    gap: 20px;
-    padding: 13px 0;
-    cursor: pointer;
-
-    time {
-      min-width: 170px;
-      color: var(--stone-400);
-    }
-  }
-
-  .phq-rows {
-    margin: 0 0 20px;
-
-    &__type {
-      flex: 0 1 280px;
-    }
-  }
-}
-
 .phq-checks {
   display: grid;
   gap: 32px;
@@ -2241,6 +2217,15 @@ kbd {
 }
 
 .phq-desk {
+  // On a line of its own, so a finger finds it (WCAG 2.5.8).
+  > .phq-link,
+  section > .phq-link,
+  > p > .phq-link {
+    display: inline-block;
+    padding-block: 4px;
+    line-height: 1.4;
+  }
+
   padding: 16px 18px 18px;
   border-radius: 8px;
   background: var(--ink-900);
@@ -3928,6 +3913,95 @@ kbd {
 
     &[data-failed] {
       color: var(--red-300);
+    }
+  }
+}
+
+// What was public, day by day (ADR-0048).
+.phq-past {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--hairline) solid var(--ink-700);
+
+  > li {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    align-items: baseline;
+    padding: 11px 0;
+    border-bottom: var(--hairline) solid var(--ink-700);
+  }
+
+  // Many records of one minute, told as one.
+  > li[data-together] {
+    grid-template-columns: 52px minmax(0, 1fr);
+
+    > details > summary {
+      padding: 0;
+      color: var(--bone-dim);
+      font-size: inherit;
+    }
+
+    .phq-past {
+      margin-top: 10px;
+    }
+  }
+
+  time {
+    color: var(--stone-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    margin: 0;
+    color: var(--bone-dim);
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: var(--stone-400);
+    font-size: 15px;
+  }
+
+  b {
+    margin-left: 8px;
+    padding: 1px 7px;
+    border: var(--hairline) solid var(--green-300);
+    border-radius: 3px;
+    color: var(--green-300);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  summary {
+    padding: 3px 0;
+    color: var(--stone-400);
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  &__ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    justify-content: flex-end;
+  }
+
+  &__now {
+    max-width: 44ch;
+    color: var(--stone-400);
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .phq-past > li {
+    grid-template-columns: 52px minmax(0, 1fr);
+
+    > :nth-child(n + 3) {
+      grid-column: 2;
+      justify-content: flex-start;
     }
   }
 }

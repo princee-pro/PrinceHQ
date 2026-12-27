@@ -1,6 +1,6 @@
 # Roadmap: seven stages
 
-**Updated:** 2026-12-26, after the owner's brief of that day. It replaces the phases T0 to T6 of December 10 (in the history of this file). The step-by-step list is the owner's progress tracker; this page says what each stage is for, and when it is over.
+**Updated:** 2026-12-27, first written after the owner's brief of that day. It replaces the phases T0 to T6 of December 10 (in the history of this file). The step-by-step list is the owner's progress tracker; this page says what each stage is for, and when it is over.
 
 The site is technically ready to be hosted. That is not the end of it: the product is still being made, for visitors and for the owner who works in the Control Room. So hosting, the evaluation and the public launch are stages of their own, and none of them starts because the code happens to allow it.
 
@@ -30,8 +30,20 @@ The site is technically ready to be hosted. That is not the end of it: the produ
 | Website health for what grows old, and for links that are gone | ADR-0041 |
 | Skills, Experience and Things to try without their long lists | S20-E |
 
+## Wave 21, 27 December
+| Built | Where |
+| --- | --- |
+| A way through the site for any skill, made from the published records | `/skills/…`, `/tours`, ADR-0042 |
+| What only the owner can confirm, prepared with its evidence: supported, likely, unknown, in conflict | `/admin/confirm`, ADR-0043 |
+| One change to many records: looked at first, always a draft, taken back with one press; saved filters and selections; the same thing twice | the lists, `/admin/many`, ADR-0044 |
+| What a shared link shows, with other words for it | `/admin/shares`, ADR-0045 |
+| How a project changed, step by step | the pages of RENZ, RealMall, FXIL and PrinceHQ, ADR-0046 |
+| Every number with its proof, and the numbers that are missing | `/numbers`, ADR-0047 |
+| What was public, day by day, and the way back | `/admin/history`, ADR-0048 |
+| No heading behind something that sticks, on 159 pages and two sizes; a certificate opens where it can be seen on a phone | `tests/browser/frame.spec.ts` |
+
 ## Next, in order
-1. What a shared link shows, per page, and changes to many records at once, with a way back.
-2. The history of a project, for more than AXIIS. Every number with its proof.
-3. The owner does his ten common jobs in the Control Room, and every section is looked at once more on a real phone. That closes stages 1 and 2.
+1. **The site on an earlier day** (stage 1): the owner's preview reading what was public then, ADR-0048 decision 8.
+2. **A selection for one reader** (stage 2): projects, skills, roles and research chosen in the Control Room, and one well-made PDF from them. It reuses the sheet of the CV and the saved selections of ADR-0044. It holds only what is published, or what he explicitly adds; it is kept private, with the day and the reader it was made for; and it says so when a record it used has changed since.
+3. The owner does his ten common jobs in the Control Room, settles what is prepared for him, and looks at every section once more on a real phone. The independent review `tasks/S20-V` runs. That closes stages 1 and 2: no new idea joins them without another one leaving.
 4. Then stage 3 is prepared: the lock, the host's terms read again, and access for single named people, each let in by the owner and nobody else.

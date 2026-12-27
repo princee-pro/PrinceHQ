@@ -28,7 +28,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-6);
-  margin-block-end: var(--space-8);
   color: var(--fg-muted);
   font-size: var(--text-md);
 }
@@ -37,6 +36,13 @@
   display: inline-flex;
   gap: var(--space-3);
   align-items: center;
+}
+
+.not {
+  max-inline-size: 62ch;
+  margin-block: var(--space-4) var(--space-8);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
 }
 
 /* The fields: a name, and its skills in as many columns as there is room for. */
