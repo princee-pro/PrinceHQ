@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Entry } from '@/admin/content'
-import { skillHints, twins, waysToSay } from '@/admin/suggest'
+import { skillHints, twins } from '@/admin/suggest'
+import { waysToSay } from '@/content/ways-to-say'
 
 // Help that needs no model (ADR-0029): it may be silent, and it may not be silly.
 

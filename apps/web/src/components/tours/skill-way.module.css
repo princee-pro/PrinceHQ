@@ -1,0 +1,149 @@
+/* The way of a skill (ADR-0042): one line that runs through its records.
+   Hollow stops are plans, and nothing on the line measures anything. */
+.way {
+  display: grid;
+  gap: var(--space-7) 0;
+}
+
+.way li {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding-block-start: 40px;
+  padding-inline-end: var(--space-6);
+}
+
+.way li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 11px;
+  inset-inline: 0;
+  border-block-start: 2px solid var(--line-strong);
+}
+
+.way li:last-child::before {
+  inset-inline-end: calc(100% - 12px);
+}
+
+.way li[data-kind='planned']::before {
+  border-block-start-style: dashed;
+}
+
+.way li::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 0;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 2px solid var(--fg);
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.way li[data-kind='planned']::after {
+  background: var(--band-bg, var(--bg));
+}
+
+.way li[data-seen]::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.kind {
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+.way h3 {
+  font-size: var(--text-row);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-row);
+  text-wrap: balance;
+}
+
+.way h3 a {
+  text-decoration: none;
+}
+
+.way h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.way p,
+.way blockquote {
+  max-inline-size: 44ch;
+  color: var(--fg-muted);
+}
+
+.way blockquote {
+  color: var(--fg);
+  font-family: var(--font-serif);
+  line-height: var(--leading-lede);
+}
+
+.way blockquote::before {
+  content: open-quote;
+}
+
+.way blockquote::after {
+  content: close-quote;
+}
+
+.note {
+  max-inline-size: 68ch;
+  margin-block-start: var(--space-7);
+  color: var(--fg-muted);
+  font-size: var(--text-md);
+}
+
+/* On a phone the line runs down the side. */
+@media (width < 700px) {
+  .way {
+    gap: 0;
+  }
+
+  .way li {
+    padding-block: 0 var(--space-6);
+    padding-inline: 40px 0;
+  }
+
+  .way li::before,
+  .way li:last-child::before {
+    inset-block: 12px -12px;
+    inset-inline: 9px auto;
+    border-block-start: 0;
+    border-inline-start: 2px solid var(--line-strong);
+  }
+
+  .way li:last-child::before {
+    content: none;
+  }
+}
+
+@media (width >= 700px) {
+  .way {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1080px) {
+  .way {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .way li::after {
+    background: CanvasText;
+  }
+
+  .way li[data-kind='planned']::after {
+    background: Canvas;
+  }
+}

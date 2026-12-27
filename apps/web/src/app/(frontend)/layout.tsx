@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
-import { BackToTop, PreviewBar, ReadingComfort, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
+import { PreviewBar, ReadingComfort, SearchPalette, SiteFooter, SkipLink } from '@/components/studio'
 import { TourBar } from '@/components/tours/TourBar'
 import { bandProject } from '@/content/home'
 import { siteUrl } from '@/content/site-url'
@@ -62,7 +62,6 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           source={source ? { url: source.url, label: source.label } : null}
           links={menu.foot}
         />
-        <BackToTop />
         <SearchPalette />
         <ReadingComfort />
         <TourBar />
