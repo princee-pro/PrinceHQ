@@ -88,6 +88,7 @@ export const Projects: CollectionConfig = {
         fields: [
           { name: 'skills', type: 'relationship', label: 'Skills it shows', relationTo: 'skills', hasMany: true },
           { name: 'stack', type: 'relationship', label: 'Tools it is made with', relationTo: 'skills', hasMany: true },
+          { name: 'madeWith', type: 'text', label: 'Made with, in your words', maxLength: 240, admin: { description: 'Shown instead of the names above, for example when two generations of a project were made with different things. It says nothing about how well you know them.' } },
           { name: 'organizations', type: 'relationship', label: 'Organisations', relationTo: 'organizations', hasMany: true },
           { name: 'related', type: 'relationship', label: 'Read next', relationTo: 'projects', hasMany: true, maxRows: 4, admin: { description: 'In your order. Empty: the projects that share the most skills with it.' } },
         ],

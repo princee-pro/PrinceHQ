@@ -4,9 +4,10 @@ import { cache } from 'react'
 
 import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
 import { Prose } from '@/components/blocks/Prose'
-import { Band, ConnectionMap, Facts, learningStyles, PageOpening, PreviousNext, Row } from '@/components/learning'
-import { projectOpening } from '@/components/openings'
-import { FigureExplorer } from '@/components/projects/FigureExplorer'
+import { Plate } from '@/components/drawing/Plate'
+import { Band, ConnectionMap, learningStyles, PreviousNext } from '@/components/learning'
+import { Parts } from '@/components/projects/Parts'
+import { ProjectOpening } from '@/components/projects/ProjectOpening'
 import styles from '@/components/projects/projects.module.css'
 import { RoomTabs } from '@/components/projects/RoomTabs'
 import { SectionTabs } from '@/components/studio'
@@ -16,8 +17,9 @@ import { numberInWords, plainList } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
 import { labelFor, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
 import { wordsIn } from '@/content/words'
-import { readNext, standing, stateOf } from '@/content/projects'
+import { readNext, stateOf } from '@/content/projects'
 import { blocksText, getAuthor, getLearning, getProjectBySlug, listProjects, listProjectSlugs, listRooms, listWords, type PublicProject } from '@/server/public-data'
+import ui from '@/styles/studio.module.css'
 
 import { CitePage } from '../../_components/CitePage'
 import { missing } from '../../_components/missing'
@@ -39,12 +41,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function projectFacts(project: PublicProject): SpecimenFact[] {
-  const state = stateOf(project)
   return [
     ...(project.nature ? [{ label: 'Kind', value: labelFor(PROJECT_NATURES, project.nature) }] : []),
-    ...(state ? [{ label: 'Where it stands', value: state }] : []),
     ...(project.role ? [{ label: 'Role', value: project.role }] : []),
-    ...(project.stack.length > 0 ? [{ label: project.nature === 'design-study' ? 'Planned with' : 'Built with', value: project.stack.map((skill) => skill.name).join(', ') }] : []),
+    ...(project.madeWith || project.stack.length > 0 ? [{ label: project.nature === 'design-study' ? 'Planned with' : 'Built with', value: project.madeWith ?? project.stack.map((skill) => skill.name).join(', ') }] : []),
     ...(project.organizations.length > 0 ? [{ label: 'For', value: project.organizations.map((organization) => organization.name).join(', ') }] : []),
   ]
 }
@@ -57,6 +57,7 @@ export default async function ProjectPage({ params }: Props) {
   const [learning, all, rooms, author, words] = await Promise.all([getLearning(), listProjects(), listRooms(project.slug), getAuthor(), listWords()])
   const citeAs = author ? { author, path: `/projects/${project.slug}` } : null
   const facts = projectFacts(project)
+  const state = stateOf(project)
   const toc = tocEntries(project.blocks)
   const skills = [...new Map([...project.skills, ...project.stack].map((skill) => [skill.slug, skill])).values()]
   const near = neighbourhood(skills, learning.sources, learning.uses, { leave: [project.slug] })
@@ -70,14 +71,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article className={styles.room} data-identity={project.identity ?? undefined}>
-      <PageOpening
-        trail={[{ label: 'Projects', href: '/projects' }, ...(shelf ? [shelf] : category ? [category] : [])]}
-        title={project.title}
-        lede={project.summary}
-        art={project.figure ? projectOpening(project.figure) : null}
-      >
-        {facts.length > 0 ? <Facts facts={facts} /> : null}
-      </PageOpening>
+      <ProjectOpening project={{ ...project, stateNote: state }} trail={[{ label: 'Projects', href: '/projects' }, ...(shelf ? [shelf] : category ? [category] : [])]} facts={facts} />
 
       {rooms.length > 0 ? (
         <RoomTabs project={project} rooms={rooms} current={null} />
@@ -101,7 +95,7 @@ export default async function ProjectPage({ params }: Props) {
             <h2 id="question-title" className={styles.question}>
               {project.question ?? 'The idea, drawn'}
             </h2>
-            {project.figure ? <FigureExplorer figure={project.figure} parts={project.figureParts} /> : null}
+            {project.figure ? <Parts figure={project.figure} parts={project.figureParts} /> : null}
           </div>
         </section>
       ) : null}
@@ -111,7 +105,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className={learningStyles.wrap}>
             <WordsOnPage words={wordsIn(blocksText(project.blocks), words)} />
             {project.body ? <Prose data={project.body} /> : null}
-            <ExhibitBlocks blocks={project.blocks} facts={facts} citeAs={citeAs} />
+            <ExhibitBlocks blocks={project.blocks} facts={[...facts, ...(state ? [{ label: 'Where it stands', value: state }] : [])]} citeAs={citeAs} />
           </div>
         </section>
       ) : null}
@@ -157,21 +151,26 @@ export default async function ProjectPage({ params }: Props) {
       ) : null}
 
       {next.length > 0 ? (
-        <Band id="next-title" title="Read next" surface="paper" tone="linen">
-          <ul className={learningStyles.rows}>
-            {next.map(({ project: other, shared }) => (
-              <Row key={other.slug} title={other.title} href={`/projects/${other.slug}`} meta={standing(other)}>
-                {other.question ?? other.summary ? <p>{other.question ?? other.summary}</p> : null}
-                {shared.length > 0 ? <p className={learningStyles.rowMeta}>Both need {plainList(shared.slice(0, 4))}.</p> : null}
-              </Row>
-            ))}
-          </ul>
-          <p className={learningStyles.after}>
-            <Link href={compareHref([project.slug, ...next.slice(0, 2).map(({ project: other }) => other.slug)])} rel="nofollow">
-              See {plainList([project.title, ...next.slice(0, 2).map(({ project: other }) => other.title)])} side by side
-            </Link>
-          </p>
-        </Band>
+        <section className={ui.band} data-surface="dark" id="next" aria-labelledby="next-title">
+          <div className={ui.wrap}>
+            <h2 className={ui.head} id="next-title">
+              Read next
+            </h2>
+            <ul className={styles.next} data-count={next.length}>
+              {next.map(({ project: other, shared }) => (
+                <li key={other.slug}>
+                  <Plate project={other} />
+                  {shared.length > 0 ? <p className={`${ui.smallest} ${ui.quiet}`}>Both need {plainList(shared.slice(0, 4))}.</p> : null}
+                </li>
+              ))}
+            </ul>
+            <p>
+              <Link className={ui.link} href={compareHref([project.slug, ...next.slice(0, 2).map(({ project: other }) => other.slug)])} rel="nofollow">
+                See {plainList([project.title, ...next.slice(0, 2).map(({ project: other }) => other.title)])} side by side
+              </Link>
+            </p>
+          </div>
+        </section>
       ) : null}
 
       {citeAs && project.nature === 'research' && !project.blocks.some((block) => block.type === 'material') ? (

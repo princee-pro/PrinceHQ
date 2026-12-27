@@ -656,6 +656,10 @@ export interface Project {
     | null;
   skills?: (number | Skill)[] | null;
   stack?: (number | Skill)[] | null;
+  /**
+   * Shown instead of the names above, for example when two generations of a project were made with different things. It says nothing about how well you know them.
+   */
+  madeWith?: string | null;
   organizations?: (number | Organization)[] | null;
   /**
    * In your order. Empty: the projects that share the most skills with it.
@@ -3496,6 +3500,7 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   skills?: T;
   stack?: T;
+  madeWith?: T;
   organizations?: T;
   related?: T;
   figure?: T;
