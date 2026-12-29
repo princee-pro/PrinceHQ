@@ -22,7 +22,7 @@ export type RichTextData = NonNullable<Project['body']>
 type BlockBase = { id: string; heading: string | null; look: Look }
 
 export type PublicBlock =
-  | (BlockBase & { type: 'narrative'; body: RichTextData | null; dropCap: boolean; pullQuote: string | null })
+  | (BlockBase & { type: 'narrative'; body: RichTextData | null; pullQuote: string | null })
   | (BlockBase & { type: 'specimen'; specimenId: string | null; rows: { label: string; value: string }[] })
   | (BlockBase & { type: 'diagram'; title: string; description: string | null; basis: 'verified' | 'conceptual' | null; graph: DiagramGraph })
   | (BlockBase & { type: 'pipeline'; stages: { name: string; status: string; description: string | null }[] })
@@ -88,7 +88,6 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         ...base,
         type: 'narrative',
         body: sanitizeRichText(raw.body as RichTextData),
-        dropCap: raw.dropCap === true,
         pullQuote: text(raw.pullQuote),
       }
     case 'specimen':

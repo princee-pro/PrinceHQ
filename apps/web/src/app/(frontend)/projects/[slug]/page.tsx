@@ -61,7 +61,7 @@ export default async function ProjectPage({ params }: Props) {
       ]}
     >
       {project.blocks.length > 0 || project.body ? (
-        <div>
+        <div className={styles.text}>
           {project.body ? <Prose data={project.body} /> : null}
           <ExhibitBlocks blocks={project.blocks} facts={[]} citeAs={citeAs} />
           <WordsOnPage words={wordsIn(blocksText(project.blocks), words)} />

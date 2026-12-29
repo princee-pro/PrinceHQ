@@ -68,15 +68,6 @@
   font-size: 0.9em;
 }
 
-.dropCap p:first-of-type::first-letter {
-  float: left;
-  margin: var(--space-1) var(--space-2) 0 0;
-  color: var(--color-accent);
-  font-family: var(--font-serif-italic);
-  font-size: calc(var(--font-size-body) * 3.6);
-  line-height: 0.8;
-}
-
 /* A long text to read: essays, and nothing else outside research (ADR-0050). */
 [data-reading] .prose {
   font-family: var(--font-reading);

@@ -13,6 +13,16 @@
   gap: var(--space-7);
 }
 
+/* What was written above the parts keeps the same distance from them as they keep from each other. */
+.text {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.text > * {
+  min-inline-size: 0;
+}
+
 .part {
   min-inline-size: 0;
 }

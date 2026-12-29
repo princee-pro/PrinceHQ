@@ -95,6 +95,44 @@ test('only the four colours and what lies between them, no gradient and no shado
   }
 })
 
+test('no words have the colour of what they stand on', async ({ page }) => {
+  test.setTimeout(120_000)
+  // axe leaves this case to a person: “the same colour, perhaps on purpose”. Here it never is.
+  for (const path of PAGES) {
+    await at(page, LAPTOP, path)
+    const lost = await page.evaluate(() => {
+      const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+      if (!canvas) return ['no canvas']
+      const read = (value: string) => {
+        canvas.clearRect(0, 0, 1, 1)
+        canvas.fillStyle = value
+        canvas.fillRect(0, 0, 1, 1)
+        return [...canvas.getImageData(0, 0, 1, 1).data]
+      }
+      const found = new Set<string>()
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      while (texts.nextNode()) {
+        const [text, element] = [texts.currentNode.textContent?.trim(), texts.currentNode.parentElement]
+        if (!text || !element || element instanceof SVGElement || element.closest('script, style, noscript, template, dialog:not([open])')) continue
+        const box = element.getBoundingClientRect()
+        if (box.width <= 1 || box.height <= 1 || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+        let ground: number[] = [255, 255, 255, 255]
+        for (let under: Element | null = element; under; under = under.parentElement) {
+          const colour = read(getComputedStyle(under).backgroundColor)
+          if (colour[3] > 250) {
+            ground = colour
+            break
+          }
+        }
+        const ink = read(getComputedStyle(element).color)
+        if (Math.max(...[0, 1, 2].map((i) => Math.abs(ink[i] - ground[i]))) < 60) found.add(text.slice(0, 50))
+      }
+      return [...found]
+    })
+    expect([path, lost]).toEqual([path, []])
+  }
+})
+
 test('titles have an ordinary size on every screen, and no label is small', async ({ page }) => {
   test.setTimeout(300_000)
   for (const size of [SIZES[1], LAPTOP, SIZES[5], SIZES[6]]) {

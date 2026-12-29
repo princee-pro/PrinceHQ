@@ -15,7 +15,7 @@ test('a room has its own second level of navigation, and a way back', async ({ b
   await tabs.getByRole('link', { name: 'Blocks' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Every block of a room (synthetic)')
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Demo Flagship Two (synthetic)' })).toHaveAttribute('href', '/projects/demo-flagship-two')
-  await expect(page.getByRole('link', { name: /^Before this/ })).toHaveAttribute('href', '/projects/demo-flagship-two/demo-exhibits')
+  await expect(page.getByRole('navigation', { name: 'The page before and the page after' }).getByRole('link').first()).toHaveAttribute('href', '/projects/demo-flagship-two/demo-exhibits')
   expect((await page.goto('/projects/demo-flagship-two/demo-private-room'))?.status()).toBe(404)
   await close()
 })

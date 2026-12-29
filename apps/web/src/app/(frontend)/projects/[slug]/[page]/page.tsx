@@ -66,7 +66,7 @@ export default async function RoomPage({ params }: Props) {
         <WordsOnPage words={wordsIn(blocksText(room.blocks), words)} />
       </div>
       {citeAs && project.nature === 'research' && !room.blocks.some((block) => block.type === 'material') ? <CitePage author={citeAs.author} year={room.textYear} title={`${project.title}: ${room.title}`} path={citeAs.path} /> : null}
-      <nav className={styles.step} aria-label={`Pages of ${project.title}`}>
+      <nav className={styles.step} aria-label="The page before and the page after">
         {before ? (
           <p>
             <span>Before this</span>

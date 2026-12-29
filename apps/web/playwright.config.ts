@@ -18,8 +18,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [['list']],
   outputDir: 'test-results',
-  // The approved pictures of each kind of page (pictures.spec.ts).
-  snapshotPathTemplate: '{testDir}/pictures/{arg}{ext}',
+  // The approved pictures of each kind of page (pictures.spec.ts), where all synthetic evidence is kept.
+  snapshotPathTemplate: '{testDir}/../../../../docs/assets/screenshots/design/approved/{arg}{ext}',
   use: {
     baseURL,
     channel: 'msedge',

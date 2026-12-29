@@ -30,7 +30,8 @@ const narrative: Block = {
   fields: [
     heading,
     { name: 'body', type: 'richText', required: true },
-    { name: 'dropCap', type: 'checkbox', defaultValue: false },
+    // A large first letter, from an earlier design. Kept so that nothing stored is lost (ADR-0050).
+    { name: 'dropCap', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
     { name: 'pullQuote', type: 'textarea', admin: { description: 'Optional quotation set beside the text.' } },
   ],
 }
