@@ -19,6 +19,7 @@ export function Diagram({ block }: { block: Block }) {
   return (
     <figure className={styles.diagram}>
       {/* Drawn at its own size, so its words stay readable. Where the page is narrower, it scrolls inside its frame. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a region that scrolls has to be reachable by keyboard */}
       <div className={styles.canvas} role="region" aria-label={`Diagram: ${block.title}`} tabIndex={0}>
         <svg
           className={styles.svg}
