@@ -136,7 +136,7 @@ test('an earlier version comes back as a draft, and visitors keep what they have
   await page.getByRole('button', { name: 'Confirm' }).click()
   await expect(page).toHaveURL(new RegExp(`/projects/${id}$`))
   await expect(page.getByLabel('The question it answers')).toHaveValue(`The first question ${stamp}`)
-  const visitor = async () => (await request.get('/projects/demo-flagship-two')).text()
+  const visitor = async () => (await request.get('/projects/compare?a=demo-flagship-two&b=demo-public-flagship')).text()
   expect(await visitor()).toContain(`The second question ${stamp}`)
   await page.getByRole('button', { name: 'Publish changes' }).click()
   await expect.poll(async () => (await visitor()).includes(`The first question ${stamp}`)).toBe(true)
