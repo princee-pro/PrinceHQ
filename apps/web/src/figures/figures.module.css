@@ -70,18 +70,18 @@
 
 .tick {
   fill: var(--fg-muted);
-  font: 400 13px var(--font-sans);
+  font: 400 14px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
 .name {
   fill: var(--fg);
-  font: 500 13px var(--font-sans);
+  font: 500 14px var(--font-sans);
 }
 
 .note {
   fill: var(--fg-muted);
-  font: 400 13px var(--font-sans);
+  font: 400 14px var(--font-sans);
 }
 
 .grid {
@@ -139,7 +139,12 @@
 
 .onCell {
   fill: var(--bg);
-  font: 500 13px var(--font-sans);
+  font: 500 14px var(--font-sans);
+}
+
+/* A grid of nine columns on a phone. */
+.tight :is(.name, .onCell, .tick) {
+  font-size: 13px;
 }
 
 .key {

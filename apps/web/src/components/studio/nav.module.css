@@ -245,35 +245,6 @@
   padding-inline: var(--studio-gutter);
 }
 
-/* Where you are, once the title has scrolled away. */
-.tabsHere {
-  display: none;
-  flex: none;
-  align-items: center;
-  max-inline-size: 24ch;
-  color: var(--stone-400);
-  font-size: var(--text-md);
-}
-
-.tabsHere a {
-  overflow: hidden;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tabsHere a:hover {
-  color: var(--paper-100);
-}
-
-@media (width >= 1000px) {
-  .tabsHere {
-    display: flex;
-    padding-inline-end: var(--space-6);
-    border-inline-end: var(--hairline) solid var(--rule-dark);
-  }
-}
-
 .tabList {
   position: relative;
   display: flex;

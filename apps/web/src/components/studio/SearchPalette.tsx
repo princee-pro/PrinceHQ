@@ -16,7 +16,7 @@ import { VisuallyHidden } from './VisuallyHidden'
  */
 export function SearchPalette() {
   return (
-    <dialog className={styles.palette} data-palette="" aria-label="Search the site" data-print="hide">
+    <dialog className={styles.palette} data-palette="" data-surface="white" aria-label="Search the site" data-print="hide">
       <form className={styles.form} action={SEARCH_HREF} method="get" role="search">
         <SearchIcon className={styles.icon} />
         <label htmlFor="palette-input">

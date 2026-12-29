@@ -65,7 +65,7 @@ function Lines({ chart, width, height, direct }: { chart: PublicChart; width: nu
       {plot.yTicks.map((tick) => (
         <g key={tick.label}>
           <path d={`M${box.x} ${tick.at.toFixed(1)}H${box.x + box.w}`} className={styles.grid} />
-          <text x={box.x - 8} y={tick.at + 4.5} textAnchor="end" className={styles.tick}>
+          <text x={box.x - 8} y={tick.at + 5} textAnchor="end" className={styles.tick}>
             {tick.label}
           </text>
         </g>
@@ -149,7 +149,7 @@ const TINTS = [0, 0.06, 0.14, 0.24, 0.36, 0.5, 0.66, 0.82, 1]
 function Cells({ chart, width }: { chart: PublicChart; width: number }) {
   const plot = cellsPlot(chart, width)
   return (
-    <svg viewBox={`0 0 ${width} ${plot.height}`} className={styles.plot} aria-hidden="true">
+    <svg viewBox={`0 0 ${width} ${plot.height}`} className={width > 500 ? styles.plot : `${styles.plot} ${styles.tight}`} aria-hidden="true">
       {plot.columns.map((column) => (
         <text key={column.name} x={column.x} y={17} textAnchor="middle" className={styles.tick}>
           {column.name}
@@ -180,13 +180,17 @@ export function ChartPlot({ chart, bare = false, large = false }: { chart: Publi
   const names = seriesOf(chart.points)
   const several = names.length > 1
   // Drawn close to the size it is shown at, so that its words are never smaller than the page’s own labels.
-  const width = bare && !large ? 570 : 720
+  const width = bare && !large ? 540 : 680
   const wide = chart.kind === 'lines' ? <Lines chart={chart} width={width} height={bare ? 270 : 330} direct={several} /> : chart.kind === 'dots' ? <Dots chart={chart} width={width} above={false} /> : <Cells chart={chart} width={width} />
-  const narrow = chart.kind === 'lines' ? <Lines chart={chart} width={350} height={270} direct={false} /> : chart.kind === 'dots' ? <Dots chart={chart} width={350} above /> : <Cells chart={chart} width={350} />
+  const narrow = chart.kind === 'lines' ? <Lines chart={chart} width={326} height={270} direct={false} /> : chart.kind === 'dots' ? <Dots chart={chart} width={326} above /> : <Cells chart={chart} width={326} />
   const keyed = several && chart.kind !== 'cells'
   return (
     <div className={bare && !large ? `${styles.chart} ${styles.small}` : styles.chart}>
-      {bare ? null : <p className={styles.scale}>{chart.yLabel}</p>}
+      {bare ? null : <p className={styles.scale}>
+          {chart.yLabel}
+          {/* The cells of a grid leave out the sign, so the scale has it. */}
+          {chart.kind === 'cells' && chart.percent ? ', in %' : ''}
+        </p>}
       <div className={styles.wide}>
         {keyed && chart.kind === 'dots' ? <Key names={names} lines={false} /> : null}
         {wide}

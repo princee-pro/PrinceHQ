@@ -73,7 +73,6 @@ export default async function RecordPage() {
 
       <SectionTabs
         label="On this page"
-        here={{ title: 'Experience', href: '#main' }}
         tabs={[
           ...(experience.length > 0 ? [{ label: 'Roles', href: '#roles' }] : []),
           ...(journey.bars.length > 0 ? [{ label: 'The journey', href: '#journey' }] : []),

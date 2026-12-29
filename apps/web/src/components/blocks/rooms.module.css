@@ -183,14 +183,14 @@
 }
 
 @container (width <= 700px) {
-  .table,
-  .table tbody,
-  .table tr,
-  .table :is(tbody th, td) {
+  .table:not([data-keep]),
+  .table:not([data-keep]) tbody,
+  .table:not([data-keep]) tr,
+  .table:not([data-keep]) :is(tbody th, td) {
     display: block;
   }
 
-  .table thead {
+  .table:not([data-keep]) thead {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -198,24 +198,30 @@
     clip-path: inset(50%);
   }
 
-  .table tr {
+  .table:not([data-keep]) tr {
     padding-block: var(--space-4);
     border-block-start: var(--hairline) solid var(--line);
   }
 
-  .table :is(tbody th, td) {
-    padding: 0 0 var(--space-3);
+  .table:not([data-keep]) :is(tbody th, td) {
+    padding: 0 0 6px;
     border: 0;
   }
 
-  .table td::before {
+  /* The column's name stands beside what it names, so a row takes little of a phone's height. */
+  .table:not([data-keep]) td {
+    display: grid;
+    grid-template-columns: 7.25rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .table:not([data-keep]) td::before {
     content: attr(data-column);
-    display: block;
     color: var(--fg-muted);
     font-size: var(--text-sm);
   }
 
-  .table td:empty {
+  .table:not([data-keep]) td:empty {
     display: none;
   }
 }

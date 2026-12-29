@@ -34,7 +34,6 @@ export default async function EducationPage() {
 
       <SectionTabs
         label="On this page"
-        here={{ title: 'Education', href: '#main' }}
         tabs={[
           ...(learning.education.length > 0 ? [{ label: 'Schools', href: '#schools-title' }] : []),
           ...(learning.programmes.length > 0 ? [{ label: 'Programmes', href: '#programmes-title' }] : []),

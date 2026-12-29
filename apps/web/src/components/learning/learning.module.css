@@ -41,9 +41,10 @@
   color: var(--accent);
 }
 
+/* Without a pointer that can rest there, a sign beside every heading is noise. */
 @media (hover: none) {
   .anchor {
-    opacity: 0.7;
+    display: none;
   }
 }
 

@@ -72,6 +72,13 @@
   }
 }
 
+/* With larger letters the menu needs the room. */
+@media (width <= 100rem) {
+  :global(html:is([data-text='large'], [data-text='largest'])) .brandOwner {
+    display: none;
+  }
+}
+
 /* The name never wraps. */
 .brandName {
   overflow: hidden;

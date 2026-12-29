@@ -91,7 +91,6 @@ export default async function RolePage({ params }: Props) {
 
       <SectionTabs
         label="On this page"
-        here={{ title: entry.organization?.name ?? entry.role, href: '#main' }}
         tabs={[
           ...(entry.methods.length > 0 ? [{ label: 'What I did', href: '#methods-title' }] : []),
           ...(entry.stack.length > 0 ? [{ label: 'Skills', href: '#stack-title' }] : []),

@@ -7,6 +7,7 @@ import { ENGAGEMENT_TYPES, labelFor, PART_STATES, PROJECT_CATEGORIES, PROJECT_NA
 import { stateOf } from '@/content/projects'
 import { RESEARCH_KINDS, RESEARCH_PROGRESS, RESEARCH_SUBJECTS } from '@/content/research'
 import { COMMON_MEANINGS, SEARCH_GROUPS, type SearchGroup } from '@/content/search-groups'
+import { STAGE_WORDS } from '@/content/stage'
 import { oneLine } from '@/content/text-search'
 
 import type { PublicCredentialGroups } from './credentials'
@@ -89,7 +90,7 @@ function actions(contact: SearchIndexInput['contact'], projects: SearchProject[]
     entry({ title: 'Save my CV as a PDF', group: 'actions', url: '/cv#print', summary: 'Opens the CV, ready to print or save.', terms: 'cv, resume, download, pdf, print' }),
     ...projects
       .filter((project) => project.gallery === 'flagship')
-      .map((project) => entry({ title: `Explore ${project.title}`, group: 'actions', url: `/projects/${project.slug}`, summary: oneLine(project.question ?? project.summary), terms: joined(project.searchTerms), facts: facts(['Where it stands', stateOf(project)]), links: links(['Inside', rooms.filter((room) => room.project === project.slug).map((room) => ({ title: room.title, url: `/projects/${project.slug}/${room.slug}` }))]) })),
+      .map((project) => entry({ title: `Explore ${project.title}`, group: 'actions', url: `/projects/${project.slug}`, summary: oneLine(project.question ?? project.summary), terms: joined(project.searchTerms), facts: facts(['Status', project.stateNote ?? STAGE_WORDS[project.stage]]), links: links(['Inside', rooms.filter((room) => room.project === project.slug).map((room) => ({ title: room.title, url: `/projects/${project.slug}/${room.slug}` }))]) })),
     entry({ title: 'Check a certificate', group: 'actions', url: '/credentials', summary: 'Every certificate, with a link to verify it at the issuer.', terms: 'certificate, verify, proof, credentials' }),
     ...(projects.length > 1 ? [entry({ title: 'Compare projects', group: 'actions', url: COMPARE_HREF, summary: 'Two or three of them, side by side.', terms: 'compare, difference, versus, side by side' })] : []),
     entry({ title: 'Make this easier to read', group: 'actions', url: '#comfort', summary: 'Larger text, wider lines, stronger contrast, no movement.', terms: 'accessibility, font size, text size, contrast, motion, comfort, zoom' }),
@@ -138,10 +139,10 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
         title: project.title,
         group: project.nature === 'research' ? 'research' : 'projects',
         url: `/projects/${project.slug}`,
-        note: project.gallery === 'flagship' ? 'Flagship' : (labelFor(PROJECT_NATURES, project.nature) || null),
+        note: project.gallery === 'flagship' ? 'Major project' : (labelFor(PROJECT_NATURES, project.nature) || null),
         summary: oneLine(project.question ?? project.summary),
         terms: joined(project.searchTerms, labelFor(PROJECT_CATEGORIES, project.category), stateOf(project), names([...project.skills, ...project.stack]), oneLine(project.summary, 300)),
-        facts: facts(['Where it stands', stateOf(project)], ['Field', labelFor(PROJECT_CATEGORIES, project.category)]),
+        facts: facts(['Status', project.stateNote ?? STAGE_WORDS[project.stage]], ['Field', labelFor(PROJECT_CATEGORIES, project.category)]),
         links: links(['Inside', roomsOf(project.slug)], ['It shows', skillRefs([...project.skills, ...project.stack])]),
       }),
     ),

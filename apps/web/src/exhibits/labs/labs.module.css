@@ -824,7 +824,7 @@
 
 .onCell {
   fill: var(--fg);
-  font-size: 19px;
+  font-size: 23px;
   font-weight: 600;
   paint-order: stroke;
   stroke: var(--bg);

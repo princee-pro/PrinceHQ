@@ -110,7 +110,8 @@ export function Rail({ label, groups, open }: { label: string; groups: RailGroup
   const list = shown.map((group) => (
     <div key={group.title}>
       <p className={kit.railTitle}>{group.title}</p>
-      <ul className={kit.railList}>
+      {/* The parts of this page: the enhancement layer marks the one being read. */}
+      <ul className={kit.railList} data-spy={group.links.every((link) => link.href.includes('#')) ? '' : undefined}>
         {group.links.map((link) => (
           <li key={link.href}>
             <Link href={link.href} aria-current={link.current ? 'page' : undefined}>

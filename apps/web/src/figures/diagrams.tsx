@@ -30,21 +30,33 @@ function Box({ x, y, w, h, name, words = [], later = false, dark = false }: { x:
   )
 }
 
-/** A line with a head, straight or with one corner. */
-function Arrow({ d, both = false }: { d: string; both?: boolean }) {
-  return <path d={d} className={styles.arrow} markerEnd="url(#head)" markerStart={both ? 'url(#tail)' : undefined} />
+/** The corners of a path of straight lines, in the few commands the diagrams use. */
+function corners(d: string): { x: number; y: number }[] {
+  let [x, y] = [0, 0]
+  return [...d.matchAll(/([MHV])([\d.]+)(?:[ ,]([\d.]+))?/g)].map(([, command, first, second]) => {
+    if (command === 'M') [x, y] = [Number(first), Number(second)]
+    else if (command === 'H') x = Number(first)
+    else y = Number(first)
+    return { x, y }
+  })
 }
 
-function Heads() {
+/** The head at `to`, pointing away from `from`. Drawn, not a marker: a marker is lost when the drawing that defines it is hidden. */
+function headAt(from: { x: number; y: number }, to: { x: number; y: number }): string {
+  const [dx, dy] = [Math.sign(to.x - from.x), Math.sign(to.y - from.y)]
+  const [bx, by] = [to.x - dx * 9, to.y - dy * 9]
+  return `M${to.x} ${to.y}L${bx - dy * 4} ${by + dx * 4}L${bx + dy * 4} ${by - dx * 4}Z`
+}
+
+/** A line with a head, straight or with corners. */
+function Arrow({ d, both = false, axis = false }: { d: string; both?: boolean; /** The line of time under a drawing. */ axis?: boolean }) {
+  const points = corners(d)
   return (
-    <defs>
-      <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-        <path d="M0 .8 9 5 0 9.2z" className={styles.head} />
-      </marker>
-      <marker id="tail" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-        <path d="M10 .8 1 5l9 4.2z" className={styles.head} />
-      </marker>
-    </defs>
+    <g>
+      <path d={d} className={axis ? styles.axis : styles.arrow} />
+      <path d={headAt(points[points.length - 2], points[points.length - 1])} className={styles.head} />
+      {both ? <path d={headAt(points[1], points[0])} className={styles.head} /> : null}
+    </g>
   )
 }
 
@@ -58,11 +70,9 @@ function Pair({ label, wide, narrow }: { label: string; wide: { box: string; art
   return (
     <div className={styles.pair} role="img" aria-label={label}>
       <svg viewBox={wide.box} className={styles.wide} aria-hidden="true">
-        <Heads />
         {wide.art}
       </svg>
       <svg viewBox={narrow.box} className={styles.narrow} aria-hidden="true">
-        <Heads />
         {narrow.art}
       </svg>
     </div>
@@ -81,27 +91,27 @@ function AxiisSystem() {
             <Note x={18} y={26}>
               Everything inside this frame runs on one computer
             </Note>
-            <Box x={18} y={104} w={148} h={92} name="Window" words={['React and Tauri', 'What the owner sees']} />
-            <Arrow both d="M166 150H258" />
-            <Note x={212} y={138} middle>
+            <Box x={18} y={104} w={164} h={92} name="Window" words={['React and Tauri', 'What the owner sees']} />
+            <Arrow both d="M182 150H262" />
+            <Note x={222} y={138} middle>
               fixed
             </Note>
-            <Note x={212} y={172} middle>
+            <Note x={222} y={172} middle>
               commands
             </Note>
-            <Box x={258} y={92} w={158} h={116} dark name="Host" words={['Rust', 'Starts and stops', 'the Core, holds the', 'permissions']} />
-            <Arrow both d="M416 150H514" />
-            <Note x={465} y={138} middle>
+            <Box x={262} y={92} w={162} h={116} dark name="Host" words={['Rust', 'Starts and stops', 'the Core, holds the', 'permissions']} />
+            <Arrow both d="M424 150H514" />
+            <Note x={469} y={138} middle>
               gRPC, secret
             </Note>
-            <Note x={465} y={172} middle>
+            <Note x={469} y={172} middle>
               per start
             </Note>
             <rect x={514} y={44} width={228} height={230} rx={3} className={styles.box} />
             <text x={530} y={70} className={styles.name}>
               Core
             </text>
-            <Note x={571} y={70}>
+            <Note x={574} y={70}>
               Python
             </Note>
             <Box x={530} y={84} w={196} h={54} name="Memory" words="SQLite, owner’s choices" />
@@ -111,33 +121,33 @@ function AxiisSystem() {
         ),
       }}
       narrow={{
-        box: '0 0 350 560',
+        box: '0 0 326 560',
         art: (
           <>
-            <rect x={0.5} y={0.5} width={349} height={559} rx={4} className={styles.ground} />
+            <rect x={0.5} y={0.5} width={325} height={559} rx={4} className={styles.ground} />
             <Note x={16} y={26}>
               Everything here runs on one computer
             </Note>
-            <Box x={16} y={42} w={318} h={62} name="Window" words="React and Tauri. What the owner sees" />
+            <Box x={14} y={42} w={298} h={62} name="Window" words="React and Tauri. What the owner sees" />
             <Arrow both d="M60 104V148" />
             <Note x={76} y={131}>
               fixed commands
             </Note>
-            <Box x={16} y={148} w={318} h={80} dark name="Host" words={['Rust. Starts and stops the Core,', 'holds the permissions']} />
+            <Box x={14} y={148} w={298} h={80} dark name="Host" words={['Rust. Starts and stops the Core,', 'holds the permissions']} />
             <Arrow both d="M60 228V276" />
             <Note x={76} y={257}>
               gRPC, a new secret at every start
             </Note>
-            <rect x={16} y={276} width={318} height={268} rx={3} className={styles.box} />
-            <text x={32} y={303} className={styles.name}>
+            <rect x={14} y={276} width={298} height={268} rx={3} className={styles.box} />
+            <text x={28} y={303} className={styles.name}>
               Core
             </text>
-            <Note x={74} y={303}>
+            <Note x={72} y={303}>
               Python
             </Note>
-            <Box x={32} y={318} w={286} h={62} name="Memory" words="SQLite, the owner’s choices" />
-            <Box x={32} y={390} w={286} h={62} name="Fixed rules" words="Exact answers, no model" />
-            <Box x={32} y={462} w={286} h={66} later name="Model interface" words="No local model connected yet" />
+            <Box x={28} y={318} w={270} h={62} name="Memory" words="SQLite, the owner’s choices" />
+            <Box x={28} y={390} w={270} h={62} name="Fixed rules" words="Exact answers, no model" />
+            <Box x={28} y={462} w={270} h={66} later name="Model interface" words="No local model connected yet" />
           </>
         ),
       }}
@@ -156,11 +166,11 @@ function AxiisMessage() {
             <Box x={0} y={92} w={112} h={62} name="Message" words="from the owner" />
             <Arrow d="M112 123H152" />
             <Box x={152} y={84} w={156} h={78} name="Fixed rules" words={['Does the whole', 'message fit one?']} />
-            <Arrow d="M230 84V38H352" />
+            <Arrow d="M230 84V40H352" />
             <Note x={240} y={28}>
               a question
             </Note>
-            <Box x={352} y={6} w={408} h={62} name="Exact answer" words="From the clock, the memory or its own state, and it says which" />
+            <Box x={352} y={0} w={408} h={78} name="Exact answer" words={['From the clock, the memory or its own state,', 'and it says which one it used']} />
             <Arrow d="M308 123H352" />
             <Note x={330} y={111} middle>
               a wish
@@ -175,38 +185,38 @@ function AxiisMessage() {
             <Note x={240} y={242}>
               anything else
             </Note>
-            <Box x={352} y={190} w={408} h={64} later name="Model interface" words="No local model is connected: it says that it cannot answer yet" />
+            <Box x={352} y={184} w={408} h={78} later name="Model interface" words={['No local model is connected:', 'it says that it cannot answer yet']} />
           </>
         ),
       }}
       narrow={{
-        box: '0 0 350 560',
+        box: '0 0 326 580',
         art: (
           <>
-            <Box x={0} y={0} w={350} h={58} name="Message" words="from the owner" />
+            <Box x={0} y={0} w={326} h={58} name="Message" words="from the owner" />
             <Arrow d="M40 58V92" />
-            <Box x={0} y={92} w={350} h={58} name="Fixed rules" words="Does the whole message fit one?" />
-            <path d="M16 150V498" className={styles.arrow} />
+            <Box x={0} y={92} w={326} h={58} name="Fixed rules" words="Does the whole message fit one?" />
+            <path d="M16 150V516" className={styles.arrow} />
             <Arrow d="M16 200H48" />
             <Note x={48} y={172}>
               a question
             </Note>
-            <Box x={48} y={180} w={302} h={76} name="Exact answer" words={['From the clock, the memory or its', 'own state, and it says which']} />
+            <Box x={48} y={180} w={278} h={76} name="Exact answer" words={['From the clock, the memory or its', 'own state, and it says which']} />
             <Arrow d="M16 312H48" />
             <Note x={48} y={284}>
               a wish to remember something
             </Note>
-            <Box x={48} y={292} w={302} h={56} name="Offer" words="Keep this?" />
+            <Box x={48} y={292} w={278} h={56} name="Offer" words="Keep this?" />
             <Arrow d="M88 348V384" />
             <Note x={102} y={371}>
               his yes
             </Note>
-            <Box x={48} y={384} w={302} h={58} dark name="Memory" words="Written, read back, only then “kept”" />
-            <Arrow d="M16 498H48" />
-            <Note x={48} y={466}>
+            <Box x={48} y={384} w={278} h={76} dark name="Memory" words={['Written, read back,', 'and only then “kept”']} />
+            <Arrow d="M16 516H48" />
+            <Note x={48} y={484}>
               anything else
             </Note>
-            <Box x={48} y={476} w={302} h={78} later name="Model interface" words={['No local model is connected:', 'it says that it cannot answer yet']} />
+            <Box x={48} y={494} w={278} h={78} later name="Model interface" words={['No local model is connected:', 'it says that it cannot answer yet']} />
           </>
         ),
       }}
@@ -288,7 +298,7 @@ function FxilSplit() {
             </g>
           ))}
           <rect x={width - plan.lock} y={34} width={plan.lock} height={plan.foot - 34 - 12} fill={`url(#hatch-${width})`} className={styles.locked} />
-          <path d={`M${left} ${plan.foot}H${width}`} className={styles.axis} markerEnd="url(#head)" />
+          <Arrow axis d={`M${left} ${plan.foot}H${width}`} />
           <Note x={left} y={plan.foot + 22}>
             Earlier
           </Note>
@@ -299,7 +309,7 @@ function FxilSplit() {
       ),
     }
   }
-  return <Pair label="Five rounds. In each one the lab learns from everything before a point in time, leaves a gap, and tests on the months that follow. The last twelve months of every dataset are locked before anyone looks at a result, and are opened once." wide={draw(760, 36, 74)} narrow={draw(350, 34, 0)} />
+  return <Pair label="Five rounds. In each one the lab learns from everything before a point in time, leaves a gap, and tests on the months that follow. The last twelve months of every dataset are locked before anyone looks at a result, and are opened once." wide={draw(760, 36, 74)} narrow={draw(326, 34, 0)} />
 }
 
 function Moment({ x, y, name, words, up }: { x: number; y: number; name: string; words: string; up: boolean }) {
@@ -325,7 +335,7 @@ function FxilTimes() {
         box: '0 0 760 196',
         art: (
           <>
-            <path d="M20 98H742" className={styles.axis} markerEnd="url(#head)" />
+            <Arrow axis d="M20 98H742" />
             <rect x={300} y={92} width={436} height={12} className={styles.band} />
             <Moment x={82} y={98} up name="14:30" words="scheduled" />
             <Moment x={186} y={98} up name="14:31" words="published" />
@@ -337,10 +347,10 @@ function FxilTimes() {
         ),
       }}
       narrow={{
-        box: '0 0 350 330',
+        box: '0 0 326 330',
         art: (
           <>
-            <path d="M24 10V322" className={styles.axis} markerEnd="url(#head)" />
+            <Arrow axis d="M24 10V322" />
             <rect x={18} y={156} width={12} height={150} className={styles.band} />
             {[
               { y: 26, name: '14:30', words: 'The figure is scheduled' },

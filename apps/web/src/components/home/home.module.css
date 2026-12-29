@@ -46,15 +46,15 @@
   min-inline-size: 0;
 }
 
-@media (width <= 48rem) {
+@media (width < 40rem) {
   .portrait {
     order: -1;
   }
 }
 
-@media (width > 48rem) {
+@media (width >= 40rem) {
   .introGrid {
-    grid-template-columns: minmax(0, 1fr) clamp(220px, 23vw, 288px);
+    grid-template-columns: minmax(0, 1fr) clamp(170px, 23vw, 288px);
     align-items: start;
   }
 
@@ -83,7 +83,7 @@
   display: grid;
   gap: var(--space-4);
   align-content: start;
-  padding: var(--space-5);
+  padding: var(--space-5) clamp(16px, 4.6vw, var(--space-5));
   background: var(--bg);
 }
 
@@ -145,7 +145,7 @@
 .lead {
   display: grid;
   gap: var(--space-5) var(--space-7);
-  padding: var(--space-5);
+  padding: var(--space-5) clamp(16px, 4.6vw, var(--space-5));
   background: var(--bg);
 }
 
@@ -170,7 +170,7 @@
   margin-block: 2px 6px;
 }
 
-.rest li {
+.rest > li {
   padding-block-start: var(--space-4);
   border-block-start: 1px solid var(--line-strong);
 }

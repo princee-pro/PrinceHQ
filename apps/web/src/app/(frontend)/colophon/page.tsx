@@ -34,7 +34,7 @@ export default async function ColophonPage() {
           </div>
         ) : null}
       </PageOpening>
-      <SectionTabs label="On this page" here={{ title: 'How this site works', href: '#main' }} tabs={tabs} />
+      <SectionTabs label="On this page" tabs={tabs} />
 
       {wings.team.length > 0 ? (
         <Band id="team-title" title="Who does what" tone="raised">

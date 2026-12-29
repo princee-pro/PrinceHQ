@@ -106,7 +106,6 @@ export default async function CredentialPage({ params }: Props) {
 
       <SectionTabs
         label="On this page"
-        here={{ title: credential.title, href: '#main' }}
         tabs={[
           ...(credential.narrative ? [{ label: 'What it was', href: '#about-title' }] : []),
           ...(credential.syllabus.length > 0 || credential.certificate ? [{ label: credential.syllabus.length > 0 ? 'Covered' : 'Certificate', href: '#covered-title' }] : []),

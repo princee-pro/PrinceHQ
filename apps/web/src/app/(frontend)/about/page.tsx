@@ -36,7 +36,6 @@ export default async function AboutPage() {
 
       <SectionTabs
         label="On this page"
-        here={{ title: 'About', href: '#main' }}
         tabs={[
           ...(about && about.blocks.length > 0 ? tocEntries(about.blocks).map((entry) => ({ label: entry.label, href: `#${entry.id}` })) : []),
           { label: 'Where next', href: '#next-title' },

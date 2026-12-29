@@ -54,12 +54,12 @@ test('the short way has the stops that belong to it', async ({ page }) => {
   await expect(bar).toContainText('2 of 2')
 })
 
-test('the doors, the list and a tour read well, and work without scripts', async ({ browser, baseURL }) => {
+test('the list and a tour read well, and work without scripts', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
   const page = await context.newPage()
-  await page.goto('/')
-  await page.getByRole('link', { name: 'I am testing' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('I am testing.')
+  await page.goto('/tours')
+  await page.locator('main h2 a').first().click()
+  await expect(page).toHaveURL(/\/tours\/demo-/)
   await expect(page.getByRole('complementary', { name: 'Guided tour' })).toBeHidden()
   await page.locator('[data-tour-enter="1"]').click()
   await expect(page).toHaveURL(/\/credentials#library$/)

@@ -32,10 +32,10 @@ export function ExploreGrid({ headingLevel }: ExhibitProps = {}) {
             </g>
             <polyline className={styles.way} data-way="" points={one.way.map((cell) => `${middle(cell).x},${middle(cell).y}`).join(' ')} />
             <circle className={styles.walker} cx={middle(GRID.start).x} cy={middle(GRID.start).y} r="9" />
-            <text className={styles.onCell} x={middle(GRID.near).x} y={middle(GRID.near).y + 5} textAnchor="middle" data-near="">
+            <text className={styles.onCell} x={middle(GRID.near).x} y={middle(GRID.near).y + 8} textAnchor="middle" data-near="">
               +{FIRST.near}
             </text>
-            <text className={styles.onCell} x={middle(GRID.far).x} y={middle(GRID.far).y + 5} textAnchor="middle">
+            <text className={styles.onCell} x={middle(GRID.far).x} y={middle(GRID.far).y + 8} textAnchor="middle">
               +{GRID.farReward}
             </text>
           </svg>

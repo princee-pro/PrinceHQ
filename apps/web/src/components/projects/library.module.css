@@ -69,8 +69,7 @@
 .library:has(input[value='software-engineering']:checked) [data-field]:not([data-field='software-engineering']),
 .library:has(input[value='ai-ml']:checked) .group:not(:has([data-field='ai-ml'])),
 .library:has(input[value='data-science']:checked) .group:not(:has([data-field='data-science'])),
-.library:has(input[value='software-engineering']:checked) .group:not(:has([data-field='software-engineering'])),
-.library:has(input:not([value='']):checked) tr:not([data-field]):not(:first-child) {
+.library:has(input[value='software-engineering']:checked) .group:not(:has([data-field='software-engineering'])) {
   display: none;
 }
 

@@ -2,14 +2,14 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { openPage, revealAll, VIEWPORTS, type Width } from './support'
 
-// The homepage (ADR-0049) and the certificate on a credential page: no
-// horizontal overflow, the opening and its seam, the order and the grounds of
-// the sections, reduced motion and the pages without JavaScript. Run against the synthetic `dev` seed.
+// The homepage (ADR-0050) and the certificate on a credential page: no
+// horizontal overflow, who he is on the first screen, the order and the
+// grounds of the sections, no movement, and the pages without JavaScript. Run against the synthetic `dev` seed.
 
 const WIDTHS = Object.keys(VIEWPORTS).map(Number) as Width[]
 // What may scroll sideways within itself: a named region, and the row of section tabs (its links take the focus).
 const SCROLL_REGION = '[role="region"][tabindex="0"], [role="group"][tabindex="0"], [data-shelf], [data-tabs] ul'
-const HERO = 'section[aria-labelledby="home-name"]'
+const INTRO = 'section[aria-labelledby="name"]'
 /** A seeded course with a public certificate (src/seed/index.ts), and its programme. */
 const CREDENTIAL = '/credentials/demo-course-one'
 const PROGRAMME = '/credentials/demo-program'
@@ -31,7 +31,7 @@ function sidewaysOverflow(page: Page): Promise<string[]> {
     }
     const found: string[] = []
     for (const element of document.querySelectorAll('main *')) {
-      if (element.closest('[aria-hidden="true"], [data-drift], [data-sides], img[data-bleed][alt=""], dialog:not([open])') || element.closest(scrollRegion)) continue
+      if (element.closest('[aria-hidden="true"], dialog:not([open])') || element.closest(scrollRegion)) continue
       const content =
         [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== '') ||
         element.matches('img, svg, a[href], button, input, summary')
@@ -64,154 +64,69 @@ for (const path of ['/', '/projects', '/projects/demo-public-flagship', CREDENTI
   }
 }
 
-test.describe('the opening', () => {
-  test('at 1440 × 900: the sentence, the name on two lines and both actions, all in the first screen', async ({ browser }) => {
-    const { page, close } = await openPage(browser, 1440)
-    await expect(page.locator('#home-name > span')).toHaveCount(2)
-    await expect(page.locator('#home-name')).toBeInViewport({ ratio: 1 })
-    const actions = page.locator(`${HERO} a[href]`)
-    expect(await actions.count()).toBe(2)
-    for (const action of await actions.all()) await expect(action).toBeInViewport({ ratio: 1 })
-    const copy = await page.locator(`${HERO} p`).last().boundingBox()
-    const name = await page.locator('#home-name').boundingBox()
-    expect(copy && name && copy.y + copy.height <= name.y).toBe(true)
-    await close()
-  })
+test.describe('the introduction', () => {
+  for (const [width, height] of [[1366, 650], [1440, 900], [1920, 1080]] as const) {
+    test(`at ${width} × ${height}: the name, the title, the words and every way on are in the first screen`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await expect(page.locator('#name')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator(`${INTRO} p`).nth(1)).toBeInViewport({ ratio: 1 })
+      const ways = page.locator(`${INTRO} a[href]`)
+      expect(await ways.count()).toBeGreaterThanOrEqual(3)
+      for (const way of await ways.all()) await expect(way).toBeInViewport({ ratio: 1 })
+      // The next section begins before the visitor has scrolled a screen.
+      expect(await page.locator('#projects').evaluate((title) => title.getBoundingClientRect().top)).toBeLessThan(height * 1.05)
+    })
+  }
 
-  test('at 390 px: the portrait first, the name over its foot, then the sentence', async ({ browser }) => {
-    const { page, close } = await openPage(browser, 390)
-    const [image, name, copy] = await Promise.all([page.locator(`${HERO} img`).first().boundingBox(), page.locator('#home-name').boundingBox(), page.getByText('A synthetic hero paragraph').boundingBox()])
-    expect(image && name && copy).toBeTruthy()
-    if (image && name && copy) {
-      expect(image.y).toBeLessThan(name.y)
-      expect(name.y).toBeLessThan(image.y + image.height)
-      expect(name.y + name.height).toBeLessThanOrEqual(copy.y)
+  test('the portrait is a picture beside the words: never larger than a third of the page, and only here', async ({ browser }) => {
+    const { page, close } = await openPage(browser, 1440)
+    const portrait = page.locator(`${INTRO} img`)
+    await expect(portrait).toHaveCount(1)
+    await expect(portrait).toHaveAccessibleName(/\S/)
+    const box = await portrait.boundingBox()
+    expect(box && box.width <= 320 && box.height <= 420).toBe(true)
+    for (const path of ['/about', '/cv', '/contact']) {
+      await page.goto(path)
+      await expect(page.locator('main img'), path).toHaveCount(0)
     }
     await close()
   })
 
-  for (const width of [390, 1440] as const) {
-    test(`at ${width} px: the seam follows the mouse and the arrow keys, and the drawing ends where the line is`, async ({ browser }) => {
-      const { page, close } = await openPage(browser, width)
-      await page.waitForSelector('html[data-enhanced]')
-      const seam = page.getByRole('slider', { name: 'Move between the drawing and the photograph' })
-      const line = page.locator('[data-sides] > span[aria-hidden]').first()
-      const at = async () => ((await line.boundingBox())?.x ?? 0) + 1
-      const cut = () => page.locator('[data-sides] img').nth(1).evaluate((image) => {
-        const right = Number(/inset\(0(?:px)? calc\(([\d.]+)%|inset\(0(?:px)? ([\d.]+)%/.exec(getComputedStyle(image).clipPath)?.slice(1).find(Boolean) ?? NaN)
-        const box = image.getBoundingClientRect()
-        return box.right - (box.width * right) / 100
-      })
-      const start = await at()
-      await seam.focus()
-      for (let press = 0; press < 10; press++) await page.keyboard.press('ArrowLeft')
-      const moved = await at()
-      expect(moved).toBeLessThan(start - 10)
-      const edge = await cut()
-      if (Number.isFinite(edge)) expect(Math.abs(edge - moved)).toBeLessThan(3)
-
-      const box = await seam.boundingBox()
-      expect(box).toBeTruthy()
-      if (box) {
-        // Where the pointer lets go, there the line stands.
-        const target = box.x + box.width * 0.75
-        await page.mouse.click(target, box.y + box.height / 2)
-        expect(Math.abs((await at()) - target)).toBeLessThan(width === 390 ? 14 : 12)
-      }
-      await close()
-    })
-  }
-
-  test('without JavaScript both sides stand there, and nothing asks to be moved', async ({ browser }) => {
-    const { page, close } = await openPage(browser, 1440, '/', { javaScriptEnabled: false })
-    await expect(page.locator('[data-sides] img')).toHaveCount(2)
-    await expect(page.locator('input[data-seam]')).toBeHidden()
+  test('at 390 px: the portrait, the name and the first action come before any scrolling', async ({ browser }) => {
+    const { page, close } = await openPage(browser, 390)
+    await expect(page.locator('#name')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator(`${INTRO} a[href]`).first()).toBeInViewport({ ratio: 1 })
     await close()
   })
 })
 
-test('the sections: their order, their grounds, then a dark footer', async ({ browser }) => {
+test('the sections: their order and their grounds', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440)
-  const sections = await page.locator('main section[aria-labelledby]').evaluateAll((all) => all.map((section) => [section.getAttribute('aria-labelledby'), section.getAttribute('data-surface') ?? 'photo']))
-  expect(sections).toEqual([
-    ['home-name', 'photo'],
-    ['sides-title', 'paper'],
-    ['axiis-title', 'navy'],
-    ['fxil-title', 'stone'],
-    ['bench-title', 'dark'],
-    ['method-title', 'stone'],
-    ['record-title', 'paper'],
-    ['tours-title', 'dark'],
-    ['contact-title', 'brass'],
-  ])
-  // No two neighbours lie on the same ground.
-  for (let i = 1; i < sections.length; i++) expect(sections[i][1]).not.toBe(sections[i - 1][1])
+  const sections = await page.locator('main section[aria-labelledby]').evaluateAll((all) => all.map((section) => section.getAttribute('aria-labelledby')))
+  expect(sections).toEqual(['name', 'projects', 'research', 'capabilities', 'experience', 'education', 'recent', 'contact'])
   await close()
 })
 
 test.describe('the sections', () => {
-  test('every drawing arrives, says its size before, and is silent or has words', async ({ browser }) => {
+  test('every project has a name that leads to it, and says in words how far it is', async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440)
-    await revealAll(page)
-    const drawings = page.locator('main img[src^="/drawings/"]')
-    expect(await drawings.count()).toBeGreaterThan(8)
-    for (const drawing of await drawings.all()) {
-      await drawing.scrollIntoViewIfNeeded()
-      await expect.poll(() => drawing.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
-      await expect(drawing).toHaveAttribute('width', /^\d+$/)
-      await expect(drawing).toHaveAttribute('alt', /.*/)
+    const major = page.locator('section[aria-labelledby="projects"] li:has(h3)')
+    expect(await major.count()).toBeGreaterThan(0)
+    for (const project of await major.all()) {
+      await expect(project.locator('h3 a')).toHaveAttribute('href', /^\/projects\//)
+      await expect(project.locator('dt', { hasText: 'Status' })).toHaveCount(1)
+      await expect(project.locator('dd').first()).toHaveText(/\S/)
     }
     await close()
   })
 
-  test('AXIIS: three requests, and only one of them runs to the end', async ({ browser }) => {
+  test('a chart on the homepage is a finding: it leads to its publication', async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440)
-    const band = page.locator('section[aria-labelledby="axiis-title"]')
-    expect(await band.locator('li').evaluateAll((items) => items.map((item) => item.getAttribute('data-at')))).toEqual(['done', 'gate', 'stop'])
-    await expect(band.getByRole('link', { name: /^Walk through / })).toHaveAttribute('href', /^\/projects\//)
-    await close()
-  })
-
-  test('the lab: six rooms and a door that is not one; the owner’s own parts come before the site’s words', async ({ browser }) => {
-    const { page, close } = await openPage(browser, 1440)
-    const band = page.locator('section[aria-labelledby="fxil-title"]')
-    await expect(band.locator('li')).toHaveCount(7)
-    await expect(band.locator('li').nth(0)).toContainText('Synthetic quotes')
-    await expect(band.locator('li').nth(0)).toContainText('A design')
-    await expect(band.locator('li').nth(2)).toContainText('Bars')
-    // The drawing shows the same six states: design, runs, runs, building, building, runs.
-    await expect(band.locator('img')).toHaveAttribute('src', /\/drawings\/lab-drrbbr\.svg/)
-    await close()
-  })
-
-  test('the other projects: a plate is one link with the project’s name; a design is an outline and says so', async ({ browser }) => {
-    const { page, close } = await openPage(browser, 1440)
-    const plates = page.locator('section[aria-labelledby="bench-title"] article')
-    expect(await plates.count()).toBeGreaterThan(0)
-    for (const plate of await plates.all()) {
-      await expect(plate.getByRole('link')).toHaveCount(1)
-      const [name, title] = [await plate.getByRole('link').innerText(), await plate.getByRole('heading').innerText()]
-      expect(name).toBe(title)
-      if ((await plate.getAttribute('data-plate')) === 'none') {
-        await expect(plate.locator('img')).toHaveAttribute('src', /-design-/)
-        await expect(plate).toContainText('A design')
-      }
-    }
-    await close()
-  })
-
-  test('the record: every bar has a name, its dates in words, and lies on the line', async ({ browser }) => {
-    const { page, close } = await openPage(browser, 1440)
-    const bars = page.locator('section[aria-labelledby="record-title"] ol li[data-kind]')
-    expect(await bars.count()).toBeGreaterThan(1)
-    for (const bar of await bars.all()) {
-      await expect(bar.locator('b')).toHaveText(/\S/)
-      await expect(bar.locator('small')).toHaveText(/\d{4}/)
-      const [from, long] = [Number(await bar.getAttribute('data-from')), Number(await bar.getAttribute('data-long'))]
-      expect(from).toBeGreaterThanOrEqual(0)
-      expect(long).toBeGreaterThan(0)
-      expect(from + long).toBeLessThanOrEqual(100)
-    }
+    const research = page.locator('section[aria-labelledby="research"]')
+    expect(await research.locator('svg:visible').count()).toBeGreaterThan(0)
+    await expect(research.locator('h3 a').first()).toHaveAttribute('href', /^\/research\//)
+    await expect(research).toContainText('None of it is peer-reviewed')
     await close()
   })
 })
@@ -219,30 +134,26 @@ test.describe('the sections', () => {
 // Colour and opacity may still change (a hover colour, for instance); nothing may move.
 const MOTION = /^(transform|translate|rotate|scale|inset|top|left|right|bottom|all)$/
 
-test('reduced motion: nothing moves, under the pointer or on scroll', async ({ browser }) => {
-  const { page, close } = await openPage(browser, 1440, '/', { reducedMotion: 'reduce' })
+test('nothing moves under the pointer or on scroll, for any visitor', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440)
   await page.waitForSelector('html[data-enhanced]')
   await revealAll(page)
   await page.mouse.move(900, 400)
   await page.mouse.move(300, 700, { steps: 5 })
-  await page.locator(`${HERO} a[href]`).first().hover()
+  await page.locator(`${INTRO} a[href]`).first().hover()
   const moved = await page.evaluate((motion) => {
     const moves = (animation: Animation) => {
       if (animation instanceof CSSTransition) return new RegExp(motion).test(animation.transitionProperty)
       const effect = animation.effect instanceof KeyframeEffect ? animation.effect : null
       return (effect?.getKeyframes() ?? []).some((frame) => Object.keys(frame).some((key) => new RegExp(motion).test(key)))
     }
-    const moving = '[data-tilt], [data-magnetic-target], [data-reveal], [data-drift], [data-header]'
-    const transformed = [...document.querySelectorAll(moving)]
-      .filter((element) => getComputedStyle(element).transform !== 'none')
-      .map((element) => element.tagName.toLowerCase())
     const running = document
       .getAnimations()
       .filter((animation) => animation.playState === 'running' && moves(animation))
       .map((animation) => (animation instanceof CSSTransition ? animation.transitionProperty : animation.id))
-    return { transformed, running }
+    return running
   }, MOTION.source)
-  expect(moved).toEqual({ transformed: [], running: [] })
+  expect(moved).toEqual([])
   await close()
 })
 
@@ -286,11 +197,6 @@ test.describe('without JavaScript', () => {
   test('the homepage content is visible, Search goes to /search, the navigation is plain links', async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440, '/', { javaScriptEnabled: false })
     expect(await page.locator('html[data-enhanced]').count()).toBe(0)
-    const hidden = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-reveal]')].filter((element) => getComputedStyle(element).opacity !== '1').length,
-    )
-    expect(hidden).toBe(0)
-
     for (const href of ['/projects', '/research', '/experience', '/education', '/writing', '/about', '/cv']) {
       await expect(page.locator(`[data-header] nav[aria-label="Main"] li > a[href="${href}"]`).first()).toBeVisible()
     }

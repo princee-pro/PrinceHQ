@@ -135,7 +135,7 @@ export default async function ProjectsPage() {
               Major projects
             </h2>
             {major.map((project) => (
-              <article key={project.slug} className={styles.major} data-field={project.category ?? undefined}>
+              <article key={project.slug} className={styles.major} data-field={project.category ?? 'none'}>
                 <div>
                   <h3 className={`${styles.majorName} ${kit.name}`}>
                     <Link href={`/projects/${project.slug}`}>{project.title}</Link>
@@ -174,7 +174,7 @@ export default async function ProjectsPage() {
             </h2>
             <div className={styles.supporting}>
               {supporting.map((project) => (
-                <article key={project.slug} data-field={project.category ?? undefined}>
+                <article key={project.slug} data-field={project.category ?? 'none'}>
                   <h3 className={`${kit.h3} ${kit.name}`}>
                     <Link href={`/projects/${project.slug}`}>{project.title}</Link>
                   </h3>
@@ -210,7 +210,7 @@ export default async function ProjectsPage() {
               </thead>
               <tbody>
                 {proposed.map((project) => (
-                  <tr key={project.slug} data-field={project.category ?? undefined}>
+                  <tr key={project.slug} data-field={project.category ?? 'none'}>
                     <th scope="row" className={kit.name}>
                       <Link href={`/projects/${project.slug}`}>{project.title}</Link>
                     </th>

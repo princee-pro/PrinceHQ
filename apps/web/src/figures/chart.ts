@@ -67,7 +67,7 @@ export function apart(places: number[], gap: number, low: number, high: number):
   return out
 }
 
-const CHAR = 7.1
+const CHAR = 7.6
 export const widthOf = (text: string) => Math.ceil(text.length * CHAR)
 
 function range(spec: ChartSpec): [number, number] {
@@ -87,7 +87,7 @@ export function linesPlot(spec: ChartSpec, width: number, height: number, direct
   const yLabels = yValues.map((v) => say(v, spec.percent))
   const left = Math.max(...yLabels.map(widthOf)) + 14
   const right = direct ? Math.max(...names.map(widthOf)) + 22 : 14
-  const box = { x: left, y: 12, w: width - left - right, h: height - 12 - 30 }
+  const box = { x: left, y: 14, w: width - left - right, h: height - 14 - 30 }
   const xs = spec.points.map(({ x }) => Number(x))
   // A zero has no place on a logarithmic scale; the smallest value above it opens the scale.
   const [x0, x1] = [Math.min(...xs.filter((x) => !spec.log || x > 0)), Math.max(...xs)]
@@ -134,7 +134,7 @@ export function dotsPlot(spec: ChartSpec, width: number, above: boolean): DotsPl
   const [names, places] = [seriesOf(spec.points), placesOf(spec.points)]
   const pitch = above ? 24 + names.length * 13 : 14 + names.length * 13
   const left = above ? 4 : Math.max(...places.map(widthOf)) + 18
-  const box = { x: left, y: 8, w: width - left - 24, h: places.length * pitch }
+  const box = { x: left, y: 8, w: width - left - 28, h: places.length * pitch }
   const [v0, v1] = range(spec)
   const px = (v: number) => box.x + ((v - v0) / (v1 - v0)) * box.w
   const rows = places.map((name, i) => ({ name, y: box.y + i * pitch, labelY: above ? box.y + i * pitch + 14 : box.y + i * pitch + pitch / 2 + 4.5, labelX: above ? box.x : left - 14 }))
@@ -148,7 +148,7 @@ export function dotsPlot(spec: ChartSpec, width: number, above: boolean): DotsPl
     }),
   }))
   const ticks = evenTicks(v0, v1, width > 500 ? 7 : 5)
-  return { width, height: box.y + box.h + 28, box, ticks: ticks.map((v) => ({ at: px(v), label: say(v, spec.percent) })), rows, series, mark: spec.mark ? { x: px(spec.mark.at), label: spec.mark.label } : null, above }
+  return { width, height: box.y + box.h + 30, box, ticks: ticks.map((v) => ({ at: px(v), label: say(v, spec.percent) })), rows, series, mark: spec.mark ? { x: px(spec.mark.at), label: spec.mark.label } : null, above }
 }
 
 export type CellsPlot = { width: number; height: number; left: number; columns: { name: string; x: number }[]; rows: { name: string; y: number }[]; cells: { x: number; y: number; w: number; h: number; share: number; text: string }[] }
@@ -166,6 +166,6 @@ export function cellsPlot(spec: ChartSpec, width: number): CellsPlot {
     left,
     columns: places.map((name, i) => ({ name, x: left + (i + 0.5) * w })),
     rows: names.map((name, i) => ({ name, y: 26 + (i + 0.5) * h })),
-    cells: spec.points.map((p) => ({ x: left + places.indexOf(p.x) * w, y: 26 + names.indexOf(p.series) * h, w, h, share: Math.min(1, Math.max(0, (p.y - low) / (high - low || 1))), text: say(p.y, spec.percent, spec.percent ? 0 : undefined) })),
+    cells: spec.points.map((p) => ({ x: left + places.indexOf(p.x) * w, y: 26 + names.indexOf(p.series) * h, w, h, share: Math.min(1, Math.max(0, (p.y - low) / (high - low || 1))), text: spec.percent ? say(p.y, true, 0).replace('%', '') : say(p.y, false) })),
   }
 }

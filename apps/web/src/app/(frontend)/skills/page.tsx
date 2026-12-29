@@ -45,7 +45,7 @@ export default async function SkillsPage() {
           'No percentages and no star ratings. Each skill opens onto its evidence: the courses that taught it, the roles where I used it and the projects that need it. Where nothing is linked yet, it says so.'
         }
       />
-      <SectionTabs label="On this page" here={{ title: 'Skills', href: '#main' }} tabs={[...groups.map((group) => ({ label: labelFor(SKILL_GROUPS_SHORT, group.value) || group.label, href: `#discipline-${group.value}` })), ...(wings.showFirstMet && met.steps.length > 1 ? [{ label: 'In order', href: '#met' }] : [])]} />
+      <SectionTabs label="On this page" tabs={[...groups.map((group) => ({ label: labelFor(SKILL_GROUPS_SHORT, group.value) || group.label, href: `#discipline-${group.value}` })), ...(wings.showFirstMet && met.steps.length > 1 ? [{ label: 'In order', href: '#met' }] : [])]} />
       <Band id="disciplines-title" title="By field" surface="paper" lede="Under each skill stands what it rests on: courses that taught it, roles that used it, and projects that need it. The numbers count records. They do not measure how well I know something.">
         <div className={marks.fields}>
           {groups.map((group) => (

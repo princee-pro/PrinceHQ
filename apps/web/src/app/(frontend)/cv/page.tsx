@@ -95,12 +95,12 @@ export default async function CvPage() {
         <PageHead
           trail={[]}
           title="CV"
-          lede="One page with everything on it. Each role, project and certificate leads to its own page."
+          lede="My record on one page. Every role, project and certificate links to the page that explains it."
           aside={
             <div className={styles.actions}>
               {file?.download ? (
                 <a className={kit.button} href={file.download.url} download={file.download.name}>
-                  Download ({[file.download.type, fileSize(file.download.bytes)].filter(Boolean).join(', ')})
+                  Download my CV ({[file.download.type, fileSize(file.download.bytes)].filter(Boolean).join(', ')})
                 </a>
               ) : null}
               {/* Shown by the enhancement layer, which makes it work. */}

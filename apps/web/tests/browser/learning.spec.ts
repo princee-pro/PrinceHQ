@@ -74,33 +74,30 @@ test('the old project addresses lead to the new ones', async ({ browser }) => {
   await close()
 })
 
-test('the library shows one field, one state, or says that nothing is both, without JavaScript', async ({ browser }) => {
+test('the library shows one field at a time, and its count is right, without JavaScript', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440, '/projects', { javaScriptEnabled: false })
-  const hung = page.locator('#wall h2:visible')
-  const all = await hung.count()
-  await page.getByRole('group', { name: 'Show one state' }).getByText('A design').click()
-  const designs = await hung.count()
-  expect(designs).toBeGreaterThan(0)
-  expect(designs).toBeLessThan(all)
-  for (const plate of await page.locator('#wall li:visible').all()) await expect(plate).toContainText('A design')
-  // Every pair of a field and a state shows projects, or one sentence that says there are none.
-  const [fields, states] = await Promise.all(['Show one field', 'Show one state'].map((name) => page.getByRole('group', { name }).locator('label').all()))
-  for (const field of fields) {
+  // Every project once: the large ones and the others by their headings, the designs by the first cell of their row.
+  const shown = page.locator('main :is(h3, tbody th[scope="row"]):visible a[href^="/projects/"]')
+  const fields = page.getByRole('group', { name: 'Show one field' }).locator('label')
+  expect(await fields.count()).toBeGreaterThan(2)
+  for (const field of await fields.all()) {
     await field.click()
-    for (const state of states) {
-      await state.click()
-      const [shown, said] = [await hung.count(), await page.getByText(/^Nothing here is both/).filter({ visible: true }).count()]
-      expect(said).toBe(shown === 0 ? 1 : 0)
-    }
+    await expect(shown).toHaveCount(Number(await field.locator('em').innerText()))
   }
   await close()
 })
 
 test('a choice in the library is in the address, and an address makes the choice', async ({ browser }) => {
-  const { page, close } = await openPage(browser, 1440, '/projects?state=design#kinds-title')
+  const { page, close } = await openPage(browser, 1440, '/projects')
   await page.waitForSelector('html[data-enhanced]')
-  await expect(page.getByRole('radio', { name: 'A design' })).toBeChecked()
-  await page.getByRole('group', { name: 'Show one state' }).getByText('Any state').click()
+  const group = page.getByRole('group', { name: 'Show one field' })
+  const second = group.getByRole('radio').nth(1)
+  await group.locator('label').nth(1).click()
+  const value = await second.getAttribute('value')
+  expect(new URL(page.url()).searchParams.get('field')).toBe(value)
+  await page.reload()
+  await expect(second).toBeChecked()
+  await group.locator('label').first().click()
   expect(new URL(page.url()).search).toBe('')
   await close()
 })
@@ -118,13 +115,11 @@ for (const width of [320, 390, 768, 1440] as const) {
   })
 }
 
-test('a skill shows one mark for each thing behind it, and says the same in words', async ({ browser }) => {
+test('a skill says in words what stands behind it, and keeps designs apart from built projects', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440, '/skills')
   const row = page.locator('li', { has: page.getByRole('link', { name: 'Demo Skill: Systems (synthetic)' }) }).first()
-  const words = await row.locator('span').innerText()
-  const said = [...words.matchAll(/(\d+) (?:course|role|project)/g)].reduce((sum, [, count]) => sum + Number(count), 0)
-  expect(said).toBeGreaterThan(0)
-  await expect(row.locator('svg > *')).toHaveCount(said)
+  await expect(row).toContainText(/\d+ (?:course|role|project|proposed design)/)
+  await expect(row.locator('svg')).toHaveCount(0)
   await close()
 })
 
@@ -172,14 +167,15 @@ test('a role page: its dates, what ran beside it, and the way to its project', a
   await close()
 })
 
-test('the words under an opening never stand on its drawing', async ({ browser }) => {
-  const { page, close } = await openPage(browser, 1440, '/about')
-  for (const path of ['/about', '/experience', '/education', '/credentials', '/skills', '/research', '/writing', '/contact', '/exhibits']) {
-    await page.goto(path)
-    const drawing = await page.locator('[data-opening-drawing] > svg').boundingBox()
-    const words = await page.locator('[data-opening-drawing] ~ p').last().boundingBox()
-    expect((drawing?.y ?? 0) + (drawing?.height ?? 1e6), path).toBeLessThanOrEqual((words?.y ?? 0) + 1)
-  }
+test('the list beside a text marks the part being read', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 1440, '/research/demo-investigation')
+  await page.waitForSelector('html[data-enhanced]')
+  const list = page.locator('nav ul[data-spy]:visible').first()
+  const last = list.locator('a').last()
+  await last.click()
+  await expect(list.locator('[aria-current="location"]')).toHaveCount(1)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(last).not.toHaveAttribute('aria-current', 'location')
   await close()
 })
 

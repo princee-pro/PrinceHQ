@@ -28,7 +28,7 @@ export default async function ExhibitsPage() {
         title="Things to try"
         lede={`${count.charAt(0).toUpperCase()}${count.slice(1)} exhibits you can work yourself. Each one takes about a minute and teaches one thing. Nothing you do in them is recorded.`}
       />
-      <SectionTabs label="On this page" here={{ title: 'Things to try', href: '#main' }} tabs={groups.map((group) => ({ label: group.short, href: `#${group.key}` }))} />
+      <SectionTabs label="On this page" tabs={groups.map((group) => ({ label: group.short, href: `#${group.key}` }))} />
       {groups.map((group, index) => (
         <Band key={group.key} id={group.key} title={group.title} surface="paper" tone={index % 2 === 1 ? 'linen' : undefined}>
           <TryHere exhibit={group.exhibits[0]} />

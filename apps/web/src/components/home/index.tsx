@@ -16,7 +16,7 @@ import styles from './home.module.css'
 // record. Each section answers one question and leads on. Everything comes
 // from published records; a section with nothing to show is left out.
 
-const PORTRAIT_SIZES = '(width <= 48rem) 150px, 300px'
+const PORTRAIT_SIZES = '(width < 40rem) 150px, 300px'
 
 export function Introduction({ name, profile, lede, actions, portrait, profiles, languages, research }: { name: string; profile: PublicProfile | null; lede: string | null; actions: PublicAction[]; portrait: PublicPortrait | null; profiles: PublicProfileLink[]; languages: PublicAbout['languages']; /** There is research to read. */ research: boolean }) {
   return (
@@ -119,7 +119,7 @@ export function Projects({ heading, lede, major, others, total }: { heading: str
       ) : null}
       {others.length > 0 ? (
         <table className={`${kit.table} ${styles.others}`}>
-          <caption className={kit.srOnly}>Four more projects, with what each one does and where it stands</caption>
+          <caption className={kit.srOnly}>More projects, with what each one does and where it stands</caption>
           <thead>
             <tr>
               <th scope="col">Also</th>

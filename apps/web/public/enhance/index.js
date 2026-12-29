@@ -10,7 +10,8 @@
  *   header      [data-header]          scrolled state after 24 px, progress line
  *   menus       details[data-menu]     Escape, outside click, focus return, one open at a time;
  *                                      [data-menu-hover] opens under a resting pointer (ADR-0020)
- *   tabs        nav[data-tabs]         marks the part of the page being read (ADR-0020)
+ *   tabs        nav[data-tabs]         opens a long row of pages at the current one (ADR-0020)
+ *   reading     ul[data-spy]           marks the part of the text being read (ADR-0050)
  *   copyLink    a[data-copy-link]      copies the address of a heading (ADR-0020)
  *   palette     dialog[data-palette]   the search (palette.js, search.js)
  *   backToTop   [data-back-to-top]     shown after one viewport; focus to #main
@@ -135,49 +136,51 @@ function menus() {
 }
 
 // ---------------------------------------------------------------------------
-// tabs: the section tabs mark the part of the page being read, and keep that
-// tab in view. The address changes only when a tab is chosen.
+// tabs: a row of pages too long for a phone opens at the page the visitor is on.
 
 function tabs() {
+  find('nav[data-tabs]', HTMLElement).forEach((bar) => {
+    const [list, open] = [bar.querySelector('ul'), bar.querySelector('[aria-current]')]
+    if (!(list instanceof HTMLElement) || !open || list.scrollWidth <= list.clientWidth) return
+    const [box, frame] = [open.getBoundingClientRect(), list.getBoundingClientRect()]
+    list.scrollLeft += box.left - frame.left - (frame.width - box.width) / 2
+  })
+  return undefined
+}
+
+// ---------------------------------------------------------------------------
+// reading: the list beside a text marks the part being read. The address
+// changes only when a part is chosen.
+
+function reading() {
   return all(
-    find('nav[data-tabs]', HTMLElement).map((bar) => {
-      const list = bar.querySelector('ul')
-      const open = bar.querySelector('[aria-current]')
-      /** @param {Element} tab */
-      const show = (tab) => {
-        if (!(list instanceof HTMLElement) || list.scrollWidth <= list.clientWidth) return
-        const [box, frame] = [tab.getBoundingClientRect(), list.getBoundingClientRect()]
-        list.scrollLeft += box.left - frame.left - (frame.width - box.width) / 2
-      }
-      if (bar.dataset.tabs !== 'spy') {
-        if (open) show(open)
-        return undefined
-      }
-      const parts = [...bar.querySelectorAll('ul a[href^="#"]')].flatMap((tab) => {
-        const target = document.getElementById(decodeURIComponent(tab.getAttribute('href')?.slice(1) ?? ''))
-        return target ? [{ tab, target: target.closest('section') ?? target }] : []
+    find('ul[data-spy]', HTMLElement).map((list) => {
+      const parts = [...list.querySelectorAll('a[href*="#"]')].flatMap((link) => {
+        const target = document.getElementById(decodeURIComponent(link.getAttribute('href')?.split('#')[1] ?? ''))
+        return target ? [{ link, target }] : []
       })
+      if (parts.length < 2) return undefined
+      const frame = list.closest('nav')
       /** @type {Element | null} */
       let current = null
       const update = () => {
-        const line = bar.getBoundingClientRect().bottom + window.innerHeight * 0.25
+        if (list.getClientRects().length === 0) return
         const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
-        const reached = parts.filter(({ target }) => target.getBoundingClientRect().top <= line)
-        const next = (atEnd && reached.length > 0 ? parts.at(-1) : reached.at(-1))?.tab ?? null
+        const reached = parts.filter(({ target }) => target.getBoundingClientRect().top <= window.innerHeight * 0.3)
+        const next = (atEnd && reached.length > 0 ? parts.at(-1) : reached.at(-1))?.link ?? null
         if (next === current) return
         current?.removeAttribute('aria-current')
         next?.setAttribute('aria-current', 'location')
         current = next
-        if (next) show(next)
+        // A list longer than the screen follows, without moving the page.
+        if (next && frame && frame.scrollHeight > frame.clientHeight) {
+          const [box, edge] = [next.getBoundingClientRect(), frame.getBoundingClientRect()]
+          if (box.top < edge.top || box.bottom > edge.bottom) frame.scrollTop += box.top - edge.top - edge.height / 2
+        }
       }
-      const frame = perFrame(update)
+      const steps = perFrame(update)
       update()
-      return all([
-        on(window, 'scroll', frame.schedule, { passive: true }),
-        on(window, 'resize', frame.schedule, { passive: true }),
-        frame.cancel,
-        () => current?.removeAttribute('aria-current'),
-      ])
+      return all([on(window, 'scroll', steps.schedule, { passive: true }), on(window, 'resize', steps.schedule, { passive: true }), steps.cancel, () => current?.removeAttribute('aria-current')])
     }),
   )
 }
@@ -369,7 +372,7 @@ function lightbox() {
 // Start, and start again when the motion or pointer preferences change.
 
 /** @type {Record<string, () => Cleanup | undefined>} */
-const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, library, history, tour, cite, print }
+const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, library, history, tour, cite, print, reading }
 
 /** @type {Cleanup[]} */
 const running = []

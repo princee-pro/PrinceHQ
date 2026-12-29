@@ -41,7 +41,7 @@ export default async function WritingPage() {
   return (
     <>
       <PageOpening trail={[]} title="Writing" lede={wings.writing.intro ?? 'Essays and shorter notes about the systems I build, the research behind them, and what went wrong on the way.'} />
-      {years.length > 1 ? <SectionTabs label="On this page" here={{ title: 'Writing', href: '#main' }} tabs={[...years.map((year) => ({ label: year.title, href: `#${year.id}` })), ...(topics.length > 1 ? [{ label: 'Topics', href: '#topics-title' }] : [])]} /> : null}
+      {years.length > 1 ? <SectionTabs label="On this page" tabs={[...years.map((year) => ({ label: year.title, href: `#${year.id}` })), ...(topics.length > 1 ? [{ label: 'Topics', href: '#topics-title' }] : [])]} /> : null}
       {years.map((year, index) => (
         <Band key={year.id} id={year.id} title={year.title} surface="paper" tone={index % 2 === 1 ? 'linen' : undefined}>
           <Folded
