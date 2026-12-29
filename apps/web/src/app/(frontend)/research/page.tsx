@@ -1,15 +1,13 @@
 import Link from 'next/link'
 
-import { Drawing } from '@/components/drawing'
-import { Band, ConnectionMap, PageOpening, Row, learningStyles as styles } from '@/components/learning'
-import { researchOpening } from '@/components/openings'
-import { RoomLinks } from '@/components/projects/RoomLinks'
-import projects from '@/components/projects/projects.module.css'
-import { SectionTabs } from '@/components/studio'
-import { neighbourhood } from '@/content/learning-map'
-import { standing } from '@/content/projects'
-import { objectName } from '@/drawing'
-import { getLearning, getWings, listHomeProjects, listRooms, type PublicHomeProject } from '@/server/public-data'
+import { kit, PageHead, PageSection, Status } from '@/components/kit'
+import library from '@/components/projects/library.module.css'
+import { researchStyles as styles } from '@/components/research/Publication'
+import { formatDate } from '@/content/format'
+import { labelFor } from '@/content/options'
+import { RESEARCH_KINDS, RESEARCH_SUBJECTS, WITH_RESULTS, WITHOUT_RESULTS } from '@/content/research'
+import { ChartPlot } from '@/figures/ChartFigure'
+import { getWings, listHomeProjects, listPublications, type PublicChart, type PublicPublicationCard } from '@/server/public-data'
 
 import { shared } from '../_components/shared'
 
@@ -17,95 +15,247 @@ export const revalidate = 60
 
 export const generateMetadata = () => shared('/research', {
   title: 'Research',
-  description: 'The questions I am working on, the methods behind them, and what I may not claim yet.',
+  description: 'Computational investigations, technical notes and open questions in machine learning, statistics and AI systems, with data, code, limits and references.',
 })
 
-const isResearch = (project: PublicHomeProject): boolean => project.nature === 'research' || project.discipline.includes('research')
+const hrefOf = (item: { slug: string }) => `/research/${item.slug}`
+const subjectsOf = (item: PublicPublicationCard) => item.subjects.map((subject) => labelFor(RESEARCH_SUBJECTS, subject)).join(', ')
+
+/** A chart in a list, with the names of its two scales. */
+function Preview({ chart, large }: { chart: PublicChart; large?: boolean }) {
+  return (
+    <div>
+      <p className={styles.scale}>{chart.yLabel}</p>
+      <ChartPlot chart={chart} bare large={large} />
+      <p className={styles.scale}>{chart.xLabel}</p>
+    </div>
+  )
+}
 
 /**
- * Research (ADR-0020): the questions first, then the designs that have not
- * been run, the rules, and the methods with where they were learned. Every
- * entry is a project the owner filed under research.
+ * Research (ADR-0051): what was found first, then the shorter texts, what is
+ * still running, what is only proposed, and the methods and rules behind all
+ * of it. One choice, by field, that works without scripts.
  */
 export default async function ResearchPage() {
-  const [wings, all, learning, rooms] = await Promise.all([getWings(), listHomeProjects(), getLearning(), listRooms()])
-  const research = all.filter(isResearch)
-  const open = research.filter((project) => project.nature !== 'design-study')
-  const designs = research.filter((project) => project.nature === 'design-study')
-  // The methods: the data and AI skills the open questions call on.
-  const methods = [...new Map(open.flatMap((project) => [...project.skills, ...project.stack]).map((skill) => [skill.slug, skill])).values()].filter((skill) =>
-    skill.groups.some((group) => group === 'data-science' || group === 'ai-ml'),
-  )
-  const near = neighbourhood(methods, learning.sources, learning.uses, { limit: 12 })
+  const [wings, publications, projects] = await Promise.all([getWings(), listPublications(), listHomeProjects()])
+  const found = publications.filter((item) => WITH_RESULTS.includes(item.kind) && item.progress === 'complete')
+  const [first, ...studies] = found
+  const proposed = publications.filter((item) => WITHOUT_RESULTS.includes(item.kind) || item.progress === 'proposed')
+  const running = publications.filter((item) => item.progress === 'ongoing' && !proposed.includes(item))
+  const lighter = publications.filter((item) => !found.includes(item) && !proposed.includes(item) && !running.includes(item))
+  const ongoing = projects.filter((project) => project.stage === 'research' || (project.gallery === 'flagship' && project.discipline.includes('research')))
+  const subjects = RESEARCH_SUBJECTS.map((subject) => ({ ...subject, count: publications.filter((item) => item.subjects.includes(subject.value)).length })).filter(({ count }) => count > 0)
+  // Methods used in the same places stand together, so that no title is repeated down the page.
+  const methods = [...new Set(found.flatMap((item) => item.methods))].reduce<{ names: string[]; used: PublicPublicationCard[] }[]>((groups, method) => {
+    const used = found.filter((item) => item.methods.includes(method))
+    const same = groups.find((group) => group.used.length === used.length && group.used.every((item) => used.includes(item)))
+    if (same) same.names.push(method)
+    else groups.push({ names: [method], used })
+    return groups
+  }, [])
 
   return (
-    <>
-      <PageOpening
-        trail={[]}
+    <div className={styles.home}>
+      <PageHead
         title="Research"
-        lede={wings.research.intro ?? 'The questions I am working on, how I work on them, and what I may not claim yet.'}
-        art={wings.research.drawing ? researchOpening() : null}
-      />
-      <SectionTabs
-        label="On this page"
-        here={{ title: 'Research', href: '#main' }}
-        tabs={[
-          ...(open.length > 0 ? [{ label: 'Open questions', href: '#questions-title' }] : []),
-          ...(wings.researchRules.length > 0 ? [{ label: 'Rules', href: '#rules-title' }] : []),
-          ...(methods.length > 0 ? [{ label: 'Methods', href: '#methods-title' }] : []),
-          ...(designs.length > 0 ? [{ label: 'Designed, not run', href: '#designs-title' }] : []),
-        ]}
-      />
-
-      {open.length > 0 ? (
-        <Band id="questions-title" title="Open questions" surface="paper" lede="Neither has an answer yet. Each page says what exists, what has been checked, and what has not.">
-          <ul className={projects.flagships}>
-            {open.map((project) => (
-              <li key={project.slug} className={projects.flagship}>
-                <div>{project.figure ? <Drawing name={objectName(project.figure, project.standing, 'light')} /> : null}</div>
-                <div className={projects.flagshipBody}>
-                  <h3 className={projects.entryTitle}>
-                    <Link href={`/projects/${project.slug}`}>{project.question ?? project.title}</Link>
-                  </h3>
-                  <p>{project.summary}</p>
-                  <span className={projects.state}>{[project.title, standing(project)].filter(Boolean).join('. ')}</span>
-                  <RoomLinks rooms={rooms} project={project} />
-                </div>
-              </li>
+        lede={wings.research.intro ?? 'Questions examined with code, and what the answers cannot show.'}
+        aside={
+          <form className={styles.find} action="/search" role="search">
+            <label className={kit.srOnly} htmlFor="find-research">
+              Search the research
+            </label>
+            <input id="find-research" type="search" name="q" placeholder="Search the research" autoComplete="off" />
+            <button type="submit">Search</button>
+          </form>
+        }
+      >
+        {subjects.length > 2 ? (
+          <fieldset className={`${library.choices} ${styles.fields}`} data-choice-query="field" data-shelf="">
+            <legend className={kit.srOnly}>Show one field</legend>
+            {[{ value: '', label: 'All fields', count: publications.length }, ...subjects].map((choice) => (
+              <label key={choice.value} id={choice.value || undefined}>
+                <input type="radio" name="field" value={choice.value} defaultChecked={choice.value === ''} />
+                <span>
+                  {'short' in choice && choice.short ? choice.short : choice.label} <em>{choice.count}</em>
+                </span>
+              </label>
             ))}
-          </ul>
-        </Band>
+          </fieldset>
+        ) : null}
+      </PageHead>
+
+      {first ? (
+        <section className={`${kit.section} ${styles.group}`} data-surface="white" aria-labelledby="investigations">
+          <div className={kit.wrap}>
+            <div className={kit.sectionHead}>
+              <h2 className={kit.h2} id="investigations">
+                Computational investigations
+              </h2>
+            </div>
+            <article className={styles.featured} data-subjects={first.subjects.join(' ')}>
+              <div>
+                <p className={kit.label}>{labelFor(RESEARCH_KINDS, first.kind)}</p>
+                <h3 className={kit.name}>
+                  <Link href={hrefOf(first)}>{first.title}</Link>
+                </h3>
+                <p>{first.finding ?? first.abstract}</p>
+                <dl>
+                  <div>
+                    <dt>Question</dt>
+                    <dd>{first.question}</dd>
+                  </div>
+                  <div>
+                    <dt>Fields</dt>
+                    <dd>{subjectsOf(first)}</dd>
+                  </div>
+                  {first.methods.length > 0 ? (
+                    <div>
+                      <dt>Methods</dt>
+                      <dd>{first.methods.join(', ')}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </div>
+              {first.chart ? <Preview chart={first.chart} large /> : null}
+            </article>
+            {studies.length > 0 ? (
+              <ul className={`${styles.studies} ${styles.after}`}>
+                {studies.map((item) => (
+                  <li key={item.slug} data-subjects={item.subjects.join(' ')}>
+                    <div>
+                      <p className={kit.label}>{`${labelFor(RESEARCH_KINDS, item.kind)}${item.hasDemo ? ', with something to try' : ''}`}</p>
+                      <h3 className={`${kit.h3} ${kit.name}`}>
+                        <Link href={hrefOf(item)}>{item.title}</Link>
+                      </h3>
+                      <p className={kit.small}>{item.finding ?? item.abstract}</p>
+                    </div>
+                    {item.chart ? <Preview chart={item.chart} /> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </section>
       ) : null}
 
-      {wings.researchRules.length > 0 ? (
-        <Band id="rules-title" title="How I try not to fool myself" tone="raised">
-          <ul className={styles.rows}>
-            {wings.researchRules.map(({ rule, why }) => (
-              <Row key={rule} title={rule} href={null}>
-                {why ? <p>{why}</p> : null}
-              </Row>
-            ))}
-          </ul>
-        </Band>
+      {lighter.length > 0 ? (
+        <PageSection id="publications" title="Technical notes and articles" className={styles.group}>
+          <table className={kit.table}>
+            <caption className={kit.srOnly}>Shorter texts, with their kind, fields and date</caption>
+            <thead>
+              <tr>
+                <th scope="col">Title</th>
+                <th scope="col">What it explains</th>
+                <th scope="col">Kind</th>
+                <th scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lighter.map((item) => (
+                <tr key={item.slug} data-subjects={item.subjects.join(' ')}>
+                  <th scope="row" className={`${kit.name} ${styles.quarter}`}>
+                    <Link href={hrefOf(item)}>{item.title}</Link>
+                  </th>
+                  <td data-column="What it explains">{item.finding ?? item.abstract}</td>
+                  <td data-column="Kind">{labelFor(RESEARCH_KINDS, item.kind)}</td>
+                  <td data-column="Date">{item.publishedOn ? formatDate(item.publishedOn) : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </PageSection>
       ) : null}
 
-      {methods.length > 0 ? (
-        <Band id="methods-title" title="The methods" surface="paper" tone="linen" lede="Where I learned each one, and everything else that uses it.">
-          <ConnectionMap map={near} titles={{ left: 'Learned in', middle: 'Method', right: 'Used in' }} />
-        </Band>
+      {running.length + ongoing.length + proposed.length > 0 ? (
+        <section className={`${kit.section} ${styles.group}`} data-surface="beige" aria-labelledby="ongoing">
+          <div className={`${kit.wrap} ${styles.two}`}>
+            <div>
+              <h2 className={`${kit.h2} ${styles.above}`} id="ongoing">
+                In progress
+              </h2>
+              <ul className={styles.lines}>
+                {running.map((item) => (
+                  <li key={item.slug} data-subjects={item.subjects.join(' ')}>
+                    <h3 className={`${kit.h4} ${kit.name}`}>
+                      <Link href={hrefOf(item)}>{item.title}</Link>
+                    </h3>
+                    <p className={kit.small}>{item.question ?? item.abstract}</p>
+                  </li>
+                ))}
+                {ongoing.map((project) => (
+                  <li key={project.slug}>
+                    <h3 className={`${kit.h4} ${kit.name}`}>
+                      <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+                    </h3>
+                    <p className={kit.small}>{project.question ?? project.summary}</p>
+                    <Status stage={project.stage} note={project.stateNote} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {proposed.length > 0 ? (
+              <div>
+                <h2 className={`${kit.h2} ${styles.above}`}>Proposed, not started</h2>
+                <ul className={styles.lines}>
+                  {proposed.map((item) => (
+                    <li key={item.slug} data-subjects={item.subjects.join(' ')}>
+                      <h3 className={`${kit.h4} ${kit.name}`}>
+                        <Link href={hrefOf(item)}>{item.title}</Link>
+                      </h3>
+                      <p className={kit.small}>{item.question ?? item.abstract}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </section>
       ) : null}
 
-      {designs.length > 0 ? (
-        <Band id="designs-title" title="Designed, not run" surface="paper" lede="Studies and tools worked out on paper. They are here for the question, not for a result.">
-          <ul className={styles.rows}>
-            {designs.map((project) => (
-              <Row key={project.slug} title={project.title} href={`/projects/${project.slug}`} meta={standing(project)}>
-                {project.question ?? project.summary ? <p>{project.question ?? project.summary}</p> : null}
-              </Row>
-            ))}
-          </ul>
-        </Band>
+      {methods.length + wings.researchRules.length > 0 ? (
+        <section className={kit.section} data-surface="white" aria-labelledby="methods">
+          <div className={`${kit.wrap} ${styles.two}`}>
+            {methods.length > 0 ? (
+              <div>
+                <h2 className={`${kit.h2} ${styles.above}`} id="methods">
+                  Methods, and where they are used
+                </h2>
+                <dl className={styles.methods}>
+                  {methods.map(({ names, used }) => (
+                    <div key={names[0]}>
+                      <dt>{names.join(', ')}</dt>
+                      <dd>
+                        {used.map((item, index) => (
+                          <span key={item.slug}>
+                            {index > 0 ? ', ' : ''}
+                            <Link href={hrefOf(item)}>{item.title}</Link>
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ) : null}
+            {wings.researchRules.length > 0 ? (
+              <div>
+                <h2 className={`${kit.h2} ${styles.above}`} id="rules">
+                  Rules this research follows
+                </h2>
+                <ul className={styles.lines}>
+                  {wings.researchRules.map(({ rule, why }) => (
+                    <li key={rule}>
+                      <p className={kit.h4}>{rule}</p>
+                      {why ? <p className={kit.small}>{why}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </section>
       ) : null}
-    </>
+    </div>
   )
 }

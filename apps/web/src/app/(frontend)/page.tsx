@@ -1,12 +1,13 @@
 import { Fragment, type ReactNode } from 'react'
 
-import { AxiisBand, Bench, ContactBand, Doors, FxilBand, HomeHero, Method, RecordBand, Sides } from '@/components/home'
+import { Capabilities, capabilitiesOf, Contact, Experience, Introduction, Projects, Recent, Research, Study } from '@/components/home'
 import { StructuredData, VisuallyHidden } from '@/components/studio'
-import { plural } from '@/content/format'
-import { bandProject, type HomeSection } from '@/content/home'
-import { byStart, type RecordBar, shortName, shortTitle } from '@/content/record-line'
+import type { HomeSection } from '@/content/home'
+import { WITH_RESULTS, WITHOUT_RESULTS } from '@/content/research'
 import { siteUrl } from '@/content/site-url'
+import { groupSkills } from '@/content/skill-groups'
 import {
+  getAbout,
   getContactPublic,
   getHome,
   getProfile,
@@ -16,12 +17,12 @@ import {
   listEducation,
   listExperience,
   listHomeProjects,
-  listTours,
+  listNotes,
+  listPublications,
+  listSkills,
   type PublicAction,
-  type PublicEducation,
-  type PublicExperience,
   type PublicHomeProject,
-  type PublicProgram,
+  studiesOf,
 } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME, Frame } from './_components/frame'
@@ -39,81 +40,66 @@ export async function generateMetadata() {
   return shared('/', name && profile?.title ? { title: { absolute: `${name}, ${profile.title}` } } : {})
 }
 
-/** Roles, schools and programmes with their periods, in the order they began. What has no period cannot stand on the line. */
-function barsOf(experience: PublicExperience[], education: PublicEducation[], programmes: PublicProgram[]): RecordBar[] {
-  const bars: (Omit<RecordBar, 'period'> & { period: RecordBar['period'] | null })[] = [
-    ...experience.map((entry) => ({ key: `role-${entry.slug ?? entry.role}`, kind: 'work' as const, name: entry.organization ? shortName(entry.organization.name) : entry.role, detail: entry.organization ? entry.role : null, href: entry.slug ? `/experience/${entry.slug}` : null, period: entry.period })),
-    ...education.map((entry) => ({ key: `school-${entry.slug ?? entry.title}`, kind: 'school' as const, name: entry.institution ? shortName(entry.institution.name) : entry.title, detail: entry.institution ? entry.title : null, href: entry.slug ? `/education/${entry.slug}` : null, period: entry.period })),
-    ...programmes.map((entry) => ({ key: `programme-${entry.id}`, kind: 'training' as const, name: shortTitle(entry.title), detail: entry.issuer && !entry.title.startsWith(entry.issuer.name) ? entry.issuer.name : entry.courses.length > 0 ? plural(entry.courses.length, 'course') : null, href: entry.exhibit && entry.slug ? `/credentials/${entry.slug}` : null, period: entry.period })),
-  ]
-  return bars.flatMap((bar) => (bar.period ? [{ ...bar, period: bar.period }] : [])).sort(byStart)
-}
-
-/** The projects he chose come first, in his order; the two flagships have sections of their own. */
+/** The projects he chose come first, in his order; then what is built. A proposed design is never put beside them. */
 function othersOf(projects: PublicHomeProject[], chosen: readonly string[]): PublicHomeProject[] {
-  const others = projects.filter((project) => project.gallery === 'collection' && project.standing !== 'design')
-  const designs = projects.filter((project) => project.gallery === 'collection' && project.standing === 'design')
-  const first = chosen.flatMap((slug) => others.find((project) => project.slug === slug) ?? [])
-  return [...first, ...others.filter((project) => !first.includes(project)), ...designs]
+  const built = projects.filter((project) => project.gallery === 'collection' && project.stage !== 'proposed')
+  const first = chosen.flatMap((slug) => built.find((project) => project.slug === slug) ?? [])
+  return [...first, ...built.filter((project) => !first.includes(project))].slice(0, 4)
 }
 
 /**
- * The homepage (ADR-0049): the sections the owner made visible, in the
- * owner's order (the `home` global). Every
- * section reads published, public records only, and a section with nothing
- * to show is left out.
+ * The homepage (ADR-0050): the sections the owner made visible, in his order
+ * (the `home` global). Every section reads published, public records only,
+ * and a section with nothing to show is left out.
  */
 export default async function HomePage() {
   const base = siteUrl()
-  const home = await getHome()
-  const shows = (section: HomeSection) => home.sections.includes(section)
-  const needsProjects = shows('axiis') || shows('fxil') || shows('bench')
-  const [profile, settings, contact, profiles, projects, experience, education, credentials, tours] = await Promise.all([
+  const [home, profile, settings, about, contact, profiles, projects, publications, notes, skills, experience, education, credentials] = await Promise.all([
+    getHome(),
     getProfile(),
     getSiteSettings(),
+    getAbout(),
     getContactPublic(),
-    shows('contact') || base ? getProfiles() : Promise.resolve([]),
-    needsProjects ? listHomeProjects() : Promise.resolve([]),
-    shows('record') ? listExperience() : Promise.resolve([]),
-    shows('record') ? listEducation() : Promise.resolve([]),
-    shows('record') ? listCredentialsGrouped() : Promise.resolve({ programs: [], standalone: [] }),
-    shows('tours') ? listTours() : Promise.resolve([]),
+    getProfiles(),
+    listHomeProjects(),
+    listPublications(),
+    listNotes(),
+    listSkills(),
+    listExperience(),
+    listEducation(),
+    listCredentialsGrouped(),
   ])
 
-  const name = profile?.name ?? settings?.ownerName ?? FALLBACK_SITE_NAME
+  const name = settings?.ownerName ?? profile?.name ?? FALLBACK_SITE_NAME
   const actions = [home.primaryAction, home.secondaryAction].filter((action): action is PublicAction => action !== null)
-  const axiis = bandProject(projects, 'axiis')
-  const fxil = bandProject(projects, 'fxil')
+  const major = projects.filter((project) => project.gallery === 'flagship')
   const others = othersOf(projects, home.featuredProjects.map((project) => project.slug))
-  const bars = barsOf(experience, education, credentials.programs)
+  const found = publications.filter((item) => WITH_RESULTS.includes(item.kind) && item.progress === 'complete')
+  const lighter = publications.filter((item) => !found.includes(item) && !WITHOUT_RESULTS.includes(item.kind))
+  const areas = capabilitiesOf(groupSkills(skills), projects)
+  // Programmes stand in their own column, so the schools are listed without them.
+  const studies = studiesOf(education, [])
 
   const render: Record<HomeSection, () => ReactNode> = {
     hero: () => (
-      <HomeHero
+      <Introduction
         name={name}
-        title={profile?.title ?? null}
-        location={profile?.location ?? null}
+        profile={profile}
         lede={home.heroLede ?? home.positioning ?? profile?.positioningLine ?? null}
         actions={actions}
         portrait={home.portrait}
+        profiles={profiles.filter((link) => link.placements.includes('header'))}
+        languages={about?.languages ?? []}
+        research={publications.length > 0}
       />
     ),
-    sides: () => (home.sides ? <Sides sides={home.sides} /> : null),
-    tours: () => (tours.length > 0 ? <Doors tours={tours} /> : null),
-    axiis: () => (axiis ? <AxiisBand project={axiis} /> : null),
-    fxil: () => (fxil ? <FxilBand project={fxil} /> : null),
-    bench: () => (others.length > 0 ? <Bench bench={home.bench} projects={others} /> : null),
-    method: () => (home.method ? <Method method={home.method} /> : null),
-    record: () => (bars.length > 0 ? <RecordBand bars={bars} heading={home.recordHeading} note={home.recordNote} /> : null),
-    contact: () => (
-      <ContactBand
-        heading={home.contactHeading}
-        channels={contact.channels}
-        bookingUrl={contact.bookingUrl}
-        bookingLabel={contact.bookingLabel}
-        profiles={profiles.filter((link) => link.placements.includes('contact'))}
-      />
-    ),
+    bench: () => (major.length + others.length > 0 ? <Projects heading={home.bench.heading} lede={home.bench.lede} major={major} others={others} total={projects.length} /> : null),
+    research: () => (found.length > 0 ? <Research items={found.slice(0, 3)} /> : null),
+    capabilities: () => (areas.length > 0 ? <Capabilities areas={areas} /> : null),
+    record: () => (experience.length > 0 ? <Experience roles={experience} heading={home.recordHeading} note={home.recordNote} /> : null),
+    credentials: () => (studies.length + credentials.programs.length > 0 ? <Study studies={studies} programmes={credentials.programs} /> : null),
+    recent: () => <Recent notes={notes} publications={lighter} />,
+    contact: () => <Contact heading={home.contactHeading} contact={contact} profiles={profiles.filter((link) => link.placements.includes('contact'))} />,
   }
 
   return (
@@ -138,7 +124,7 @@ export default async function HomePage() {
         />
       ) : null}
       {/* One h1 on every page: the hero's, or this one when the owner hides the hero. */}
-      {shows('hero') ? null : (
+      {home.sections.includes('hero') ? null : (
         <h1>
           <VisuallyHidden>{name}</VisuallyHidden>
         </h1>

@@ -22,9 +22,9 @@ function wingGroup(key: string, name: string, extra: Field[] = []): Field {
       {
         name: 'hideDrawing',
         type: 'checkbox',
-        label: 'Open without its drawing',
+        // Since ADR-0050 a page opens with its title and its content. The stored choice stays, so nothing is lost.
         defaultValue: false,
-        admin: { description: 'Every page opens with a drawing made from its own records.' },
+        admin: { hidden: true },
       },
       ...extra,
     ],

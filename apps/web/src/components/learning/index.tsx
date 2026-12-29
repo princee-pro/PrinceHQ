@@ -1,64 +1,20 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import type { Opening } from '@/components/openings'
-import openings from '@/components/openings/openings.module.css'
+import { type Crumb, PageHead } from '@/components/kit'
 import { LinkIcon } from '@/components/studio/icons'
-import { StructuredData } from '@/components/studio/StructuredData'
-import { siteUrl } from '@/content/site-url'
 
 import styles from './learning.module.css'
 
 export { ConnectionMap, LearningMap } from './LearningMap'
 export { styles as learningStyles }
 
-export type Crumb = { label: string; href?: string }
-
-/** The way back: every page above this one. The page itself is the heading below, so it is not repeated. */
-export function Breadcrumb({ trail }: { trail: Crumb[] }) {
-  if (trail.length === 0) return null
+/** The head of a page, the same on the whole site (ADR-0050): the way back, the title, one paragraph, and what can be done here. */
+export function PageOpening({ trail, title, lede, aside, children }: { trail: Crumb[]; title: string; lede?: ReactNode; aside?: ReactNode; children?: ReactNode }) {
   return (
-    <nav aria-label="Breadcrumb">
-      <ol className={styles.trail}>
-        {trail.map((crumb) => (
-          <li key={crumb.label}>{crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : crumb.label}</li>
-        ))}
-      </ol>
-    </nav>
-  )
-}
-
-/** The same way for a search engine, once the site has an address: every step of it needs one. */
-function Trail({ trail, title }: { trail: Crumb[]; title: string }) {
-  const base = siteUrl()
-  const above = trail.flatMap(({ label, href }) => (href ? [{ name: label, item: base + href }] : []))
-  if (!base || above.length === 0) return null
-  return <StructuredData data={{ '@type': 'BreadcrumbList', itemListElement: [...above, { name: title }].map((step, index) => ({ '@type': 'ListItem', position: index + 1, ...step })) }} />
-}
-
-/**
- * The opening of a page: the way back, the title, one lede, and the drawing
- * that belongs to it (ADR-0020).
- */
-export function PageOpening({ trail, title, lede, art, children }: { trail: Crumb[]; title: string; lede?: ReactNode; art?: Opening | null; children?: ReactNode }) {
-  return (
-    <header className={`${styles.opening} ${art ? styles.openingDrawn : ''}`} data-surface="dark">
-      <div className={styles.wrap}>
-        <Breadcrumb trail={trail} />
-        <Trail trail={trail} title={title} />
-        <h1 className={`${styles.h1} ${title.length > 26 ? styles.h1Long : ''}`}>{title}</h1>
-        {lede ? <p className={styles.openingLede}>{lede}</p> : null}
-        {children}
-        {art ? (
-          <>
-            <div className={openings.art} data-opening-drawing="">
-              {art.drawing}
-            </div>
-            <p className={openings.caption}>{art.caption}</p>
-          </>
-        ) : null}
-      </div>
-    </header>
+    <PageHead trail={trail} title={title} lede={lede} aside={aside}>
+      {children}
+    </PageHead>
   )
 }
 
@@ -93,7 +49,7 @@ export function Band({
 }) {
   return (
     <section className={`${styles.band} ${tone ? styles[tone] : ''}`} data-surface={surface} aria-labelledby={id}>
-      <div className={styles.wrap} data-reveal="">
+      <div className={styles.wrap}>
         <div className={styles.bandHead}>
           <LinkedHeading id={id} title={title} />
           {lede ? <p className={styles.lede}>{lede}</p> : null}

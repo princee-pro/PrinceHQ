@@ -1,9 +1,7 @@
 import Link from 'next/link'
 
 import { Band, PageOpening } from '@/components/learning'
-import { skillsOpening } from '@/components/openings'
 import { FirstMetStairs } from '@/components/skills/FirstMet'
-import { EvidenceMarks, MarksKey } from '@/components/skills/Marks'
 import marks from '@/components/skills/marks.module.css'
 import { SectionTabs } from '@/components/studio'
 import { plural } from '@/content/format'
@@ -20,17 +18,21 @@ export const generateMetadata = () => shared('/skills', {
   description: 'Every skill with its evidence: what taught it, and which projects use it.',
 })
 
-const evidence = ({ learnedIn, usedIn, practisedAt }: SkillEvidence): string =>
-  [
+/** What stands behind a skill, in words. A design that is not built is never counted as a project. */
+function evidence({ learnedIn, usedIn, practisedAt }: SkillEvidence): string {
+  const built = usedIn.filter((project) => project.built).length
+  return [
     learnedIn.length > 0 ? plural(learnedIn.length, 'course', 'courses') : null,
     practisedAt.length > 0 ? plural(practisedAt.length, 'role', 'roles') : null,
-    usedIn.length > 0 ? plural(usedIn.length, 'project', 'projects') : null,
+    built > 0 ? plural(built, 'project', 'projects') : null,
+    usedIn.length > built ? plural(usedIn.length - built, 'proposed design', 'proposed designs') : null,
   ]
     .filter(Boolean)
     .join(', ')
+}
 
 export default async function SkillsPage() {
-  const [{ skills, projects }, wings, met] = await Promise.all([getLearning(), getWings(), getFirstMet()])
+  const [{ skills }, wings, met] = await Promise.all([getLearning(), getWings(), getFirstMet()])
   const evidenceOf = new Map(skills.map((item) => [item.skill.slug, item]))
   const groups = groupSkills(skills.map(({ skill }) => skill))
   return (
@@ -42,11 +44,9 @@ export default async function SkillsPage() {
           wings.skills.intro ??
           'No percentages and no star ratings. Each skill opens onto its evidence: the courses that taught it, the roles where I used it and the projects that need it. Where nothing is linked yet, it says so.'
         }
-        art={wings.skills.drawing ? skillsOpening(groups.flatMap((group) => group.skills).filter((skill, index, all) => all.findIndex((other) => other.slug === skill.slug) === index), projects) : null}
       />
       <SectionTabs label="On this page" here={{ title: 'Skills', href: '#main' }} tabs={[...groups.map((group) => ({ label: labelFor(SKILL_GROUPS_SHORT, group.value) || group.label, href: `#discipline-${group.value}` })), ...(wings.showFirstMet && met.steps.length > 1 ? [{ label: 'In order', href: '#met' }] : [])]} />
-      <Band id="disciplines-title" title="By field" surface="paper" lede="One mark for each thing that stands behind a skill. A skill that belongs to several fields appears in each, and always opens the same page.">
-        <MarksKey />
+      <Band id="disciplines-title" title="By field" surface="paper" lede="Under each skill stands what it rests on: courses that taught it, roles that used it, and projects that need it. The numbers count records. They do not measure how well I know something.">
         <div className={marks.fields}>
           {groups.map((group) => (
             <section key={group.value} className={marks.field} aria-labelledby={`discipline-${group.value}`}>
@@ -59,12 +59,9 @@ export default async function SkillsPage() {
                     <li key={skill.slug} className={marks.skill}>
                       {shown ? <Link href={`/skills/${skill.slug}`}>{skill.name}</Link> : <b>{skill.name}</b>}
                       {shown ? (
-                        <>
-                          <EvidenceMarks item={item} />
-                          <span className={marks.said}>{evidence(item)}</span>
-                        </>
+                        <span className={marks.said}>{evidence(item)}</span>
                       ) : (
-                        <span className={marks.nothing}>In my toolkit, nothing linked yet</span>
+                        <span className={marks.nothing}>Nothing linked yet</span>
                       )}
                     </li>
                   )

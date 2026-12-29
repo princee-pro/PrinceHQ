@@ -62,7 +62,7 @@ function keepOnly(published) {
 }
 
 /** Whether there is more to say about an entry than its line does. @param {Entry | null} entry */
-const tells = (entry) => Boolean(entry && (entry.figure || entry.facts?.length || entry.links?.length || entry.check))
+const tells = (entry) => Boolean(entry && (entry.facts?.length || entry.links?.length || entry.check))
 
 const text = (/** @type {unknown} */ value) => (typeof value === 'string' && value !== '' ? value : null)
 
@@ -97,7 +97,7 @@ function readIndex(data) {
     const [title, group, url] = [text(entry.title), text(entry.group), text(entry.url)]
     // Internal pages only: a path, or a place on this page; never another origin.
     if (!title || !group || !url || !/^(\/(?!\/)|#[a-z-]+$)/.test(url)) return []
-    return [{ title, group, url, note: text(entry.note), summary: text(entry.summary), terms: text(entry.terms), figure: text(entry.figure), facts: arrayOf(entry.facts), links: arrayOf(entry.links), check: readCheck(entry.check) }]
+    return [{ title, group, url, note: text(entry.note), summary: text(entry.summary), terms: text(entry.terms), facts: arrayOf(entry.facts), links: arrayOf(entry.links), check: readCheck(entry.check) }]
   })
   return { entries, groups: arrayOf(raw.groups), meanings: arrayOf(raw.meanings), suggestions: arrayOf(raw.suggestions).map(String) }
 }
@@ -215,21 +215,13 @@ export function palette() {
     return rows.length > 0 ? [make('p', { previewLabel: '' }, [label]), make('ul', {}, rows)] : []
   }
 
-  /** What the line does not say: a drawing, facts, and where to go on. @param {Entry | null} entry */
+  /** What the line does not say: facts, and where to go on. @param {Entry | null} entry */
   const show = (entry) => {
     // Before the index is here, or when none of the results has more to say, there is nothing to add to a line.
     preview.hidden = !entry || !index || input.value.trim() === '' || !options.some((option) => tells(option.entry))
     if (!entry || preview.hidden) return
     /** @type {Node[]} */
     const nodes = []
-    if (entry.figure && /^[a-z-]+$/.test(entry.figure)) {
-      const image = document.createElement('img')
-      image.src = `/figures/${entry.figure}.svg`
-      image.alt = ''
-      image.width = 320
-      image.height = 200
-      nodes.push(image)
-    }
     const rows = (entry.facts ?? []).flatMap(([name, value]) => (text(name) && text(value) ? [make('div', {}, [make('dt', {}, [name]), make('dd', {}, [value])])] : []))
     if (rows.length > 0) nodes.push(make('dl', {}, rows))
     for (const group of entry.links ?? []) nodes.push(...onward(group.label, arrayOf(group.items)))

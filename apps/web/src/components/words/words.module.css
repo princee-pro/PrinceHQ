@@ -44,7 +44,7 @@
 }
 
 .glossary > div:target {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%);
+  background: var(--beige);
 }
 
 .glossary dt {

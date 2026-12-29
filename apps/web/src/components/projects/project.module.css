@@ -1,0 +1,97 @@
+/* A project's pages (ADR-0050): documentation, on white. */
+
+.facts {
+  margin-block-start: var(--space-5);
+}
+
+.body {
+  padding-block: var(--space-6) var(--space-9);
+}
+
+.main {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.part {
+  min-inline-size: 0;
+}
+
+.part > h2 {
+  margin-block-end: var(--space-3);
+}
+
+.links {
+  display: grid;
+  gap: 0 var(--space-7);
+}
+
+.links li {
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.links a {
+  font-weight: var(--weight-semibold);
+}
+
+.links p {
+  margin-block-start: 2px;
+  color: var(--fg-muted);
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
+
+@media (width > 48rem) {
+  .links {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.research {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+  padding: var(--space-5);
+  background: var(--ivory);
+}
+
+.research h3 {
+  margin-block-end: 6px;
+}
+
+@media (width > 60rem) {
+  .research {
+    grid-template-columns: 4fr 6fr;
+    align-items: center;
+  }
+}
+
+.skills {
+  max-inline-size: 78ch;
+  font-size: var(--size-small);
+}
+
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-block-start: var(--space-4);
+  font-size: var(--size-small);
+  border-block-start: 1px solid var(--line-strong);
+}
+
+.step span {
+  display: block;
+  color: var(--fg-quiet);
+  font-size: var(--size-label);
+}
+
+.step a {
+  font-weight: var(--weight-semibold);
+}
+
+.step > :last-child:not(:first-child) {
+  margin-inline-start: auto;
+  text-align: end;
+}

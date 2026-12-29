@@ -1,52 +1,15 @@
-/* The CV (S6-D): a sheet of paper on a desk. When on the left, what on the
-   right. The same sheet is printed, on A4, and is the PDF the owner offers. */
+/* The CV (ADR-0050): a white sheet with the record beside its proof. On a
+   wide page the roles and projects stand on the left, study, training and
+   skills on the right. On A4 it becomes one column and two pages, and that
+   print is the PDF the owner offers. */
 
 .actions {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-block-start: var(--space-6);
-}
-
-.download,
-.quiet {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-block-size: var(--control-lg);
-  padding: var(--space-3) var(--space-6);
-  font: inherit;
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-  border: var(--hairline) solid transparent;
-  border-radius: var(--radius-1);
-  cursor: pointer;
-}
-
-.download {
-  color: var(--button-fg);
-  background: var(--button-bg);
-}
-
-.download:hover {
-  background: var(--button-bg-hover);
-}
-
-.download span {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-regular);
-}
-
-.quiet {
-  color: var(--fg);
-  background: none;
-  border-color: var(--control-line-dark);
-}
-
-.quiet:hover {
-  border-color: var(--accent);
+  align-items: center;
+  align-self: center;
+  gap: var(--space-3);
 }
 
 /* Its place is kept until the script that makes it work has run, so nothing
@@ -63,87 +26,113 @@
 }
 
 .desk {
-  padding-inline: var(--studio-gutter);
+  padding: 0 var(--studio-gutter) var(--section);
+  background: var(--ivory);
 }
 
 .cv {
-  --when: 100%;
-
-  max-inline-size: 1040px;
+  max-inline-size: var(--studio-max);
   margin-inline: auto;
-  font-size: var(--text-md);
-  line-height: 1.55;
+  padding: var(--space-6) clamp(18px, 3.4vw, 48px) var(--space-7);
+  color: var(--ink);
+  font-size: var(--size-small);
+  line-height: 1.5;
+  background: var(--white);
+  border: 1px solid var(--edge);
 }
 
 .head {
   display: grid;
-  gap: var(--space-2);
-  padding-block-end: var(--space-6);
+  gap: var(--space-4) var(--space-7);
+  padding-block-end: var(--space-5);
 }
 
 .name {
-  font-size: clamp(34px, 4.4vw, 58px);
-  font-weight: var(--weight-heading);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-size: calc(1.875rem * var(--text-scale));
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
 .role {
-  font-size: var(--text-lg);
+  margin-block-start: 2px;
+  font-size: var(--size-lead);
+  font-weight: var(--weight-medium);
+}
+
+.summary {
+  max-inline-size: 78ch;
+  margin-block-start: var(--space-3);
+  font-size: var(--size-body);
+  line-height: 1.55;
 }
 
 .contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
+  display: grid;
+  gap: 3px;
+  align-content: start;
   color: var(--fg-muted);
+  font-size: var(--size-label);
 }
 
 .contact a {
   color: inherit;
+  overflow-wrap: anywhere;
 }
 
-.summary {
-  max-inline-size: 68ch;
-  margin-block-start: var(--space-4);
-  font-family: var(--font-serif);
-  font-size: var(--text-lede);
-  line-height: var(--leading-lede);
+.columns {
+  display: grid;
+  gap: 0 var(--space-7);
+}
+
+@media (width > 60rem) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  }
 }
 
 .part {
-  padding-block: var(--space-5) var(--space-6);
-  border-block-start: 2px solid var(--fg);
+  padding-block: var(--space-4) var(--space-5);
+  border-block-start: 1px solid var(--ink);
 }
 
 .part h2 {
-  margin-block-end: var(--space-4);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-heading);
-  letter-spacing: var(--tracking-row);
+  margin-block-end: var(--space-2);
+  font-size: var(--size-h4);
+  font-weight: var(--weight-semibold);
 }
 
 .entry {
-  display: grid;
-  gap: var(--space-1) var(--space-6);
-  padding-block: var(--space-3);
+  padding-block: 10px;
+}
+
+.entry + .entry {
+  border-block-start: 1px solid var(--edge);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
 }
 
 .entry h3,
 .entry dt {
-  font-size: var(--text-item);
-  font-weight: var(--weight-medium);
-  line-height: 1.35;
-}
-
-.entry dt,
-.entry .project {
-  font-size: var(--text-md);
+  font-size: calc(1rem * var(--text-scale));
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
 }
 
 .entry h3 a {
   color: inherit;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: var(--edge-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 .entry h3 a:hover {
@@ -151,109 +140,113 @@
 }
 
 .when,
-.place {
+.place,
+.proof {
   color: var(--fg-muted);
+}
+
+.when {
+  font-variant-numeric: tabular-nums;
 }
 
 .entry ul {
   display: grid;
-  gap: var(--space-1);
-  margin-block-start: var(--space-2);
+  gap: 3px;
+  margin-block-start: 5px;
+  padding-inline-start: 17px;
+  list-style: disc;
 }
 
-.entry li {
-  padding-inline-start: 1.1em;
-  text-indent: -1.1em;
+.entry li::marker {
+  color: var(--edge-strong);
 }
 
-.entry li::before {
-  content: '\2013\00a0\00a0';
-  color: var(--fg-muted);
-}
-
-@media (width >= 760px) {
-  .entry {
-    grid-template-columns: 13rem minmax(0, 1fr);
-  }
+.entry p + p {
+  margin-block-start: 2px;
 }
 
 /* A4 (global.css sets the page). Two pages, and nothing is cut in half. */
 @media print {
   .desk {
     padding: 0;
+    background: none;
   }
 
   .cv {
     max-inline-size: none;
-    font-size: 8.8pt;
-    line-height: 1.38;
+    padding: 0;
+    font-size: 9pt;
+    line-height: 1.4;
+    border: 0;
   }
 
   .head {
-    gap: 1.2mm;
+    display: block;
     padding-block-end: 4mm;
   }
 
   .name {
-    font-size: 23pt;
+    font-size: 21pt;
   }
 
   .role {
-    font-size: 11pt;
+    font-size: 11.5pt;
+  }
+
+  .summary {
+    max-inline-size: none;
+    margin-block-start: 2mm;
+    font-size: 9.6pt;
+    line-height: 1.45;
   }
 
   .contact {
-    gap: 0 4mm;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 5mm;
+    margin-block-start: 2mm;
+    font-size: 8.6pt;
   }
 
   .contact,
   .when,
   .place,
-  .entry li::before {
+  .proof {
     color: var(--color-print-ink);
   }
 
-  .summary {
-    max-inline-size: none;
-    margin-block-start: 1.5mm;
-    font-size: 10pt;
-    line-height: 1.4;
+  .columns {
+    display: block;
   }
 
   .part {
-    padding-block: 2.6mm 3mm;
-    border-block-start: 0.8pt solid var(--color-print-ink);
-  }
-
-  /* Four roles need more than one page can keep together; everything after them does not. */
-  .part + .part {
-    break-inside: avoid;
+    padding-block: 2.4mm 3mm;
+    border-block-start: 0.6pt solid var(--color-print-ink);
   }
 
   .part h2 {
-    margin-block-end: 1mm;
-    font-size: 12pt;
+    margin-block-end: 0.6mm;
+    font-size: 11.5pt;
     break-after: avoid;
   }
 
   .entry {
-    grid-template-columns: 38mm minmax(0, 1fr);
-    gap: 0 5mm;
-    padding-block: 1.1mm;
+    padding-block: 1.2mm;
     break-inside: avoid;
   }
 
-  .entry h3 {
+  .entry + .entry {
+    border: 0;
+  }
+
+  .entry h3,
+  .entry dt {
     font-size: 9.6pt;
   }
 
-  .entry dt,
-  .entry .project {
-    font-size: 8.8pt;
-  }
-
   .entry ul {
-    gap: 0.3mm;
+    gap: 0.2mm;
     margin-block-start: 0.6mm;
+    padding-inline-start: 4mm;
   }
 }

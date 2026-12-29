@@ -1,7 +1,6 @@
 import Link from 'next/link'
 
 import { learningStyles as styles, PageOpening } from '@/components/learning'
-import { wordsOpening } from '@/components/openings'
 import words from '@/components/words/words.module.css'
 import { numberInWords } from '@/content/format'
 import { listWords, wordsWithPages } from '@/server/public-data'
@@ -24,7 +23,6 @@ export default async function WordsPage() {
         trail={[]}
         title="In plain words"
         lede={`The ${numberInWords(list.length)} technical words I use most, for anyone who has never needed them. The project pages explain the ones they use as well.`}
-        art={wordsOpening()}
       />
       <section className={styles.band} data-surface="paper" aria-label="Words">
         <div className={styles.wrap}>

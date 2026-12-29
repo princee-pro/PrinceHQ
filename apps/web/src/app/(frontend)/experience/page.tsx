@@ -2,7 +2,6 @@ import Link from 'next/link'
 
 import { JourneyMap } from '@/components/journey/JourneyMap'
 import { Band, learningStyles as styles, PageOpening, Row } from '@/components/learning'
-import { experienceOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { formatDate, formatPeriod, plural } from '@/content/format'
 import { ENGAGEMENT_TYPES, labelFor, WORK_MODES } from '@/content/options'
@@ -64,7 +63,6 @@ export default async function RecordPage() {
         trail={[]}
         title="Experience"
         lede={wings.record.intro ?? 'Work, study, training and projects in one place, with their dates.'}
-        art={wings.record.drawing && journey.bars.length > 0 ? experienceOpening(journey) : null}
       >
         <ul className={`${styles.skillLinks} ${styles.openingLinks}`}>
           <li>

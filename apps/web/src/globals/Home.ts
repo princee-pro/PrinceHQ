@@ -271,13 +271,14 @@ export const Home: GlobalConfig = {
               type: 'select',
               options: [...MOTION_LEVELS],
               defaultValue: DEFAULT_MOTION_LEVEL,
-              admin: { description: 'For every page. A visitor who asks their system for reduced motion always gets none.' },
+              admin: { description: 'Off removes the short fade between two pages. A visitor who asks their system for less motion never gets it.' },
             },
             {
               name: 'effects',
               label: 'Effects',
               type: 'group',
-              admin: { description: 'Each effect can be switched off. Calm turns off everything but the reveals.' },
+              // The pointer and scroll effects of the earlier designs. The site has none since ADR-0050; what was stored stays.
+              admin: { hidden: true },
               fields: EFFECTS.map((effect) => ({ name: effect.value, type: 'checkbox' as const, label: effect.label, defaultValue: true })),
             },
           ],

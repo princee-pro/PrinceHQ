@@ -3,6 +3,7 @@
 import { FieldLabel, useField } from '@payloadcms/ui'
 import type { TextFieldClientProps } from 'payload'
 
+import { DIAGRAMS, diagramTitle, isDiagram } from '@/content/diagram-names'
 import { EXHIBIT_CARDS } from '@/content/exhibit-cards'
 import { EXHIBIT_NAMES, type ExhibitName } from '@/content/exhibit-names'
 
@@ -15,13 +16,22 @@ export function ExhibitPicker({ path, field }: TextFieldClientProps) {
       <FieldLabel htmlFor={`field-${path}`} label={field.label} required={field.required} path={path} />
       <select id={`field-${path}`} value={value ?? ''} onChange={(event) => setValue(event.target.value || null)} aria-invalid={showError || undefined}>
         <option value="">Choose one</option>
-        {EXHIBIT_NAMES.map((key) => (
-          <option key={key} value={key}>
-            {EXHIBIT_CARDS[key].title}
-          </option>
-        ))}
+        <optgroup label="Things to try">
+          {EXHIBIT_NAMES.map((key) => (
+            <option key={key} value={key}>
+              {EXHIBIT_CARDS[key].title}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label="Technical diagrams">
+          {DIAGRAMS.map(({ key, title }) => (
+            <option key={key} value={key}>
+              {title}
+            </option>
+          ))}
+        </optgroup>
       </select>
-      <p className="field-description">{showError ? errorMessage : (card?.lesson ?? 'Exhibits are built in code. Each one has a lesson, and works without a mouse.')}</p>
+      <p className="field-description">{showError ? errorMessage : (card?.lesson ?? (isDiagram(value) ? `${diagramTitle(value)}. Drawn from the project’s own documents.` : null) ?? 'Exhibits are built in code. Each one has a lesson, and works without a mouse.')}</p>
     </div>
   )
 }

@@ -16,6 +16,7 @@ import {
 } from '@/content/options'
 import { PROJECT_FIGURES } from '@/content/project-figures'
 import { PROJECT_STANDINGS } from '@/content/projects'
+import { STAGES } from '@/content/stage'
 import { internalFields, moreSideFields, orderField, periodField, remindField, sideFields, slugField, tabs } from '@/fields/content'
 import { EVERY_PUBLIC_ROUTE } from '@/hooks/revalidate'
 
@@ -45,6 +46,7 @@ export const Projects: CollectionConfig = {
         label: 'The project',
         fields: [
           { name: 'summary', type: 'textarea', label: 'In two sentences', admin: { description: 'What lists, the search and a shared link show.' } },
+          { name: 'problem', type: 'textarea', label: 'The problem it addresses', maxLength: 300, admin: { description: 'One or two plain sentences. The library shows them.' } },
           { name: 'question', type: 'textarea', label: 'The question it answers', maxLength: 240, admin: { description: 'One question, set large on its page.' } },
           { name: 'role', type: 'text', label: 'Your part in it' },
           {
@@ -52,6 +54,7 @@ export const Projects: CollectionConfig = {
             fields: [
               // enumName: Payload would name this enum like the drafts field "_status" and collide.
               { name: 'status', type: 'select', label: 'How far it is', enumName: 'enum_projects_record_status', options: PROJECT_STATUSES, admin: { description: 'Empty, when there is nothing certain to say.' } },
+              { name: 'stage', type: 'select', label: 'Where it stands', options: [...STAGES], admin: { description: 'The words visitors read. Empty: it follows from the kind of project and “How much of it stands”.' } },
               { name: 'stateNote', type: 'text', label: 'The same, in your words', admin: { description: 'For example: Paused for a hardware upgrade.' } },
             ],
           },
@@ -96,11 +99,12 @@ export const Projects: CollectionConfig = {
       {
         label: 'Its look',
         fields: [
+          // The hidden fields belong to the drawings and colours of ADR-0021 and ADR-0049. Since ADR-0050 the site shows diagrams and evidence instead; what was stored stays.
           {
             type: 'row',
             fields: [
-              { name: 'figure', type: 'select', label: 'Its drawing', options: [...PROJECT_FIGURES], admin: { width: '50%', description: 'The object that stands for it on the homepage and in the library.' } },
-              { name: 'standing', type: 'select', label: 'How much of it stands', options: [...PROJECT_STANDINGS], admin: { width: '50%', description: 'It is drawn solid, half, or as an outline. Empty: the site goes by “How far it is”.' } },
+              { name: 'figure', type: 'select', options: [...PROJECT_FIGURES], admin: { hidden: true } },
+              { name: 'standing', type: 'select', label: 'How much of it stands', options: [...PROJECT_STANDINGS], admin: { hidden: true } },
             ],
           },
           {
@@ -109,7 +113,7 @@ export const Projects: CollectionConfig = {
             label: 'Its parts, and how far each one is',
             labels: { singular: 'Part', plural: 'Its parts, and how far each one is' },
             maxRows: 12,
-            admin: { initCollapsed: true, description: 'For AXIIS and FX Intelligence Lab: the homepage draws these. The lab has six rooms, in the order a number walks through them.' },
+            admin: { hidden: true },
             fields: [
               {
                 type: 'row',
@@ -127,7 +131,7 @@ export const Projects: CollectionConfig = {
             type: 'array',
             label: 'The drawing, part by part',
             labels: { singular: 'Part', plural: 'The drawing, part by part' },
-            admin: { initCollapsed: true, description: 'What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words.' },
+            admin: { hidden: true },
             fields: [
               { name: 'label', type: 'text', required: true, maxLength: 40 },
               { name: 'text', type: 'textarea', label: 'What it stands for', required: true, maxLength: 240 },
@@ -135,14 +139,14 @@ export const Projects: CollectionConfig = {
             ],
           },
           { name: 'cover', type: 'upload', label: 'A picture', relationTo: 'media' },
-          { name: 'identity', type: 'select', label: 'Its own colours', options: PROJECT_IDENTITIES, admin: { description: 'For a flagship, and only on its own pages.' } },
+          { name: 'identity', type: 'select', options: PROJECT_IDENTITIES, admin: { hidden: true } },
         ],
       },
       {
         label: 'Homepage and CV',
         fields: [
-          { name: 'tagline', type: 'text', label: 'Its line under “On my desk now”', maxLength: 90, admin: { description: 'At most 90 characters.' } },
-          { name: 'headline', type: 'text', label: 'The headline of its own band', admin: { description: 'For AXIIS and FXIL. For example: AXIIS asks before it acts.' } },
+          { name: 'tagline', type: 'text', label: 'Its short line, for menus and lists', maxLength: 90, admin: { description: 'At most 90 characters.' } },
+          { name: 'headline', type: 'text', admin: { hidden: true } },
           { name: 'cvLine', type: 'textarea', label: 'Its sentence on the CV', maxLength: 260, admin: { description: 'Empty: it is not on the CV.' } },
         ],
       },

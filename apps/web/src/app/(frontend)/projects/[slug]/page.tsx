@@ -2,24 +2,17 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { cache } from 'react'
 
-import { ExhibitBlocks, tocEntries, type SpecimenFact } from '@/components/blocks/ExhibitBlocks'
+import { ExhibitBlocks, tocEntries } from '@/components/blocks/ExhibitBlocks'
 import { Prose } from '@/components/blocks/Prose'
-import { Plate } from '@/components/drawing/Plate'
-import { Band, ConnectionMap, learningStyles, PreviousNext } from '@/components/learning'
-import { Parts } from '@/components/projects/Parts'
-import { ProjectOpening } from '@/components/projects/ProjectOpening'
-import styles from '@/components/projects/projects.module.css'
-import { RoomTabs } from '@/components/projects/RoomTabs'
-import { SectionTabs } from '@/components/studio'
+import { kit } from '@/components/kit'
+import { projectFacts, ProjectShell, projectStyles as styles } from '@/components/projects/ProjectShell'
 import { WordsOnPage } from '@/components/words/WordsOnPage'
-import { compareHref } from '@/content/compare'
-import { numberInWords, plainList } from '@/content/format'
-import { neighbourhood } from '@/content/learning-map'
-import { labelFor, PROJECT_CATEGORIES_SHORT, PROJECT_NATURES } from '@/content/options'
+import { labelFor, PROJECT_CATEGORIES_SHORT } from '@/content/options'
+import { readNext } from '@/content/projects'
+import { RESEARCH_KINDS } from '@/content/research'
 import { wordsIn } from '@/content/words'
-import { readNext, stateOf } from '@/content/projects'
-import { blocksText, getAuthor, getLearning, getProjectBySlug, listProjects, listProjectSlugs, listRooms, listWords, type PublicProject } from '@/server/public-data'
-import ui from '@/styles/studio.module.css'
+import { ChartPlot } from '@/figures/ChartFigure'
+import { blocksText, getAuthor, getProjectBySlug, listProjects, listProjectSlugs, listPublications, listRooms, listWords } from '@/server/public-data'
 
 import { CitePage } from '../../_components/CitePage'
 import { missing } from '../../_components/missing'
@@ -40,144 +33,105 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return project ? shared(`/projects/${project.slug}`, { title: project.title, description: project.summary ?? undefined }) : {}
 }
 
-function projectFacts(project: PublicProject): SpecimenFact[] {
-  return [
-    ...(project.nature ? [{ label: 'Kind', value: labelFor(PROJECT_NATURES, project.nature) }] : []),
-    ...(project.role ? [{ label: 'Role', value: project.role }] : []),
-    ...(project.madeWith || project.stack.length > 0 ? [{ label: project.nature === 'design-study' ? 'Planned with' : 'Built with', value: project.madeWith ?? project.stack.map((skill) => skill.name).join(', ') }] : []),
-    ...(project.organizations.length > 0 ? [{ label: 'For', value: project.organizations.map((organization) => organization.name).join(', ') }] : []),
-  ]
-}
-
-/** A project's page (ADR-0019). Every section comes from its record; an empty one is left out. */
+/** A project's overview (ADR-0019, ADR-0050). Every part comes from its record; an empty one is left out. */
 export default async function ProjectPage({ params }: Props) {
   const project = await loadProject((await params).slug)
   if (!project) missing()
 
-  const [learning, all, rooms, author, words] = await Promise.all([getLearning(), listProjects(), listRooms(project.slug), getAuthor(), listWords()])
+  const [all, rooms, author, words, publications] = await Promise.all([listProjects(), listRooms(project.slug), getAuthor(), listWords(), listPublications()])
   const citeAs = author ? { author, path: `/projects/${project.slug}` } : null
-  const facts = projectFacts(project)
-  const state = stateOf(project)
-  const toc = tocEntries(project.blocks)
   const skills = [...new Map([...project.skills, ...project.stack].map((skill) => [skill.slug, skill])).values()]
-  const near = neighbourhood(skills, learning.sources, learning.uses, { leave: [project.slug] })
   const next = readNext({ ...project, skills }, all, project.related.map((related) => related.slug))
-
-  const siblings = all.filter((item) => (project.gallery === 'flagship' ? item.gallery === 'flagship' : item.gallery !== 'flagship' && item.category === project.category))
-  const position = siblings.findIndex((item) => item.slug === project.slug)
-  const neighbour = (at: number) => (siblings[at] ? { title: siblings[at].title, href: `/projects/${siblings[at].slug}` } : null)
-  const shelf = project.gallery === 'flagship' ? { label: 'Flagships', href: '/projects#wall' } : null
+  const research = publications.filter((item) => item.projects.some((related) => related.slug === project.slug))
   const category = project.category ? { label: labelFor(PROJECT_CATEGORIES_SHORT, project.category), href: `/projects?field=${project.category}#kinds-title` } : null
 
   return (
-    <article className={styles.room} data-identity={project.identity ?? undefined}>
-      <ProjectOpening project={{ ...project, stateNote: state }} trail={[{ label: 'Projects', href: '/projects' }, ...(shelf ? [shelf] : category ? [category] : [])]} facts={facts} />
-
-      {rooms.length > 0 ? (
-        <RoomTabs project={project} rooms={rooms} current={null} />
-      ) : (
-        <SectionTabs
-          label="On this page"
-          here={{ title: project.title, href: '#main' }}
-          tabs={[
-            ...(project.question || project.figure ? [{ label: 'The question', href: '#question-title' }] : []),
-            ...toc.map((entry) => ({ label: entry.label, href: `#${entry.id}` })),
-            ...(project.links.length > 0 ? [{ label: 'Links', href: '#links-title' }] : []),
-            ...(skills.length > 0 ? [{ label: 'Connections', href: '#connections-title' }] : []),
-            ...(next.length > 0 ? [{ label: 'Read next', href: '#next-title' }] : []),
-          ]}
-        />
-      )}
-
-      {project.question || project.figure ? (
-        <section className={`${learningStyles.band} ${learningStyles.raised}`} data-surface="dark" aria-labelledby="question-title">
-          <div className={learningStyles.wrap} data-reveal="">
-            <h2 id="question-title" className={styles.question}>
-              {project.question ?? 'The idea, drawn'}
-            </h2>
-            {project.figure ? <Parts figure={project.figure} parts={project.figureParts} /> : null}
-          </div>
-        </section>
-      ) : null}
-
+    <ProjectShell
+      project={project}
+      rooms={rooms}
+      current={null}
+      trail={[{ label: 'Projects', href: '/projects' }, ...(category ? [category] : [])]}
+      title={project.title}
+      lede={project.summary}
+      facts={projectFacts(project)}
+      parts={[
+        ...tocEntries(project.blocks),
+        ...(research.length > 0 ? [{ id: 'research-title', label: 'Related research' }] : []),
+        ...(rooms.length > 0 ? [{ id: 'pages-title', label: 'More about it' }] : []),
+      ]}
+    >
       {project.blocks.length > 0 || project.body ? (
-        <section className={learningStyles.band} data-surface="dark" aria-label="The project in detail">
-          <div className={learningStyles.wrap}>
-            <WordsOnPage words={wordsIn(blocksText(project.blocks), words)} />
-            {project.body ? <Prose data={project.body} /> : null}
-            <ExhibitBlocks blocks={project.blocks} facts={[...facts, ...(state ? [{ label: 'Where it stands', value: state }] : [])]} citeAs={citeAs} />
-          </div>
+        <div>
+          {project.body ? <Prose data={project.body} /> : null}
+          <ExhibitBlocks blocks={project.blocks} facts={[]} citeAs={citeAs} />
+          <WordsOnPage words={wordsIn(blocksText(project.blocks), words)} />
+        </div>
+      ) : null}
+
+      {research.length > 0 ? (
+        <section className={styles.part} aria-labelledby="research-title">
+          <h2 className={kit.h2} id="research-title">
+            Related research
+          </h2>
+          {research.slice(0, 2).map((item) => (
+            <article key={item.slug} className={styles.research}>
+              <div>
+                <p className={kit.label}>{labelFor(RESEARCH_KINDS, item.kind)}</p>
+                <h3 className={`${kit.h4} ${kit.name}`}>
+                  <Link href={`/research/${item.slug}`}>{item.title}</Link>
+                </h3>
+                <p className={kit.small}>{item.finding ?? item.abstract}</p>
+              </div>
+              {item.chart ? <ChartPlot chart={item.chart} bare /> : null}
+            </article>
+          ))}
         </section>
       ) : null}
 
       {rooms.length > 0 ? (
-        <Band id="rooms-title" title="Go further in" tone="raised" lede={`${project.title} has ${rooms.length === 1 ? 'one more page' : `${numberInWords(rooms.length)} more pages`}. Start anywhere.`}>
-          <ol className={styles.doors}>
+        <section className={styles.part} aria-labelledby="pages-title">
+          <h2 className={kit.h2} id="pages-title">
+            More about {project.title}
+          </h2>
+          <ul className={styles.links}>
             {rooms.map((room) => (
               <li key={room.slug}>
-                <Link href={`/projects/${project.slug}/${room.slug}`}>
-                  <b>{room.title}</b>
-                  {room.lede ? <span>{room.lede}</span> : null}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </Band>
-      ) : null}
-
-      {project.links.length > 0 ? (
-        <Band id="links-title" title="See it for yourself" surface="paper" tone="linen">
-          <ul className={styles.links}>
-            {project.links.map((link) => (
-              <li key={link.url}>
-                <a href={link.url} rel="noopener noreferrer">
-                  {link.label}
-                </a>
+                <Link href={`/projects/${project.slug}/${room.slug}`}>{room.label}</Link>
+                {room.lede ? <p>{room.lede}</p> : null}
               </li>
             ))}
           </ul>
-        </Band>
-      ) : null}
-
-      {skills.length > 0 ? (
-        <Band
-          id="connections-title"
-          title="What it is connected to"
-          surface="paper"
-          lede="The skills it calls on, the courses that taught them, and where else I use them. Point at anything to follow its line."
-        >
-          <ConnectionMap map={near} titles={{ left: 'Where I learned them', middle: 'Skills it calls on', right: 'Also used in' }} />
-        </Band>
-      ) : null}
-
-      {next.length > 0 ? (
-        <section className={ui.band} data-surface="dark" id="next" aria-labelledby="next-title">
-          <div className={ui.wrap}>
-            <h2 className={ui.head} id="next-title">
-              Read next
-            </h2>
-            <ul className={styles.next} data-count={next.length}>
-              {next.map(({ project: other, shared }) => (
-                <li key={other.slug}>
-                  <Plate project={other} />
-                  {shared.length > 0 ? <p className={`${ui.smallest} ${ui.quiet}`}>Both need {plainList(shared.slice(0, 4))}.</p> : null}
-                </li>
-              ))}
-            </ul>
-            <p>
-              <Link className={ui.link} href={compareHref([project.slug, ...next.slice(0, 2).map(({ project: other }) => other.slug)])} rel="nofollow">
-                See {plainList([project.title, ...next.slice(0, 2).map(({ project: other }) => other.title)])} side by side
-              </Link>
-            </p>
-          </div>
         </section>
       ) : null}
 
-      {citeAs && project.nature === 'research' && !project.blocks.some((block) => block.type === 'material') ? (
-        <CitePage author={citeAs.author} year={project.textYear} title={project.title} path={citeAs.path} />
+      {skills.length > 0 ? (
+        <section className={styles.part} aria-labelledby="skills-title">
+          <h2 className={kit.h4} id="skills-title">
+            Skills it uses
+          </h2>
+          <p className={styles.skills}>
+            {skills.map((skill, index) => (
+              <span key={skill.slug}>
+                {index > 0 ? ', ' : ''}
+                <Link href={`/skills/${skill.slug}`}>{skill.name}</Link>
+              </span>
+            ))}
+          </p>
+        </section>
       ) : null}
 
-      <PreviousNext label="Neighbouring projects" previous={neighbour(position - 1)} next={neighbour(position + 1)} />
-    </article>
+      {citeAs && project.nature === 'research' && !project.blocks.some((block) => block.type === 'material') ? <CitePage author={citeAs.author} year={project.textYear} title={project.title} path={citeAs.path} /> : null}
+
+      {next.length > 0 ? (
+        <nav className={styles.step} aria-label="Related projects">
+          {next.slice(0, 2).map(({ project: other, shared: both }) => (
+            <p key={other.slug}>
+              <span>{both.length > 0 ? `Also uses ${both.slice(0, 2).join(' and ')}` : 'Related project'}</span>
+              <Link href={`/projects/${other.slug}`}>{other.title}</Link>
+            </p>
+          ))}
+        </nav>
+      ) : null}
+    </ProjectShell>
   )
 }

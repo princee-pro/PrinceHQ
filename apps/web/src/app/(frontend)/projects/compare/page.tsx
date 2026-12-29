@@ -1,13 +1,10 @@
 import Link from 'next/link'
 
-import { Drawing } from '@/components/drawing'
 import { learningStyles, PageOpening } from '@/components/learning'
-import { compareOpening } from '@/components/openings'
 import { askedTwice, chosenFrom, COMPARE_FIELDS, COMPARE_HREF, compareHref, saysTogether, skillsBeside } from '@/content/compare'
 import { plainList } from '@/content/format'
 import { labelFor, PROJECT_CATEGORIES, PROJECT_NATURES } from '@/content/options'
-import { stateOf } from '@/content/projects'
-import { objectName } from '@/drawing'
+import { STAGE_WORDS } from '@/content/stage'
 import { listExhibits, listProjectsInFull, listRooms, type PublicProject } from '@/server/public-data'
 
 import { queryValue, type SearchParams } from '../../_components/query'
@@ -54,7 +51,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
     { label: 'The question', cells: chosen.map((project) => project.question) },
     { label: 'In short', cells: chosen.map((project) => project.summary) },
     { label: 'What it is', cells: chosen.map((project) => labelFor(PROJECT_NATURES, project.nature)) },
-    { label: 'Where it stands', cells: chosen.map(stateOf) },
+    { label: 'Status', cells: chosen.map((project) => project.stateNote ?? STAGE_WORDS[project.stage]) },
     { label: 'Field', cells: chosen.map((project) => labelFor(PROJECT_CATEGORIES, project.category)) },
     { label: 'Skills they share', cells: chosen.map((project) => skillWays(skills.get(project.slug)?.shared ?? [])) },
     { label: 'Skills only here', cells: chosen.map((project) => skillWays(skills.get(project.slug)?.own ?? [])) },
@@ -68,7 +65,6 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
         trail={[{ label: 'Projects', href: '/projects' }]}
         title="Compare projects"
         lede="Put two or three of them side by side, to see what is really different and what I carry from one to the next."
-        art={chosen.length < 2 ? compareOpening() : null}
       >
         <form className={styles.form} action={COMPARE_HREF} method="get">
           {COMPARE_FIELDS.map((field, at) => (
@@ -116,7 +112,6 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
             <ul className={styles.heads}>
               {chosen.map((project) => (
                 <li key={project.slug}>
-                  {project.figure ? <Drawing name={objectName(project.figure, project.standing, 'light')} /> : null}
                   <Link href={`/projects/${project.slug}`}>{project.title}</Link>
                 </li>
               ))}

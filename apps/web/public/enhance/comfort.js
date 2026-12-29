@@ -29,11 +29,9 @@ function apply(form) {
     kept.motion = 'none'
     root.dataset.still = ''
     root.dataset.motion = 'off'
-    root.dataset.effects = ''
   } else {
     delete root.dataset.still
     root.dataset.motion = root.dataset.ownMotion || 'off'
-    root.dataset.effects = root.dataset.ownEffects ?? ''
   }
   try {
     if (Object.keys(kept).length > 0) window.localStorage.setItem(KEY, JSON.stringify(kept))

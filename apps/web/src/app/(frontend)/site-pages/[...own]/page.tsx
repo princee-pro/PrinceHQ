@@ -3,7 +3,6 @@ import { cache } from 'react'
 
 import { ExhibitBlocks } from '@/components/blocks/ExhibitBlocks'
 import { Band, learningStyles, PageOpening, PreviousNext, Row } from '@/components/learning'
-import { roomOpening } from '@/components/openings'
 import { WordsOnPage } from '@/components/words/WordsOnPage'
 import { formatDay } from '@/content/format'
 import type { NavSection } from '@/content/navigation'
@@ -50,7 +49,7 @@ export default async function OwnPage({ params }: Props) {
   return (
     <Frame section={section} bleed>
       <article>
-        <PageOpening trail={page.parent ? [{ label: page.parent.title, href: page.parent.href }] : []} title={page.title} lede={page.lede} art={roomOpening(page.drawing, null)}>
+        <PageOpening trail={page.parent ? [{ label: page.parent.title, href: page.parent.href }] : []} title={page.title} lede={page.lede}>
           {page.updated ? (
             <p className={learningStyles.rowMeta}>
               As of <time dateTime={page.updated.slice(0, 10)}>{formatDay(page.updated)}</time>

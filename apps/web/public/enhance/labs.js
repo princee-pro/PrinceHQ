@@ -549,7 +549,8 @@ function start(lab, begin) {
 export function labs() {
   const found = find('[data-lab]', HTMLElement)
   const known = found.filter((lab) => (lab.dataset.lab ?? '') in LABS)
-  const others = found.filter((lab) => !known.includes(lab))
+  const research = found.filter((lab) => lab.dataset.lab?.startsWith('explore-'))
+  const others = found.filter((lab) => !known.includes(lab) && !research.includes(lab))
   /** @type {Cleanup[]} */
   const stops = known.map((lab) => start(lab, LABS[lab.dataset.lab ?? '']))
   let over = false
@@ -557,6 +558,11 @@ export function labs() {
   if (others.length > 0) {
     void import('./study-labs.js').then(({ STUDY_LABS }) => {
       if (!over) stops.push(...others.map((lab) => start(lab, STUDY_LABS[lab.dataset.lab ?? ''])))
+    })
+  }
+  if (research.length > 0) {
+    void import('./research-labs.js').then(({ RESEARCH_LABS }) => {
+      if (!over) stops.push(...research.map((lab) => start(lab, RESEARCH_LABS[lab.dataset.lab ?? ''])))
     })
   }
   return () => {

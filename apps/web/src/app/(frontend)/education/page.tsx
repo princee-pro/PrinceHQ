@@ -1,7 +1,6 @@
 import Link from 'next/link'
 
 import { Band, LearningMap, PageOpening } from '@/components/learning'
-import { educationOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { byPeriod, formatPeriod, plural } from '@/content/format'
 import { buildLearningMap } from '@/content/learning-map'
@@ -31,29 +30,17 @@ export default async function EducationPage() {
         trail={[]}
         title="Education"
         lede={wings.education.intro ?? 'Where I have studied, what each course covered, and which of my projects put it to work.'}
-        art={wings.education.drawing && map.left.length > 0 ? educationOpening(map) : null}
       />
 
       <SectionTabs
         label="On this page"
         here={{ title: 'Education', href: '#main' }}
         tabs={[
-          ...(map.left.length > 0 ? [{ label: 'The map', href: '#map-title' }] : []),
           ...(learning.education.length > 0 ? [{ label: 'Schools', href: '#schools-title' }] : []),
           ...(learning.programmes.length > 0 ? [{ label: 'Programmes', href: '#programmes-title' }] : []),
+          ...(map.left.length > 0 ? [{ label: 'Learning map', href: '#map-title' }] : []),
         ]}
       />
-
-      {map.left.length > 0 ? (
-        <Band
-          id="map-title"
-          title="From the course to the work"
-          tone="raised"
-          lede="Which course taught which skill, and which project uses it. Every name opens its page; the circle beside it holds it in place."
-        >
-          <LearningMap map={map} />
-        </Band>
-      ) : null}
 
       {learning.education.length > 0 ? (
         <Band id="schools-title" title="Where I studied" surface="paper">
@@ -103,6 +90,17 @@ export default async function EducationPage() {
               </li>
             ))}
           </ul>
+        </Band>
+      ) : null}
+
+      {map.left.length > 0 ? (
+        <Band
+          id="map-title"
+          title="Learning map"
+          tone="raised"
+          lede="An optional view of the same records: which course taught which skill, and which project uses it."
+        >
+          <LearningMap map={map} />
         </Band>
       ) : null}
     </>

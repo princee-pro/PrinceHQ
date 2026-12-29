@@ -1,0 +1,468 @@
+/* The page parts every rebuilt page shares (ADR-0050). Compositions belong to
+   the pages; sizes, grounds and lists belong here. */
+
+.wrap {
+  inline-size: 100%;
+  max-inline-size: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---- The head of an inner page: the way back, the title, one sentence, and what you can do here */
+.head {
+  padding-block: var(--space-5) var(--space-6);
+  background: var(--bg);
+}
+
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin-block-end: var(--space-3);
+  color: var(--fg-quiet);
+  font-size: var(--size-label);
+}
+
+.trail li + li::before {
+  margin-inline-end: var(--space-2);
+  color: var(--line-strong);
+  content: '/';
+}
+
+.trail a {
+  display: inline-block;
+  padding-block: 2px;
+  text-decoration: none;
+}
+
+.trail a:hover {
+  text-decoration: underline;
+}
+
+.title {
+  max-inline-size: 26ch;
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+.lede {
+  max-inline-size: 66ch;
+  margin-block-start: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--size-lead);
+  line-height: 1.5;
+}
+
+.beside {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+
+@media (width > 60rem) {
+  .beside {
+    flex-wrap: nowrap;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-block-start: var(--space-5);
+}
+
+/* ---- Sections */
+.section {
+  padding-block: var(--section);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.section + .section[data-same] {
+  padding-block-start: 0;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-block-end: var(--space-5);
+}
+
+.sectionHead > div {
+  max-inline-size: 72ch;
+}
+
+.h2 {
+  font-size: var(--size-h2);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.012em;
+  line-height: var(--leading-snug);
+}
+
+.h3 {
+  font-size: var(--size-h3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.008em;
+  line-height: var(--leading-snug);
+}
+
+.h4 {
+  font-size: var(--size-h4);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.sectionHead p {
+  margin-block-start: var(--space-2);
+  color: var(--fg-muted);
+}
+
+/* ---- Words */
+.quiet {
+  color: var(--fg-muted);
+}
+
+.small {
+  font-size: var(--size-small);
+  line-height: var(--leading-note);
+}
+
+.label {
+  color: var(--fg-quiet);
+  font-size: var(--size-label);
+  line-height: 1.45;
+}
+
+.link {
+  font-weight: var(--weight-medium);
+  text-decoration-color: var(--line-strong);
+}
+
+.link:hover {
+  text-decoration-color: currentcolor;
+}
+
+/* A heading that is a link: the whole name, underlined when it is pointed at. */
+.name a {
+  text-decoration: none;
+}
+
+.name a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+}
+
+/* ---- Buttons */
+.button,
+.outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-min);
+  padding: 8px 18px;
+  font: var(--weight-semibold) var(--size-small) / 1.3 var(--font-sans);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--button-bg);
+  border-radius: var(--radius);
+  transition:
+    background-color var(--dur-1) var(--ease-standard),
+    color var(--dur-1) var(--ease-standard);
+}
+
+.button {
+  color: var(--button-fg);
+  background: var(--button-bg);
+}
+
+.button:hover {
+  color: var(--button-fg-hover);
+  background: var(--button-bg-hover);
+}
+
+.outline {
+  color: var(--fg);
+  background: transparent;
+  border-color: var(--line-strong);
+}
+
+.outline:hover {
+  border-color: var(--fg);
+}
+
+/* ---- Where it stands: words, and nothing to decode. */
+.status {
+  font-size: var(--size-label);
+  font-weight: var(--weight-semibold);
+  line-height: 1.45;
+}
+
+/* ---- Facts: a term above its answer, in columns that wrap */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.facts > div {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--fg-quiet);
+  font-size: var(--size-label);
+}
+
+.facts dd {
+  margin-block-start: 2px;
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
+
+/* ---- Tables: rules, no boxes; a list of rows on a narrow screen */
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
+
+.table caption {
+  padding-block-end: var(--space-3);
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: 10px var(--space-5) 10px 0;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--line);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-inline-end: 0;
+}
+
+.table thead th {
+  color: var(--fg-quiet);
+  font-size: var(--size-label);
+  font-weight: var(--weight-medium);
+  border-block-end-color: var(--line-strong);
+  vertical-align: bottom;
+}
+
+.table tbody th {
+  font-weight: var(--weight-semibold);
+}
+
+.table [data-number] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+@media (width <= 45rem) {
+  .table:not([data-keep]) thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table:not([data-keep]) :is(tbody, tr, th, td) {
+    display: block;
+  }
+
+  .table:not([data-keep]) tr {
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .table:not([data-keep]) :is(th, td) {
+    padding: 0;
+    text-align: start;
+    border: 0;
+  }
+
+  .table:not([data-keep]) td {
+    margin-block-start: 6px;
+  }
+
+  .table:not([data-keep]) td[data-column]::before {
+    display: block;
+    color: var(--fg-quiet);
+    font-size: var(--size-label);
+    content: attr(data-column);
+  }
+
+  .table:not([data-keep]) td:empty {
+    display: none;
+  }
+
+  /* A table of numbers keeps its columns and scrolls inside its own frame. */
+  .scroll {
+    overflow-x: auto;
+  }
+
+  .scroll .table {
+    min-inline-size: 520px;
+  }
+}
+
+/* ---- A project's or a publication's own pages beside its text */
+.withRail {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+}
+
+.rail {
+  min-inline-size: 0;
+  font-size: var(--size-small);
+}
+
+.rail summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--control-min);
+  padding-inline: var(--space-4);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  list-style: none;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.rail summary::-webkit-details-marker {
+  display: none;
+}
+
+.rail summary::after {
+  inline-size: 8px;
+  block-size: 8px;
+  margin-block-start: -4px;
+  content: '';
+  border: solid currentcolor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.rail details[open] summary::after {
+  margin-block-start: 4px;
+  transform: rotate(225deg);
+}
+
+.railList {
+  padding-block: var(--space-2);
+}
+
+.railList a {
+  display: block;
+  padding: 5px var(--space-4);
+  color: var(--fg-muted);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.railList a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+.railList [aria-current] {
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+}
+
+.railTitle {
+  padding: var(--space-3) var(--space-4) 2px;
+  color: var(--fg-quiet);
+  font-size: var(--size-label);
+}
+
+.main {
+  min-inline-size: 0;
+}
+
+.railWide {
+  display: none;
+}
+
+@media (width > 64rem) {
+  .withRail {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+  }
+
+  .railNarrow {
+    display: none;
+  }
+
+  .railWide {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-5));
+    align-self: start;
+    max-block-size: calc(100vh - var(--header-height) - var(--space-6));
+    overflow-y: auto;
+  }
+
+  .railWide .railList {
+    padding-block: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .railWide .railTitle {
+    padding-block: 0 var(--space-2);
+    padding-inline-start: 0;
+  }
+
+  .railWide div + div .railTitle {
+    padding-block-start: var(--space-5);
+  }
+
+  .railWide a[aria-current] {
+    margin-inline-start: -1px;
+    border-inline-start: 2px solid var(--fg);
+    padding-inline-start: calc(var(--space-4) - 1px);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media print {
+  .rail,
+  .actions,
+  .trail {
+    display: none;
+  }
+
+  .withRail {
+    display: block;
+  }
+
+  .section {
+    padding-block: 12pt;
+  }
+}

@@ -162,20 +162,18 @@ function everyBlock() {
         { statement: 'Nothing private by accident.', rationale: 'Another synthetic rationale.' },
       ],
     },
-    // The P2-02 exhibits, shown through interfaceStudy blocks. The headings and
-    // captions are seed text; the exhibits themselves come from src/exhibits.
-    // Before P2-02 is merged, each shows its "in preparation" plate.
+    // Two technical diagrams (ADR-0050). The headings and captions are seed text.
     {
       blockType: 'interfaceStudy' as const,
-      heading: 'Interface study: console (seed)',
-      exhibitKey: 'axiis-console',
-      caption: 'Seed data: an interfaceStudy block showing the axiis-console exhibit.',
+      heading: 'Diagram: a system (seed)',
+      exhibitKey: 'diagram-axiis-system',
+      caption: 'Seed data: an interfaceStudy block showing the diagram-axiis-system exhibit.',
     },
     {
       blockType: 'interfaceStudy' as const,
-      heading: 'Interface study: pipeline (seed)',
-      exhibitKey: 'fxil-pipeline',
-      caption: 'Seed data: an interfaceStudy block showing the fxil-pipeline exhibit.',
+      heading: 'Diagram: a path (seed)',
+      exhibitKey: 'diagram-fxil-path',
+      caption: 'Seed data: an interfaceStudy block showing the diagram-fxil-path exhibit.',
     },
     {
       blockType: 'metrics' as const,
@@ -345,9 +343,9 @@ async function seedCollections(payload: Payload): Promise<void> {
       // S1: the homepage showcases take their visual from these exhibits.
       {
         blockType: 'interfaceStudy',
-        heading: 'Interface study: architecture (seed)',
-        exhibitKey: 'axiis-architecture',
-        caption: 'Seed data: an interfaceStudy block showing the axiis-architecture exhibit.',
+        heading: 'Diagram: a message (seed)',
+        exhibitKey: 'diagram-axiis-message',
+        caption: 'Seed data: an interfaceStudy block showing the diagram-axiis-message exhibit.',
       },
     ],
     visibility: 'public',
@@ -371,9 +369,9 @@ async function seedCollections(payload: Payload): Promise<void> {
     blocks: [
       {
         blockType: 'interfaceStudy',
-        heading: 'Interface study: ledger (seed)',
-        exhibitKey: 'princehq-ledger',
-        caption: 'Seed data: an interfaceStudy block showing the princehq-ledger exhibit.',
+        heading: 'Something to try (seed)',
+        exhibitKey: 'princehq-reader',
+        caption: 'Seed data: an interfaceStudy block showing the princehq-reader exhibit.',
       },
     ],
     visibility: 'public',
@@ -1008,7 +1006,7 @@ async function seedRooms(payload: Payload): Promise<void> {
     order: 1,
     lede: 'A synthetic page with each exhibit once.',
     drawing: 'requests',
-    blocks: EXHIBIT_NAMES.filter((key) => !['axiis-console', 'fxil-pipeline', 'princehq-ledger'].includes(key)).map((exhibitKey) => ({ blockType: 'interfaceStudy', exhibitKey })),
+    blocks: EXHIBIT_NAMES.map((exhibitKey) => ({ blockType: 'interfaceStudy', exhibitKey })),
   })
   await room('demo-blocks', {
     title: 'Every block of a room (synthetic)',
@@ -1066,6 +1064,64 @@ async function seedRooms(payload: Payload): Promise<void> {
     ],
   })
   await room('demo-private-room', { title: 'Private room (synthetic)', order: 3, visibility: 'private', blocks: [] })
+}
+
+/** ADR-0051: one of each kind of research text, with every part it can have. None of the numbers was measured. */
+async function seedPublications(payload: Payload): Promise<void> {
+  const { docs } = await payload.find({ collection: 'projects', where: { slug: { equals: 'demo-flagship-two' } }, limit: 1, depth: 0, select: { slug: true } })
+  const read = { reviewed: true, reviewedOn: on('2025-05'), assistance: 'A synthetic sentence on how it was made.', publishedOn: on('2025-05') }
+  const publication = (slug: string, data: Record<string, unknown>) => upsert(payload, 'publications', bySlug(slug), { slug, visibility: 'public', ...published, ...read, ...data } as never)
+  const first = await publication('demo-investigation', {
+    title: 'What does a synthetic experiment show?',
+    kind: 'investigation',
+    progress: 'complete',
+    featured: true,
+    version: '1.0',
+    subjects: ['evaluation', 'machine-learning'],
+    methods: ['A synthetic method', 'Another synthetic method'],
+    abstract: 'A synthetic abstract. It stands where a real one would say what was asked, what was done and what came out.',
+    question: 'Is a synthetic question answered here?',
+    finding: 'A synthetic finding in one sentence.',
+    projects: docs[0] ? [docs[0].id] : [],
+    dataSource: 'Synthetic numbers, made for the tests of this website.',
+    limitations: ['It says nothing about anything real.', 'It was never run.'],
+    reproduce: 'python synthetic/run.py',
+    setup: ['Seed 1'],
+    references: [
+      { authors: 'Example, A., & Sample, B.', title: 'A synthetic paper', where: 'Journal of Nothing', year: 2020, url: 'https://example.invalid/paper' },
+      { authors: 'Placeholder, C.', title: 'A synthetic book without a link', year: 1999 },
+    ],
+    blocks: [
+      { blockType: 'prose', heading: 'The question (synthetic)', body: richText('A synthetic sentence with a formula, $a^2 + b^2$, and a reference [1]. A number that is no reference, [9], stays as it is.', filler(3)) },
+      { blockType: 'equation', tex: String.raw`\hat{y} = \frac{1}{n} \sum_{i=1}^{n} x_i`, words: 'A synthetic mean.' },
+      { blockType: 'chart', title: 'A synthetic chart of lines.', caption: 'Synthetic intervals.', kind: 'lines', scale: 'log', percent: true, xLabel: 'Synthetic steps', yLabel: 'Synthetic share', from: 0, to: 1, mark: 0.5, markLabel: 'Half', source: 'synthetic/results.json', data: 'First line, 1, 0.5, 0.45, 0.55\nFirst line, 10, 0.6, 0.55, 0.65\nFirst line, 100, 0.8, 0.75, 1.4\nA second line with a longer name, 1, 0.5\nA second line with a longer name, 10, 0.52\nA second line with a longer name, 100, 0.51' },
+      { blockType: 'chart', heading: 'More charts (synthetic)', title: 'A synthetic chart of dots.', kind: 'dots', xLabel: 'Synthetic value', yLabel: 'Synthetic things', source: 'synthetic/results.json', data: 'One, A thing, 1.2, 1, 1.4\nOne, Another thing, 2.5, 2, 3\nTwo, A thing, 2.2\nTwo, Another thing, 3.1' },
+      { blockType: 'chart', title: 'A synthetic chart of cells.', kind: 'cells', percent: true, xLabel: 'Synthetic columns', yLabel: 'Synthetic share', source: 'synthetic/results.json', data: 'Row one, 0, 0\nRow one, 50, 0.45\nRow two, 0, 0.8\nRow two, 50, 1' },
+      { blockType: 'table', caption: 'A synthetic table', rows: 'Part | Value\nOne | 1 [2]\nTwo | $x_2$', note: 'A synthetic note.' },
+      { blockType: 'code', language: 'Python', code: 'print("synthetic")  # a line that is long enough to need its own scroll bar on a telephone and on nothing else', caption: 'A synthetic program' },
+      { blockType: 'callout', title: 'Set apart (synthetic)', text: 'A synthetic warning with a reference [2].' },
+      { blockType: 'interfaceStudy', heading: 'Try it (synthetic)', exhibitKey: 'explore-grid', caption: 'A synthetic caption.' },
+    ],
+  })
+  await publication('demo-long-title', {
+    title: 'A second synthetic investigation whose title is about as long as any title of this site may ever become (synthetic)',
+    kind: 'experiment',
+    progress: 'complete',
+    subjects: ['statistics'],
+    methods: ['A synthetic method'],
+    abstract: `${filler(3)}`,
+    question: 'Does a long title break the page?',
+    dataSource: 'Synthetic.',
+    limitations: ['Synthetic.'],
+    reproduce: 'python synthetic/second.py',
+    references: [{ authors: 'Example, A.', title: 'A synthetic paper' }],
+    blocks: [{ blockType: 'prose', heading: 'One part', body: richText(filler(2)) }],
+  })
+  await publication('demo-note', { title: 'A synthetic note', kind: 'note', progress: 'complete', subjects: ['software-architecture'], abstract: 'A synthetic note without a chart.', related: [first], blocks: [{ blockType: 'prose', heading: 'A part (synthetic)', body: richText(filler(2)) }] })
+  await publication('demo-ongoing', { title: 'A synthetic experiment that is still running', kind: 'article', progress: 'ongoing', subjects: ['statistics'], abstract: 'A synthetic text that is not finished.', question: 'When will it end?', blocks: [] })
+  await publication('demo-proposal', { title: 'A synthetic proposal', kind: 'proposal', progress: 'proposed', subjects: ['agentic-ai'], abstract: 'A synthetic plan.', question: 'What would be asked?', blocks: [{ blockType: 'prose', heading: 'The plan (synthetic)', body: richText(filler(1)) }] })
+  // Published and not public: no address, no line in a list, no word in the search may show it.
+  await publication('demo-private-research', { title: 'SYNTHETIC-PRIVATE-RESEARCH', kind: 'note', progress: 'complete', visibility: 'private', reviewed: false, subjects: ['algorithms'], abstract: 'SYNTHETIC-PRIVATE-RESEARCH', blocks: [] })
 }
 
 async function seedWords(payload: Payload): Promise<void> {
@@ -1178,6 +1234,7 @@ try {
   await refuseNonSyntheticDatabase(payload)
   await seedCollections(payload)
   await seedRooms(payload)
+  await seedPublications(payload)
   await seedOwnPages(payload)
   await seedTours(payload)
   await seedGlobals(payload)
@@ -1189,6 +1246,7 @@ try {
     'skills',
     'projects',
     'rooms',
+    'publications',
     'pages',
     'tours',
     'materials',

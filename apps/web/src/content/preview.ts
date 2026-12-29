@@ -11,6 +11,7 @@ export const PREVIEW_COLLECTIONS = [
   'tours',
   'materials',
   'notes',
+  'publications',
   'education',
   'experience',
   'credentials',
@@ -47,6 +48,7 @@ const BASE: Partial<Record<PreviewCollection, string>> = {
   education: '/education',
   experience: '/experience',
   notes: '/writing',
+  publications: '/research',
   skills: '/skills',
 }
 /** Whose page can only be named with what it belongs to in hand: its project, or the page above it. */

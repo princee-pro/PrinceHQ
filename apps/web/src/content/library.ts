@@ -116,63 +116,6 @@ export function arrangementsOf(entries: readonly Entry[], subjects: readonly Opt
   return all.filter(({ key, groups }) => key === 'programme' || groups.length > 1)
 }
 
-const DAY = 86_400_000
-const at = (value: string): number => Date.parse(`${value.length === 7 ? `${value}-01` : value.slice(0, 10)}T00:00:00Z`) / DAY
-/** The last day of a month that is only known as a month. */
-const until = (value: string): number => {
-  if (value.length > 7) return at(value)
-  const [year, month] = value.split('-').map(Number)
-  return Date.UTC(year, month, 0) / DAY
-}
-
-export type Rail = {
-  years: { x: number; label: string }[]
-  /** A bar for each programme. Two that ran at once stand in two rows. */
-  programmes: { id: number; title: string; from: number; to: number; row: number }[]
-  /** A sheet for each course: where it lies along the time, in percent, and how high in its pile. */
-  sheets: { id: number; x: number; level: number; proof: Proof; dated: boolean }[]
-  levels: number
-}
-
-/** The certificates on a line of time. A course without a day lies along its programme's months. Null when nothing has a date. */
-export function railOf(entries: readonly Entry[], sheet = 2.1): Rail | null {
-  const programmes = entries.filter((entry): entry is Entry & { within: { start: string; end: string } } => entry.isProgramme && entry.within?.end != null)
-  if (programmes.length === 0) return null
-  const [first, last] = [Math.min(...programmes.map(({ within }) => at(within.start))), Math.max(...programmes.map(({ within }) => until(within.end)))]
-  const x = (day: number) => Math.min(100, Math.max(0, ((day - first) / (last - first)) * 100))
-  const rows: number[] = []
-  const bars = programmes
-    .map(({ id, title, within }) => ({ id, title, from: x(at(within.start)), to: x(until(within.end)) }))
-    .sort((a, b) => a.from - b.from)
-    .map((bar) => {
-      const free = rows.findIndex((end) => end <= bar.from)
-      const row = free === -1 ? rows.length : free
-      rows[row] = bar.to
-      return { ...bar, row }
-    })
-  // Side by side in columns as wide as a sheet, about a fortnight each, and on a pile within one.
-  const piles = new Map<number, number>()
-  const placed = entries
-    .filter(({ isProgramme, programme }) => !isProgramme && programme && bars.some(({ id }) => id === programme.id))
-    .map((entry) => {
-      if (entry.day) return { entry, x: x(at(entry.day)), dated: true }
-      const bar = bars.find(({ id }) => id === entry.programme?.id) ?? bars[0]
-      const undated = entries.filter((other) => !other.isProgramme && !other.day && other.programme?.id === entry.programme?.id)
-      return { entry, x: bar.from + ((undated.indexOf(entry) + 0.5) / undated.length) * (bar.to - bar.from), dated: false }
-    })
-    .sort((a, b) => a.x - b.x)
-    .map(({ entry, x: left, dated }) => {
-      const column = Math.min(Math.floor(left / sheet), Math.floor(100 / sheet) - 1)
-      const level = piles.get(column) ?? 0
-      piles.set(column, level + 1)
-      return { id: entry.id, x: column * sheet, level, proof: entry.proof, dated }
-    })
-  const [from, to] = [new Date(first * DAY).getUTCFullYear(), new Date(last * DAY).getUTCFullYear()]
-  // The line begins with its first month, and every later year is marked.
-  const years = [{ x: 0, label: monthName(new Date(first * DAY).toISOString()) }, ...Array.from({ length: to - from }, (_, index) => ({ x: x(Date.UTC(from + index + 1, 0, 1) / DAY), label: String(from + index + 1) }))]
-  return { years, programmes: bars, sheets: placed, levels: Math.max(1, ...piles.values()) }
-}
-
 export type Place = { title: string; href: string | null; kind: 'project' | 'role' }
 export type Applied = { skill: Named; places: Place[] }
 

@@ -7,53 +7,34 @@
    line height, so nothing moves when they arrive (ADR-0023). The numbers are
    measured from the font files with English letter frequencies. Arial and
    Liberation Sans share their widths, as do Times New Roman and Liberation
-   Serif; Android has Roboto and Noto Serif. */
+   Serif. */
 @font-face {
-  font-family: 'Mona Stand-in';
+  font-family: 'Plex Sans Stand-in';
   src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
   font-weight: 100 500;
-  ascent-override: 104%;
-  descent-override: 30.53%;
+  ascent-override: 101.27%;
+  descent-override: 27.17%;
   line-gap-override: 0%;
-  size-adjust: 104.81%;
+  size-adjust: 101.21%;
 }
 
 @font-face {
-  font-family: 'Mona Stand-in';
+  font-family: 'Plex Sans Stand-in';
   src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
   font-weight: 501 900;
-  ascent-override: 109.24%;
-  descent-override: 32.07%;
+  ascent-override: 105.67%;
+  descent-override: 28.35%;
   line-gap-override: 0%;
-  size-adjust: 99.78%;
+  size-adjust: 97%;
 }
 
 @font-face {
-  font-family: 'Mona Stand-in Android';
-  src: local('Roboto Bold'), local('Roboto-Bold');
-  font-weight: 501 900;
-  ascent-override: 102.78%;
-  descent-override: 30.17%;
-  line-gap-override: 0%;
-  size-adjust: 106.05%;
-}
-
-@font-face {
-  font-family: 'Newsreader Stand-in';
+  font-family: 'Plex Serif Stand-in';
   src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif');
-  ascent-override: 69.67%;
-  descent-override: 25.12%;
+  ascent-override: 87.63%;
+  descent-override: 23.51%;
   line-gap-override: 0%;
-  size-adjust: 105.5%;
-}
-
-@font-face {
-  font-family: 'Newsreader Stand-in Android';
-  src: local('Noto Serif'), local('NotoSerif');
-  ascent-override: 83.4%;
-  descent-override: 30.07%;
-  line-gap-override: 0%;
-  size-adjust: 88.13%;
+  size-adjust: 116.97%;
 }
 
 @layer reset {
@@ -92,11 +73,13 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: var(--text-base);
+    /* The browser's own size. Never a formula of the window: that made every
+       page about a sixth too large at 100% (ADR-0050). */
+    font-size: 100%;
     line-height: var(--leading-body);
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
@@ -105,12 +88,8 @@
     scroll-padding-block-start: calc(var(--header-height) + var(--space-4));
   }
 
-  /* Section tabs sit under the header (ADR-0020): anchors land below both. */
-  html:has([data-tabs]) {
-    scroll-padding-block-start: calc(var(--header-height) + 52px + var(--space-4));
-  }
-
   body {
+    font-size: var(--size-body);
     min-height: 100svh;
     display: flex;
     flex-direction: column;
@@ -174,6 +153,9 @@
       background: var(--print-paper);
       color: var(--print-ink);
       color-scheme: light;
+    }
+
+    body {
       font-size: 10.5pt;
     }
 
@@ -216,84 +198,9 @@ html[data-motion='off']::view-transition-group(*) {
 }
 
 /* ---------------------------------------------------------------------------
-   The enhancement layer's hooks (DESIGN.md §5.2). public/enhance/index.js
-   sets `data-enhanced` on <html> when it has loaded. Every rule that hides
-   or moves something requires that attribute, the effect in `data-effects`
-   (written by the server from the home global) and no reduced-motion
-   request, so the page is complete and still without the module. */
+   What the enhancement layer adds to a page (public/enhance/index.js).
+   Nothing on the site moves for decoration (ADR-0050). */
 @layer enhance {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Scroll reveal: opacity and a 16 px rise, once. */
-    html[data-enhanced][data-effects~='reveal'] [data-reveal] {
-      transition:
-        opacity var(--dur-reveal-2) var(--ease-emphasized),
-        transform var(--dur-reveal-2) var(--ease-emphasized);
-    }
-
-    html[data-enhanced][data-effects~='reveal'] [data-reveal]:not([data-revealed]) {
-      opacity: 0;
-      transform: translateY(var(--reveal-rise));
-    }
-
-    /* Magnetic pull: only the visual face moves; the hit area stays. */
-    html[data-enhanced][data-effects~='magnetic'] [data-magnetic-target] {
-      transform: translate3d(var(--pull-x, 0), var(--pull-y, 0), 0);
-      transition: transform var(--dur-reveal-1) var(--ease-emphasized);
-    }
-
-    /* Tilt: the flagship artwork plate only, never a text layer. */
-    html[data-enhanced][data-effects~='tilt'] [data-tilt] {
-      transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-      transition: transform var(--dur-reveal-1) var(--ease-emphasized);
-    }
-
-    /* Drift: a slow pan of the hero background, paused outside the viewport. */
-    html[data-enhanced][data-effects~='drift'] [data-drift] {
-      animation: drift 28s var(--ease-standard) infinite alternate;
-    }
-
-    html[data-enhanced][data-effects~='drift'] [data-drift][data-paused] {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes drift {
-    from {
-      transform: scale(1.06) translate3d(-1%, 0, 0);
-    }
-
-    to {
-      transform: scale(1.06) translate3d(1%, -1%, 0);
-    }
-  }
-
-  /* Cursor spotlight: a soft light under the pointer, opacity at most 0.12. */
-  [data-spotlight] {
-    position: relative;
-    isolation: isolate;
-  }
-
-  [data-spotlight]::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(
-      circle var(--space-12) at var(--spot-x, 50%) var(--spot-y, 50%),
-      var(--spot-colour, var(--paper-100)),
-      transparent
-    );
-    transition: opacity var(--dur-micro-3) var(--ease-standard);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-enhanced][data-effects~='spotlight'] [data-spotlight][data-spot-active]::after {
-      opacity: 0.1;
-    }
-  }
-
   /* A short word at the foot of the screen, for example "Link copied". */
   [data-toast] {
     position: fixed;
@@ -301,51 +208,15 @@ html[data-motion='off']::view-transition-group(*) {
     inset-inline-start: 50%;
     z-index: var(--z-overlay);
     padding: var(--space-3) var(--space-5);
-    color: var(--ink-950);
+    color: var(--ivory);
     font-size: var(--text-md);
-    background: var(--paper-100);
+    background: var(--ink);
     border-radius: var(--radius-1);
     transform: translateX(-50%);
   }
 
   [data-toast]:empty {
     display: none;
-  }
-
-  /* Custom cursor: a brass ring beside the native cursor, fine pointers only. */
-  [data-cursor-ring] {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    z-index: var(--z-cursor);
-    inline-size: var(--cursor-size);
-    block-size: var(--cursor-size);
-    margin: calc(var(--cursor-size) / -2) 0 0 calc(var(--cursor-size) / -2);
-    border: var(--hairline) solid var(--brass-400);
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0;
-    transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0) scale(var(--cursor-scale, 1));
-    transition: opacity var(--dur-micro-2) var(--ease-standard);
-  }
-
-  [data-cursor-ring][data-visible] {
-    opacity: 1;
-  }
-
-  /* Reduced motion always wins (DESIGN.md §5.3). */
-  @media (prefers-reduced-motion: reduce) {
-    [data-magnetic-target],
-    [data-tilt],
-    [data-drift],
-    [data-reveal] {
-      transform: none !important;
-      animation: none !important;
-    }
-
-    [data-cursor-ring] {
-      display: none;
-    }
   }
 }
 

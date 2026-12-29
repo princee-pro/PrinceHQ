@@ -5,16 +5,15 @@
 
 import type { Option } from './options'
 
-// ADR-0049, in the order of its prototype.
+// ADR-0050: who he is, what he builds, what he found out, and the record, in the order a visitor asks for them.
 export const HOME_SECTIONS = [
-  { value: 'hero', label: 'The opening' },
-  { value: 'sides', label: 'Two sides, and how to read the drawings' },
-  { value: 'axiis', label: 'AXIIS' },
-  { value: 'fxil', label: 'FX Intelligence Lab' },
-  { value: 'bench', label: 'The other projects' },
-  { value: 'method', label: 'How I work' },
-  { value: 'record', label: 'My record' },
-  { value: 'tours', label: 'What brings you here' },
+  { value: 'hero', label: 'The introduction' },
+  { value: 'bench', label: 'Selected projects' },
+  { value: 'research', label: 'Research' },
+  { value: 'capabilities', label: 'Technical capabilities' },
+  { value: 'record', label: 'Experience' },
+  { value: 'credentials', label: 'Education and credentials' },
+  { value: 'recent', label: 'Recent work' },
   { value: 'contact', label: 'Contact' },
 ] as const satisfies readonly Option[]
 
@@ -29,12 +28,15 @@ export const DEFAULT_SECTIONS: readonly HomeSection[] = HOME_SECTIONS.map((secti
  * offers them. A stored row reads as its successors.
  */
 export const RETIRED_SECTIONS = [
-  { value: 'desk', label: 'On my desk now (retired: the projects below say it)', successors: [] },
+  { value: 'desk', label: 'On my desk now (retired)', successors: [] },
   { value: 'focus', label: 'Focus strip (retired)', successors: [] },
-  { value: 'flagships', label: 'Flagship showcases (retired: the AXIIS and FXIL bands)', successors: ['axiis', 'fxil'] },
-  { value: 'feature', label: 'Featured entry (retired: Also on the bench)', successors: ['bench'] },
-  { value: 'capabilities', label: 'Capabilities (retired: How I work)', successors: ['method'] },
-  { value: 'credentials', label: 'Credentials preview (retired: part of Record)', successors: [] },
+  { value: 'flagships', label: 'Flagship showcases (retired: Selected projects)', successors: ['bench'] },
+  { value: 'feature', label: 'Featured entry (retired: Selected projects)', successors: ['bench'] },
+  { value: 'sides', label: 'Two sides (retired)', successors: [] },
+  { value: 'axiis', label: 'AXIIS (retired: Selected projects)', successors: ['bench'] },
+  { value: 'fxil', label: 'FX Intelligence Lab (retired: Selected projects)', successors: ['bench'] },
+  { value: 'method', label: 'How I work (retired: it is on How this site works)', successors: [] },
+  { value: 'tours', label: 'What brings you here (retired: Guided tours)', successors: [] },
 ] as const satisfies readonly (Option & { successors: readonly HomeSection[] })[]
 
 /**
@@ -47,7 +49,7 @@ const ALL_SECTIONS: readonly Option[] = [...HOME_SECTIONS, ...RETIRED_SECTIONS]
 /** Added by S2, in the order they came. */
 const S2_ORDER = ['desk', 'axiis', 'fxil', 'bench', 'method'] as const
 /** Sections made after S2, in the order they came. */
-const LATER = ['tours', 'sides'] as const
+const LATER = ['tours', 'sides', 'research', 'recent'] as const
 export const SECTION_OPTIONS: Option[] = [
   ...S1_ORDER,
   ...S2_ORDER,
@@ -70,7 +72,8 @@ export const HOME_TARGETS = [
   { value: 'work', label: 'Projects (/projects)', path: '/projects' },
   // Two older targets. Stored values stay valid and lead to the same page.
   { value: 'collections', label: 'Projects: the library (/projects#kinds-title)', path: '/projects#kinds-title' },
-  { value: 'laboratory', label: 'Projects: design studies', path: '/projects?state=design#kinds-title' },
+  { value: 'laboratory', label: 'Projects: design studies', path: '/projects#proposed' },
+  { value: 'research', label: 'Research (/research)', path: '/research' },
   { value: 'writing', label: 'Writing (/writing)', path: '/writing' },
   { value: 'record', label: 'Record (/experience)', path: '/experience' },
   { value: 'record-experience', label: 'Record: experience (/experience#roles)', path: '/experience#roles' },
@@ -139,8 +142,6 @@ export const EFFECTS = [
   { value: 'reveal', label: 'Scroll reveal of sections' },
 ] as const satisfies readonly Option[]
 
-export type Effect = (typeof EFFECTS)[number]['value']
-export const ALL_EFFECTS: readonly Effect[] = EFFECTS.map((effect) => effect.value)
 
 export const SCRIMS = [
   { value: 'soft', label: 'Soft' },
@@ -174,7 +175,7 @@ export function identityOf(exhibitKey: string | null): Identity {
 }
 
 /** The exhibits made to stand as a showcase's visual (S1 section 7). */
-const SHOWCASE_EXHIBITS: readonly string[] = ['axiis-architecture', 'fxil-pipeline', 'princehq-ledger']
+const SHOWCASE_EXHIBITS: readonly string[] = ['diagram-axiis-system', 'diagram-fxil-split']
 
 /**
  * The exhibit a showcase shows: the first of the project's exhibits, in the

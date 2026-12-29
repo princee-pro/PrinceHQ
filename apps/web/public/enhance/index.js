@@ -16,36 +16,29 @@
  *   backToTop   [data-back-to-top]     shown after one viewport; focus to #main
  *   lightbox    a[data-lightbox]       opens its <dialog> instead of the image; focus returns (S2)
  *   choiceQuery fieldset[data-choice-query]  a radio choice kept in the address (ADR-0023)
- *   seam        input[data-seam]       moves the line between the two sides of a picture (ADR-0049)
  *   maps        [data-map]             paths, holding, filters, months (map.js)
  *   labs        [data-lab]             the exhibits a visitor can work (labs.js, loaded only where there is one)
  *   library     [data-library]         the credential library (library.js, loaded only where there is one)
  *   history     [data-history]         how a project changed, step by step (history.js, loaded only where there is one)
  *   tour        [data-tour-data] or a tour in this tab: its companion (tour.js, loaded only then)
  *   cite        details[data-cite]     a reference, completed and copied (ADR-0024)
- *   reveal      [data-reveal]          IntersectionObserver; visible until this module runs
- *   magnetic    [data-magnetic]        4–8 px pull of [data-magnetic-target]
- *   spotlight   [data-spotlight]       a soft light under the pointer
- *   tilt        [data-tilt]            1–3° on the decorative plate only
- *   cursor      (created here)         a brass ring beside the native cursor
- *   drift       [data-drift]           paused outside the viewport and when hidden
  *
- * The server writes the owner's motion level and effects on <html>
- * (data-motion, data-effects). A reduced-motion request always wins.
+ * Nothing here moves for decoration (ADR-0050). The server writes the owner's
+ * motion level on <html> (data-motion); a reduced-motion request always wins.
  * Pointer work is coalesced in requestAnimationFrame. Each controller
  * returns a cleanup; a change of the motion or pointer media queries
  * tears everything down and starts again.
  */
 
 import { comfort } from './comfort.js'
-import { all, effectOn, find, finePointer, on, perFrame, reducedMotion, root } from './core.js'
+import { all, find, finePointer, on, perFrame, reducedMotion, root } from './core.js'
 import { maps } from './map.js'
 import { palette, remember } from './palette.js'
 
 /** @typedef {import('./core.js').Cleanup} Cleanup */
 
 // ---------------------------------------------------------------------------
-// header: frosted after 24 px of scroll; a brass progress line on long pages.
+// header: frosted after 24 px of scroll; a progress line on long pages.
 
 function header() {
   const bar = document.querySelector('[data-header]')
@@ -346,205 +339,6 @@ function backToTop() {
 }
 
 // ---------------------------------------------------------------------------
-// reveal: whatever is in view stays visible; the rest rises into view once.
-
-function reveal() {
-  if (!effectOn('reveal') || !('IntersectionObserver' in window)) return
-  const items = find('[data-reveal]', HTMLElement)
-  for (const item of items) {
-    const box = item.getBoundingClientRect()
-    if (box.top < window.innerHeight && box.bottom > 0) item.setAttribute('data-revealed', '')
-  }
-  const observer = new IntersectionObserver(
-    (entries) => {
-      let order = 0
-      for (const entry of entries) {
-        if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue
-        // Grouped reveals: at most six stagger; the rest appear together.
-        entry.target.style.transitionDelay = `calc(var(--stagger) * ${Math.min(order, 5)})`
-        order += 1
-        entry.target.setAttribute('data-revealed', '')
-        observer.unobserve(entry.target)
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
-  )
-  for (const item of items) if (!item.hasAttribute('data-revealed')) observer.observe(item)
-  return () => {
-    observer.disconnect()
-    for (const item of items) item.setAttribute('data-revealed', '')
-  }
-}
-
-// ---------------------------------------------------------------------------
-// magnetic, spotlight, tilt: pointer effects, fine pointers only.
-
-function magnetic() {
-  if (!effectOn('magnetic') || !finePointer.matches) return
-  const MAX = 6
-  return all(
-    find('[data-magnetic]', HTMLElement).map((hit) => {
-      const face = hit.querySelector('[data-magnetic-target]')
-      if (!(face instanceof HTMLElement)) return undefined
-      let x = 0
-      let y = 0
-      const frame = perFrame(() => {
-        face.style.setProperty('--pull-x', `${x}px`)
-        face.style.setProperty('--pull-y', `${y}px`)
-      })
-      return all([
-        on(hit, 'pointermove', (event) => {
-          if (!(event instanceof PointerEvent) || event.pointerType !== 'mouse') return
-          const box = hit.getBoundingClientRect()
-          x = Math.max(-MAX, Math.min(MAX, (event.clientX - box.left - box.width / 2) * 0.2))
-          y = Math.max(-MAX, Math.min(MAX, (event.clientY - box.top - box.height / 2) * 0.3))
-          frame.schedule()
-        }),
-        on(hit, 'pointerleave', () => {
-          x = 0
-          y = 0
-          frame.schedule()
-        }),
-        frame.cancel,
-        () => {
-          face.style.removeProperty('--pull-x')
-          face.style.removeProperty('--pull-y')
-        },
-      ])
-    }),
-  )
-}
-
-function spotlight() {
-  if (!effectOn('spotlight') || !finePointer.matches) return
-  return all(
-    find('[data-spotlight]', HTMLElement).map((area) => {
-      let x = 0
-      let y = 0
-      const frame = perFrame(() => {
-        area.style.setProperty('--spot-x', `${x}px`)
-        area.style.setProperty('--spot-y', `${y}px`)
-      })
-      return all([
-        on(area, 'pointermove', (event) => {
-          if (!(event instanceof PointerEvent) || event.pointerType !== 'mouse') return
-          const box = area.getBoundingClientRect()
-          x = event.clientX - box.left
-          y = event.clientY - box.top
-          area.setAttribute('data-spot-active', '')
-          frame.schedule()
-        }),
-        on(area, 'pointerleave', () => area.removeAttribute('data-spot-active')),
-        frame.cancel,
-        () => area.removeAttribute('data-spot-active'),
-      ])
-    }),
-  )
-}
-
-function tilt() {
-  if (!effectOn('tilt') || !finePointer.matches) return
-  const MAX = 3
-  return all(
-    find('[data-tilt]', HTMLElement).map((plate) => {
-      const area = plate.parentElement ?? plate
-      let rx = 0
-      let ry = 0
-      const frame = perFrame(() => {
-        plate.style.setProperty('--tilt-x', `${rx}deg`)
-        plate.style.setProperty('--tilt-y', `${ry}deg`)
-      })
-      return all([
-        on(area, 'pointermove', (event) => {
-          if (!(event instanceof PointerEvent) || event.pointerType !== 'mouse') return
-          const box = area.getBoundingClientRect()
-          ry = ((event.clientX - box.left) / box.width - 0.5) * 2 * MAX
-          rx = -((event.clientY - box.top) / box.height - 0.5) * 2 * MAX
-          frame.schedule()
-        }),
-        on(area, 'pointerleave', () => {
-          rx = 0
-          ry = 0
-          frame.schedule()
-        }),
-        frame.cancel,
-        () => {
-          plate.style.removeProperty('--tilt-x')
-          plate.style.removeProperty('--tilt-y')
-        },
-      ])
-    }),
-  )
-}
-
-// ---------------------------------------------------------------------------
-// cursor: a 10 px brass ring that grows on links; the native cursor stays.
-
-function cursor() {
-  if (!effectOn('cursor') || !finePointer.matches) return
-  const ring = document.createElement('div')
-  ring.setAttribute('data-cursor-ring', '')
-  ring.setAttribute('aria-hidden', 'true')
-  document.body.append(ring)
-  let x = 0
-  let y = 0
-  let grow = false
-  const frame = perFrame(() => {
-    ring.style.setProperty('--cursor-x', `${x}px`)
-    ring.style.setProperty('--cursor-y', `${y}px`)
-    ring.style.setProperty('--cursor-scale', grow ? '2.4' : '1')
-  })
-  return all([
-    on(document, 'pointermove', (event) => {
-      if (!(event instanceof PointerEvent) || event.pointerType !== 'mouse') return
-      x = event.clientX
-      y = event.clientY
-      grow =
-        event.target instanceof Element &&
-        event.target.closest('a[href], button, summary, label, [role="option"]') !== null
-      ring.setAttribute('data-visible', '')
-      frame.schedule()
-    }),
-    on(document.documentElement, 'pointerleave', () => ring.removeAttribute('data-visible')),
-    frame.cancel,
-    () => ring.remove(),
-  ])
-}
-
-// ---------------------------------------------------------------------------
-// drift: the hero background pans slowly, only while it is in view and the
-// page is visible.
-
-function drift() {
-  if (!effectOn('drift') || !('IntersectionObserver' in window)) return
-  const layers = find('[data-drift]', HTMLElement)
-  if (layers.length === 0) return
-  /** @type {Set<Element>} */
-  const inView = new Set()
-  const apply = () => {
-    for (const layer of layers) layer.toggleAttribute('data-paused', document.hidden || !inView.has(layer))
-  }
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) inView.add(entry.target)
-      else inView.delete(entry.target)
-    }
-    apply()
-  })
-  for (const layer of layers) {
-    layer.setAttribute('data-paused', '')
-    observer.observe(layer)
-  }
-  return all([
-    on(document, 'visibilitychange', apply),
-    () => observer.disconnect(),
-    () => {
-      for (const layer of layers) layer.removeAttribute('data-paused')
-    },
-  ])
-}
-
-// ---------------------------------------------------------------------------
 // lightbox (S2): a link to a full-size image opens the <dialog> it names
 // instead. Without this module the link opens the image itself. Escape, the
 // Close button and a click outside the image close it; focus returns to the
@@ -572,27 +366,10 @@ function lightbox() {
 }
 
 // ---------------------------------------------------------------------------
-// seam (ADR-0049): a range input that moves the line between a finished thing
-// and its construction. Without this module the line stands where it is.
-
-function seam() {
-  const cleanups = []
-  for (const range of find('input[data-seam]', HTMLInputElement)) {
-    const frame = range.closest('[data-sides]')
-    if (!(frame instanceof HTMLElement)) continue
-    const move = () => frame.style.setProperty('--seam', `${range.value}%`)
-    range.disabled = false
-    if (range.value !== range.defaultValue) move()
-    cleanups.push(on(range, 'input', move))
-  }
-  return all(cleanups)
-}
-
-// ---------------------------------------------------------------------------
 // Start, and start again when the motion or pointer preferences change.
 
 /** @type {Record<string, () => Cleanup | undefined>} */
-const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, seam, maps, labs, library, history, tour, cite, print, reveal, magnetic, spotlight, tilt, cursor, drift }
+const CONTROLLERS = { header, comfort: () => comfort(restart), menus, tabs, palette, copyLink, backToTop, lightbox, choiceQuery, maps, labs, library, history, tour, cite, print }
 
 /** @type {Cleanup[]} */
 const running = []

@@ -149,7 +149,7 @@ export const loadUnread = cache(async (payload: Payload, user: TypedUser) => {
   return { count: totalDocs, latest: docs.map((doc) => ({ id: doc.id, name: doc.name, createdAt: doc.createdAt, type: doc.inquiryType })) }
 })
 
-const WITH_PAGE: ReadonlySet<string> = new Set<SiteCollection>(['projects', 'notes', 'education', 'experience', 'credentials', 'rooms', 'pages', 'tours'])
+const WITH_PAGE: ReadonlySet<string> = new Set<SiteCollection>(['projects', 'notes', 'education', 'experience', 'credentials', 'rooms', 'pages', 'tours', 'publications'])
 
 /** The public address of a record that visitors can read, or null. */
 export function publicPath(entry: Entry): string | null {

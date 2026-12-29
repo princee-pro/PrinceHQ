@@ -53,6 +53,7 @@ export const WORKSPACES: readonly Workspace[] = [
       collection('projects', 'Projects', 'Every project, from flagship to design study.', 'project'),
       collection('rooms', 'Project pages', 'The pages inside a project, with their exhibits.', 'project page'),
       collection('materials', 'Downloads', 'Notebooks, documents and the CV, each with its checks and its switch.', 'download'),
+      collection('publications', 'Research', 'Investigations, technical notes and open questions, with their data, limits and references.', 'publication'),
       collection('notes', 'Writing', 'Essays and notes.', 'article'),
       collection('decision-records', 'Decisions', 'The decisions behind this site.', 'decision'),
     ],

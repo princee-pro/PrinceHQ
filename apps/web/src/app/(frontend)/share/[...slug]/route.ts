@@ -1,5 +1,4 @@
 import { NAV_ENTRIES } from '@/content/navigation'
-import type { ProjectFigureKey } from '@/content/project-figures'
 import { pathOfCard } from '@/content/share'
 import { siteUrl } from '@/content/site-url'
 import { getProfile, getShares, getSiteSettings, listSearchIndex } from '@/server/public-data'
@@ -35,8 +34,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     kind: fixed || path === '/' ? null : (entry?.note ?? null),
     owner: path === '/' ? (settings?.siteName ?? FALLBACK_SITE_NAME) : owner,
     address: siteUrl()?.replace('https://', '') ?? (settings?.siteName ?? FALLBACK_SITE_NAME),
-    path,
-    figure: (entry?.figure ?? null) as ProjectFigureKey | null,
+    role: path === '/' ? null : (profile?.title ?? null),
   }
   const key = JSON.stringify(card)
   let drawn = kept.get(key)

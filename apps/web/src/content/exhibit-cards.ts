@@ -15,10 +15,6 @@ export type ExhibitTheme = (typeof EXHIBIT_THEMES)[number]['key']
 // `hands` is true when a visitor can change something.
 
 export const EXHIBIT_CARDS: Record<ExhibitName, { title: string; lesson: string; hands: boolean; theme?: ExhibitTheme }> = {
-  'axiis-console': { title: 'The AXIIS signal console', lesson: 'What a control surface for a personal AI could show.', hands: false },
-  'axiis-architecture': { title: 'The parts of AXIIS', lesson: 'Which part may speak to which, and where the gate stands.', hands: false },
-  'fxil-pipeline': { title: 'The research pipeline', lesson: 'Every stage between a price and a conclusion.', hands: false },
-  'princehq-ledger': { title: 'The build ledger', lesson: 'How this site was built, in the order it happened.', hands: false },
   'axiis-request': { title: 'Send something through, and be the gate', lesson: 'Where a machine should stop and wait for a person.', hands: true, theme: 'machines' },
   'axiis-models': { title: 'Take the models away', lesson: 'What is left of an AI system when its model is gone.', hands: true, theme: 'machines' },
   'axiis-generations': { title: 'Slide from one to the other', lesson: 'What changes when a program is taken apart on purpose.', hands: true, theme: 'steps' },
@@ -41,4 +37,5 @@ export const EXHIBIT_CARDS: Record<ExhibitName, { title: string; lesson: string;
   'doculens-place': { title: 'Where did this number come from?', lesson: 'Why a value without its place on the page cannot be trusted.', hands: true, theme: 'machines' },
   'visioninspect-light': { title: 'The scratch, or only the shadow?', lesson: 'Why a better question beats a stricter limit.', hands: true, theme: 'machines' },
   'linguabridge-mixed': { title: 'Two languages, one sentence', lesson: 'What a machine should do when it understands half of what you said.', hands: true, theme: 'machines' },
+  'explore-grid': { title: 'Teach a walker to explore', lesson: 'Why expecting much can matter more than trying at random.', hands: true, theme: 'machines' },
 }

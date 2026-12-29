@@ -17,6 +17,7 @@ import { Inquiries } from './collections/Inquiries'
 import { Materials } from './collections/Materials'
 import { Media } from './collections/Media'
 import { Notes } from './collections/Notes'
+import { Publications } from './collections/Publications'
 import { Operations } from './collections/Operations'
 import { Organizations } from './collections/Organizations'
 import { Pages } from './collections/Pages'
@@ -102,6 +103,7 @@ export default buildConfig({
     Templates,
     Materials,
     Notes,
+    Publications,
     Education,
     Experience,
     Credentials,

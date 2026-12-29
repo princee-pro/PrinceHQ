@@ -7,7 +7,7 @@ import 'server-only'
 //
 // P2-01 split the module by wing; this file is its single entry point.
 
-export type { PublicBlock, RichTextData } from './blocks'
+export type { PublicBlock, PublicChart, RichTextData } from './blocks'
 export * from './capabilities'
 export * from './credentials'
 export * from './globals'
@@ -20,6 +20,7 @@ export * from './numbers'
 export { readPublicMediaFile } from './media'
 export { getPreviewSummary, type PreviewSummary } from '../preview'
 export * from './projects'
+export * from './publications'
 export * from './record'
 export * from './own-pages'
 export * from './skill-tours'

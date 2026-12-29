@@ -29,13 +29,5 @@ export function headingIds(body: Text): Map<unknown, { id: string; label: string
   return ids
 }
 
-/** The number of words of each paragraph, list or quotation, in order; a heading is 0. */
-export const shapeOf = (body: Text): number[] =>
-  nodesOf(body).flatMap((node) => {
-    if (node.type === 'heading') return [0]
-    const length = words(richTextToPlain(node))
-    return length > 0 ? [length] : []
-  })
-
 /** Minutes to read, at 220 words a minute; never less than one. */
 export const minutesToRead = (...texts: string[]): number => Math.max(1, Math.round(texts.reduce((sum, text) => sum + words(text), 0) / 220))

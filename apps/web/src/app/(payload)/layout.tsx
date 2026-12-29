@@ -7,7 +7,7 @@ import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
 
 import { GeistMono, MonaSans, NewsreaderItalic } from '../(frontend)/fonts'
-import '@/styles/tokens.css'
+import './tokens.css'
 import { importMap } from './admin/importMap.js'
 import './custom.scss'
 

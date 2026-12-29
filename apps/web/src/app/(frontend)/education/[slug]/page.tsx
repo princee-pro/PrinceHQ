@@ -3,10 +3,9 @@ import Link from 'next/link'
 import { cache, Fragment } from 'react'
 
 import { Band, Facts, PageOpening, Paragraphs, PreviousNext, Row, SkillLinks, learningStyles as styles } from '@/components/learning'
-import { experienceOpening } from '@/components/openings'
 import { formatPeriod } from '@/content/format'
 import { EDUCATION_LEVELS, EDUCATION_STATUSES, labelFor } from '@/content/options'
-import { getJourney, listEducation, type PublicModule } from '@/server/public-data'
+import { listEducation, type PublicModule } from '@/server/public-data'
 
 import { missing } from '../../_components/missing'
 import { shared } from '../../_components/shared'
@@ -45,7 +44,7 @@ function RelatedWork({ module }: { module: PublicModule }) {
 
 export default async function SchoolPage({ params }: Props) {
   const { slug } = await params
-  const [all, journey] = await Promise.all([load(), getJourney()])
+  const all = await load()
   const entries = all.filter((item) => item.slug)
   const index = entries.findIndex((item) => item.slug === slug)
   const entry = entries[index]
@@ -82,7 +81,6 @@ export default async function SchoolPage({ params }: Props) {
         trail={[{ label: 'Education', href: '/education' }]}
         title={entry.title}
         lede={entry.programme && !entry.title.includes(entry.programme) ? entry.programme : null}
-        art={journey.bars.some((bar) => bar.id === `s-${entry.slug}`) ? experienceOpening(journey, `s-${entry.slug}`) : null}
       >
         <Facts facts={facts} />
       </PageOpening>

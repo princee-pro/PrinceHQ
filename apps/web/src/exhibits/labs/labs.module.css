@@ -42,11 +42,6 @@
 }
 
 @container (width > 860px) {
-  .head {
-    grid-template-columns: 5fr 7fr;
-    align-items: end;
-  }
-
   .floor {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
@@ -79,10 +74,9 @@
 
 /* The one sentence. It changes with the exhibit and is announced. */
 .says {
-  min-block-size: 5.6em;
-  font-family: var(--font-serif);
-  font-size: var(--text-lede);
-  line-height: var(--leading-lede);
+  min-block-size: 6.2em;
+  font-size: var(--size-body);
+  line-height: 1.55;
 }
 
 .says b {
@@ -795,4 +789,45 @@
 .wishes dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   The walker of the exploration experiment (ADR-0051): a cell darkens with
+   every visit. */
+.cell {
+  fill: var(--fg);
+  fill-opacity: 0;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.cell[data-shade='1'] { fill-opacity: 0.04; }
+.cell[data-shade='2'] { fill-opacity: 0.08; }
+.cell[data-shade='3'] { fill-opacity: 0.12; }
+.cell[data-shade='4'] { fill-opacity: 0.17; }
+.cell[data-shade='5'] { fill-opacity: 0.22; }
+.cell[data-shade='6'] { fill-opacity: 0.28; }
+.cell[data-shade='7'] { fill-opacity: 0.34; }
+.cell[data-shade='8'] { fill-opacity: 0.4; }
+
+.way {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.walker {
+  fill: var(--fg);
+}
+
+.onCell {
+  fill: var(--fg);
+  font-size: 19px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 7px;
+  stroke-linejoin: round;
 }

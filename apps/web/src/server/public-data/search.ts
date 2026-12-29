@@ -8,6 +8,7 @@ import { rank, suggest, wordsOf } from '../../../public/enhance/search.js'
 import type { PublicBlock } from './blocks'
 import { listCredentialsGrouped } from './credentials'
 import { listProjectsInFull } from './projects'
+import { listPublicationsInFull } from './publications'
 import { listEducation, listExperience } from './record'
 import { remembered } from './remembered'
 import { listOwnPagesInFull } from './own-pages'
@@ -66,6 +67,14 @@ export function blocksText(blocks: PublicBlock[]): string {
           return [heading, ...block.items.map((item) => `${item.question} ${item.answer}`)].join(' ')
         case 'standings':
           return [heading, ...block.items.map((item) => `${item.part}. ${item.note ?? ''}`)].join(' ')
+        case 'prose':
+          return [heading, richTextToPlain(block.body)].join(' ')
+        case 'equation':
+          return [heading, block.words].join(' ')
+        case 'chart':
+          return [heading, block.chart.title, block.chart.caption ?? ''].join(' ')
+        case 'callout':
+          return [heading, block.title ?? '', block.text].join(' ')
         default:
           return heading
       }
@@ -77,11 +86,12 @@ export function blocksText(blocks: PublicBlock[]): string {
 const pageTexts = (): Promise<Map<string, string>> => remembered('page-texts', readPageTexts)
 
 async function readPageTexts(): Promise<Map<string, string>> {
-  const [projects, rooms, own, notes, credentials, experience, education, decisions] = await Promise.all([
+  const [projects, rooms, own, notes, publications, credentials, experience, education, decisions] = await Promise.all([
     listProjectsInFull(),
     listRoomsInFull(),
     listOwnPagesInFull(),
     listNotesInFull(),
+    listPublicationsInFull(),
     listCredentialsGrouped(),
     listExperience(),
     listEducation(),
@@ -92,6 +102,7 @@ async function readPageTexts(): Promise<Map<string, string>> {
     ...projects.map((project): [string, string] => [`/projects/${project.slug}`, [project.summary, project.question, richTextToPlain(project.body), blocksText(project.blocks)].filter(Boolean).join(' ')]),
     ...rooms.map((room): [string, string] => [`/projects/${room.project}/${room.slug}`, blocksText(room.blocks)]),
     ...own.map((page): [string, string] => [page.href, blocksText(page.blocks)]),
+    ...publications.map((item): [string, string] => [`/research/${item.slug}`, [item.abstract, item.question, item.finding, blocksText(item.blocks), item.dataSource, ...item.limitations].filter(Boolean).join(' ')]),
     ...notes.map((note): [string, string] => [`/writing/${note.slug}`, `${richTextToPlain(note.body)} ${blocksText(note.blocks)}`]),
     ...all.flatMap((credential): [string, string][] => (credential.slug ? [[`/credentials/${credential.slug}`, [credential.narrative, credential.syllabus.join('. ')].filter(Boolean).join(' ')]] : [])),
     ...experience.flatMap((entry): [string, string][] => (entry.slug ? [[`/experience/${entry.slug}`, [entry.summary, ...entry.methods, blocksText(entry.blocks)].filter(Boolean).join(' ')]] : [])),

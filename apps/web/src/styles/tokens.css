@@ -1,177 +1,68 @@
 /*
- * The design tokens (ADR-0049, docs/design/DESIGN.md §0 and §2).
- * The only source of visual values. Components consume these custom
- * properties and never use raw colours, pixel spacing or durations.
- * tests/unit/contrast.test.ts reads this file and checks every text pair.
+ * The design tokens of the public site (ADR-0050, docs/design/DESIGN.md).
+ * Four colours: warm ivory, warm beige, white and near-black. Every other
+ * value here is one of them, or near-black mixed into ivory (or ivory into
+ * near-black) for lines and quieter words. There is no other hue.
+ * tests/unit/contrast.test.ts reads this file and checks every text pair;
+ * tests/browser/design-gate.spec.ts checks what the pages really show.
+ * The Control Room has its own copy: src/app/(payload)/tokens.css.
  */
 @layer tokens {
   :root {
-    /* 2.1 Core palette */
-    --ink-950: #0b0c0c;
-    --ink-900: #151716;
-    --ink-800: #22262a;
-    --ink-700: #343432;
-    --paper-50: #f3efe7;
-    --paper-100: #ece8e1;
-    --paper-300: #d8d2c6;
-    --ink-text: #151515;
-    --stone-400: #a29c92;
-    --stone-600: #6b655c;
-    --brass-400: #c9a46a;
-    --brass-700: #7a5c27;
+    /* 1. The four colours the owner chose on 29 December 2026 */
+    --ivory: #f3f0e8;
+    --beige: #e6dfcf;
+    --white: #ffffff;
+    --ink: #0c0c0c;
 
-    /* Status colours, each at 4.5:1 or better on its surface (§2.3) */
-    --green-300: #8fd3a6;
-    --amber-300: #e8b95a;
-    --red-300: #f2938a;
-    --green-800: #2e6b45;
-    --amber-800: #8a5a12;
-    --red-800: #a23a2e;
+    /* 2. Near-black mixed into ivory: quieter words and lines on the light grounds */
+    --ink-2: #434341;
+    --ink-3: #5b5a57;
+    --edge-strong: #767571;
+    --edge: #ccc9c3;
+    --edge-faint: #e1ded6;
 
-    /* 2.4 Project identities: only inside each project's own showcase and pages */
-    --axiis-bg: #0a111b;
-    --axiis-surface: #101b2a;
-    --axiis-sky: #76caff;
-    --axiis-teal: #6fdcc0;
-    --axiis-amber: #e0bd82;
-    --axiis-fg: #eef4fb;
-    --axiis-muted: #9fb0c6;
-    --axiis-line: #22344a;
-    --fxil-bg: #171915;
-    --fxil-surface: #20231c;
-    --fxil-brass: #d9a441;
-    --fxil-fg: #ece8e1;
-    --fxil-olive-300: #adae95;
-    --fxil-olive-700: #3a3d31;
+    /* 3. Ivory mixed into near-black: the same on black */
+    --on-ink: var(--ivory);
+    --on-ink-2: #bcb9b3;
+    --on-ink-3: #9b9994;
+    --ink-edge: #3a3a38;
+    --ink-raised: #1c1c1b;
 
-    /* Studio II (S2): the reference's values (docs/design/reference/home.html).
-       A translucent value of the reference is given here as its opaque
-       equivalent on its surface, so the contrast test can check it. */
-    --ink-925: #131514;
-    --paper-200: #e7e1d6;
-    --paper-400: #d3ccbf;
-    --ink-text-2: #2a2824;
-    --ink-text-3: #3c3934;
-    --stone-650: #625c53;
-    --bone-dim: #c3c0bb;
-    --rule-dark: rgb(236 232 225 / 0.14);
-    --search-bg: rgb(11 12 12 / 0.35);
-    --control-line-dark: #61605d;
-    --control-line-paper: #84827e;
-    --button-hover-light: #ffffff;
-    --axiis-quiet: #8c9fb8;
-    --axiis-text: #dbe7f5;
-    --axiis-strong: #eef4fb;
-    --axiis-gate-text: #f3e3cb;
-    --axiis-gate-bg: #1a1b1d;
-    --axiis-rule: rgb(118 202 255 / 0.22);
-    --axiis-rule-mid: rgb(118 202 255 / 0.18);
-    --axiis-rule-soft: rgb(118 202 255 / 0.14);
-    --axiis-rule-faint: rgb(118 202 255 / 0.12);
-    --axiis-wash: rgb(118 202 255 / 0.05);
-    --axiis-gate-line: rgb(224 189 130 / 0.7);
-    --fxil-olive: #8e9378;
-    --fxil-text: #e4e1d3;
-    --fxil-rule: rgb(142 147 120 / 0.22);
+    /* 4. Type. One family for the interface and headings, a serif only for
+       long reading in research and essays, a mono for code. The root is the
+       browser's own size (16 px), so a visitor's setting and zoom count. */
+    --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+    /* The serif is for long reading alone: research and articles. Everywhere else the old name means the interface face. */
+    --font-reading: var(--font-plex-serif), Georgia, serif;
+    --font-serif: var(--font-sans);
+    --font-serif-italic: var(--font-sans);
+    --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-    /* The grounds that joined charcoal and ivory (ADR-0049): stone, solid
-       brass, the navy of AXIIS, and the plate each project lies on. */
-    --stone-200: #e6dfd0;
-    --stone-300: #bfb49c;
-    --stone-700: #57513f;
-    --brass-ink: #46371a;
-    --brass-line: #a5834c;
-    --plate-ink: #1b1f1d;
-    --plate-oxblood: #2b2120;
-    --plate-slate: #23292d;
-    --plate-olive: #2c2717;
-    --on-plate: #f1ece1;
-    --on-plate-2: #d3ccbe;
-    --on-plate-3: #c4bdad;
-
-    /* Print (the CV and any printed page): black on white, to save ink */
-    --print-paper: #ffffff;
-    --print-ink: #000000;
-
-    /* 2.5 Typography. Font variables are set by next/font in the layouts. */
-    --font-sans: var(--font-mona-sans), system-ui, sans-serif;
-    --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-    --font-serif-italic: var(--font-newsreader), Georgia, serif;
-
-    /* What is read is scaled by the visitor's own setting (ADR-0028); display sizes are not. */
+    /* What is read is scaled by the visitor's own setting (ADR-0028). */
     --text-scale: 1;
-    --text-xs: calc(14px * var(--text-scale));
-    --text-sm: calc(14px * var(--text-scale));
-    --text-md: calc(16px * var(--text-scale));
-    --text-base: calc(clamp(17px, 0.2vw + 16px, 19px) * var(--text-scale));
-    --text-lg: calc(clamp(19px, 0.6vw + 16.5px, 24px) * var(--text-scale));
-    --text-xl: clamp(24px, 1.1vw + 19px, 32px);
-    --text-2xl: clamp(30px, 2.4vw + 21px, 48px);
-    --text-3xl: clamp(38px, 4.2vw + 22px, 76px);
-    --text-4xl: clamp(44px, 5.6vw + 22px, 96px);
-    --text-display: clamp(52px, 8.4vw + 16px, 132px);
-
-    /* The header is one line: its words grow with the window, or the owner's name would be pushed out. */
-    --text-bar: min(var(--text-md), max(15px, 1.36vw));
-
-    --leading-display: 0.94;
-    --leading-tight: 1.04;
-    --leading-snug: 1.2;
-    --leading-body: 1.6;
-
-    --tracking-display: -0.03em;
-    --tracking-tight: -0.02em;
-    --tracking-mono: 0.06em;
+    --size-label: calc(0.875rem * var(--text-scale)); /* 14 */
+    --size-small: calc(0.9375rem * var(--text-scale)); /* 15 */
+    --size-body: calc(1.0625rem * var(--text-scale)); /* 17 */
+    --size-lead: calc(clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem) * var(--text-scale)); /* 18 to 20 */
+    --size-h4: calc(1.125rem * var(--text-scale)); /* 18 */
+    --size-h3: calc(clamp(1.25rem, 1.18rem + 0.25vw, 1.375rem) * var(--text-scale)); /* 20 to 22 */
+    --size-h2: clamp(1.5rem, 1.32rem + 0.7vw, 1.9375rem); /* 24 to 31 */
+    --size-h1: clamp(1.875rem, 1.55rem + 1.35vw, 2.75rem); /* 30 to 44 */
+    --size-name: clamp(2.125rem, 1.6rem + 2.1vw, 3.375rem); /* 34 to 54 */
 
     --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
     --weight-bold: 700;
 
-    /* Mona Sans for the interface and headings, Newsreader for ledes and long
-       text (ADR-0049). Nothing a visitor reads is under 14 px. */
-    --font-serif: var(--font-newsreader-text), Georgia, serif;
-    --text-body: calc(18px * var(--text-scale));
-    --text-body-narrow: calc(17px * var(--text-scale));
-    --text-label: calc(15px * var(--text-scale));
-    --text-item: calc(18px * var(--text-scale));
-    --text-reading: calc(20px * var(--text-scale));
-    --text-stage: calc(22px * var(--text-scale));
-    --text-hero-name: clamp(58px, 10.6vw, 178px);
-    --text-hero-name-narrow: 15.4vw;
-    --text-hero-lede: clamp(23px, 2.05vw, 29px);
-    --text-section: clamp(40px, 5.2vw, 76px);
-    --text-band: clamp(44px, 6.4vw, 100px);
-    --text-statement: clamp(48px, 7.4vw, 116px);
-    --text-lede: calc(clamp(21px, 1.7vw, 25px) * var(--text-scale));
-    /* The middle of the scale, which was missing (ADR-0049). */
-    --text-mid: calc(clamp(19px, 1.45vw, 21px) * var(--text-scale));
-    --text-name: calc(clamp(22px, 1.9vw, 27px) * var(--text-scale));
-    --text-title: clamp(26px, 2.4vw, 34px);
-    --text-head: clamp(32px, 3.3vw, 47px);
-    --text-page: clamp(38px, 4.7vw, 68px);
-    --text-large: clamp(50px, 7vw, 100px);
-    --text-giant: clamp(92px, 21.5vw, 338px);
-    --text-row: calc(clamp(24px, 2.1vw, 30px) * var(--text-scale));
-    --text-rule: calc(clamp(21px, 1.7vw, 25px) * var(--text-scale));
-    --weight-name: 570;
-    --weight-heading: 560;
-    --tracking-name: -0.048em;
-    --tracking-section: -0.036em;
-    --tracking-row: -0.025em;
-    --tracking-item: -0.01em;
-    --tracking-lede: -0.005em;
-    --leading-name: 0.84;
-    --leading-name-narrow: 0.86;
-    --leading-section: 0.98;
-    --leading-row: 1.1;
-    --leading-item: 1.3;
-    --leading-hero-lede: 1.32;
-    --leading-rule: 1.4;
-    --leading-lede: 1.45;
+    --leading-tight: 1.12;
+    --leading-snug: 1.28;
+    --leading-body: 1.6;
     --leading-note: 1.5;
+    --tracking-tight: -0.018em;
 
-    /* 2.6 Space (4 px base), grid and shape */
+    /* 5. Space (4 px base). A section is 40 to 64 px, never a screen. */
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -180,79 +71,22 @@
     --space-6: 32px;
     --space-7: 48px;
     --space-8: 64px;
-    --space-9: 96px;
-    --space-10: 128px;
-    --space-11: 144px;
-    --space-12: 160px;
-    --section-space: clamp(var(--space-8), 9vw, var(--space-10));
+    --space-9: 80px;
+    --section: clamp(40px, 4.4vw, 64px);
 
-    /* Studio II frame and bands (S2), as the reference. Smaller gaps use the
-       4 px scale above, rounded to the nearest step. */
-    --studio-max: 1312px;
-    --studio-gutter: clamp(20px, 4.4vw, 64px);
-    --studio-header: 76px;
-    --studio-header-narrow: 64px;
-    --band-space: clamp(96px, 10vw, 150px);
-    --band-space-end: clamp(72px, 8vw, 110px);
-    --method-space: clamp(88px, 9vw, 130px);
-    --contact-space: clamp(110px, 12vw, 180px);
-    --contact-space-end: clamp(80px, 8vw, 120px);
-    --hero-min: max(760px, 100svh);
-    --hero-top: 150px;
-    --hero-end: clamp(28px, 4vw, 52px);
-    /* The reference's rem is 16 px; the site's root size is larger, so its
-       rem measures are given here in pixels. */
-    --hero-copy: 528px;
-    --method-measure: 608px;
-    --note-measure: 640px;
-    --hero-photo: min(64cqw, 1060px);
-    --hero-photo-narrow: 68svh;
-    --hero-photo-floor: 440px;
-    --hero-overlap: -132px;
-    --hero-indent: 0.52em;
-    --band-gap: clamp(40px, 6vw, 96px);
-    --band-title-gap: clamp(48px, 5vw, 72px);
-    --desk-label: 170px;
-    --layer-label: 118px;
-    --stage-letter: 44px;
-    --stage-letter-narrow: 34px;
-    --dot: 12px;
-
-    --container: 1280px;
+    --page: 1200px;
     --gutter: clamp(20px, 4vw, 48px);
     --measure: 68ch;
-    --measure-narrow: 52ch;
+    --measure-narrow: 56ch;
+    --rail: 212px;
 
-    --radius-0: 0;
-    --radius-1: 2px;
-    --radius-2: 8px;
-
+    --radius: 3px;
     --hairline: 1px;
     --focus-width: 2px;
     --focus-offset: 2px;
     --control-min: 44px;
-    --control-lg: 52px;
     --target-min: 24px;
-    --header-height: var(--studio-header);
-    --cursor-size: 10px;
-
-    --shadow-overlay: 0 18px 50px rgb(0 0 0 / 0.45);
-
-    /* The hero portrait (§2.2): shown desaturated, dimmed and faint, under a
-       scrim of --ink-950 whose opacity over the text column is at least the
-       chosen strength. The contrast test computes the worst case from these. */
-    /* Studio II (S2): the portrait is shown graded, not dimmed, and fades
-       into obsidian as in the reference. The hero's copy column never
-       reaches past the point where the side fade is --hero-fade-copy, so the
-       contrast test can check it against a white pixel. The scrim strength
-       sets how far the fade under the name reaches (strong is the
-       reference); the name sits over the portrait's dark garment (§0). */
-    --portrait-grade: saturate(0.86) contrast(1.04) brightness(0.94);
-    --hero-fade-copy: 0.86;
-    --hero-fade-top: 0.7;
-    --scrim-soft: 0.3;
-    --scrim-standard: 0.42;
-    --scrim-strong: 0.55;
+    --header-height: 60px;
 
     --z-header: 20;
     --z-floating: 22;
@@ -260,195 +94,239 @@
     --z-cursor: 40;
     --z-skip: 50;
 
-    /* 2.7 Motion */
-    --dur-micro-1: 120ms;
-    --dur-micro-2: 160ms;
-    --dur-micro-3: 220ms;
-    --dur-reveal-1: 350ms;
-    --dur-reveal-2: 500ms;
-    --dur-reveal-3: 650ms;
+    --dur-1: 120ms;
+    --dur-2: 200ms;
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-    --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
-    --stagger: 60ms;
-    --reveal-rise: 16px;
-    --nudge: 3px;
+
+    /* Print (the CV and any printed page): black on white, to save ink */
+    --print-paper: #ffffff;
+    --print-ink: #000000;
   }
 
-  /* Studio II (S2): the header is 64 px tall below 720 px, as the reference. */
-  @media (width <= 45rem) {
-    :root {
-      --header-height: var(--studio-header-narrow);
-    }
-  }
-
-  /* 2.3 Semantic tokens. Dark is the default surface. */
+  /* 6. The grounds. Ivory is the page; white is for reading, evidence and
+     documents; beige sets a part apart; ink is the frame of the site. */
   :root,
-  [data-surface='dark'] {
-    --bg: var(--ink-950);
-    --bg-raised: var(--ink-900);
-    --bg-overlay: var(--ink-800);
-    --fg: var(--paper-100);
-    --fg-muted: var(--stone-400);
-    --line: var(--ink-700);
-    --line-strong: var(--stone-400);
-    --accent: var(--brass-400);
-    --focus: var(--brass-400);
-    --selection-bg: var(--brass-400);
-    --selection-fg: var(--ink-950);
-    --success: var(--green-300);
-    --warning: var(--amber-300);
-    --danger: var(--red-300);
-    --button-bg: var(--paper-100);
-    --button-fg: var(--ink-950);
-    --button-bg-hover: var(--brass-400);
-    --button-fg-hover: var(--ink-950);
-    --frost: rgb(11 12 12 / 0.86);
-  }
-
-  [data-surface='paper'] {
-    --bg: var(--paper-50);
-    --bg-raised: var(--paper-100);
-    --bg-overlay: var(--paper-100);
-    --fg: var(--ink-text);
-    --fg-muted: var(--stone-600);
-    --line: var(--paper-300);
-    --line-strong: var(--stone-600);
-    --accent: var(--brass-700);
-    --focus: var(--brass-700);
-    --selection-bg: var(--brass-700);
-    --selection-fg: var(--paper-50);
-    --success: var(--green-800);
-    --warning: var(--amber-800);
-    --danger: var(--red-800);
-    --button-bg: var(--ink-text);
-    --button-fg: var(--paper-50);
-    --button-bg-hover: var(--brass-700);
-    --button-fg-hover: var(--paper-50);
-    --frost: rgb(243 239 231 / 0.9);
-  }
-
-  [data-surface='stone'] {
-    --bg: var(--stone-200);
-    --bg-raised: var(--paper-50);
-    --bg-overlay: var(--paper-50);
-    --fg: var(--ink-text);
-    --fg-muted: var(--stone-700);
-    --line: var(--stone-300);
-    --line-strong: var(--stone-700);
-    --accent: var(--brass-700);
-    --focus: var(--ink-text);
-    --selection-bg: var(--ink-text);
-    --selection-fg: var(--paper-50);
-    --button-bg: var(--ink-text);
-    --button-fg: var(--paper-50);
-    --button-bg-hover: var(--brass-700);
-    --button-fg-hover: var(--paper-50);
-  }
-
-  [data-surface='brass'] {
-    --bg: var(--brass-400);
-    --bg-raised: var(--brass-400);
-    --bg-overlay: var(--brass-400);
-    --fg: var(--ink-text);
-    --fg-muted: var(--brass-ink);
-    --line: var(--brass-line);
-    --line-strong: var(--ink-text);
-    --accent: var(--ink-text);
-    --focus: var(--ink-text);
-    --selection-bg: var(--ink-text);
-    --selection-fg: var(--brass-400);
-    --button-bg: var(--ink-text);
-    --button-fg: var(--paper-100);
-    --button-bg-hover: var(--ink-800);
-    --button-fg-hover: var(--paper-50);
-  }
-
+  [data-surface='ivory'],
+  [data-surface='dark'],
   [data-surface='navy'] {
-    --bg: var(--axiis-bg);
-    --bg-raised: var(--axiis-surface);
-    --bg-overlay: var(--axiis-surface);
-    --fg: var(--axiis-fg);
-    --fg-muted: var(--axiis-muted);
-    --line: var(--axiis-line);
-    --line-strong: var(--axiis-muted);
-    --accent: var(--axiis-sky);
-    --focus: var(--axiis-sky);
-    --selection-bg: var(--axiis-sky);
-    --selection-fg: var(--axiis-bg);
-    --button-bg: var(--axiis-fg);
-    --button-fg: var(--axiis-bg);
-    --button-bg-hover: var(--axiis-sky);
-    --button-fg-hover: var(--axiis-bg);
+    --bg: var(--ivory);
+    --bg-raised: var(--white);
+    --bg-overlay: var(--white);
+    --fg: var(--ink);
+    --fg-muted: var(--ink-2);
+    --fg-quiet: var(--ink-3);
+    --line: var(--edge);
+    --line-strong: var(--edge-strong);
+    --accent: var(--ink);
+    --focus: var(--ink);
+    --selection-bg: var(--ink);
+    --selection-fg: var(--ivory);
+    --success: var(--ink);
+    --warning: var(--ink);
+    --danger: var(--ink);
+    --button-bg: var(--ink);
+    --button-fg: var(--ivory);
+    --button-bg-hover: var(--ink-2);
+    --button-fg-hover: var(--white);
+    --frost: var(--ivory);
+  }
+
+  [data-surface='white'],
+  [data-surface='paper'] {
+    --bg: var(--white);
+    --bg-raised: var(--ivory);
+    --bg-overlay: var(--ivory);
+    --fg: var(--ink);
+    --fg-muted: var(--ink-2);
+    --fg-quiet: var(--ink-3);
+    --line: var(--edge);
+    --line-strong: var(--edge-strong);
+    --accent: var(--ink);
+    --focus: var(--ink);
+    --button-bg: var(--ink);
+    --button-fg: var(--ivory);
+    --button-bg-hover: var(--ink-2);
+    --button-fg-hover: var(--white);
+    --frost: var(--white);
+  }
+
+  [data-surface='beige'],
+  [data-surface='stone'],
+  [data-surface='brass'] {
+    --bg: var(--beige);
+    --bg-raised: var(--ivory);
+    --bg-overlay: var(--white);
+    --fg: var(--ink);
+    --fg-muted: var(--ink-2);
+    --fg-quiet: var(--ink-3);
+    --line: var(--edge);
+    --line-strong: var(--edge-strong);
+    --accent: var(--ink);
+    --focus: var(--ink);
+    --button-bg: var(--ink);
+    --button-fg: var(--ivory);
+    --button-bg-hover: var(--ink-2);
+    --button-fg-hover: var(--white);
+    --frost: var(--beige);
+  }
+
+  [data-surface='ink'] {
+    --bg: var(--ink);
+    --bg-raised: var(--ink-raised);
+    --bg-overlay: var(--ink-raised);
+    --fg: var(--ivory);
+    --fg-muted: var(--on-ink-2);
+    --fg-quiet: var(--on-ink-3);
+    --line: var(--ink-edge);
+    --line-strong: var(--edge-strong);
+    --accent: var(--ivory);
+    --focus: var(--ivory);
+    --selection-bg: var(--ivory);
+    --selection-fg: var(--ink);
+    --button-bg: var(--ivory);
+    --button-fg: var(--ink);
+    --button-bg-hover: var(--white);
+    --button-fg-hover: var(--ink);
+    --frost: var(--ink);
   }
 
   /*
-   * A flagship's own colours, on its own pages only (§2.4, ADR-0021). The
-   * core palette is re-pointed inside the room, so every component follows;
-   * the paper bands become raised night, because the room is one place.
-   */
-  [data-identity='axiis'] {
-    --ink-950: var(--axiis-bg);
-    --ink-925: #0d1623;
-    --ink-900: var(--axiis-surface);
-    --ink-800: #1a2a40;
-    --ink-700: var(--axiis-line);
-    --stone-400: var(--axiis-muted);
-    --stone-600: #7d92ad;
-    --brass-400: var(--axiis-sky);
-    --brass-700: var(--axiis-sky);
-    --control-line-dark: #587390;
-    --rule-dark: var(--axiis-rule);
-    --works: var(--axiis-teal);
-    --gate: var(--axiis-amber);
-  }
-
-  [data-identity='fxil'] {
-    --ink-950: var(--fxil-bg);
-    --ink-925: #1b1e18;
-    --ink-900: var(--fxil-surface);
-    --ink-800: #2b2f26;
-    --ink-700: var(--fxil-olive-700);
-    --stone-400: var(--fxil-olive-300);
-    --stone-600: var(--fxil-olive);
-    --brass-400: var(--fxil-brass);
-    --brass-700: var(--fxil-brass);
-    --control-line-dark: #6d715e;
-    --rule-dark: var(--fxil-rule);
-    --works: #a9c08a;
-    --gate: var(--fxil-brass);
-  }
-
-  [data-identity] {
-    --color-ink: var(--ink-950);
-    --color-text-on-ink: var(--paper-100);
-    --color-muted: var(--stone-400);
-    --color-line: var(--ink-700);
-    --color-accent: var(--brass-400);
-  }
-
-  [data-identity] [data-surface='paper'] {
-    --bg: var(--ink-900);
-    --bg-raised: var(--ink-800);
-    --bg-overlay: var(--ink-800);
-    --fg: var(--paper-100);
-    --fg-muted: var(--stone-400);
-    --line: var(--ink-700);
-    --line-strong: var(--stone-400);
-    --accent: var(--brass-400);
-    --focus: var(--brass-400);
-    --control-line-paper: var(--control-line-dark);
-    --paper-200: var(--ink-925);
-    --stone-650: var(--stone-400);
-  }
-
-  /*
-   * Legacy aliases. The pages that S2 has not redesigned yet, the museum
-   * components, the exhibit blocks and the admin (src/app/(payload)) still
-   * use these names. They point at the Strata / Studio values; S2 removes
-   * them with the last page that uses them.
+   * 7. Names that older parts still use, given today's values. A part that
+   * is rebuilt uses the names above; this block goes with the last one that
+   * is not (ADR-0050, phase D).
    */
   :root {
+    --ink-950: var(--ink);
+    --ink-925: var(--ink);
+    --ink-900: var(--ink-raised);
+    --ink-800: var(--ink-raised);
+    --ink-700: var(--ink-edge);
+    --paper-50: var(--ivory);
+    --paper-100: var(--ivory);
+    --paper-200: var(--beige);
+    --paper-300: var(--edge);
+    --paper-400: var(--edge);
+    --ink-text: var(--ink);
+    --ink-text-2: var(--ink-2);
+    --ink-text-3: var(--ink-2);
+    --stone-200: var(--beige);
+    --stone-300: var(--edge);
+    --stone-400: var(--on-ink-2);
+    --stone-600: var(--ink-3);
+    --stone-650: var(--ink-3);
+    --stone-700: var(--ink-2);
+    --brass-400: var(--beige);
+    --brass-700: var(--ink);
+    --brass-ink: var(--ink-2);
+    --brass-line: var(--edge-strong);
+    --bone-dim: var(--on-ink-2);
+    --rule-dark: var(--ink-edge);
+    --search-bg: var(--ink-raised);
+    --control-line-dark: var(--edge-strong);
+    --control-line-paper: var(--edge-strong);
+    --works: var(--ink);
+    --gate: var(--ink);
+
+    --text-xs: var(--size-label);
+    --text-sm: var(--size-label);
+    --text-md: var(--size-small);
+    --text-base: var(--size-body);
+    --text-lg: var(--size-lead);
+    --text-xl: var(--size-h3);
+    --text-2xl: var(--size-h2);
+    --text-3xl: var(--size-h2);
+    --text-4xl: var(--size-h1);
+    --text-display: var(--size-h1);
+    --text-bar: var(--size-small);
+    --text-body: var(--size-body);
+    --text-body-narrow: var(--size-body);
+    --text-label: var(--size-label);
+    --text-item: var(--size-h4);
+    --text-reading: calc(1.125rem * var(--text-scale));
+    --text-stage: var(--size-h4);
+    --text-hero-name: var(--size-h1);
+    --text-hero-name-narrow: var(--size-h1);
+    --text-hero-lede: var(--size-lead);
+    --text-section: var(--size-h2);
+    --text-band: var(--size-h2);
+    --text-statement: var(--size-h2);
+    --text-lede: var(--size-lead);
+    --text-mid: var(--size-h4);
+    --text-name: var(--size-h3);
+    --text-title: var(--size-h3);
+    --text-head: var(--size-h2);
+    --text-page: var(--size-h1);
+    --text-large: var(--size-h1);
+    --text-giant: var(--size-h1);
+    --text-row: var(--size-h3);
+    --text-rule: var(--size-h4);
+    --weight-name: 600;
+    --weight-heading: 600;
+    --tracking-display: var(--tracking-tight);
+    --tracking-mono: 0;
+    --tracking-name: var(--tracking-tight);
+    --tracking-section: var(--tracking-tight);
+    --tracking-row: -0.01em;
+    --tracking-item: 0;
+    --tracking-lede: 0;
+    --leading-display: var(--leading-tight);
+    --leading-name: var(--leading-tight);
+    --leading-name-narrow: var(--leading-tight);
+    --leading-section: var(--leading-tight);
+    --leading-row: var(--leading-snug);
+    --leading-item: 1.35;
+    --leading-hero-lede: 1.5;
+    --leading-rule: 1.45;
+    --leading-lede: 1.5;
+
+    --space-10: 72px;
+    --space-11: 72px;
+    --space-12: 80px;
+    --section-space: var(--section);
+    --studio-max: var(--page);
+    --studio-gutter: var(--gutter);
+    --studio-header: var(--header-height);
+    --studio-header-narrow: var(--header-height);
+    --band-space: var(--section);
+    --band-space-end: var(--section);
+    --method-space: var(--section);
+    --contact-space: var(--section);
+    --contact-space-end: var(--section);
+    --hero-min: 0;
+    --hero-top: var(--space-7);
+    --hero-end: var(--space-6);
+    --hero-copy: 528px;
+    --method-measure: 640px;
+    --note-measure: 680px;
+    --band-gap: var(--space-7);
+    --band-title-gap: var(--space-6);
+    --desk-label: 160px;
+    --layer-label: 118px;
+    --stage-letter: 28px;
+    --stage-letter-narrow: 24px;
+    --dot: 10px;
+    --container: var(--page);
+    --container-max: var(--page);
+    --radius-0: 0;
+    --radius-1: 2px;
+    --radius-2: var(--radius);
+    --radius-sm: 2px;
+    --radius-md: var(--radius);
+    --control-lg: 48px;
+    --cursor-size: 10px;
+    --shadow-overlay: 0 10px 30px rgb(12 12 12 / 0.16);
+    --dur-micro-1: var(--dur-1);
+    --dur-micro-2: var(--dur-1);
+    --dur-micro-3: var(--dur-2);
+    --dur-reveal-1: var(--dur-2);
+    --dur-reveal-2: var(--dur-2);
+    --dur-reveal-3: var(--dur-2);
+    --ease-emphasized: var(--ease-standard);
+    --ease-exit: var(--ease-standard);
+    --stagger: 0ms;
+    --reveal-rise: 0;
+    --nudge: 2px;
+
     --color-ink: var(--ink-950);
     --color-paper: var(--paper-50);
     --color-text-on-ink: var(--paper-100);
@@ -457,27 +335,48 @@
     --color-accent: var(--brass-400);
     --color-print-paper: var(--print-paper);
     --color-print-ink: var(--print-ink);
-    --color-axiis-surface: var(--axiis-bg);
-    --color-axiis-accent: var(--axiis-sky);
-    --radius-sm: var(--radius-1);
-    --radius-md: var(--radius-2);
-    --font-size-display: var(--text-4xl);
-    --font-size-section: var(--text-2xl);
-    --font-size-title: var(--text-xl);
-    --font-size-body: var(--text-base);
-    --font-size-small: var(--text-md);
-    --font-size-label: var(--text-xs);
+    --font-size-display: var(--size-h1);
+    --font-size-section: var(--size-h2);
+    --font-size-title: var(--size-h3);
+    --font-size-body: var(--size-body);
+    --font-size-small: var(--size-small);
+    --font-size-label: var(--size-label);
     --line-height-display: var(--leading-tight);
     --line-height-heading: var(--leading-snug);
     --line-height-body: var(--leading-body);
-    --letter-spacing-display: var(--tracking-display);
-    --letter-spacing-label: var(--tracking-mono);
+    --letter-spacing-display: var(--tracking-tight);
+    --letter-spacing-label: 0;
     --font-weight-regular: var(--weight-regular);
-    --font-weight-medium: var(--weight-medium);
-    --container-max: var(--container);
+    --font-weight-medium: var(--weight-semibold);
     --rule-width: var(--hairline);
-    --duration-fast: var(--dur-micro-1);
-    --duration-base: var(--dur-micro-2);
+    --duration-fast: var(--dur-1);
+    --duration-base: var(--dur-1);
+  }
+
+  /*
+   * Older parts were drawn for a dark page and name its colours directly.
+   * Inside <main>, those names mean the light page: what was the dark ground
+   * is ivory, what was light text is near-black.
+   */
+  main {
+    --ink-950: var(--ivory);
+    --ink-925: var(--white);
+    --ink-900: var(--white);
+    --ink-800: var(--beige);
+    --ink-700: var(--edge);
+    --paper-50: var(--ink);
+    --paper-100: var(--ink);
+    --stone-400: var(--ink-2);
+    --brass-400: var(--ink);
+    --bone-dim: var(--ink-2);
+    --rule-dark: var(--edge);
+    --search-bg: var(--white);
+    --color-ink: var(--ivory);
+    --color-paper: var(--white);
+    --color-text-on-ink: var(--ink);
+    --color-muted: var(--ink-2);
+    --color-line: var(--edge);
+    --color-accent: var(--ink);
   }
 
   @media (prefers-reduced-motion: reduce) {

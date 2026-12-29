@@ -7,18 +7,18 @@
 .row {
   display: grid;
   gap: var(--space-2) var(--space-6);
-  padding-block: var(--space-5);
+  padding-block: var(--space-4);
   border-block-start: var(--hairline) solid var(--line);
 }
 
 /* The amount is read first and stands first; the term it belongs to follows. */
 .value {
   order: -1;
-  font-size: clamp(40px, 5vw, 64px);
-  font-weight: var(--weight-medium);
+  font-size: calc(1.625rem * var(--text-scale));
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .value small {
@@ -27,8 +27,8 @@
 }
 
 .row dt {
-  max-inline-size: 34ch;
-  font-size: var(--text-row);
+  max-inline-size: 44ch;
+  font-size: var(--size-body);
   line-height: var(--leading-row);
   text-wrap: balance;
 }
@@ -47,21 +47,8 @@
   align-items: center;
 }
 
-.mark::before {
-  content: '';
-  flex: none;
-  inline-size: 11px;
-  block-size: 11px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-}
-
 .mark[data-open] {
   color: var(--fg);
-}
-
-.mark[data-open]::before {
-  background: currentColor;
 }
 
 .source {

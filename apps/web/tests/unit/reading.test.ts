@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { headingIds, minutesToRead, shapeOf } from '@/content/article'
+import { headingIds, minutesToRead } from '@/content/article'
 import { askedTwice, chosenFrom, compareHref, saysTogether, skillsBeside } from '@/content/compare'
 
 const words = (text: string) => [{ type: 'text', text }]
@@ -16,10 +16,6 @@ describe('an article (S7-D)', () => {
     const ids = [...headingIds(body(heading('What was asked?'), paragraph('x'), heading('What was asked?', 'h3'), heading('Kigali, à pied'), heading('   '))).values()]
     expect(ids.map(({ id }) => id)).toEqual(['what-was-asked', 'what-was-asked-2', 'kigali-a-pied'])
     expect(ids[1].tag).toBe('h3')
-  })
-  it('is drawn from its own paragraphs', () => {
-    expect(shapeOf(body(paragraph('one two three'), heading('Four'), paragraph(''), paragraph('five six')))).toEqual([3, 0, 2])
-    expect(shapeOf(null)).toEqual([])
   })
   it('says at least one minute, and counts every part', () => {
     expect(minutesToRead('a few words')).toBe(1)

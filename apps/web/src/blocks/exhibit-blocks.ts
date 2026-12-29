@@ -1,5 +1,6 @@
 import type { Block, Field } from 'payload'
 
+import { isDiagram } from '@/content/diagram-names'
 import { EXHIBIT_NAMES } from '@/content/exhibit-names'
 import { diagramGraphErrors, metricsWithoutSource } from '@/content/exhibit-rules'
 import { historyErrors } from '@/content/history'
@@ -141,7 +142,7 @@ const figure: Block = {
 
 const interfaceStudy: Block = {
   slug: 'interfaceStudy',
-  labels: { singular: 'Something to try', plural: 'Things to try' },
+  labels: { singular: 'Something to try, or a diagram', plural: 'Things to try, and diagrams' },
   fields: [
     heading,
     {
@@ -150,7 +151,7 @@ const interfaceStudy: Block = {
       required: true,
       label: 'Which one',
       admin: { components: { Field: '/admin/components/ExhibitPicker#ExhibitPicker' } },
-      validate: (value: string | null | undefined) => (EXHIBIT_NAMES.some((name) => name === value) ? true : `There is no exhibit with this name. Use one of: ${EXHIBIT_NAMES.join(', ')}.`),
+      validate: (value: string | null | undefined) => (isDiagram(value) || EXHIBIT_NAMES.some((name) => name === value) ? true : `There is no exhibit with this name. Use one of: ${EXHIBIT_NAMES.join(', ')}.`),
     },
     { name: 'caption', type: 'textarea' },
   ],

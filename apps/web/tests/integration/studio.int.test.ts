@@ -188,7 +188,7 @@ describe('/search-index.json: eligibility and freshness (ADR-0008 R3)', () => {
     expect(titles).toContain('Studio Public Project')
     expect(titles).not.toContain('Studio Draft Project')
     expect(titles).not.toContain('Studio Private Project')
-    for (const entry of entries) expect(Object.keys(entry).sort()).toEqual(['check', 'facts', 'figure', 'group', 'links', 'note', 'summary', 'terms', 'title', 'url'])
+    for (const entry of entries) expect(Object.keys(entry).sort()).toEqual(['check', 'facts', 'group', 'links', 'note', 'summary', 'terms', 'title', 'url'])
   })
 
   it('answers “unchanged” without a body, until something changes', async () => {

@@ -3,7 +3,7 @@ import { SEARCH_GROUPS } from '@/content/search-groups'
 
 import { SearchIcon } from './icons'
 import styles from './palette.module.css'
-import { VisuallyHidden } from './Section'
+import { VisuallyHidden } from './VisuallyHidden'
 
 /**
  * The search (ADR-0020, ADR-0027). Server markup only: a closed <dialog> that

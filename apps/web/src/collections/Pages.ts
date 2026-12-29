@@ -54,7 +54,8 @@ export const Pages: CollectionConfig = {
         label: 'How it opens',
         fields: [
           { name: 'navLabel', type: 'text', label: 'Its name in the menu', maxLength: 18, admin: { description: 'One to three words. Empty: the name above.' } },
-          { name: 'drawing', type: 'select', label: 'Its drawing', options: ROOM_DRAWINGS.filter((drawing) => typeof drawing === 'object' && drawing.value !== 'project'), admin: { description: 'Behind the title. Empty: none, which suits a page of words.' } },
+          // Since ADR-0050 a page opens with its title and its content. The stored choice stays.
+          { name: 'drawing', type: 'select', options: ROOM_DRAWINGS.filter((drawing) => typeof drawing === 'object' && drawing.value !== 'project'), admin: { hidden: true } },
           { name: 'showUpdated', type: 'checkbox', label: 'Say when it was last changed', defaultValue: false, admin: { description: 'For a page that is true for a while, like what you are doing now.' } },
         ],
       },

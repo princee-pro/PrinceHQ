@@ -2,10 +2,6 @@
 // components are in src/exhibits, and a test keeps the two lists equal.
 
 export const EXHIBIT_NAMES = [
-  'axiis-console',
-  'axiis-architecture',
-  'fxil-pipeline',
-  'princehq-ledger',
   // ADR-0021: exhibits a visitor can work.
   'axiis-request',
   'axiis-models',
@@ -30,6 +26,8 @@ export const EXHIBIT_NAMES = [
   'doculens-place',
   'visioninspect-light',
   'linguabridge-mixed',
+  // ADR-0051: inside a research publication.
+  'explore-grid',
 ] as const
 
 export type ExhibitName = (typeof EXHIBIT_NAMES)[number]

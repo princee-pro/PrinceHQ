@@ -74,6 +74,7 @@ export interface Config {
     templates: Template;
     materials: Material;
     notes: Note;
+    publications: Publication;
     education: Education;
     experience: Experience;
     credentials: Credential;
@@ -100,6 +101,7 @@ export interface Config {
     templates: TemplatesSelect<false> | TemplatesSelect<true>;
     materials: MaterialsSelect<false> | MaterialsSelect<true>;
     notes: NotesSelect<false> | NotesSelect<true>;
+    publications: PublicationsSelect<false> | PublicationsSelect<true>;
     education: EducationSelect<false> | EducationSelect<true>;
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
     credentials: CredentialsSelect<false> | CredentialsSelect<true>;
@@ -185,6 +187,10 @@ export interface Project {
    */
   summary?: string | null;
   /**
+   * One or two plain sentences. The library shows them.
+   */
+  problem?: string | null;
+  /**
    * One question, set large on its page.
    */
   question?: string | null;
@@ -205,6 +211,10 @@ export interface Project {
         | 'design-stage'
       )
     | null;
+  /**
+   * The words visitors read. Empty: it follows from the kind of project and “How much of it stands”.
+   */
+  stage?: ('public' | 'candidate' | 'local' | 'development' | 'research' | 'proposed') | null;
   /**
    * For example: Paused for a hardware upgrade.
    */
@@ -665,9 +675,6 @@ export interface Project {
    * In your order. Empty: the projects that share the most skills with it.
    */
   related?: (number | Project)[] | null;
-  /**
-   * The object that stands for it on the homepage and in the library.
-   */
   figure?:
     | (
         | 'survey-weights'
@@ -686,13 +693,7 @@ export interface Project {
         | 'strata'
       )
     | null;
-  /**
-   * It is drawn solid, half, or as an outline. Empty: the site goes by “How far it is”.
-   */
   standing?: ('runs' | 'building' | 'design') | null;
-  /**
-   * For AXIIS and FX Intelligence Lab: the homepage draws these. The lab has six rooms, in the order a number walks through them.
-   */
   parts?:
     | {
         name: string;
@@ -705,9 +706,6 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
-  /**
-   * What each part of the drawing stands for, in the order the drawing numbers them. Empty: the site uses its own words.
-   */
   figureParts?:
     | {
         label: string;
@@ -720,17 +718,11 @@ export interface Project {
       }[]
     | null;
   cover?: (number | null) | Media;
-  /**
-   * For a flagship, and only on its own pages.
-   */
   identity?: ('axiis' | 'fxil') | null;
   /**
    * At most 90 characters.
    */
   tagline?: string | null;
-  /**
-   * For AXIIS and FXIL. For example: AXIIS asks before it acts.
-   */
   headline?: string | null;
   /**
    * Empty: it is not on the CV.
@@ -1988,9 +1980,6 @@ export interface Page {
    * One to three words. Empty: the name above.
    */
   navLabel?: string | null;
-  /**
-   * Behind the title. Empty: none, which suits a page of words.
-   */
   drawing?:
     | (
         | 'requests'
@@ -2418,6 +2407,261 @@ export interface Note {
    * Website health asks when nothing was changed for that long. Visitors see nothing of it.
    */
   remind?: ('5' | '13' | '26' | '52') | null;
+  /**
+   * Separated by commas. The search already knows its title, its texts and its skills.
+   */
+  searchTerms?: string | null;
+  /**
+   * For yourself. It is never shown.
+   */
+  verification: 'unverified' | 'verified';
+  /**
+   * The documents or files behind this record.
+   */
+  sources?: string | null;
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Investigations, technical notes, articles and open questions. Nothing here is called peer-reviewed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: number;
+  title: string;
+  /**
+   * What was asked, what was done, what came out, in at most 150 words.
+   */
+  abstract?: string | null;
+  question?: string | null;
+  /**
+   * For lists. Leave it empty while there is no result.
+   */
+  finding?: string | null;
+  subjects?:
+    | (
+        | 'machine-learning'
+        | 'deep-learning'
+        | 'reinforcement-learning'
+        | 'agentic-ai'
+        | 'language-models'
+        | 'evaluation'
+        | 'data-science'
+        | 'statistics'
+        | 'causal-inference'
+        | 'computational-methods'
+        | 'quantitative'
+        | 'software-architecture'
+        | 'distributed-systems'
+        | 'algorithms'
+        | 'responsible-ai'
+      )[]
+    | null;
+  methods?: string[] | null;
+  /**
+   * The publication, part by part. Figures and tables number themselves.
+   */
+  blocks?:
+    | (
+        | {
+            /**
+             * Starts a new section, with a place in the contents. Leave it empty to go on with the section above.
+             */
+            heading?: string | null;
+            /**
+             * A formula inside a sentence stands between dollar signs: $x^2$. A number in square brackets, [3], leads to that reference.
+             */
+            body: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'prose';
+          }
+        | {
+            tex: string;
+            /**
+             * Stands under the formula, for everyone who does not read it.
+             */
+            words: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'equation';
+          }
+        | {
+            title: string;
+            /**
+             * How many repetitions, what the intervals are, what was held fixed.
+             */
+            caption?: string | null;
+            kind: 'lines' | 'dots' | 'cells';
+            scale?: ('linear' | 'log') | null;
+            percent?: boolean | null;
+            xLabel: string;
+            yLabel: string;
+            from?: number | null;
+            to?: number | null;
+            mark?: number | null;
+            markLabel?: string | null;
+            /**
+             * One point per line: series, x, y, low, high. Copy them from the experiment’s own output; never type a value by hand.
+             */
+            data: string;
+            /**
+             * The file they were read from, for example research/leakage/results.json.
+             */
+            source: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'chart';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            /**
+             * What the table shows. Read by screen readers.
+             */
+            caption: string;
+            /**
+             * One row per line, cells separated by |. The first line holds the column names. The first cell of a row names the row.
+             */
+            rows: string;
+            note?: string | null;
+            look?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
+        | {
+            language?: string | null;
+            code: string;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'code';
+          }
+        | {
+            title?: string | null;
+            text: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'callout';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            image?: (number | null) | Media;
+            caption?: string | null;
+            credit?: string | null;
+            /**
+             * Labels the plate "Interface study (reconstruction)".
+             */
+            reconstruction?: boolean | null;
+            look?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'figure';
+          }
+        | {
+            /**
+             * With a heading, this part gets a place in the contents of the page.
+             */
+            heading?: string | null;
+            exhibitKey: string;
+            caption?: string | null;
+            look?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'interfaceStudy';
+          }
+      )[]
+    | null;
+  /**
+   * Say “simulated” when it is. Name the licence and what it allows.
+   */
+  dataSource?: string | null;
+  /**
+   * One limitation each.
+   */
+  limitations?: string[] | null;
+  /**
+   * The commands, one per line.
+   */
+  reproduce?: string | null;
+  setup?: string[] | null;
+  codeUrl?: string | null;
+  /**
+   * Each file keeps its own checks and its own switch.
+   */
+  materials?: (number | Material)[] | null;
+  references?:
+    | {
+        authors: string;
+        title: string;
+        where?: string | null;
+        year?: number | null;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown to every reader: what an AI assistant did, and what you did.
+   */
+  assistance?: string | null;
+  /**
+   * Without this, it cannot be shown to everyone.
+   */
+  reviewed?: boolean | null;
+  reviewedOn?: string | null;
+  projects?: (number | Project)[] | null;
+  skills?: (number | Skill)[] | null;
+  related?: (number | Publication)[] | null;
+  /**
+   * It takes effect when you publish.
+   */
+  visibility: 'private' | 'public';
+  kind:
+    | 'investigation'
+    | 'experiment'
+    | 'report'
+    | 'review'
+    | 'article'
+    | 'note'
+    | 'demonstration'
+    | 'working-paper'
+    | 'question'
+    | 'proposal';
+  progress: 'complete' | 'ongoing' | 'proposed';
+  /**
+   * The date readers see.
+   */
+  publishedOn?: string | null;
+  version?: string | null;
+  featured?: boolean | null;
+  /**
+   * The last part of its address on the site: lower-case letters, digits and hyphens. Empty: made from the name. Changing it later breaks links people saved.
+   */
+  slug: string;
   /**
    * Separated by commas. The search already knows its title, its texts and its skills.
    */
@@ -3111,6 +3355,10 @@ export interface PayloadLockedDocument {
         value: number | Note;
       } | null)
     | ({
+        relationTo: 'publications';
+        value: number | Publication;
+      } | null)
+    | ({
         relationTo: 'education';
         value: number | Education;
       } | null)
@@ -3207,9 +3455,11 @@ export interface PayloadMigration {
 export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
   summary?: T;
+  problem?: T;
   question?: T;
   role?: T;
   status?: T;
+  stage?: T;
   stateNote?: T;
   discipline?: T;
   body?: T;
@@ -4414,6 +4664,143 @@ export interface NotesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications_select".
+ */
+export interface PublicationsSelect<T extends boolean = true> {
+  title?: T;
+  abstract?: T;
+  question?: T;
+  finding?: T;
+  subjects?: T;
+  methods?: T;
+  blocks?:
+    | T
+    | {
+        prose?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              id?: T;
+              blockName?: T;
+            };
+        equation?:
+          | T
+          | {
+              tex?: T;
+              words?: T;
+              id?: T;
+              blockName?: T;
+            };
+        chart?:
+          | T
+          | {
+              title?: T;
+              caption?: T;
+              kind?: T;
+              scale?: T;
+              percent?: T;
+              xLabel?: T;
+              yLabel?: T;
+              from?: T;
+              to?: T;
+              mark?: T;
+              markLabel?: T;
+              data?: T;
+              source?: T;
+              id?: T;
+              blockName?: T;
+            };
+        table?:
+          | T
+          | {
+              heading?: T;
+              caption?: T;
+              rows?: T;
+              note?: T;
+              look?: T;
+              id?: T;
+              blockName?: T;
+            };
+        code?:
+          | T
+          | {
+              language?: T;
+              code?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        callout?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+              blockName?: T;
+            };
+        figure?:
+          | T
+          | {
+              heading?: T;
+              image?: T;
+              caption?: T;
+              credit?: T;
+              reconstruction?: T;
+              look?: T;
+              id?: T;
+              blockName?: T;
+            };
+        interfaceStudy?:
+          | T
+          | {
+              heading?: T;
+              exhibitKey?: T;
+              caption?: T;
+              look?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  dataSource?: T;
+  limitations?: T;
+  reproduce?: T;
+  setup?: T;
+  codeUrl?: T;
+  materials?: T;
+  references?:
+    | T
+    | {
+        authors?: T;
+        title?: T;
+        where?: T;
+        year?: T;
+        url?: T;
+        id?: T;
+      };
+  assistance?: T;
+  reviewed?: T;
+  reviewedOn?: T;
+  projects?: T;
+  skills?: T;
+  related?: T;
+  visibility?: T;
+  kind?: T;
+  progress?: T;
+  publishedOn?: T;
+  version?: T;
+  featured?: T;
+  slug?: T;
+  searchTerms?: T;
+  verification?: T;
+  sources?: T;
+  internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "education_select".
  */
 export interface EducationSelect<T extends boolean = true> {
@@ -5063,6 +5450,7 @@ export interface Home {
           | 'work'
           | 'collections'
           | 'laboratory'
+          | 'research'
           | 'writing'
           | 'record'
           | 'record-experience'
@@ -5083,6 +5471,7 @@ export interface Home {
           | 'work'
           | 'collections'
           | 'laboratory'
+          | 'research'
           | 'writing'
           | 'record'
           | 'record-experience'
@@ -5141,7 +5530,9 @@ export interface Home {
           | 'bench'
           | 'method'
           | 'tours'
-          | 'sides';
+          | 'sides'
+          | 'research'
+          | 'recent';
         visible?: boolean | null;
         id?: string | null;
       }[]
@@ -5158,6 +5549,7 @@ export interface Home {
               | 'work'
               | 'collections'
               | 'laboratory'
+              | 'research'
               | 'writing'
               | 'record'
               | 'record-experience'
@@ -5214,12 +5606,9 @@ export interface Home {
    */
   contactHeading?: string | null;
   /**
-   * For every page. A visitor who asks their system for reduced motion always gets none.
+   * Off removes the short fade between two pages. A visitor who asks their system for less motion never gets it.
    */
   motionLevel?: ('full' | 'calm' | 'off') | null;
-  /**
-   * Each effect can be switched off. Calm turns off everything but the reveals.
-   */
   effects?: {
     magnetic?: boolean | null;
     spotlight?: boolean | null;
@@ -5531,9 +5920,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   collections?: {
@@ -5542,9 +5928,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   laboratory?: {
@@ -5553,9 +5936,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   work?: {
@@ -5564,9 +5944,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
     /**
      * Empty: the site counts, for example “Fourteen questions, and what became of them”.
@@ -5579,9 +5956,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   record?: {
@@ -5590,9 +5964,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   writing?: {
@@ -5601,9 +5972,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   about?: {
@@ -5612,9 +5980,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   colophon?: {
@@ -5623,9 +5988,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
     team?:
       | {
@@ -5647,9 +6009,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   ask?: {
@@ -5658,9 +6017,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   research?: {
@@ -5669,9 +6025,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
     /**
      * The rules your research follows. Only what you really do: each one is read as a promise.
@@ -5690,9 +6043,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
   };
   skills?: {
@@ -5701,9 +6051,6 @@ export interface Wing {
      * One or two short paragraphs. Separate them with a blank line.
      */
     intro?: string | null;
-    /**
-     * Every page opens with a drawing made from its own records.
-     */
     hideDrawing?: boolean | null;
     /**
      * A staircase of your skills, each at the first dated school, role or course that names it. Switch it on when your schools and roles name their skills. Until then it would say you met Python later than you did. The same switch puts “When” on the page of every skill; a skill for which you gave your own year shows it anyway. Everything you need for this is under To confirm.

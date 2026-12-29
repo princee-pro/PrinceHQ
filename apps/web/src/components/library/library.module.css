@@ -1,5 +1,5 @@
-/* The credential library (ADR-0037): an index, and one certificate at a time
-   on a dark table. Values are tokens. */
+/* The credential library (ADR-0037): an index, and one certificate at a
+   time beside it. Values are tokens. */
 
 .srOnly {
   position: absolute;
@@ -8,69 +8,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* The certificates along the time */
-.rail {
-  display: none;
-}
-
-.pile,
-.bar {
-  cursor: pointer;
-  transition:
-    transform var(--dur-micro-3) var(--ease-standard),
-    opacity var(--dur-micro-3) var(--ease-standard),
-    fill var(--dur-micro-2) var(--ease-standard);
-}
-
-.pile {
-  fill: var(--paper-100);
-  stroke: var(--ink-950);
-  stroke-width: 1;
-}
-
-.pile[data-proof='none'] {
-  fill: var(--ink-950);
-  stroke: var(--stone-400);
-}
-
-.pile:hover,
-.pile[data-on] {
-  transform: translateY(-5px);
-}
-
-.pile[data-on],
-.bar[data-on] rect {
-  fill: var(--accent);
-}
-
-.pile[data-off],
-.bar[data-off] {
-  opacity: 0.22;
-}
-
-.axis {
-  stroke: var(--line-strong);
-  stroke-width: 1;
-}
-
-.bar rect {
-  fill: var(--stone-600);
-}
-
-.rail text {
-  fill: var(--fg-muted);
-  font-size: 14px;
-}
-
-.bar:hover text,
-.bar[data-on] text {
-  fill: var(--fg);
-}
-
-.rail .year {
-  font-size: 13px;
 }
 
 /* What to arrange by, and what to look for */
@@ -221,11 +158,11 @@
 
 .entry > a {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 var(--space-3);
   align-items: baseline;
-  min-block-size: 44px;
-  padding-block: 10px;
+  min-block-size: 36px;
+  padding-block: 7px;
   color: var(--fg-muted);
   text-decoration: none;
 }
@@ -240,23 +177,6 @@
   text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
-}
-
-.sheet {
-  align-self: center;
-  inline-size: 14px;
-  block-size: 11px;
-  border: 1px solid var(--stone-400);
-}
-
-.sheet[data-proof='some'] {
-  border-color: var(--paper-100);
-  background: var(--paper-100);
-}
-
-.entry > a[aria-current] .sheet {
-  border-color: var(--accent);
-  background: var(--accent);
 }
 
 .entryTitle {
@@ -445,7 +365,7 @@
   border: 1px solid var(--ink-950);
   border-radius: var(--radius-1);
   background-repeat: no-repeat;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 28%, transparent);
   pointer-events: none;
 }
 
@@ -461,14 +381,6 @@
 }
 
 @media (width >= 1000px) {
-  .rail {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    overflow: visible;
-    margin-block-end: var(--space-6);
-  }
-
   .controls {
     grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
     align-items: end;
@@ -494,15 +406,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pile,
-  .bar {
-    transition: none;
-  }
-}
-
 @media print {
-  .rail,
   .controls,
   .steps {
     display: none;

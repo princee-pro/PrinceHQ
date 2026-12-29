@@ -40,6 +40,7 @@ export function onTheSite(entries: readonly Entry[]): Count[] {
     { label: 'Education', says: counted(of('education'), 'school'), href: list('education') },
     { label: 'Certificates', says: `${inWords(programmes)}, and ${counted(courses, 'course')} inside them`, href: list('credentials') },
     { label: 'Skills', says: counted(of('skills'), 'skill'), href: list('skills') },
+    { label: 'Research', says: of('publications') === 0 ? 'no publication yet' : counted(of('publications'), 'publication'), href: list('publications') },
     { label: 'Writing', says: of('notes') === 0 ? 'no article yet' : counted(of('notes'), 'article'), href: list('notes') },
   ]
 }

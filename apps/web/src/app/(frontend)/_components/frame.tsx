@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { SiteHeader } from '@/components/studio'
 import type { NavSection } from '@/content/navigation'
-import { getMenu, getProfiles } from '@/server/public-data'
+import { getMenu, getProfile, getProfiles, getSiteSettings } from '@/server/public-data'
 
 import styles from '../layout.module.css'
 
@@ -18,10 +18,10 @@ export const FALLBACK_SITE_NAME = 'PrinceHQ'
  * container of the pages that are one form or one document.
  */
 export async function Frame({ section, bleed = false, children }: { section: NavSection | null; bleed?: boolean; children: ReactNode }) {
-  const [profiles, menu] = await Promise.all([getProfiles(), getMenu()])
+  const [profiles, menu, settings, profile] = await Promise.all([getProfiles(), getMenu(), getSiteSettings(), getProfile()])
   return (
     <>
-      <SiteHeader section={section} menu={menu} profiles={profiles.filter((profile) => profile.placements.includes('header'))} />
+      <SiteHeader section={section} menu={menu} owner={settings?.ownerName ?? profile?.name ?? null} profiles={profiles.filter((profile) => profile.placements.includes('header'))} />
       <main id="main" tabIndex={-1} className={bleed ? styles.bleed : styles.main} data-place={section ?? undefined}>
         {children}
       </main>
