@@ -1,0 +1,503 @@
+/* Research (ADR-0051): a page to read on white, in a serif made for long
+   text, with figures that may stand wider than the lines. */
+
+/* ---- A publication */
+.sheet {
+  padding-block: var(--space-6) var(--space-9);
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-5);
+  margin-block-start: var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--size-small);
+}
+
+.about strong {
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+}
+
+.unread {
+  max-inline-size: 78ch;
+  margin-block-start: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--size-small);
+  line-height: 1.5;
+  border: 1px solid var(--fg);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-5);
+  max-inline-size: 760px;
+}
+
+.part {
+  min-inline-size: 0;
+}
+
+.part > h2 {
+  margin-block: var(--space-5) var(--space-3);
+}
+
+.part:first-child > h2 {
+  margin-block-start: 0;
+}
+
+.number {
+  margin-inline-end: 6px;
+  color: var(--fg-quiet);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.abstract {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--ivory);
+}
+
+.abstract p {
+  font-family: var(--font-reading);
+  line-height: 1.6;
+}
+
+.abstract h2 {
+  margin-block-end: 4px;
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
+
+.prose {
+  font-family: var(--font-reading);
+  font-size: calc(1.09375rem * var(--text-scale));
+  line-height: 1.68;
+}
+
+.prose p + p,
+.prose p + :is(ul, ol),
+.prose :is(ul, ol) + p {
+  margin-block-start: var(--space-4);
+}
+
+.prose h3 {
+  margin-block: var(--space-5) var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--size-h4);
+  font-weight: var(--weight-semibold);
+}
+
+.prose ul {
+  padding-inline-start: 22px;
+  list-style: disc;
+}
+
+.prose ol {
+  padding-inline-start: 24px;
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-block-start: 6px;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose code,
+.plain code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.code pre code {
+  font-size: inherit;
+}
+
+.cited a {
+  text-decoration: none;
+}
+
+.cited a:hover {
+  text-decoration: underline;
+}
+
+.inlineMath math,
+.formula math {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math;
+}
+
+.inlineMath {
+  white-space: nowrap;
+}
+
+.equation {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-inline-start: 2px solid var(--fg);
+}
+
+.formula {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+  font-size: 1.2rem;
+}
+
+.formula math {
+  display: block;
+  inline-size: fit-content;
+  margin-inline: 0;
+}
+
+.equation figcaption,
+.table figcaption {
+  color: var(--fg-muted);
+  font-size: var(--size-small);
+  line-height: 1.5;
+}
+
+.equation figcaption {
+  margin-block-start: var(--space-2);
+}
+
+.table figcaption {
+  margin-block-end: var(--space-3);
+}
+
+.table figcaption b {
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+}
+
+/* The note under a table keeps its distance from the last rule. */
+.table > p {
+  margin-block-start: var(--space-3);
+}
+
+.table table {
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(td, th):not(:first-child) {
+  padding-inline-end: var(--space-4);
+}
+
+.table figure,
+.wide {
+  min-inline-size: 0;
+}
+
+/* A figure may be wider than the lines when there is room for it. */
+@media (width > 80rem) {
+  .wide {
+    inline-size: min(900px, calc(100% + 140px));
+  }
+}
+
+.code {
+  margin: 0;
+  background: var(--ivory);
+}
+
+.code figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) 0;
+  color: var(--fg-muted);
+  font-size: var(--size-label);
+}
+
+.code pre {
+  overflow-x: auto;
+  padding: var(--space-4);
+  font: 400 0.875rem / 1.6 var(--font-mono);
+}
+
+.callout {
+  padding: var(--space-4) var(--space-5);
+  background: var(--beige);
+}
+
+.callout p + p {
+  margin-block-start: 4px;
+}
+
+.callout p:last-child {
+  font-size: var(--size-small);
+  line-height: 1.55;
+}
+
+.plain {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--size-small);
+  line-height: 1.55;
+}
+
+.plain ul {
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+
+.plain li + li {
+  margin-block-start: 6px;
+}
+
+.end {
+  display: grid;
+  gap: var(--space-6);
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--fg);
+}
+
+.end h2 {
+  margin-block-end: var(--space-2);
+  font-size: var(--size-h3);
+  font-weight: var(--weight-semibold);
+}
+
+.references {
+  padding-inline-start: 28px;
+  font-size: var(--size-small);
+  line-height: 1.5;
+  list-style: decimal;
+}
+
+.references li {
+  padding-inline-start: 4px;
+  overflow-wrap: anywhere;
+}
+
+.references li + li {
+  margin-block-start: var(--space-3);
+}
+
+.references li:target {
+  background: var(--beige);
+  box-shadow: 0 0 0 6px var(--beige);
+}
+
+/* ---- The home page of research */
+.fields {
+  gap: 6px;
+  margin-block-start: var(--space-5);
+}
+
+.fields span {
+  min-block-size: 34px;
+  padding-inline: 11px;
+  font-size: var(--size-label);
+}
+
+.find {
+  display: flex;
+  flex: none;
+  align-self: start;
+  padding-block-start: 6px;
+}
+
+.find input {
+  inline-size: min(300px, 62vw);
+  min-block-size: 40px;
+  padding-inline: 14px;
+  color: var(--ink);
+  font: 400 var(--size-small) var(--font-sans);
+  background: var(--white);
+  border: 1px solid var(--edge-strong);
+  border-inline-end: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.find input::placeholder {
+  color: var(--ink-3);
+}
+
+.find button {
+  min-block-size: 40px;
+  padding-inline: 16px;
+  color: var(--ivory);
+  font: 600 var(--size-small) var(--font-sans);
+  cursor: pointer;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.featured {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+}
+
+.featured h3 {
+  margin-block: 4px var(--space-3);
+  font-size: calc(1.625rem * var(--text-scale));
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.012em;
+  line-height: var(--leading-snug);
+}
+
+.featured dl {
+  display: grid;
+  gap: 7px;
+  margin-block-start: var(--space-4);
+  font-size: var(--size-label);
+}
+
+.featured dl > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.featured dt {
+  color: var(--fg-quiet);
+}
+
+@media (width > 60rem) {
+  .featured {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  }
+}
+
+.studies {
+  display: grid;
+  gap: var(--space-6) var(--space-7);
+}
+
+.studies > li {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line-strong);
+}
+
+.studies h3 {
+  margin-block: 2px 6px;
+}
+
+@media (width > 48rem) {
+  .studies {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.scale {
+  color: var(--fg-quiet);
+  font-size: var(--size-label);
+}
+
+.scale:last-child {
+  text-align: end;
+}
+
+.two {
+  display: grid;
+  gap: var(--space-7);
+}
+
+@media (width > 60rem) {
+  .two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.after {
+  margin-block-start: var(--space-7);
+}
+
+.above {
+  margin-block-end: var(--space-4);
+}
+
+.lines li {
+  padding-block: var(--space-3) var(--space-4);
+  border-block-start: 1px solid var(--line-strong);
+}
+
+.lines h3 + p,
+.lines p + p {
+  margin-block-start: 4px;
+}
+
+.lines p + span {
+  display: inline-block;
+  margin-block-start: 6px;
+}
+
+.methods > div {
+  display: grid;
+  gap: 2px var(--space-5);
+  padding-block: 10px;
+  font-size: var(--size-small);
+  line-height: 1.45;
+  border-block-start: 1px solid var(--line);
+}
+
+.methods dt {
+  font-weight: var(--weight-semibold);
+}
+
+@media (width > 48rem) {
+  .methods > div {
+    grid-template-columns: 2fr 3fr;
+  }
+}
+
+@media (width > 60rem) {
+  .quarter {
+    inline-size: 27%;
+  }
+}
+
+/* One field at a time: what is not of it goes, and a group that has none of it. */
+.home:has(input[value='machine-learning']:checked) [data-subjects]:not([data-subjects~='machine-learning']),
+.home:has(input[value='deep-learning']:checked) [data-subjects]:not([data-subjects~='deep-learning']),
+.home:has(input[value='reinforcement-learning']:checked) [data-subjects]:not([data-subjects~='reinforcement-learning']),
+.home:has(input[value='agentic-ai']:checked) [data-subjects]:not([data-subjects~='agentic-ai']),
+.home:has(input[value='language-models']:checked) [data-subjects]:not([data-subjects~='language-models']),
+.home:has(input[value='evaluation']:checked) [data-subjects]:not([data-subjects~='evaluation']),
+.home:has(input[value='data-science']:checked) [data-subjects]:not([data-subjects~='data-science']),
+.home:has(input[value='statistics']:checked) [data-subjects]:not([data-subjects~='statistics']),
+.home:has(input[value='causal-inference']:checked) [data-subjects]:not([data-subjects~='causal-inference']),
+.home:has(input[value='computational-methods']:checked) [data-subjects]:not([data-subjects~='computational-methods']),
+.home:has(input[value='quantitative']:checked) [data-subjects]:not([data-subjects~='quantitative']),
+.home:has(input[value='software-architecture']:checked) [data-subjects]:not([data-subjects~='software-architecture']),
+.home:has(input[value='distributed-systems']:checked) [data-subjects]:not([data-subjects~='distributed-systems']),
+.home:has(input[value='algorithms']:checked) [data-subjects]:not([data-subjects~='algorithms']),
+.home:has(input[value='responsible-ai']:checked) [data-subjects]:not([data-subjects~='responsible-ai']),
+.home:has(input[value='machine-learning']:checked) .group:has([data-subjects]):not(:has([data-subjects~='machine-learning'])),
+.home:has(input[value='deep-learning']:checked) .group:has([data-subjects]):not(:has([data-subjects~='deep-learning'])),
+.home:has(input[value='reinforcement-learning']:checked) .group:has([data-subjects]):not(:has([data-subjects~='reinforcement-learning'])),
+.home:has(input[value='agentic-ai']:checked) .group:has([data-subjects]):not(:has([data-subjects~='agentic-ai'])),
+.home:has(input[value='language-models']:checked) .group:has([data-subjects]):not(:has([data-subjects~='language-models'])),
+.home:has(input[value='evaluation']:checked) .group:has([data-subjects]):not(:has([data-subjects~='evaluation'])),
+.home:has(input[value='data-science']:checked) .group:has([data-subjects]):not(:has([data-subjects~='data-science'])),
+.home:has(input[value='statistics']:checked) .group:has([data-subjects]):not(:has([data-subjects~='statistics'])),
+.home:has(input[value='causal-inference']:checked) .group:has([data-subjects]):not(:has([data-subjects~='causal-inference'])),
+.home:has(input[value='computational-methods']:checked) .group:has([data-subjects]):not(:has([data-subjects~='computational-methods'])),
+.home:has(input[value='quantitative']:checked) .group:has([data-subjects]):not(:has([data-subjects~='quantitative'])),
+.home:has(input[value='software-architecture']:checked) .group:has([data-subjects]):not(:has([data-subjects~='software-architecture'])),
+.home:has(input[value='distributed-systems']:checked) .group:has([data-subjects]):not(:has([data-subjects~='distributed-systems'])),
+.home:has(input[value='algorithms']:checked) .group:has([data-subjects]):not(:has([data-subjects~='algorithms'])),
+.home:has(input[value='responsible-ai']:checked) .group:has([data-subjects]):not(:has([data-subjects~='responsible-ai'])) {
+  display: none;
+}
+
+@media print {
+  .text {
+    max-inline-size: none;
+  }
+
+  .code pre {
+    white-space: pre-wrap;
+  }
+}
