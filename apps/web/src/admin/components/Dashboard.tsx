@@ -33,6 +33,7 @@ const NEW: { label: string; href: string }[] = [
   { label: 'Article', href: '/admin/collections/notes/create' },
   { label: 'Page of your own', href: '/admin/collections/pages/create' },
   { label: 'Guided tour', href: '/admin/collections/tours/create' },
+  { label: 'Research', href: '/admin/collections/publications/create' },
   { label: 'Certificate', href: '/admin/collections/credentials/create' },
   { label: 'Picture', href: '/admin/collections/media/create' },
 ]
