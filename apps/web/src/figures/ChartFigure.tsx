@@ -205,7 +205,7 @@ export function ChartPlot({ chart, bare = false, large = false }: { chart: Publi
 }
 
 /** The same numbers as a table: for a screen reader, for copying, and for whoever wants to check. */
-export function ChartNumbers({ chart }: { chart: PublicChart }) {
+export function ChartNumbers({ chart, number }: { chart: PublicChart; number?: number }) {
   const names = seriesOf(chart.points)
   const places = placesOf(chart.points)
   const cell = (series: string, x: string): ReactNode => {
@@ -217,7 +217,8 @@ export function ChartNumbers({ chart }: { chart: PublicChart }) {
   return (
     <details className={styles.numbers}>
       <summary>The numbers behind this figure</summary>
-      <div className={styles.numbersTable}>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it scrolls on a phone, so the keyboard has to reach it */}
+      <div className={styles.numbersTable} role="region" aria-label={number ? `Numbers of figure ${number}` : 'Numbers of this figure'} tabIndex={0}>
         <table>
           <thead>
             <tr>
@@ -258,7 +259,7 @@ export function ChartFigure({ chart, number, id }: { chart: PublicChart; number?
         </b>
         {chart.caption ? ` ${chart.caption}` : ''}
       </figcaption>
-      <ChartNumbers chart={chart} />
+      <ChartNumbers chart={chart} number={number} />
     </figure>
   )
 }

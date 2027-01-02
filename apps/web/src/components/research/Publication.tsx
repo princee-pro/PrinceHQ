@@ -31,7 +31,15 @@ function Equation({ tex, words, references }: { tex: string; words: string; refe
   const mathml = toMathml(tex, true)
   return (
     <figure className={styles.equation}>
-      {mathml ? <div className={styles.formula} dangerouslySetInnerHTML={{ __html: mathml }} /> : <pre>{tex}</pre>}
+      {mathml ? (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a wide formula scrolls in its frame on a phone, so the keyboard has to reach it
+        <div className={styles.formula} role="group" aria-label="Formula" tabIndex={0} dangerouslySetInnerHTML={{ __html: mathml }} />
+      ) : (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- as above
+        <pre role="group" aria-label="Formula" tabIndex={0}>
+          {tex}
+        </pre>
+      )}
       <figcaption>
         <Said text={words} references={references} />
       </figcaption>
@@ -60,7 +68,8 @@ function render({ block, figure, table }: Numbered, references: number): ReactNo
           <figcaption>
             <b>Table {table}.</b> {block.caption}
           </figcaption>
-          <div className={kit.scroll}>
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it scrolls on a phone, so the keyboard has to reach it */}
+          <div className={kit.scroll} role="region" aria-label={`Table ${table}`} tabIndex={0}>
             <table className={kit.table} data-keep={inWords(block.table.rows) ? undefined : ''}>
               <thead>
                 <tr>

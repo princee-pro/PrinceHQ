@@ -61,6 +61,26 @@ for (const path of [
   }
 }
 
+// A frame that could scroll has to take the keyboard, whether the words in it are long enough today or not:
+// the demonstration content is short, and a real formula or table was wider than a phone (2 January 2027).
+test('every frame that can scroll sideways can be reached by keyboard', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const found: string[] = []
+  for (const path of ['/', '/projects', '/projects/demo-public-flagship', '/projects/demo-flagship-two/demo-exhibits', '/projects/demo-flagship-two/demo-blocks', '/research/demo-investigation', '/research/demo-long-title', '/cv', '/exhibits', '/colophon', '/search?q=demo', '/projects/compare']) {
+    const { page, close } = await openPage(browser, 390, path)
+    await page.evaluate(() => document.querySelectorAll('details').forEach((details) => { details.open = true }))
+    const closed = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('body *')]
+        .filter((element) => ['auto', 'scroll'].includes(getComputedStyle(element).overflowX) && element.getClientRects().length > 0)
+        .filter((element) => element.tabIndex < 0 && !element.querySelector('a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex="0"]'))
+        .map((element) => `${element.tagName.toLowerCase()}.${element.className}`),
+    )
+    found.push(...closed.map((name) => `${path} ${name}`))
+    await close()
+  }
+  expect(found).toEqual([])
+})
+
 test('what scrolls inside the page can be reached by keyboard: a named region with a visible focus ring', async ({ browser }) => {
   const { page, close } = await openPage(browser, 390, '/projects/demo-public-flagship')
   const region = page.locator('[role="region"][tabindex="0"]').first()
