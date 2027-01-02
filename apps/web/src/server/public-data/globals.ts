@@ -1,12 +1,10 @@
 import 'server-only'
 
 import {
-  ALL_EFFECTS,
   DEFAULT_ACTIONS,
   DEFAULT_MOTION_LEVEL,
   DEFAULT_SCRIM,
   DEFAULT_SECTIONS,
-  type Effect,
   focusStep,
   type HomeSection,
   isMotionLevel,
@@ -272,11 +270,6 @@ export type PublicPortrait = PublicImage & {
   /** The same picture drawn in lines, for the other side of the seam. */
   drawing: PublicImage | null
 }
-export type PublicMotion = {
-  level: MotionLevel
-  /** The effects that may run at this level: none at "off", only the reveal at "calm". */
-  effects: Effect[]
-}
 export type PublicMethodStep = { title: string; detail: string | null }
 export type PublicHome = {
   /** The hero's paragraph: the lede, else the S1 positioning line. */
@@ -298,7 +291,8 @@ export type PublicHome = {
   contactHeading: string | null
   /** The visible sections, in order. */
   sections: HomeSection[]
-  motion: PublicMotion
+  /** Whether moving from page to page may fade. A visitor's own wish for less motion always wins. */
+  motion: MotionLevel
 }
 
 const HOME_SELECT = {
@@ -321,15 +315,7 @@ const HOME_SELECT = {
   contactHeading: true,
   sections: true,
   motionLevel: true,
-  effects: true,
 } as const
-
-function motionOf(level: MotionLevel, switches: PublicRecord | null): PublicMotion {
-  const enabled = ALL_EFFECTS.filter((effect) => switches?.[effect] !== false)
-  if (level === 'off') return { level, effects: [] }
-  if (level === 'calm') return { level, effects: enabled.filter((effect) => effect === 'reveal') }
-  return { level, effects: enabled }
-}
 
 /** The homepage as the visitor sees it before the owner has published the global: no owner copy. */
 export const DEFAULT_HOME: PublicHome = {
@@ -346,7 +332,7 @@ export const DEFAULT_HOME: PublicHome = {
   recordNote: null,
   contactHeading: null,
   sections: [...DEFAULT_SECTIONS],
-  motion: motionOf(DEFAULT_MOTION_LEVEL, null),
+  motion: DEFAULT_MOTION_LEVEL,
 }
 
 const groupOf = (value: unknown): PublicRecord => (typeof value === 'object' && value !== null ? (value as PublicRecord) : {})
@@ -416,9 +402,6 @@ export async function getHome(): Promise<PublicHome> {
     recordNote: text(doc.recordNote),
     contactHeading: text(doc.contactHeading),
     sections: toSections(doc.sections),
-    motion: motionOf(
-      isMotionLevel(doc.motionLevel) ? doc.motionLevel : DEFAULT_MOTION_LEVEL,
-      typeof doc.effects === 'object' && doc.effects !== null ? (doc.effects as PublicRecord) : null,
-    ),
+    motion: isMotionLevel(doc.motionLevel) ? doc.motionLevel : DEFAULT_MOTION_LEVEL,
   }
 }

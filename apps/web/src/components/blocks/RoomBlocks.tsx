@@ -84,12 +84,12 @@ export function Decisions({ block }: { block: Of<'decisions'> }) {
   )
 }
 
-/** A table that becomes a list of rows in a narrow column. */
+/** A table that becomes a list of rows in a narrow column. Two columns fit everywhere and stay a table. */
 export function DataTable({ block }: { block: Of<'table'> }) {
   const { columns, rows } = block.table
   return (
     <figure className={styles.tableFigure}>
-      <table className={styles.table}>
+      <table className={styles.table} data-keep={columns.length <= 2 ? '' : undefined}>
         <caption>{block.caption}</caption>
         <thead>
           <tr>

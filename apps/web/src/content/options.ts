@@ -242,6 +242,6 @@ export const NOTE_KINDS: Option[] = [
   { label: 'Note', value: 'note' },
 ]
 
-export function labelFor(options: Option[], value: string | null | undefined): string {
+export function labelFor(options: readonly Option[], value: string | null | undefined): string {
   return options.find((option) => option.value === value)?.label ?? ''
 }

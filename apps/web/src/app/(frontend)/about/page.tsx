@@ -2,7 +2,6 @@ import Link from 'next/link'
 
 import { ExhibitBlocks, tocEntries } from '@/components/blocks/ExhibitBlocks'
 import { Band, Facts, learningStyles, PageOpening } from '@/components/learning'
-import { aboutOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { labelFor, LANGUAGE_LEVELS } from '@/content/options'
 import { getAbout, getJourney, getProfile, getWings } from '@/server/public-data'
@@ -31,13 +30,12 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageOpening trail={[]} title="About" lede={wings.about.intro} art={wings.about.drawing ? aboutOpening() : null}>
+      <PageOpening trail={[]} title="About" lede={wings.about.intro}>
         {facts.length > 0 ? <Facts facts={facts} /> : null}
       </PageOpening>
 
       <SectionTabs
         label="On this page"
-        here={{ title: 'About', href: '#main' }}
         tabs={[
           ...(about && about.blocks.length > 0 ? tocEntries(about.blocks).map((entry) => ({ label: entry.label, href: `#${entry.id}` })) : []),
           { label: 'Where next', href: '#next-title' },

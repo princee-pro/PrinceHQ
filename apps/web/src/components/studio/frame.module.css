@@ -20,58 +20,25 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Header: frosted with a hairline; transparent at the top of the page once
-   the enhancement layer runs (it then frosts it after 24 px of scroll).
-   The frost lives on a pseudo-element, never on the header itself: an
-   element with a backdrop-filter becomes the containing block of its fixed
-   descendants, which shrank the mobile menu panel to the header's height
-   (S1-V finding 4). */
+   Header: near-black and solid, 60 px (ADR-0050). It stays while the page
+   scrolls, and every anchor of the site lands below it (global.css). */
 .header {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-header);
   block-size: var(--header-height);
-  border-block-end: var(--hairline) solid var(--rule-dark);
-  transition: border-color var(--dur-micro-3) var(--ease-standard);
 }
 
-.header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--frost);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
-  transition: opacity var(--dur-micro-3) var(--ease-standard);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .header::before {
-    background: var(--bg);
-  }
-}
-
-:global(html[data-enhanced]) .header:not([data-scrolled]):not(:has(details[open])) {
-  border-block-end-color: transparent;
-}
-
-:global(html[data-enhanced]) .header:not([data-scrolled]):not(:has(details[open]))::before {
-  opacity: 0;
-}
-
-/* The bar holds still across page transitions. The name sits here, not on
-   the header: an element with a view-transition-name is a backdrop root, so
-   on the header it left the frost nothing to blur (DESIGN.md §5.2). */
+/* The bar holds still across page transitions. */
 .bar {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   block-size: 100%;
   inline-size: 100%;
-  max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
+  max-inline-size: calc(var(--page) + 2 * var(--gutter));
   margin-inline: auto;
-  padding-inline: var(--studio-gutter);
+  padding-inline: var(--gutter);
   view-transition-name: site-header;
 }
 
@@ -88,8 +55,31 @@
   text-decoration: none;
 }
 
-/* DESIGN.md §3.3: the name never wraps. Below 420 px only the short name
-   shows; the full name stays in the document title and the footer. */
+/* Whose site it is, beside the site's name, where there is room. */
+.brandOwner {
+  display: none;
+  margin-inline-start: var(--space-3);
+  padding-inline-start: var(--space-3);
+  color: var(--on-ink-2);
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+  border-inline-start: 1px solid var(--ink-edge);
+}
+
+@media (width > 78rem) {
+  .brandOwner {
+    display: inline;
+  }
+}
+
+/* With larger letters the menu needs the room. */
+@media (width <= 100rem) {
+  :global(html:is([data-text='large'], [data-text='largest'])) .brandOwner {
+    display: none;
+  }
+}
+
+/* The name never wraps. */
 .brandName {
   overflow: hidden;
   white-space: nowrap;
@@ -283,7 +273,7 @@
   border-block-start: var(--hairline) solid var(--line);
 }
 
-/* The progress line: brass, along the header's lower edge, on long pages. */
+/* The progress line, along the header's lower edge, on long pages. */
 .progress {
   position: absolute;
   inset-inline: 0;
@@ -340,8 +330,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header,
-  .header::before,
   .backToTop {
     transition: none;
   }

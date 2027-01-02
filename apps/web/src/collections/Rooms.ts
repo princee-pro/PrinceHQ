@@ -41,7 +41,8 @@ export const Rooms: CollectionConfig = {
         fields: [
           { name: 'navLabel', type: 'text', label: 'Its name in the tabs', maxLength: 22, admin: { description: 'One to three words. Empty: the name above.' } },
           { name: 'state', type: 'select', label: 'How far the thing on this page is', options: PART_STATES, admin: { description: 'Shown under the title. Empty for a page that covers several things.' } },
-          { name: 'drawing', type: 'select', label: 'Its drawing', defaultValue: 'project', options: ROOM_DRAWINGS },
+          // Since ADR-0050 a page opens with its title and its content. The stored choice stays.
+          { name: 'drawing', type: 'select', defaultValue: 'project', options: ROOM_DRAWINGS, admin: { hidden: true } },
         ],
       },
       { label: 'For yourself', description: 'Nothing here is ever public.', fields: internalFields },

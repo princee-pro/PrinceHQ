@@ -18,15 +18,27 @@
   font-size: var(--font-size-small);
 }
 
-@media (min-width: 900px) {
+/* Beside a list of pages the statement stands left of its reason. */
+@container (width > 760px) {
+  .item > div {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--space-6);
+    align-items: baseline;
+  }
+}
+
+@container (width > 620px) {
   [data-look~='across'] .principles {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--space-6) var(--band-gap);
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-7);
   }
 
-  [data-look~='across'] .statement {
-    font-size: var(--text-stage);
-    line-height: var(--leading-row);
-    text-wrap: balance;
+  [data-look~='across'] .item > div {
+    display: block;
+  }
+
+  [data-look~='across'] .rationale {
+    margin-block-start: 4px;
   }
 }

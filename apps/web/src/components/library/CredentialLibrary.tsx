@@ -3,62 +3,13 @@ import Link from 'next/link'
 import { Certificate } from '@/components/credentials/Certificate'
 import { LinkedHeading, learningStyles, SkillLinks } from '@/components/learning'
 import { formatDate, formatDay, formatPeriod, type Period, plural, siteNameOf } from '@/content/format'
-import { type Applied, type Arrangement, type Entry, type Proof, type Rail } from '@/content/library'
+import { type Applied, type Arrangement, type Entry, type Proof } from '@/content/library'
 import type { PublicCredential } from '@/server/public-data'
 
 import styles from './library.module.css'
 
 const PROOF_SHORT: Record<Proof, string> = { both: 'certificate, and a page to check it', link: 'a page to check it', picture: 'certificate', none: 'nothing to check yet' }
 export const panelId = (id: number): string => `c-${id}`
-
-/** A sheet of paper, filled when there is something to check. */
-const Sheet = ({ proof }: { proof: Proof }) => <span className={styles.sheet} data-proof={proof === 'none' ? 'none' : 'some'} aria-hidden="true" />
-
-const W = 1312
-const SHEET = { w: 26, h: 20, step: 12 }
-const ROW = 36
-
-/**
- * The certificates on a line of time. The index says the same in words, so
- * this is for the eye and the pointer. A drawing, because the site allows no
- * inline style.
- */
-function Timeline({ rail, titles }: { rail: Rail; titles: ReadonlyMap<number, string> }) {
-  const line = SHEET.h + (rail.levels - 1) * SHEET.step + 12
-  const rows = Math.max(...rail.programmes.map(({ row }) => row)) + 1
-  const x = (percent: number) => Number(((percent / 100) * (W - SHEET.w)).toFixed(1))
-  return (
-    <svg className={styles.rail} viewBox={`0 0 ${W} ${line + rows * ROW + 28}`} aria-hidden="true" focusable="false">
-      {rail.sheets.map((sheet) => (
-        <rect key={sheet.id} className={styles.pile} data-entry={sheet.id} data-proof={sheet.proof === 'none' ? 'none' : 'some'} x={x(sheet.x)} y={line - 6 - SHEET.h - sheet.level * SHEET.step} width={SHEET.w} height={SHEET.h}>
-          <title>{titles.get(sheet.id)}</title>
-        </rect>
-      ))}
-      <path className={styles.axis} d={`M0 ${line}H${W}`} />
-      {rail.programmes.map((bar) => (
-        <g key={bar.id} className={styles.bar} data-entry={bar.id}>
-          <rect x={x(bar.from)} y={line + 10 + bar.row * ROW} width={Math.max(4, x(bar.to) - x(bar.from) - 6)} height="3" />
-          <text x={x(bar.from)} y={line + 32 + bar.row * ROW}>
-            {short(bar.title, x(bar.to) - x(bar.from))}
-          </text>
-        </g>
-      ))}
-      {rail.years.map((year) => (
-        <text key={year.label} className={styles.year} x={x(year.x)} y={line + rows * ROW + 24}>
-          {year.label}
-        </text>
-      ))}
-    </svg>
-  )
-}
-
-/** As much of a title as fits over its bar, at about 7.4 units a letter. */
-function short(title: string, width: number): string {
-  const fits = Math.floor(width / 7.4)
-  if (title.length <= fits) return title
-  const cut = title.slice(0, Math.max(3, fits - 1))
-  return `${cut.slice(0, cut.lastIndexOf(' ') > 6 ? cut.lastIndexOf(' ') : undefined)}…`
-}
 
 const whenOf = (entry: Entry): string | null => (entry.isProgramme && entry.within ? formatPeriod(entry.within as Period) : entry.day ? formatDate(entry.day) : null)
 
@@ -80,7 +31,6 @@ function Index({ arrangement, entries }: { arrangement: Arrangement; entries: Re
               return (
                 <li key={id} className={styles.entry}>
                   <a href={`#${panelId(id)}`} data-entry={id}>
-                    <Sheet proof={entry.proof} />
                     <span className={styles.entryTitle}>{entry.title}</span>
                     <span className={styles.entryWhen}>{entry.isProgramme ? 'The programme' : whenOf(entry)}</span>
                     <span className={styles.srOnly}>, {PROOF_SHORT[entry.proof]}</span>
@@ -195,7 +145,7 @@ function Panel({ panel, first }: { panel: PanelData; first: boolean }) {
  * scripts the index stands by programme, and a link opens its certificate
  * (:target).
  */
-export function CredentialLibrary({ entries, arrangements, rail, panels }: { entries: Entry[]; arrangements: Arrangement[]; rail: Rail | null; panels: PanelData[] }) {
+export function CredentialLibrary({ entries, arrangements, panels }: { entries: Entry[]; arrangements: Arrangement[]; panels: PanelData[] }) {
   const byId = new Map(entries.map((entry) => [entry.id, entry]))
   const first = entries.find(({ proof }) => proof === 'both')?.id ?? entries[0]?.id
   const checkable = entries.filter(({ proof }) => proof === 'both' || proof === 'link').length
@@ -206,10 +156,9 @@ export function CredentialLibrary({ entries, arrangements, rail, panels }: { ent
         <div className={learningStyles.bandHead}>
           <LinkedHeading id="library" title="The library" />
           <p className={learningStyles.lede}>
-            {plural(entries.length, 'entry', 'entries')}. {checkable} can be checked at the issuer today. The filled sheets have a certificate behind them, the hollow ones do not yet.
+            {plural(entries.length, 'entry', 'entries')}. {checkable} can be checked at the issuer today. Where there is nothing to check yet, the entry says so.
           </p>
         </div>
-        {rail ? <Timeline rail={rail} titles={new Map(entries.map(({ id, title }) => [id, title]))} /> : null}
         <div className={styles.controls} data-library-controls="" hidden>
           <fieldset>
             <legend>Arrange by</legend>

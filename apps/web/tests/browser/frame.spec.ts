@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test'
 import { isUncovered, MENU_DESTINATIONS, openPage, VIEWPORTS, type Width } from './support'
 
 // The frame on every page: header, navigation, the mobile menu, back-to-top
-// (S1-V findings 4 and 6, S1-C1 Part C.3), in its Studio II form (S2 part A).
+// (S1-V findings 4 and 6, S1-C1 Part C.3), in the form of ADR-0050.
 
 const WIDTHS = Object.keys(VIEWPORTS).map(Number) as Width[]
-/** --studio-header and --studio-header-narrow (tokens.css): 76 px, 64 px at 720 px and below. */
-const headerHeight = (width: number) => (width <= 720 ? 64 : 76)
+/** --header-height (tokens.css), at every width. */
+const HEADER = 60
 // SHORT_SITE_NAME in SiteHeader.tsx (that module imports CSS, so it is not imported here).
 const SHORT_SITE_NAME = 'PrinceHQ'
 
@@ -21,17 +21,12 @@ test.describe('header', () => {
         const shown = [...brand.querySelectorAll('span')].filter(
           (span) => getComputedStyle(span).display !== 'none' && (span.textContent ?? '').trim() !== '',
         )
-        const span = shown[0]
-        return {
-          count: shown.length,
-          text: span?.textContent ?? '',
-          lines: span?.getClientRects().length ?? 0,
-          overflowing: span ? span.scrollWidth > span.clientWidth + 1 : false,
-        }
+        return { texts: shown.map((span) => span.textContent ?? ''), lines: Math.max(...shown.map((span) => span.getClientRects().length)) }
       })
-      expect(name.count).toBe(1)
       expect(name.lines).toBe(1)
-      if (width < 420) expect(name.text).toBe(SHORT_SITE_NAME)
+      // The site's name everywhere; the owner's beside it where there is room.
+      expect(name.texts[0]).toBe(SHORT_SITE_NAME)
+      expect(name.texts.length).toBe(width > 1080 ? 2 : 1)
 
       // Every visible control of the header, as the visitor can reach it now.
       const small = await page.locator('[data-header]').evaluate((header) =>
@@ -52,28 +47,14 @@ test.describe('header', () => {
     })
   }
 
-  test('the frost has the page to blur: nothing between it and the page is a backdrop root', async ({ browser }) => {
+  test('it is one solid bar: nothing of the page shows through it, and its height never changes', async ({ browser }) => {
     const { page, close } = await openPage(browser, 1440)
     await page.waitForSelector('html[data-enhanced]')
+    const look = () => page.locator('[data-header]').evaluate((header) => ({ height: header.getBoundingClientRect().height, top: header.getBoundingClientRect().top, ground: getComputedStyle(header).backgroundColor }))
+    const before = await look()
     await page.evaluate(() => window.scrollTo(0, window.innerHeight))
-    const frost = await page.locator('[data-header]').evaluate((header) => {
-      const roots: string[] = []
-      for (let element: Element | null = header; element && element !== document.documentElement; element = element.parentElement) {
-        const style = getComputedStyle(element)
-        const root =
-          style.viewTransitionName !== 'none' ||
-          style.filter !== 'none' ||
-          style.opacity !== '1' ||
-          style.backdropFilter !== 'none' ||
-          style.mixBlendMode !== 'normal' ||
-          style.clipPath !== 'none' ||
-          style.maskImage !== 'none'
-        if (root) roots.push(element.tagName.toLowerCase())
-      }
-      return { roots, blur: getComputedStyle(header, '::before').backdropFilter }
-    })
-    expect(frost.roots).toEqual([])
-    expect(frost.blur).toContain('blur(')
+    expect(await look()).toEqual(before)
+    expect(before).toEqual({ height: HEADER, top: 0, ground: 'rgb(12, 12, 12)' })
     await close()
   })
 
@@ -164,8 +145,8 @@ test.describe('mobile menu', () => {
         const box = await panel.boundingBox()
         expect(box).not.toBeNull()
         if (box) {
-          expect(Math.abs(box.y - headerHeight(width))).toBeLessThanOrEqual(1)
-          expect(Math.abs(box.height - (VIEWPORTS[width].height - headerHeight(width)))).toBeLessThanOrEqual(2)
+          expect(Math.abs(box.y - HEADER)).toBeLessThanOrEqual(1)
+          expect(Math.abs(box.height - (VIEWPORTS[width].height - HEADER))).toBeLessThanOrEqual(2)
         }
 
         for (const href of MENU_DESTINATIONS) {
@@ -205,17 +186,14 @@ test('back to top: appears after one screen, returns to the top and moves focus 
   await close()
 })
 
-test('the section tabs stay under the header and mark the part being read', async ({ browser }) => {
+test('the section tabs lead to their parts and scroll away: one bar stays on the screen, not two', async ({ browser }) => {
   const { page, close } = await openPage(browser, 1440, '/experience')
   await page.waitForSelector('html[data-enhanced]')
-  const tabs = page.locator('nav[data-tabs="spy"]')
-  await tabs.getByRole('link', { name: 'The journey' }).click()
+  const tabs = page.locator('nav[data-tabs]')
+  await tabs.locator('a[href="#journey"]').click()
   await expect(page).toHaveURL(/#journey$/)
-  await expect(tabs.locator('[aria-current="location"]')).toHaveText('The journey')
-  // The heading is not under the bars, and the bar sits right below the header.
-  const [heading, bar] = await Promise.all([page.locator('#journey').boundingBox(), tabs.boundingBox()])
-  expect(bar?.y).toBe(headerHeight(1440))
-  expect(heading?.y ?? 0).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0))
+  await expect(tabs).not.toBeInViewport()
+  expect((await page.locator('#journey').boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(HEADER)
   await close()
 })
 

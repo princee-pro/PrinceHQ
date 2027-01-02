@@ -1,11 +1,44 @@
 import localFont from 'next/font/local'
 
 // Self-hosted through next/font (ADR-0007 §4): no third-party font requests.
-// Mona Sans (ADR-0049) is one variable file with every weight, 40 KB. It and
-// the upright Newsreader are preloaded; Geist Mono and the italic load when a
-// page first uses them.
+// The public site speaks IBM Plex (ADR-0050): the sans for everything, one
+// variable file of 49 KB; the serif only for long reading, the mono for code,
+// both loaded when a page first uses them. While they load, a system face
+// stands in with their measurements (global.css).
 
-// While it loads, a system face stands in with its measurements (global.css).
+export const PlexSans = localFont({
+  src: '../../../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2',
+  variable: '--font-plex-sans',
+  weight: '100 700',
+  adjustFontFallback: false,
+  fallback: ['Plex Sans Stand-in'],
+})
+
+export const PlexSerif = localFont({
+  src: [
+    { path: '../../../node_modules/@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../../node_modules/@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-400-italic.woff2', weight: '400', style: 'italic' },
+    { path: '../../../node_modules/@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-600-normal.woff2', weight: '600', style: 'normal' },
+  ],
+  variable: '--font-plex-serif',
+  display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['Plex Serif Stand-in', 'Georgia', 'serif'],
+  preload: false,
+})
+
+export const PlexMono = localFont({
+  src: '../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2',
+  variable: '--font-plex-mono',
+  weight: '400',
+  adjustFontFallback: false,
+  fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', 'monospace'],
+  preload: false,
+})
+
+// ---------------------------------------------------------------------------
+// The Control Room keeps the faces it was built with.
+
 export const MonaSans = localFont({
   src: '../../../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2',
   variable: '--font-mona-sans',
@@ -34,23 +67,4 @@ export const NewsreaderItalic = localFont({
   variable: '--font-newsreader',
   display: 'swap',
   preload: false,
-})
-
-// Studio II (S2): Newsreader for ledes and long text, upright 400. Italics use
-// NewsreaderItalic through --font-serif-italic. It opens every page since
-// ADR-0020, so it is preloaded; while it loads, a system serif stands in with
-// the same measurements (global.css), so no line moves (ADR-0023).
-export const NewsreaderText = localFont({
-  src: [
-    {
-      path: '../../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-  ],
-  variable: '--font-newsreader-text',
-  display: 'swap',
-  adjustFontFallback: false,
-  fallback: ['Newsreader Stand-in', 'Newsreader Stand-in Android', 'Georgia', 'serif'],
-  preload: true,
 })

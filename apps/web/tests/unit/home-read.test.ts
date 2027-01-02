@@ -94,7 +94,6 @@ describe('getHome()', () => {
         '_status',
         'bench',
         'contactHeading',
-        'effects',
         'featuredProjects',
         'heroLede',
         'method',
@@ -210,14 +209,14 @@ describe('getHome()', () => {
 
   it('keeps the visible, known sections once each, in the owner’s order; a retired S1 section reads as its successors', async () => {
     findGlobal.mockResolvedValue(published)
-    // flagships -> axiis, fxil; credentials -> nothing (part of the record); the later axiis is a repeat.
-    expect((await getHome()).sections).toEqual(['hero', 'axiis', 'fxil', 'record'])
+    // flagships and axiis -> Selected projects, once.
+    expect((await getHome()).sections).toEqual(['hero', 'bench', 'credentials', 'record'])
   })
 
   it('maps an S1 default order to the sections of today', async () => {
     const s1 = ['hero', 'focus', 'flagships', 'feature', 'capabilities', 'record', 'credentials', 'contact']
     findGlobal.mockResolvedValue({ ...published, sections: s1.map((section) => ({ section, visible: true })) })
-    expect((await getHome()).sections).toEqual(['hero', 'axiis', 'fxil', 'bench', 'method', 'record', 'contact'])
+    expect((await getHome()).sections).toEqual(['hero', 'bench', 'capabilities', 'record', 'credentials', 'contact'])
   })
 
   it('returns the Studio II copy, the method without untitled steps, and no method without a heading', async () => {
@@ -239,10 +238,10 @@ describe('getHome()', () => {
     expect((await getHome()).method).toBeNull()
   })
 
-  it('limits the effects to the motion level', async () => {
+  it('passes on whether pages may fade into each other, and nothing about the retired effects', async () => {
     findGlobal.mockResolvedValue(published)
-    expect((await getHome()).motion).toEqual({ level: 'calm', effects: ['reveal'] })
+    expect((await getHome()).motion).toBe('calm')
     findGlobal.mockResolvedValue({ ...published, motionLevel: 'off' })
-    expect((await getHome()).motion).toEqual({ level: 'off', effects: [] })
+    expect((await getHome()).motion).toBe('off')
   })
 })

@@ -261,10 +261,10 @@ describe('the public projections of the S2 fields (no private leaks)', () => {
     expect(await getCredentialBySlug('s2-draft')).toBeNull()
   })
 
-  it('reads the published tagline, state note and headline, with public relations only', async () => {
+  it('reads the published tagline and state note, with public relations only', async () => {
     const projects = await listHomeProjects()
     const bench = projects.find((project) => project.slug === 's2-bench')
-    expect(bench).toMatchObject({ tagline: 'A published tagline', stateNote: 'Published state note', headline: 'A published headline.' })
+    expect(bench).toMatchObject({ tagline: 'A published tagline', stateNote: 'Published state note' })
     expect(bench?.stack.map((skill) => skill.name)).toEqual(['S2 Public Skill'])
     expect(bench?.organizations.map((organization) => organization.name)).toEqual(['S2 Public Lab'])
     const serialized = JSON.stringify(projects)
@@ -281,7 +281,7 @@ describe('the public projections of the S2 fields (no private leaks)', () => {
     expect(home.recordNote).toBe('Published record note')
     expect(home.contactHeading).toBe('Published contact heading')
     // A retired value reads as the sections that took its place; a hidden section stays out.
-    expect(home.sections).toEqual(['hero', 'axiis', 'fxil'])
+    expect(home.sections).toEqual(['hero', 'bench'])
     expect(JSON.stringify(home)).not.toContain('Draft hero lede')
   })
 })

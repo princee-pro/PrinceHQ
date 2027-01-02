@@ -1,0 +1,204 @@
+/* Technical diagrams (ADR-0050). */
+
+.pair {
+  container: diagram / inline-size;
+}
+
+.pair svg {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.pair .wide {
+  max-inline-size: 860px;
+}
+
+.narrow {
+  display: none;
+  max-inline-size: 420px;
+}
+
+@container diagram (width <= 600px) {
+  .pair .wide {
+    display: none;
+  }
+
+  .pair .narrow {
+    display: block;
+  }
+}
+
+.ground {
+  fill: none;
+  stroke: var(--line);
+}
+
+.box {
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-width: 1.2;
+}
+
+.later {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.dark .box {
+  fill: var(--fg);
+}
+
+.dark text {
+  fill: var(--bg);
+}
+
+.name {
+  fill: var(--fg);
+  font: 600 14.5px var(--font-sans);
+}
+
+.words {
+  fill: var(--fg-muted);
+  font: 400 14px var(--font-sans);
+}
+
+.arrow {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.2;
+}
+
+.head {
+  fill: var(--fg);
+}
+
+.axis {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.2;
+}
+
+.rule {
+  fill: none;
+  stroke: var(--line-strong);
+}
+
+.dot {
+  fill: var(--fg);
+}
+
+.band {
+  fill: var(--fg);
+  fill-opacity: 0.12;
+}
+
+.train {
+  fill: var(--beige);
+  stroke: var(--line-strong);
+}
+
+.test {
+  fill: var(--fg);
+}
+
+.hatch {
+  stroke: var(--fg);
+  stroke-width: 1.4;
+}
+
+.locked {
+  stroke: var(--fg);
+}
+
+/* The path of the data: a list that reads as a flow. */
+.pathFrame {
+  container: path / inline-size;
+}
+
+.path {
+  display: grid;
+  gap: 24px;
+}
+
+.path li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  font-size: var(--size-label);
+  line-height: 1.45;
+  background: var(--bg);
+  border: 1.2px solid var(--fg);
+  border-radius: 3px;
+}
+
+.path li[data-state='later'] {
+  border-color: var(--line-strong);
+  border-style: dashed;
+}
+
+/* The arrow to the next stage: down in one column, across in several. */
+.path li:not(:last-child)::after {
+  position: absolute;
+  inset-block-end: -18px;
+  inset-inline-start: 24px;
+  inline-size: 13px;
+  block-size: 9px;
+  content: '';
+  background: var(--fg);
+  clip-path: polygon(0 40%, 55% 40%, 55% 0, 100% 50%, 55% 100%, 55% 60%, 0 60%);
+  transform: rotate(90deg);
+}
+
+.path b {
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
+
+.path span {
+  color: var(--fg-muted);
+}
+
+.path i {
+  align-self: end;
+  font-style: normal;
+  font-weight: var(--weight-semibold);
+}
+
+@container path (width > 560px) {
+  .path {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 26px;
+  }
+
+  .path li {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .path li:not(:last-child)::after {
+    inset-block: 16px auto;
+    inset-inline: auto -20px;
+    transform: none;
+  }
+
+  .path li:nth-child(even):not(:last-child)::after {
+    display: none;
+  }
+}
+
+@container path (width > 820px) {
+  .path {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .path li:nth-child(even):not(:last-child)::after {
+    display: block;
+  }
+
+  .path li:nth-child(4n):not(:last-child)::after {
+    display: none;
+  }
+}

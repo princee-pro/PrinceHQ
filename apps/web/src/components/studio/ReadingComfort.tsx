@@ -19,7 +19,7 @@ export function ComfortButton({ className }: { className?: string }) {
 /** The visitor's own settings for reading (S7-D, ADR-0028). Markup only: comfort.js opens it, applies it and keeps it. */
 export function ReadingComfort() {
   return (
-    <dialog className={styles.panel} data-comfort="" data-surface="dark" aria-labelledby="comfort-title" data-print="hide">
+    <dialog className={styles.panel} data-comfort="" data-surface="white" aria-labelledby="comfort-title" data-print="hide">
       <form method="dialog">
         <h2 id="comfort-title">Reading comfort</h2>
         <p>The page changes as you choose. This browser remembers it, and nobody else is told.</p>

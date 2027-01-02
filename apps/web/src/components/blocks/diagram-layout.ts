@@ -20,10 +20,10 @@ export type LaidOutEdge = { from: string; to: string; label: string | null; path
 export type DiagramLayout = { width: number; height: number; nodes: LaidOutNode[]; edges: LaidOutEdge[]; groups: string[] }
 
 const NODE_HEIGHT = 44
-const LAYER_GAP = 72
-const NODE_GAP = 28
-const PADDING = 24
-const CHARACTER_WIDTH = 7.6
+const LAYER_GAP = 64
+const NODE_GAP = 24
+const PADDING = 2
+const CHARACTER_WIDTH = 7.7
 const MIN_NODE_WIDTH = 112
 
 function assignLayers(graph: DiagramGraph): Map<string, number> {

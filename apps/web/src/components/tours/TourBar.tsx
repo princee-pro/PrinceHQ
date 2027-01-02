@@ -9,7 +9,7 @@ import styles from './bar.module.css'
  */
 export function TourBar() {
   return (
-    <aside className={styles.bar} aria-label="Guided tour" data-tour-bar="" hidden>
+    <aside className={styles.bar} aria-label="Guided tour" data-surface="ink" data-tour-bar="" hidden>
       <div className={styles.inner}>
         <p className={styles.where}>
           <Link data-tour-home="" href="/tours">

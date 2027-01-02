@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { appliedOf, arrangementsOf, entriesOf, type LibraryProgramme, type LibrarySource, proofOf, railOf } from '@/content/library'
+import { appliedOf, arrangementsOf, entriesOf, type LibraryProgramme, type LibrarySource, proofOf } from '@/content/library'
 
 // The credential library (ADR-0037): one list, six arrangements, and nothing
 // said that a record does not hold.
@@ -37,30 +37,6 @@ describe('the arrangements', () => {
   })
   it('leave out one that would say nothing', () => {
     expect(arrangementsOf(entriesOf([], [course(1)])).map(({ key }) => key)).toEqual(['programme'])
-  })
-})
-
-describe('the line of time', () => {
-  const rail = railOf(entries)
-  it('begins with the first month, and marks each year after it', () => {
-    expect(rail?.years.map(({ label }) => label)).toEqual(['May 2025', '2026'])
-  })
-  it('gives programmes that ran at once a row each', () => {
-    expect(rail?.programmes.map(({ id, row }) => [id, row])).toEqual([[1, 0], [4, 1], [5, 0]])
-  })
-  it('puts courses of the same days on one pile, and one without a day in its programme’s months', () => {
-    const [a, b] = [2, 3].map((id) => rail?.sheets.find((sheet) => sheet.id === id))
-    expect([a?.x === b?.x, a?.level, b?.level, a?.dated]).toEqual([true, 0, 1, true])
-    const bar = rail?.programmes.find(({ id }) => id === 5)
-    for (const id of [6, 7]) {
-      const sheet = rail?.sheets.find((option) => option.id === id)
-      expect(sheet?.dated).toBe(false)
-      expect(sheet?.x).toBeGreaterThanOrEqual((bar?.from ?? 0) - 2.1)
-      expect(sheet?.x).toBeLessThanOrEqual(bar?.to ?? 0)
-    }
-  })
-  it('is not drawn without a date', () => {
-    expect(railOf(entriesOf([{ ...course(1), courses: [] }], []))).toBeNull()
   })
 })
 

@@ -5,7 +5,9 @@ import { formatPeriod, type Period } from '@/content/format'
 import { NAV_ENTRIES, type NavEntry } from '@/content/navigation'
 import { ENGAGEMENT_TYPES, labelFor, PART_STATES, PROJECT_CATEGORIES, PROJECT_NATURES, WORK_MODES } from '@/content/options'
 import { stateOf } from '@/content/projects'
+import { RESEARCH_KINDS, RESEARCH_PROGRESS, RESEARCH_SUBJECTS } from '@/content/research'
 import { COMMON_MEANINGS, SEARCH_GROUPS, type SearchGroup } from '@/content/search-groups'
+import { STAGE_WORDS } from '@/content/stage'
 import { oneLine } from '@/content/text-search'
 
 import type { PublicCredentialGroups } from './credentials'
@@ -15,6 +17,7 @@ import { getLearning, hasEvidence, type SkillEvidence } from './learning'
 import { getMenu } from './menu'
 import type { PublicHomeProject } from './projects'
 import { listHomeProjects } from './projects'
+import { listPublications, type PublicPublicationCard } from './publications'
 import type { PublicEducation, PublicExperience } from './record'
 import { listEducation, listExperience } from './record'
 import { remembered } from './remembered'
@@ -39,7 +42,6 @@ export type SearchIndexEntry = {
   summary: string | null
   /** Other words that find it: skills, topics, and the owner's search words. */
   terms: string | null
-  figure: string | null
   /** What the line itself does not say: where it stands, when, from whom. */
   facts: [string, string][]
   /** Where to go on from it: its pages, its skills, its courses. */
@@ -57,6 +59,7 @@ export type SearchIndexInput = {
   own: OwnPageCard[]
   tours: TourCard[]
   notes: PublicNoteCard[]
+  publications: PublicPublicationCard[]
   credentials: PublicCredentialGroups
   experience: PublicExperience[]
   education: PublicEducation[]
@@ -78,7 +81,7 @@ const names = (skills: { name: string }[]) => skills.map((skill) => skill.name)
 const when = (period: Period | null): string | null => (period ? formatPeriod(period) : null)
 
 function entry(fields: Partial<SearchIndexEntry> & Pick<SearchIndexEntry, 'title' | 'group' | 'url'>): SearchIndexEntry {
-  return { note: null, summary: null, terms: null, figure: null, facts: [], links: [], check: null, ...fields }
+  return { note: null, summary: null, terms: null, facts: [], links: [], check: null, ...fields }
 }
 
 /** What a visitor can do from the search, for the channels the owner has opened. */
@@ -87,7 +90,7 @@ function actions(contact: SearchIndexInput['contact'], projects: SearchProject[]
     entry({ title: 'Save my CV as a PDF', group: 'actions', url: '/cv#print', summary: 'Opens the CV, ready to print or save.', terms: 'cv, resume, download, pdf, print' }),
     ...projects
       .filter((project) => project.gallery === 'flagship')
-      .map((project) => entry({ title: `Explore ${project.title}`, group: 'actions', url: `/projects/${project.slug}`, summary: oneLine(project.question ?? project.summary), terms: joined(project.searchTerms), figure: project.figure, facts: facts(['Where it stands', stateOf(project)]), links: links(['Inside', rooms.filter((room) => room.project === project.slug).map((room) => ({ title: room.title, url: `/projects/${project.slug}/${room.slug}` }))]) })),
+      .map((project) => entry({ title: `Explore ${project.title}`, group: 'actions', url: `/projects/${project.slug}`, summary: oneLine(project.question ?? project.summary), terms: joined(project.searchTerms), facts: facts(['Status', project.stateNote ?? STAGE_WORDS[project.stage]]), links: links(['Inside', rooms.filter((room) => room.project === project.slug).map((room) => ({ title: room.title, url: `/projects/${project.slug}/${room.slug}` }))]) })),
     entry({ title: 'Check a certificate', group: 'actions', url: '/credentials', summary: 'Every certificate, with a link to verify it at the issuer.', terms: 'certificate, verify, proof, credentials' }),
     ...(projects.length > 1 ? [entry({ title: 'Compare projects', group: 'actions', url: COMPARE_HREF, summary: 'Two or three of them, side by side.', terms: 'compare, difference, versus, side by side' })] : []),
     entry({ title: 'Make this easier to read', group: 'actions', url: '#comfort', summary: 'Larger text, wider lines, stronger contrast, no movement.', terms: 'accessibility, font size, text size, contrast, motion, comfort, zoom' }),
@@ -99,7 +102,7 @@ function actions(contact: SearchIndexInput['contact'], projects: SearchProject[]
 }
 
 export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
-  const { projects, rooms, own, tours, notes, credentials, experience, education, decisions, skills, pages, contact } = input
+  const { projects, rooms, own, tours, notes, publications, credentials, experience, education, decisions, skills, pages, contact } = input
   const credentialList = [
     ...credentials.programs.map((credential) => ({ credential, note: `${credential.courses.length > 0 ? `${credential.courses.length} courses` : 'Programme'}`, courses: credential.courses, partOf: null })),
     ...credentials.programs.flatMap((program) => program.courses.map((credential) => ({ credential, note: 'Course', courses: [], partOf: program.title }))),
@@ -110,7 +113,7 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
   /** What a visitor finds on a page of the menu. */
   const onPage: Partial<Record<NavEntry['key'], SearchLinks['items']>> = {
     projects: projects.filter(({ gallery }) => gallery === 'flagship').map(projectRef),
-    research: projects.filter(({ nature }) => nature === 'research').map(projectRef),
+    research: [...publications.map((item) => ({ title: item.title, url: `/research/${item.slug}` })), ...projects.filter(({ nature }) => nature === 'research').map(projectRef)],
     experience: experience.flatMap((role) => (role.slug ? [{ title: role.organization?.name ?? role.role, url: `/experience/${role.slug}` }] : [])),
     education: education.flatMap((study) => (study.slug ? [{ title: study.institution?.name ?? study.title, url: `/education/${study.slug}` }] : [])),
     credentials: credentials.programs.flatMap((program) => (program.exhibit && program.slug ? [{ title: program.title, url: `/credentials/${program.slug}` }] : [])),
@@ -136,12 +139,23 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
         title: project.title,
         group: project.nature === 'research' ? 'research' : 'projects',
         url: `/projects/${project.slug}`,
-        note: project.gallery === 'flagship' ? 'Flagship' : (labelFor(PROJECT_NATURES, project.nature) || null),
+        note: project.gallery === 'flagship' ? 'Major project' : (labelFor(PROJECT_NATURES, project.nature) || null),
         summary: oneLine(project.question ?? project.summary),
         terms: joined(project.searchTerms, labelFor(PROJECT_CATEGORIES, project.category), stateOf(project), names([...project.skills, ...project.stack]), oneLine(project.summary, 300)),
-        figure: project.figure,
-        facts: facts(['Where it stands', stateOf(project)], ['Field', labelFor(PROJECT_CATEGORIES, project.category)]),
+        facts: facts(['Status', project.stateNote ?? STAGE_WORDS[project.stage]], ['Field', labelFor(PROJECT_CATEGORIES, project.category)]),
         links: links(['Inside', roomsOf(project.slug)], ['It shows', skillRefs([...project.skills, ...project.stack])]),
+      }),
+    ),
+    ...publications.map((item) =>
+      entry({
+        title: item.title,
+        group: 'research',
+        url: `/research/${item.slug}`,
+        note: labelFor(RESEARCH_KINDS, item.kind) || null,
+        summary: oneLine(item.finding ?? item.question ?? item.abstract),
+        terms: joined(item.searchTerms, item.subjects.map((subject) => labelFor(RESEARCH_SUBJECTS, subject)), item.methods, oneLine(item.question, 300)),
+        facts: facts(['How far it is', labelFor(RESEARCH_PROGRESS, item.progress)], ['Fields', joined(item.subjects.map((subject) => labelFor(RESEARCH_SUBJECTS, subject)))]),
+        links: links(['Belongs to', projectRefs(item.projects)]),
       }),
     ),
     ...rooms.map((room) => {
@@ -153,7 +167,6 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
         note: room.projectTitle,
         summary: oneLine(room.lede),
         terms: oneLine(joined(room.label, room.searchTerms, room.blocks.map((block) => block.heading ?? '')), 300),
-        figure: project?.figure ?? null,
         facts: facts(['How far it is', labelFor(PART_STATES, room.state)]),
         links: links(
           ['On this page', room.blocks.flatMap((block) => (block.heading ? [{ title: block.heading, url: `/projects/${room.project}/${room.slug}#${block.id}` }] : []))],
@@ -238,12 +251,13 @@ export function buildSearchIndex(input: SearchIndexInput): SearchIndexEntry[] {
 export const listSearchIndex = (): Promise<SearchIndexEntry[]> => remembered('search-index', readSearchIndex)
 
 async function readSearchIndex(): Promise<SearchIndexEntry[]> {
-  const [projects, rooms, own, tours, notes, credentials, experience, education, decisions, learning, menu, contact] = await Promise.all([
+  const [projects, rooms, own, tours, notes, publications, credentials, experience, education, decisions, learning, menu, contact] = await Promise.all([
     listHomeProjects(),
     listRoomsInFull(),
     listOwnPages(),
     listTourCards(),
     listNotes(),
+    listPublications(),
     listCredentialsGrouped(),
     listExperience(),
     listEducation(),
@@ -258,6 +272,7 @@ async function readSearchIndex(): Promise<SearchIndexEntry[]> {
     own,
     tours,
     notes,
+    publications,
     credentials,
     experience,
     education,

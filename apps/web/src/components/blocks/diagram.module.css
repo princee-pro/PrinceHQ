@@ -5,72 +5,67 @@
 }
 
 .canvas {
-  /* Large enough to read, small enough to see whole. */
-  max-width: 720px;
-  padding-block: var(--space-4);
+  overflow-x: auto;
+  padding-block: var(--space-2);
 }
 
 .svg {
   display: block;
-  width: 100%;
-  height: auto;
-  margin-inline: auto;
-  font-family: var(--font-sans);
-  font-size: 12px;
+  flex: none;
+  max-inline-size: none;
+  font: 500 14px var(--font-sans);
 }
 
 .edges path {
   fill: none;
-  stroke: var(--color-muted);
-  stroke-width: 1.25;
+  stroke: var(--fg);
+  stroke-width: 1.2;
 }
 
 .arrow {
-  fill: var(--color-muted);
+  fill: var(--fg);
 }
 
 .node rect {
-  fill: var(--color-ink);
-  stroke: var(--color-muted);
-  stroke-width: 1;
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-width: 1.2;
+  rx: 3px;
 }
 
 .node text {
-  fill: var(--color-text-on-ink);
+  fill: var(--fg);
 }
 
 .edgeLabels text {
-  fill: var(--color-muted);
-  font-size: 11px;
+  fill: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 400;
   paint-order: stroke;
-  stroke: var(--color-ink);
+  stroke: var(--bg);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
 
-/* Group colours: tokens, plus mixes of tokens. */
-.group0 {
-  --group-colour: var(--color-accent);
+/* A group is told by its fill and its outline, never by a colour. */
+.node.group0 rect {
+  fill: var(--bg);
 }
 
-.group1 {
-  --group-colour: var(--color-paper);
+.node.group1 rect {
+  fill: var(--beige);
 }
 
-.group2 {
-  --group-colour: color-mix(in srgb, var(--color-accent) 55%, var(--color-paper));
+.node.group2 rect {
+  fill: var(--fg);
 }
 
-.group3 {
-  --group-colour: var(--color-muted);
+.node.group2 text {
+  fill: var(--bg);
 }
 
-.node.group0 rect,
-.node.group1 rect,
-.node.group2 rect,
 .node.group3 rect {
-  fill: color-mix(in srgb, var(--group-colour) 12%, var(--color-ink));
-  stroke: var(--group-colour);
+  stroke-dasharray: 5 4;
 }
 
 .caption {
@@ -83,7 +78,7 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   font-family: var(--font-sans);
-  font-size: var(--font-size-label);
+  font-size: var(--size-label);
 }
 
 .legend li {
@@ -96,22 +91,33 @@
   content: '';
   width: var(--space-3);
   height: var(--space-3);
-  border: var(--rule-width) solid var(--group-colour);
-  background: color-mix(in srgb, var(--group-colour) 25%, transparent);
+  border: 1px solid var(--fg);
+}
+
+.legend .group1::before {
+  background: var(--beige);
+}
+
+.legend .group2::before {
+  background: var(--fg);
+}
+
+.legend .group3::before {
+  border-style: dashed;
 }
 
 .alternative {
-  font-size: var(--font-size-small);
+  font-size: var(--size-small);
 }
 
 .alternative summary {
-  color: var(--color-accent);
+  color: var(--fg);
   cursor: pointer;
 }
 
 .alternative h3 {
   margin-top: var(--space-4);
-  font-size: var(--font-size-small);
+  font-size: var(--size-small);
 }
 
 .alternative ul {
@@ -123,9 +129,9 @@
 }
 
 .muted {
-  color: var(--color-muted);
+  color: var(--fg-muted);
 }
 
 .basis {
-  color: var(--color-muted);
+  color: var(--fg-muted);
 }

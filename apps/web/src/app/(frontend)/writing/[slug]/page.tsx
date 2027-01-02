@@ -5,10 +5,9 @@ import { cache } from 'react'
 import { ExhibitBlocks, tocEntries } from '@/components/blocks/ExhibitBlocks'
 import { Prose } from '@/components/blocks/Prose'
 import { learningStyles, PageOpening, PreviousNext } from '@/components/learning'
-import { articleOpening } from '@/components/openings'
 import { ComfortButton, StructuredData } from '@/components/studio'
 import { WordsOnPage } from '@/components/words/WordsOnPage'
-import { headingIds, minutesToRead, shapeOf } from '@/content/article'
+import { headingIds, minutesToRead } from '@/content/article'
 import { formatDay, machineDate, plural, yearOf } from '@/content/format'
 import { labelFor, NOTE_KINDS } from '@/content/options'
 import { cardHref } from '@/content/share'
@@ -79,7 +78,7 @@ export default async function NotePage({ params }: Props) {
           }}
         />
       ) : null}
-      <PageOpening trail={[{ label: 'Writing', href: '/writing' }]} title={note.title} lede={note.summary} art={articleOpening(shapeOf(note.body))}>
+      <PageOpening trail={[{ label: 'Writing', href: '/writing' }]} title={note.title} lede={note.summary}>
         <div className={styles.about}>
           <span>{labelFor(NOTE_KINDS, note.kind)}</span>
           {note.publishedOn ? <time dateTime={machineDate(note.publishedOn)}>{formatDay(note.publishedOn)}</time> : null}

@@ -4,8 +4,6 @@ import { formatPeriod } from '@/content/format'
 import { buildNavigation, type Navigation, type NavSection } from '@/content/navigation'
 import { ownEntry } from '@/content/own-pages'
 import { PROJECT_CATEGORIES_SHORT } from '@/content/options'
-import type { Standing } from '@/drawing'
-import type { ProjectFigureKey } from '@/content/project-figures'
 
 import { listCredentialsGrouped } from './credentials'
 import { listExhibits } from './exhibits'
@@ -24,7 +22,7 @@ import { listNotes } from './writing'
 export type MenuLink = { title: string; href: string; detail: string | null }
 export type PublicMenu = {
   navigation: Navigation
-  flagships: (MenuLink & { figure: ProjectFigureKey | null; standing: Standing })[]
+  flagships: MenuLink[]
   shelves: { title: string; href: string; links: MenuLink[] }[]
   roles: MenuLink[]
   studies: MenuLink[]
@@ -55,7 +53,7 @@ async function readMenu(): Promise<PublicMenu> {
   const library = projects.filter((project) => project.gallery !== 'flagship')
   return {
     navigation: buildNavigation(settings.items, hidden, own.flatMap((page) => ownEntry({ ...page, note: page.lede ?? '' }) ?? [])),
-    flagships: projects.filter((project) => project.gallery === 'flagship').map((project) => ({ ...link(project), detail: project.tagline ?? project.summary, figure: project.figure, standing: project.standing })),
+    flagships: projects.filter((project) => project.gallery === 'flagship').map((project) => ({ ...link(project), detail: project.tagline ?? project.summary })),
     shelves: PROJECT_CATEGORIES_SHORT.map((category) => {
       const own = library.filter((project) => project.category === category.value).map(link)
       const href = `/projects?field=${category.value}#kinds-title`

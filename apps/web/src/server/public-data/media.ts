@@ -18,6 +18,7 @@ import { remembered } from './remembered'
 import { listOwnPagesInFull } from './own-pages'
 import { listRoomsInFull } from './rooms'
 import { ANONYMOUS, ELIGIBILITY_FIELDS, payloadClient, text } from './values'
+import { listPublicationsInFull } from './publications'
 import { listNotesInFull } from './writing'
 
 // The public media route (S1 section 5, ADR-0010 D9). An image is served
@@ -41,8 +42,8 @@ const MEDIA_FILE_SELECT = { filename: true, mimeType: true, sizes: true, visibil
 /** The pictures among the blocks of the pages a visitor can open. Read the way the pages read them, so what is shown is what is served. */
 const blockPictures = (): Promise<Set<number>> =>
   remembered('block-pictures', async () => {
-    const [projects, rooms, own, notes, experience, about] = await Promise.all([listProjectsInFull(), listRoomsInFull(), listOwnPagesInFull(), listNotesInFull(), listExperience(), getAbout()])
-    const blocks = [...projects, ...rooms, ...own, ...notes, ...experience, ...(about ? [about] : [])].flatMap((page) => page.blocks)
+    const [projects, rooms, own, notes, publications, experience, about] = await Promise.all([listProjectsInFull(), listRoomsInFull(), listOwnPagesInFull(), listNotesInFull(), listPublicationsInFull(), listExperience(), getAbout()])
+    const blocks = [...projects, ...rooms, ...own, ...notes, ...publications, ...experience, ...(about ? [about] : [])].flatMap((page) => page.blocks)
     return new Set(blocks.flatMap((block) => (block.type === 'figure' ? [Number(block.image.full.url.split('/')[2])] : [])))
   })
 

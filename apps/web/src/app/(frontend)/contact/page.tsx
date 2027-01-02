@@ -1,7 +1,6 @@
 import Link from 'next/link'
 
 import { Band, PageOpening } from '@/components/learning'
-import { contactOpening } from '@/components/openings'
 import { INQUIRY_TYPES } from '@/content/options'
 import { sendInquiry } from '@/server/correspondence/actions'
 import { HONEYPOT_FIELD } from '@/server/correspondence/inquiries'
@@ -66,7 +65,6 @@ export default async function CorrespondencePage({ searchParams }: { searchParam
         trail={[]}
         title="Contact"
         lede={wings.correspondence.intro ?? 'Write to me with the form below.'}
-        art={wings.correspondence.drawing ? contactOpening() : null}
       />
 
       <Band id="inquiry" title="Write a message" surface="paper" lede={contact.timezoneLabel}>

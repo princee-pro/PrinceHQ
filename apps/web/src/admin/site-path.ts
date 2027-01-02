@@ -4,7 +4,7 @@ import { ownAddress } from '@/content/preview'
 // published, public record with a slug has a page; a credential needs its
 // own exhibit too. Anything else has none, so the admin shows no link.
 
-export type SiteCollection = 'projects' | 'notes' | 'education' | 'experience' | 'credentials' | 'rooms' | 'pages' | 'tours'
+export type SiteCollection = 'projects' | 'notes' | 'education' | 'experience' | 'credentials' | 'rooms' | 'pages' | 'tours' | 'publications'
 
 const BASE: Record<Exclude<SiteCollection, 'pages'>, string> = {
   projects: '/projects',
@@ -13,6 +13,7 @@ const BASE: Record<Exclude<SiteCollection, 'pages'>, string> = {
   experience: '/experience',
   notes: '/writing',
   tours: '/tours',
+  publications: '/research',
   rooms: '/projects',
 }
 

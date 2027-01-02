@@ -4,7 +4,6 @@ import { cache } from 'react'
 
 import { ExhibitBlocks } from '@/components/blocks/ExhibitBlocks'
 import { Band, ConnectionMap, Facts, learningStyles as styles, PageOpening, PreviousNext, Row } from '@/components/learning'
-import { experienceOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { formatPeriod } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
@@ -86,14 +85,12 @@ export default async function RolePage({ params }: Props) {
         ]}
         title={entry.role}
         lede={entry.summary}
-        art={journey.bars.some((bar) => bar.id === `w-${entry.slug}`) ? experienceOpening(journey, `w-${entry.slug}`) : null}
       >
         {facts.length > 0 ? <Facts facts={facts} /> : null}
       </PageOpening>
 
       <SectionTabs
         label="On this page"
-        here={{ title: entry.organization?.name ?? entry.role, href: '#main' }}
         tabs={[
           ...(entry.methods.length > 0 ? [{ label: 'What I did', href: '#methods-title' }] : []),
           ...(entry.stack.length > 0 ? [{ label: 'Skills', href: '#stack-title' }] : []),

@@ -44,7 +44,7 @@ export function SkillWay({ tour, name }: { tour: SkillTour; name: string }) {
       </ol>
       <p className={styles.note}>
         {`The way of ${name}: ${wayInWords(tour.stops)}. It is made from the records of this site, so it changes when they do.`}
-        {tour.left > 0 ? ` ${tour.left} more ${tour.left === 1 ? 'record is' : 'records are'} listed below.` : ''} Gold stops you have seen.
+        {tour.left > 0 ? ` ${tour.left} more ${tour.left === 1 ? 'record is' : 'records are'} listed below.` : ''} A filled stop is one you have seen.
       </p>
       <script type="application/json" data-tour-data="" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />
     </>

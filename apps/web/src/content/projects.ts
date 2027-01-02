@@ -1,18 +1,14 @@
-import type { Standing } from '@/drawing/scene'
-
 import { labelFor, type Option, PROJECT_NATURES, PROJECT_STATUSES } from './options'
 
 // What the public pages say about a project's kind and state (ADR-0019).
 
-/** How much of it stands (ADR-0049): the site draws it solid, half, or as an outline. */
+/** How much of it stands. Older than the stage (ADR-0050), and what the stage follows from where none is chosen. */
+export type Standing = 'runs' | 'building' | 'design'
 export const PROJECT_STANDINGS = [
   { label: 'It is built, and it runs', value: 'runs' },
   { label: 'I am building it', value: 'building' },
   { label: 'A design on paper', value: 'design' },
 ] as const satisfies readonly Option[]
-
-/** In two words, beside a drawing that says the same. */
-export const STANDING_WORDS: Record<Standing, string> = { runs: 'Works', building: 'Being built', design: 'A design' }
 
 const DESIGNS = ['concept', 'design-stage']
 const RUNNING = ['in-use', 'completed']

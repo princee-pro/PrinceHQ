@@ -1,14 +1,15 @@
 /* The full search page (ADR-0020). Values are tokens. */
 
 .opening {
-  padding-block: clamp(var(--space-7), 6vw, var(--space-9)) 0;
+  padding-block: var(--space-5) 0;
 }
 
 .title {
   margin-block-end: var(--space-6);
-  font-size: var(--text-section);
-  font-weight: var(--weight-heading);
-  letter-spacing: var(--tracking-section);
+  font-size: var(--size-h1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .form {

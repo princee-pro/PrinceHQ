@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { CHART_KINDS, chartErrors, type ChartKind, type ChartPoint, parseChart } from '@/content/chart-text'
 import { type DiagramGraph, hasSource, parseDiagramGraph } from '@/content/exhibit-rules'
 import { historyErrors, type HistoryPart, type HistoryStep, readTurns } from '@/content/history'
 import { type Look, readLook } from '@/content/looks'
@@ -21,7 +22,7 @@ export type RichTextData = NonNullable<Project['body']>
 type BlockBase = { id: string; heading: string | null; look: Look }
 
 export type PublicBlock =
-  | (BlockBase & { type: 'narrative'; body: RichTextData | null; dropCap: boolean; pullQuote: string | null })
+  | (BlockBase & { type: 'narrative'; body: RichTextData | null; pullQuote: string | null })
   | (BlockBase & { type: 'specimen'; specimenId: string | null; rows: { label: string; value: string }[] })
   | (BlockBase & { type: 'diagram'; title: string; description: string | null; basis: 'verified' | 'conceptual' | null; graph: DiagramGraph })
   | (BlockBase & { type: 'pipeline'; stages: { name: string; status: string; description: string | null }[] })
@@ -54,6 +55,27 @@ export type PublicBlock =
   | (BlockBase & { type: 'questions'; items: { question: string; answer: string }[] })
   // ADR-0024.
   | (BlockBase & { type: 'material'; material: PublicMaterial })
+  // The parts of a research publication (ADR-0051).
+  | (BlockBase & { type: 'prose'; body: RichTextData | null })
+  | (BlockBase & { type: 'equation'; tex: string; words: string })
+  | (BlockBase & { type: 'chart'; chart: PublicChart })
+  | (BlockBase & { type: 'code'; language: string | null; code: string; caption: string | null })
+  | (BlockBase & { type: 'callout'; title: string | null; text: string })
+
+export type PublicChart = {
+  title: string
+  caption: string | null
+  kind: ChartKind
+  log: boolean
+  percent: boolean
+  xLabel: string
+  yLabel: string
+  from: number | null
+  to: number | null
+  mark: { at: number; label: string | null } | null
+  points: ChartPoint[]
+  source: string
+}
 
 const rows = (value: unknown): PublicRecord[] =>
   Array.isArray(value) ? value.filter((row): row is PublicRecord => typeof row === 'object' && row !== null) : []
@@ -66,7 +88,6 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         ...base,
         type: 'narrative',
         body: sanitizeRichText(raw.body as RichTextData),
-        dropCap: raw.dropCap === true,
         pullQuote: text(raw.pullQuote),
       }
     case 'specimen':
@@ -165,6 +186,45 @@ function toBlock(raw: PublicRecord, index: number): PublicBlock | null {
         return question && choice && why ? [{ question, choice, others, why, price: text(row.price) }] : []
       })
       return items.length > 0 ? { ...base, type: 'decisions', items } : null
+    }
+    case 'prose':
+      return raw.body ? { ...base, type: 'prose', body: sanitizeRichText(raw.body as RichTextData) } : null
+    case 'equation': {
+      const [tex, words] = [text(raw.tex), text(raw.words)]
+      return tex && words ? { ...base, type: 'equation', tex, words } : null
+    }
+    case 'chart': {
+      // A chart without its source would be a drawing: it is left out.
+      const points = chartErrors(raw.data, raw.kind) ? null : parseChart(raw.data)
+      const [title, xLabel, yLabel, source] = [text(raw.title), text(raw.xLabel), text(raw.yLabel), text(raw.source)]
+      if (!points || !title || !xLabel || !yLabel || !source) return null
+      const at = number(raw.mark)
+      return {
+        ...base,
+        type: 'chart',
+        chart: {
+          title,
+          caption: text(raw.caption),
+          kind: CHART_KINDS.find(({ value }) => value === raw.kind)?.value ?? 'lines',
+          log: raw.scale === 'log',
+          percent: raw.percent === true,
+          xLabel,
+          yLabel,
+          from: number(raw.from),
+          to: number(raw.to),
+          mark: at === null ? null : { at, label: text(raw.markLabel) },
+          points,
+          source,
+        },
+      }
+    }
+    case 'code': {
+      const code = typeof raw.code === 'string' && raw.code.trim() !== '' ? raw.code.replace(/\s+$/, '') : null
+      return code ? { ...base, type: 'code', language: text(raw.language), code, caption: text(raw.caption) } : null
+    }
+    case 'callout': {
+      const words = text(raw.text)
+      return words ? { ...base, type: 'callout', title: text(raw.title), text: words } : null
     }
     case 'table': {
       const parsed = parseTable(raw.rows)

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { constraints, nodes, overview } from '@/exhibits/axiis-architecture/data'
-import { STAGE_STATUS, stages } from '@/exhibits/fxil-pipeline/data'
 import { numberInWords, plainList, plainPhrase, siteNameOf } from '@/content/format'
 import { bandProject, HOME_SECTIONS, RETIRED_SECTIONS, SECTION_OPTIONS, sectionsFor } from '@/content/home'
 
@@ -11,11 +9,11 @@ const project = (slug: string, exhibits: string[] = []) => ({ slug, exhibits })
 
 describe('bandProject()', () => {
   it('prefers the band’s slug, then the first project whose showcase exhibit belongs to the band', () => {
-    const projects = [project('other', ['axiis-architecture']), project('axiis'), project('lab', ['axiis-console', 'fxil-pipeline'])]
+    const projects = [project('other', ['axiis-request']), project('axiis'), project('lab', ['fxil-overfit'])]
     expect(bandProject(projects, 'axiis')?.slug).toBe('axiis')
     expect(bandProject(projects, 'fxil')?.slug).toBe('lab')
     expect(bandProject(projects, 'princehq')).toBeNull()
-    expect(bandProject([project('site', ['princehq-ledger'])], 'princehq')?.slug).toBe('site')
+    expect(bandProject([project('site', ['princehq-reader'])], 'princehq')?.slug).toBe('site')
   })
 })
 
@@ -27,9 +25,10 @@ describe('home sections', () => {
   })
 
   it('reads a retired section as its successors, and an unknown one as nothing', () => {
-    expect(sectionsFor('flagships')).toEqual(['axiis', 'fxil'])
-    expect(sectionsFor('credentials')).toEqual([])
-    expect(sectionsFor('method')).toEqual(['method'])
+    expect(sectionsFor('flagships')).toEqual(['bench'])
+    expect(sectionsFor('axiis')).toEqual(['bench'])
+    expect(sectionsFor('credentials')).toEqual(['credentials'])
+    expect(sectionsFor('method')).toEqual([])
     expect(sectionsFor('unknown')).toEqual([])
   })
 })
@@ -47,34 +46,5 @@ describe('plain words', () => {
     expect(siteNameOf('https://www.coursera.org/verify/X')).toBe('Coursera')
     expect(siteNameOf('https://learn.example.com/a')).toBe('Example')
     expect(siteNameOf('not a url')).toBeNull()
-  })
-})
-
-describe('the AXIIS and FXIL homepage data', () => {
-  it('draws only modules the architecture has, with the approval gate between reasoning and control', () => {
-    const names = overview.rows.map((row) => row.name)
-    expect(names).toEqual(['Interfaces', 'Reasoning', 'Approval gate', 'Control', 'Memory'])
-    for (const row of overview.rows) {
-      const ids = row.kind === 'gate' ? [row.node] : row.modules.map((module) => module.node)
-      for (const id of ids) expect(Object.keys(nodes)).toContain(id)
-    }
-    expect(constraints).toHaveLength(5)
-  })
-
-  it('names every stage briefly and maps every status to a label', () => {
-    for (const stage of stages) {
-      expect(stage.name.length).toBeGreaterThan(0)
-      expect(stage.subtitle.length).toBeGreaterThan(0)
-      expect(STAGE_STATUS[stage.status].label.length).toBeGreaterThan(0)
-    }
-    expect(stages.map((stage) => STAGE_STATUS[stage.status].label)).toEqual([
-      'Partly built',
-      'Open',
-      'Open',
-      'Foundations exist',
-      'Planned',
-      'Planned',
-      'Not authorised',
-    ])
   })
 })

@@ -52,14 +52,16 @@ export async function restoreDatabase(client: Client, copy: DatabaseCopy, schema
   const at = (name: string) => `${quoted(schema)}.${quoted(name)}`
   const missing = Object.entries(copy.tables).filter(([name, rows]) => rows.length > 0 && !names.includes(name)).map(([name]) => name)
   if (missing.length > 0) throw new RestoreRefusedError(`The new database has no table for: ${missing.join(', ')}. Use the version of the code the copy was made with.`)
-  for (const name of names) {
-    // The notes of the migrations are there from making the tables; they are replaced below.
-    if (name !== 'payload_migrations' && (await client.query(`SELECT 1 FROM ${at(name)} LIMIT 1`)).rows.length > 0) throw new RestoreRefusedError(`The table ${name} is not empty. A copy goes only into a new, empty database.`)
-  }
+  // The notes of the migrations are there from making the tables; they are replaced below.
+  const asked = names.filter((name) => name !== 'payload_migrations')
+  const filled = asked.length === 0 ? [] : (await client.query(asked.map((name, place) => `SELECT ${place} AS place WHERE EXISTS (SELECT 1 FROM ${at(name)})`).join(' UNION ALL ') + ' ORDER BY place LIMIT 1')).rows as { place: number }[]
+  if (filled[0]) throw new RestoreRefusedError(`The table ${asked[filled[0].place]} is not empty. A copy goes only into a new, empty database.`)
   await client.query('BEGIN')
   try {
     const links = (await client.query(`SELECT c.conname AS name, r.relname AS of, pg_get_constraintdef(c.oid) AS says FROM pg_constraint c JOIN pg_class r ON r.oid = c.conrelid JOIN pg_namespace n ON n.oid = r.relnamespace WHERE c.contype = 'f' AND n.nspname = $1`, [schema])).rows as { name: string; of: string; says: string }[]
-    for (const { name, of } of links) await client.query(`ALTER TABLE ${at(of)} DROP CONSTRAINT ${quoted(name)}`)
+    // Sent together: one by one, hundreds of links take minutes over the internet.
+    const together = async (statements: string[]) => { for (let from = 0; from < statements.length; from += 100) await client.query(statements.slice(from, from + 100).join(';\n')) }
+    await together(links.map(({ name, of }) => `ALTER TABLE ${at(of)} DROP CONSTRAINT ${quoted(name)}`))
     const known = new Set((copy.tables.payload_migrations ?? []).map((row) => row.name))
     const later = ((await client.query(`SELECT name, batch, created_at, updated_at FROM ${at('payload_migrations')} ORDER BY id`)).rows as { name: string; batch: string; created_at: Date; updated_at: Date }[]).filter(({ name }) => !known.has(name))
     await client.query(`DELETE FROM ${at('payload_migrations')}`)
@@ -72,9 +74,9 @@ export async function restoreDatabase(client: Client, copy: DatabaseCopy, schema
     }
     // The next record gets the next number, not one that is taken.
     const counters = (await client.query(`SELECT t.relname AS of, a.attname AS field, s.relname AS name FROM pg_class s JOIN pg_depend d ON d.objid = s.oid AND d.deptype IN ('a', 'i') JOIN pg_class t ON t.oid = d.refobjid JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = d.refobjsubid JOIN pg_namespace n ON n.oid = s.relnamespace WHERE s.relkind = 'S' AND n.nspname = $1`, [schema])).rows as { of: string; field: string; name: string }[]
-    for (const { of, field, name } of counters) await client.query(`SELECT setval('${at(name)}', coalesce((SELECT max(${quoted(field)}) FROM ${at(of)}), 1), (SELECT count(*) > 0 FROM ${at(of)}))`)
+    await together(counters.map(({ of, field, name }) => `SELECT setval('${at(name)}', coalesce((SELECT max(${quoted(field)}) FROM ${at(of)}), 1), (SELECT count(*) > 0 FROM ${at(of)}))`))
     for (const { name, batch, created_at, updated_at } of later) await client.query(`INSERT INTO ${at('payload_migrations')} (name, batch, created_at, updated_at) VALUES ($1, $2, $3, $4)`, [name, batch, created_at, updated_at])
-    for (const { name, of, says } of links) await client.query(`ALTER TABLE ${at(of)} ADD CONSTRAINT ${quoted(name)} ${says}`)
+    await together(links.map(({ name, of, says }) => `ALTER TABLE ${at(of)} ADD CONSTRAINT ${quoted(name)} ${says}`))
     await client.query('COMMIT')
     return { tables: Object.values(copy.tables).filter((own) => own.length > 0).length, rows }
   } catch (error) {

@@ -1,0 +1,209 @@
+/* Every chart and technical diagram of the site (ADR-0050, ADR-0051):
+   near-black on paper, one line weight for data, one for rules. */
+
+.figure {
+  margin: 0;
+}
+
+.figure figcaption {
+  max-inline-size: 78ch;
+  margin-block-start: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--size-small);
+  line-height: var(--leading-note);
+}
+
+.figure figcaption b {
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+}
+
+.chart {
+  min-inline-size: 0;
+}
+
+.plot {
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.narrow {
+  display: none;
+}
+
+@container chart (width <= 640px) {
+  .wide:not(.small > *) {
+    display: none;
+  }
+
+  .narrow:not(.small > *) {
+    display: block;
+  }
+}
+
+@container chart (width <= 480px) {
+  .small > .wide {
+    display: none;
+  }
+
+  .small > .narrow {
+    display: block;
+  }
+}
+
+.figure,
+.chart {
+  container: chart / inline-size;
+}
+
+.scale {
+  margin-block-end: var(--space-1);
+  color: var(--fg-quiet);
+  font-size: var(--size-label);
+}
+
+.across {
+  margin-block: 2px 0;
+  text-align: end;
+}
+
+.tick {
+  fill: var(--fg-muted);
+  font: 400 14px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  fill: var(--fg);
+  font: 500 14px var(--font-sans);
+}
+
+.note {
+  fill: var(--fg-muted);
+  font: 400 14px var(--font-sans);
+}
+
+.grid {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1;
+}
+
+.reference {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.line {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.interval {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.4;
+}
+
+.band {
+  fill: var(--fg);
+  fill-opacity: 0.09;
+}
+
+.full {
+  fill: var(--fg);
+}
+
+.open {
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-width: 1.7;
+}
+
+.cell {
+  fill: var(--fg);
+  stroke: var(--line);
+}
+
+.onCell {
+  fill: var(--bg);
+  font: 500 14px var(--font-sans);
+}
+
+/* A grid of nine columns on a phone. */
+.tight :is(.name, .onCell, .tick) {
+  font-size: 13px;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-5);
+  margin-block-end: var(--space-3);
+  font-size: var(--size-label);
+}
+
+.key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.numbers {
+  margin-block-start: var(--space-2);
+  font-size: var(--size-label);
+}
+
+.numbers summary {
+  display: inline-block;
+  padding-block: 6px;
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.numbersTable {
+  overflow-x: auto;
+}
+
+.numbers table {
+  margin-block: var(--space-2);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers :is(th, td) {
+  padding: 5px var(--space-5) 5px 0;
+  text-align: start;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--line);
+}
+
+.numbers thead th {
+  color: var(--fg-quiet);
+  font-weight: var(--weight-medium);
+}
+
+.numbers p {
+  color: var(--fg-quiet);
+}
+
+@media print {
+  .numbers {
+    display: none;
+  }
+}

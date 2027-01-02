@@ -56,7 +56,7 @@ export default async function TourPage({ params }: Props) {
       </PageOpening>
 
       <Band id="way" title="The way" tone="raised" lede="Take it from the beginning, or enter where you like. The rest of the site stays open all the time.">
-        {short ? <p className={styles.legend}>Filled stops belong to the short way. Gold ones you have seen.</p> : null}
+        {short ? <p className={styles.legend}>Filled stops belong to the short way. A stop you have seen says so.</p> : null}
         <ol className={styles.way}>
           {tour.stops.map((stop, index) => (
             <li key={`${stop.href}-${index}`} className={styles.stop} data-short={stop.short && short ? '' : undefined} data-tour-stop={index}>

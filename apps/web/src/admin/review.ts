@@ -27,6 +27,7 @@ const TITLE_FIELD: Record<ReviewCollection, string> = {
   tours: 'title',
   materials: 'title',
   notes: 'title',
+  publications: 'title',
   education: 'title',
   experience: 'role',
   credentials: 'title',

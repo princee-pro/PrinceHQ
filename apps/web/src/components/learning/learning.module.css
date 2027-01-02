@@ -1,90 +1,11 @@
-/* Education and skills (S3), in the Studio II language: large Geist
-   headings, Newsreader ledes, ruled rows, no cards. Values are tokens. */
+/* The inner pages of education, experience, skills and credentials: ruled
+   rows under plain headings (ADR-0050). Values are tokens. */
 
 .wrap {
   inline-size: 100%;
   max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
   margin-inline: auto;
   padding-inline: var(--studio-gutter);
-}
-
-/* Opening */
-.opening {
-  padding-block: clamp(var(--space-8), 9vw, var(--space-10)) var(--space-8);
-}
-
-.trail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  margin-block-end: var(--space-6);
-  color: var(--fg-muted);
-  font-size: var(--text-md);
-}
-
-.trail li + li::before {
-  content: '/';
-  margin-inline-end: var(--space-3);
-  color: var(--control-line-dark);
-}
-
-.trail a {
-  text-decoration: none;
-}
-
-.trail a:hover {
-  color: var(--fg);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 0.3em;
-}
-
-/* With a drawing: the words keep the left side, the drawing takes the right. */
-.openingDrawn {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-
-@media (width < 640px) {
-  .opening {
-    padding-block: var(--space-7);
-  }
-}
-
-@media (width >= 1000px) {
-  .openingDrawn {
-    display: grid;
-    align-items: center;
-    min-block-size: min(660px, calc(100svh - var(--header-height) - 52px));
-  }
-
-  .openingDrawn :is(.h1, .h1Long) {
-    max-inline-size: min(22ch, 53%);
-  }
-}
-
-.h1 {
-  max-inline-size: 16ch;
-  font-size: var(--text-statement);
-  font-weight: var(--weight-heading);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-section);
-  text-wrap: balance;
-}
-
-.h1Long {
-  max-inline-size: 22ch;
-  font-size: var(--text-section);
-  line-height: var(--leading-section);
-}
-
-.openingLede {
-  max-inline-size: var(--note-measure);
-  margin-block-start: var(--space-6);
-  font-family: var(--font-serif);
-  font-size: var(--text-hero-lede);
-  line-height: var(--leading-hero-lede);
 }
 
 /* Headings that link to themselves */
@@ -120,15 +41,23 @@
   color: var(--accent);
 }
 
+/* Without a pointer that can rest there, a sign beside every heading is noise. */
 @media (hover: none) {
   .anchor {
-    opacity: 0.7;
+    display: none;
   }
 }
 
 /* Bands */
 .band {
   padding-block: var(--method-space);
+}
+
+/* Two parts on the same ground share the space between them: ivory on ivory, white on white. */
+header[data-surface='ivory'] + .band[data-surface='dark']:not(.raised, .linen),
+.band[data-surface='dark']:not(.raised, .linen) + .band[data-surface='dark']:not(.raised, .linen),
+.band:is(.raised, [data-surface='paper']):not(.linen) + .band:is(.raised, [data-surface='paper']):not(.linen) {
+  padding-block-start: 0;
 }
 
 .linen {
@@ -146,31 +75,24 @@
 
 .bandHead {
   display: grid;
-  gap: var(--space-5) var(--band-gap);
-  margin-block-end: var(--band-title-gap);
+  gap: var(--space-2);
+  margin-block-end: var(--space-5);
 }
 
 .h2 {
-  max-inline-size: 18ch;
-  font-size: var(--text-section);
-  font-weight: var(--weight-heading);
-  line-height: var(--leading-section);
-  letter-spacing: var(--tracking-section);
+  max-inline-size: 34ch;
+  font-size: var(--size-h2);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 
 .lede {
-  max-inline-size: var(--method-measure);
-  font-family: var(--font-serif);
-  font-size: var(--text-lede);
-  line-height: var(--leading-lede);
-}
-
-@media (width >= 1000px) {
-  .bandHead {
-    grid-template-columns: 7fr 5fr;
-    align-items: end;
-  }
+  max-inline-size: 72ch;
+  color: var(--fg-muted);
+  font-size: var(--size-body);
+  line-height: 1.55;
 }
 
 /* The map */

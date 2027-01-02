@@ -1,5 +1,6 @@
 import type { Block, Field } from 'payload'
 
+import { isDiagram } from '@/content/diagram-names'
 import { EXHIBIT_NAMES } from '@/content/exhibit-names'
 import { diagramGraphErrors, metricsWithoutSource } from '@/content/exhibit-rules'
 import { historyErrors } from '@/content/history'
@@ -29,7 +30,8 @@ const narrative: Block = {
   fields: [
     heading,
     { name: 'body', type: 'richText', required: true },
-    { name: 'dropCap', type: 'checkbox', defaultValue: false },
+    // A large first letter, from an earlier design. Kept so that nothing stored is lost (ADR-0050).
+    { name: 'dropCap', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
     { name: 'pullQuote', type: 'textarea', admin: { description: 'Optional quotation set beside the text.' } },
   ],
 }
@@ -141,7 +143,7 @@ const figure: Block = {
 
 const interfaceStudy: Block = {
   slug: 'interfaceStudy',
-  labels: { singular: 'Something to try', plural: 'Things to try' },
+  labels: { singular: 'Something to try, or a diagram', plural: 'Things to try, and diagrams' },
   fields: [
     heading,
     {
@@ -150,7 +152,7 @@ const interfaceStudy: Block = {
       required: true,
       label: 'Which one',
       admin: { components: { Field: '/admin/components/ExhibitPicker#ExhibitPicker' } },
-      validate: (value: string | null | undefined) => (EXHIBIT_NAMES.some((name) => name === value) ? true : `There is no exhibit with this name. Use one of: ${EXHIBIT_NAMES.join(', ')}.`),
+      validate: (value: string | null | undefined) => (isDiagram(value) || EXHIBIT_NAMES.some((name) => name === value) ? true : `There is no exhibit with this name. Use one of: ${EXHIBIT_NAMES.join(', ')}.`),
     },
     { name: 'caption', type: 'textarea' },
   ],

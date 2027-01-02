@@ -52,25 +52,22 @@ The site is technically ready to be hosted. That is not the end of it: the produ
 
 Prototypes of the homepage, AXIIS, the library, the skills page and the Control Room are on a private canvas of the owner. S22-C was planned as a part of its own and became part of S22-B.
 
-## The frontend milestones
-The owner asked on 27 December that frontend excellence be "a dedicated part of our roadmap before we close stages 1 and 2". The inventory (`docs/design/inventory-2026-12-27.md`) says why, ADR-0049 says how. **Stages 1 and 2 do not close before F8 is over.**
+## The design correction, from 29 December
+The owner looked at wave 22 on his laptop and rejected it. The diagnosis is in `docs/design/diagnosis-2026-12-29.md`, the new direction in ADR-0050, research in ADR-0051. The milestones F1 to F8 of ADR-0049 are closed and replaced by the phases below. **Stages 1 and 2 do not close before phase G is over.**
 
-| Milestone | What | It is over when | State |
+| Phase | What | It is over when | State |
 | --- | --- | --- | --- |
-| **F1. Direction and design system** | Inventory, direction, prototypes on a canvas, tokens, type, the drawing engine, the seam | The owner has seen the prototypes and said what he thinks; the foundations are in the site and tested; no page is broken by them | Built. The owner looks at the canvas |
-| **F2. Homepage and flagships** | The homepage, the rooms of AXIIS and FXIL | Each has its own form on a desktop and on a phone; every part can be arranged in the Control Room; a person who has never seen them can say after a minute what AXIIS and FXIL are | Homepage and both openings built; the rooms are next |
-| **F3. Project rooms and the library** | The library as a wall of objects, comparison, a page for every project | Every project has its object, its ground and its state; the old line drawings are gone; no two project pages of different kinds share a skeleton | Library and openings built; the rooms are next |
-| **F4. Education, experience, skills, credentials, research** | The learning archive, the matrix of skills and evidence, roles, research | A recruiter with one minute and an engineer with twenty both get an answer on the skills page; thin pages are merged, and their old addresses still lead somewhere | Next |
-| **F5. Navigation, writing, contact, search, and the rest** | Menu, essays, contact, search, 404, tours, numbers, colophon | Every remaining page is redesigned or gone | Planned |
-| **F6. The Control Room** | Today, the page studio, the workspaces; "Ten minutes now" | He does his ten common jobs without asking how; every new part of the public site is changed there and not in code | Planned |
-| **F7. Every size, one system** | 320 to 1920 px, zoom, reduced motion, print, slow phones | Photographs of every kind of page at five widths, read one by one; budgets hold; visual comparison runs with the tests | Planned |
-| **F8. Independent review** | Claude Code and Codex each judge the running pages, without each other's conclusions (`docs/tasks/F-V-visual-review.md`), and then the owner on his own phone | No finding marked high is open; the owner has looked at every section | Planned |
-
-One wave can carry parts of two milestones. A milestone is not over because its tests are green.
+| **A. Audit, correction, preview** | Diagnosis with measurements; the design system; six kinds of page built with real content: homepage, library, AXIIS, FX Intelligence Lab, research with a publication, CV; a private preview on the owner's laptop beside his present site | The owner has approved the design, once, for all pages | Built. Waits for his approval |
+| **B. Homepage, navigation, library, flagships** | What his approval changes; the pages inside AXIIS and FXIL; approved genuine screenshots | A visitor can say after a minute what each flagship is and how far it is | Planned |
+| **C. Research** | The three investigations read and approved by him; code and results published if he agrees; the article and the note; the Rwanda study as a serious design; the first proposal carried out | Every public text is one he has read | Investigations run and written; his reading is open |
+| **D. The other pages** | Projects, roles, schools, skills, certificates, writing, tours, contact, search: rebuilt from the same parts, thin pages merged, plain words everywhere | No page uses the older names of block 7 in `tokens.css` | Planned. They already carry the colours and sizes |
+| **E. Every size and every reader** | Phones from 320 px, 200 % zoom, large text, a screen reader, print, slow connections | Automatic checks and a person's checks are reported separately, and both are done | Automatic part runs since phase A |
+| **F. The Control Room, only what is needed** | Figures, references and materials of publications; what phases B to D need | He can change every new part himself | Publications are there |
+| **G. Independent review and release preparation** | Codex reviews without the architect's conclusions (`docs/tasks/S20-V`, `F-V`); the owner on his own phone; the open confirmations about certificates; then stage 3 | No finding marked high is open. Nothing becomes public without his word | Planned |
 
 ## Next, in order
-1. **The frontend milestones F1 to F6**, above.
+1. **The phases A to G**, above.
 2. Beside them, where a milestone touches them: **the site on an earlier day** (the owner's preview reading what was public then, ADR-0048 decision 8), and **a selection for one reader**: projects, skills, roles and research chosen in the Control Room, and one well-made PDF from them. It reuses the sheet of the CV and the saved selections of ADR-0044. It holds only what is published, or what he explicitly adds; it is kept private, with the day and the reader it was made for; and it says so when a record it used has changed since.
-3. Three ideas he approved on 27 December: **Ten minutes now** (the three most useful small things he can do, with F6); **Ask to see the document** (a visitor asks for a private certificate; nothing is ever sent by itself, he answers each request; before stage 3); **Practise the interview** (after the first release).
-4. F7 and F8, and the review of the functions, `tasks/S20-V`. The owner does his ten common jobs, settles what is prepared for him, and looks at every section on a real phone. That closes stages 1 and 2: no new idea joins them without another one leaving.
+3. Three ideas he approved on 27 December: **Ten minutes now** (the three most useful small things he can do, with phase F); **Ask to see the document** (a visitor asks for a private certificate; nothing is ever sent by itself, he answers each request; before stage 3); **Practise the interview** (after the first release).
+4. Phases E and G, and the review of the functions, `tasks/S20-V`. The owner does his ten common jobs, settles what is prepared for him, and looks at every section on a real phone. That closes stages 1 and 2: no new idea joins them without another one leaving.
 5. Then stage 3 is prepared: the lock, the host's terms read again, and access for single named people, each let in by the owner and nobody else.

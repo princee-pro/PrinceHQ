@@ -1,38 +1,70 @@
-/* SiteFooter (Studio II, S2): the reference's two lines on obsidian. */
+/* SiteFooter (ADR-0050): the site at a glance, on near-black. */
 
 .footer {
   margin-block-start: auto;
-  padding-block: var(--space-6) calc(var(--space-6) + var(--space-2));
-  color: var(--stone-400);
-  font-size: var(--text-label);
-  background: var(--ink-950);
+  padding-block: var(--space-7) var(--space-5);
+  color: var(--on-ink-2);
+  font-size: var(--size-small);
+  line-height: 1.5;
+}
+
+.inner,
+.last {
+  inline-size: 100%;
+  max-inline-size: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
 .inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--space-6) var(--space-7);
+}
+
+.name {
+  color: var(--ivory);
+  font-weight: var(--weight-semibold);
+}
+
+.title {
+  margin-block-end: var(--space-1);
+  color: var(--ivory);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
+
+.footer ul a {
+  display: inline-block;
+  padding-block: 4px;
+  color: var(--on-ink-2);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--ivory);
+  text-decoration: underline;
+}
+
+.last {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-2) var(--space-6);
-  inline-size: 100%;
-  max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
-  margin-inline: auto;
-  padding-inline: var(--studio-gutter);
+  margin-block-start: var(--space-6);
 }
 
-.inner a {
-  color: var(--paper-100);
-  text-underline-offset: var(--space-1);
+.last > * {
+  padding-block-start: var(--space-4);
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
+.last a {
+  color: var(--ivory);
 }
 
 .comfort {
   padding: 0;
-  color: var(--paper-100);
+  color: var(--ivory);
   font: inherit;
   text-decoration: underline var(--hairline) var(--line-strong);
   text-underline-offset: var(--space-1);
@@ -42,7 +74,7 @@
 }
 
 .comfort:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentcolor;
 }
 
 .comfort[hidden] {
@@ -50,9 +82,15 @@
 }
 
 /* The links are one line high, so their targets reach above and below it. */
-.inner :is(a, .comfort) {
-  padding-block: var(--space-3);
-  margin-block: calc(-1 * var(--space-3));
+.last :is(a, .comfort) {
+  padding-block: var(--space-2);
+  margin-block: calc(-1 * var(--space-2));
+}
+
+@media (width > 60rem) {
+  .inner {
+    grid-template-columns: 5fr 2fr 3fr 2fr;
+  }
 }
 
 @media print {

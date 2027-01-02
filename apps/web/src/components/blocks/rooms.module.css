@@ -9,23 +9,11 @@
   border-block-end: var(--hairline) solid var(--line);
 }
 
-/* How far a part has got: always a word, with a mark that repeats it. */
+/* How far a part has got: a word, and nothing to decode. */
 .state {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
   color: var(--fg-muted);
-  font-size: var(--text-md);
-  white-space: nowrap;
-}
-
-.state::before {
-  content: '';
-  flex: none;
-  inline-size: 11px;
-  block-size: 11px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
+  font-size: var(--size-label);
+  font-weight: var(--weight-semibold);
 }
 
 .state[data-state='works'],
@@ -33,31 +21,11 @@
   color: var(--fg);
 }
 
-.state[data-state='works']::before {
-  background: var(--works, var(--accent));
-  border-color: var(--works, var(--accent));
-}
-
-.state[data-state='in-development']::before {
-  background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
-  border-color: var(--accent);
-}
-
-.state[data-state='experimental']::before {
-  border-color: var(--accent);
-  border-style: dashed;
-}
-
-.state[data-state='ruled-out']::before {
-  background: linear-gradient(135deg, transparent 42%, currentColor 42%, currentColor 58%, transparent 58%);
-  border-radius: 0;
-}
-
 /* Layers: a stack. Each one says what it does; the engineer's version opens. */
 .layer {
   display: grid;
   gap: var(--space-3) var(--space-6);
-  padding-block: var(--space-5);
+  padding-block: var(--space-4);
 }
 
 .layerHead {
@@ -76,8 +44,7 @@
 
 .plain {
   max-inline-size: var(--measure);
-  font-family: var(--font-serif);
-  font-size: var(--text-reading);
+  font-size: var(--size-body);
   line-height: var(--leading-note);
 }
 
@@ -117,7 +84,7 @@
 .decision summary {
   display: grid;
   gap: var(--space-1) var(--space-6);
-  padding-block: var(--space-5);
+  padding-block: var(--space-4);
   list-style: none;
   cursor: pointer;
 }
@@ -198,7 +165,7 @@
 }
 
 .table :is(th, td) {
-  padding: var(--space-4) var(--space-5) var(--space-4) 0;
+  padding: 10px var(--space-5) 10px 0;
   text-align: start;
   vertical-align: top;
   border-block-end: var(--hairline) solid var(--line);
@@ -211,19 +178,19 @@
 
 .table tbody th {
   min-inline-size: 12ch;
-  font-size: var(--text-item);
-  font-weight: var(--weight-medium);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
 }
 
 @container (width <= 700px) {
-  .table,
-  .table tbody,
-  .table tr,
-  .table :is(tbody th, td) {
+  .table:not([data-keep]),
+  .table:not([data-keep]) tbody,
+  .table:not([data-keep]) tr,
+  .table:not([data-keep]) :is(tbody th, td) {
     display: block;
   }
 
-  .table thead {
+  .table:not([data-keep]) thead {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -231,24 +198,30 @@
     clip-path: inset(50%);
   }
 
-  .table tr {
+  .table:not([data-keep]) tr {
     padding-block: var(--space-4);
     border-block-start: var(--hairline) solid var(--line);
   }
 
-  .table :is(tbody th, td) {
-    padding: 0 0 var(--space-3);
+  .table:not([data-keep]) :is(tbody th, td) {
+    padding: 0 0 6px;
     border: 0;
   }
 
-  .table td::before {
+  /* The column's name stands beside what it names, so a row takes little of a phone's height. */
+  .table:not([data-keep]) td {
+    display: grid;
+    grid-template-columns: 7.25rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .table:not([data-keep]) td::before {
     content: attr(data-column);
-    display: block;
     color: var(--fg-muted);
     font-size: var(--text-sm);
   }
 
-  .table td:empty {
+  .table:not([data-keep]) td:empty {
     display: none;
   }
 }
@@ -263,7 +236,7 @@
 /* Standings: grouped by how far things have got. */
 .standings {
   display: grid;
-  gap: var(--space-7);
+  gap: var(--space-6);
 }
 
 .group {
@@ -346,8 +319,7 @@
 .question p {
   max-inline-size: var(--method-measure);
   padding-block-end: var(--space-5);
-  font-family: var(--font-serif);
-  font-size: var(--text-reading);
+  font-size: var(--size-body);
   line-height: var(--leading-note);
 }
 
@@ -395,7 +367,5 @@
   }
 
   [data-look~='across'] .turn p {
-    font-family: var(--font-serif);
-    font-size: var(--text-reading);
   }
 }

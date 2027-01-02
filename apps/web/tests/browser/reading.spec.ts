@@ -39,10 +39,10 @@ test('projects side by side without a script: a form, an address, an answer', as
   await page.getByRole('button', { name: 'Compare' }).click()
   await expect(page).toHaveURL(/a=demo-public-flagship&b=demo-flagship-two/)
   await expect(page.getByRole('heading', { level: 2, name: /^Both call on/ })).toBeVisible()
-  await expect(page.getByRole('heading', { level: 3, name: 'Where it stands' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3, name: 'Status' })).toBeVisible()
   // Something unknown in the address is no error and no answer.
   await page.goto('/projects/compare?a=demo-public-flagship&b=demo-private-project')
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0)
+  await expect(page.locator('main h2')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Compare' })).toBeVisible()
   await close()
 })

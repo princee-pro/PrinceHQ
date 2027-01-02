@@ -62,7 +62,6 @@ export default async function SkillPage({ params }: Props) {
       </PageOpening>
       <SectionTabs
         label="On this page"
-        here={{ title: skill.name, href: '#main' }}
         tabs={[
           { label: 'At a glance', href: '#glance-title' },
           ...(tour ? [{ label: 'Its way', href: '#way-title' }] : []),

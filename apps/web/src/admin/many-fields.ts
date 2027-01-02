@@ -16,7 +16,7 @@ export type ManyField =
   | (Base & { kind: 'private' })
   | (Base & { kind: 'text' })
 
-export const ALL = ['projects', 'rooms', 'pages', 'tours', 'materials', 'notes', 'education', 'experience', 'credentials', 'organizations', 'skills', 'decision-records'] as const
+export const ALL = ['projects', 'rooms', 'pages', 'tours', 'materials', 'notes', 'publications', 'education', 'experience', 'credentials', 'organizations', 'skills', 'decision-records'] as const
 const on = (field: string, collections: readonly string[]): On => Object.fromEntries(collections.map((name) => [name, field]))
 
 export const MANY_FIELDS: readonly ManyField[] = [

@@ -86,7 +86,7 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingRoot: workspaceRoot,
   // Read by path when a card is drawn (src/server/share-card.tsx).
-  outputFileTracingIncludes: { '/share/[...slug]': ['./node_modules/@fontsource/geist-sans/files/geist-sans-latin-{400,600}-normal.woff', './node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff'] },
+  outputFileTracingIncludes: { '/share/[...slug]': ['./node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-{400,600}-normal.woff'] },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

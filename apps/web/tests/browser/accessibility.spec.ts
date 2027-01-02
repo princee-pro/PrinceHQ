@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test'
 import { openPage, revealAll } from './support'
 
 // axe on the homepage, the project index and pages, the record, a credential page with its certificate
-// (ADR-0016, S2) and the education and skills pages (S3): no serious or critical violation. And the AXIIS
-// architecture's scroll region (S1-V finding 5).
+// (ADR-0016, S2), the education and skills pages (S3) and the research publications (ADR-0051): no serious or
+// critical violation. And the scroll region of a wide diagram (S1-V finding 5).
 
 for (const path of [
   '/',
@@ -18,6 +18,9 @@ for (const path of [
   '/experience/demo-engineer',
   '/about',
   '/research',
+  '/research/demo-investigation',
+  '/research/demo-long-title',
+  '/research/demo-proposal',
   '/credentials',
   '/contact',
   '/search',
@@ -58,17 +61,29 @@ for (const path of [
   }
 }
 
-test('the AXIIS architecture scrolls by keyboard: a named, focusable region with a visible focus ring', async ({ browser }) => {
-  const { page, close } = await openPage(browser, 1440)
-  const href = await page
-    .locator('section[aria-labelledby="axiis-title"]')
-    .getByRole('link', { name: /^Walk through / })
-    .getAttribute('href')
-  expect(href).not.toBeNull()
-  await page.goto(href ?? '/projects')
+// A frame that could scroll has to take the keyboard, whether the words in it are long enough today or not:
+// the demonstration content is short, and a real formula or table was wider than a phone (2 January 2027).
+test('every frame that can scroll sideways can be reached by keyboard', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const found: string[] = []
+  for (const path of ['/', '/projects', '/projects/demo-public-flagship', '/projects/demo-flagship-two/demo-exhibits', '/projects/demo-flagship-two/demo-blocks', '/research/demo-investigation', '/research/demo-long-title', '/cv', '/exhibits', '/colophon', '/search?q=demo', '/projects/compare']) {
+    const { page, close } = await openPage(browser, 390, path)
+    await page.evaluate(() => document.querySelectorAll('details').forEach((details) => { details.open = true }))
+    const closed = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('body *')]
+        .filter((element) => ['auto', 'scroll'].includes(getComputedStyle(element).overflowX) && element.getClientRects().length > 0)
+        .filter((element) => element.tabIndex < 0 && !element.querySelector('a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex="0"]'))
+        .map((element) => `${element.tagName.toLowerCase()}.${element.className}`),
+    )
+    found.push(...closed.map((name) => `${path} ${name}`))
+    await close()
+  }
+  expect(found).toEqual([])
+})
 
+test('what scrolls inside the page can be reached by keyboard: a named region with a visible focus ring', async ({ browser }) => {
+  const { page, close } = await openPage(browser, 390, '/projects/demo-public-flagship')
   const region = page.locator('[role="region"][tabindex="0"]').first()
-  await expect(region).toHaveCount(1)
   await expect(region).toHaveAccessibleName(/\S/)
   await page.keyboard.press('Tab')
   await region.focus()

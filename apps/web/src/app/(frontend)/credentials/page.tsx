@@ -1,7 +1,6 @@
 import { CredentialLibrary, type PanelData } from '@/components/library/CredentialLibrary'
 import { Band, learningStyles as styles, PageOpening } from '@/components/learning'
-import { credentialsOpening } from '@/components/openings'
-import { appliedOf, arrangementsOf, entriesOf, railOf } from '@/content/library'
+import { appliedOf, arrangementsOf, entriesOf } from '@/content/library'
 import { ordered } from '@/content/record'
 import { credentialHref, getLearning, getWings } from '@/server/public-data'
 
@@ -34,10 +33,9 @@ export default async function CredentialsPage() {
         trail={[]}
         title="Credentials"
         lede={wings.archive.intro ?? 'The programmes I have completed, the courses inside them, and a link to the issuer’s own page wherever one exists.'}
-        art={wings.archive.drawing ? credentialsOpening() : null}
       />
       {entries.length > 0 ? (
-        <CredentialLibrary entries={entries} arrangements={arrangementsOf(entries)} rail={railOf(entries)} panels={panels} />
+        <CredentialLibrary entries={entries} arrangements={arrangementsOf(entries)} panels={panels} />
       ) : (
         <Band id="none-title" title="Nothing published yet" surface="paper">
           <p className={styles.lede}>Certificates appear here once they are published.</p>

@@ -1,6 +1,6 @@
 /* Technical words in plain language (S6-C) */
 .onPage {
-  margin-block-end: var(--space-5);
+  margin-block: var(--space-6) var(--space-5);
   border-block-start: var(--hairline) solid var(--line);
 }
 
@@ -44,7 +44,7 @@
 }
 
 .glossary > div:target {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%);
+  background: var(--beige);
 }
 
 .glossary dt {

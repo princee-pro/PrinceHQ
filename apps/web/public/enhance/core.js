@@ -7,12 +7,6 @@ export const root = document.documentElement
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 export const finePointer = matchMedia('(pointer: fine)')
 
-/** @param {string} effect */
-export function effectOn(effect) {
-  if (reducedMotion.matches || root.dataset.motion === 'off') return false
-  return (root.dataset.effects ?? '').split(/\s+/).includes(effect)
-}
-
 /**
  * @param {EventTarget} target
  * @param {string} type

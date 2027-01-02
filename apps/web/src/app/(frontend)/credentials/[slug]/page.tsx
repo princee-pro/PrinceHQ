@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { cache } from 'react'
 
 import { Band, ConnectionMap, Facts, learningStyles as styles, PageOpening, Paragraphs, PreviousNext, PutToUse, Row, SkillLinks } from '@/components/learning'
-import { programmeOpening, teachingOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { formatDay, formatPeriod } from '@/content/format'
 import { neighbourhood } from '@/content/learning-map'
@@ -53,7 +52,6 @@ export default async function CredentialPage({ params }: Props) {
   // "Also taught by" means somewhere else: a programme's own courses are its steps, below.
   const near = neighbourhood(credential.skills, learning.sources, learning.uses, { leave: [credential, ...courses].map(({ id }) => `c${id}`), limit: 8 })
   const steps = stepsOf(courses)
-  const art = courses.length > 0 || credential.kind === 'program' ? (programmeOpening(courses) ?? teachingOpening(near)) : null
 
   // The owner's own links first, then what shares the most skills with it.
   const uses = putToUse(learning.projects, credential.skills, new Set(credential.relatedProjects.map((project) => project.slug)))
@@ -102,14 +100,12 @@ export default async function CredentialPage({ params }: Props) {
             : []),
         ]}
         title={credential.title}
-        art={art}
       >
         <Facts facts={facts} />
       </PageOpening>
 
       <SectionTabs
         label="On this page"
-        here={{ title: credential.title, href: '#main' }}
         tabs={[
           ...(credential.narrative ? [{ label: 'What it was', href: '#about-title' }] : []),
           ...(credential.syllabus.length > 0 || credential.certificate ? [{ label: credential.syllabus.length > 0 ? 'Covered' : 'Certificate', href: '#covered-title' }] : []),

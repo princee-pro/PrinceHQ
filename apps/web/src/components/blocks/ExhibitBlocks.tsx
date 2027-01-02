@@ -82,7 +82,6 @@ export function ExhibitBlocks({ blocks, facts = [], citeAs = null, ground = 'dar
     'data-look': block.look || undefined,
     'data-surface': block.look.includes('apart') ? (ground === 'dark' ? ('paper' as const) : ('dark' as const)) : undefined,
     'data-kept': (beside && block.look.includes('apart')) || undefined,
-    'data-reveal': '',
   })
   if (blocks.length === 0) return null
   return (

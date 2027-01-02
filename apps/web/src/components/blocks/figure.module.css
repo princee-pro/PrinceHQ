@@ -41,7 +41,7 @@
 }
 
 .dialog::backdrop {
-  background: color-mix(in srgb, var(--ink-950) 82%, transparent);
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
 }
 
 .dialog form {

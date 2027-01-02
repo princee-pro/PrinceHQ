@@ -2,8 +2,7 @@
   display: grid;
   gap: var(--space-4);
   max-width: var(--measure);
-  font-family: var(--font-serif);
-  font-size: var(--text-reading);
+  font-size: var(--size-body);
   line-height: var(--leading-body);
 }
 
@@ -15,8 +14,10 @@
 }
 
 /* The rich-text renderer wraps the paragraphs in one element, so the grid's gap does not reach them. */
-.prose p + p {
-  margin-block-start: var(--space-5);
+.prose p + p,
+.prose :is(ul, ol) + p,
+.prose p + :is(ul, ol) {
+  margin-block-start: var(--space-4);
 }
 
 .prose ul,
@@ -35,17 +36,17 @@
 }
 
 .prose :is(h2, h3, h4) {
-  margin-block: var(--space-8) var(--space-4);
+  margin-block: var(--space-7) var(--space-3);
   font-family: var(--font-sans);
-  font-size: var(--text-row);
+  font-size: var(--size-h2);
   font-weight: var(--weight-heading);
   line-height: var(--leading-row);
   letter-spacing: var(--tracking-row);
 }
 
 .prose :is(h3, h4) {
-  margin-block: var(--space-7) var(--space-3);
-  font-size: var(--text-lede);
+  margin-block: var(--space-6) var(--space-2);
+  font-size: var(--size-h3);
 }
 
 .prose :is(h2, h3, h4):first-child {
@@ -59,8 +60,7 @@
 .prose blockquote {
   padding-left: var(--space-4);
   border-left: var(--rule-width) solid var(--color-accent);
-  font-family: var(--font-serif-italic);
-  font-style: italic;
+  color: var(--fg-muted);
 }
 
 .prose code {
@@ -68,11 +68,9 @@
   font-size: 0.9em;
 }
 
-.dropCap p:first-of-type::first-letter {
-  float: left;
-  margin: var(--space-1) var(--space-2) 0 0;
-  color: var(--color-accent);
-  font-family: var(--font-serif-italic);
-  font-size: calc(var(--font-size-body) * 3.6);
-  line-height: 0.8;
+/* A long text to read: essays, and nothing else outside research (ADR-0050). */
+[data-reading] .prose {
+  font-family: var(--font-reading);
+  font-size: var(--text-reading);
+  line-height: 1.65;
 }

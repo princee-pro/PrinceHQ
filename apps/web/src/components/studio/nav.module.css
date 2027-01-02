@@ -99,8 +99,8 @@
   inset-inline: 0;
   max-block-size: calc(100dvh - var(--header-height));
   overflow-y: auto;
-  background: var(--ink-925);
-  border-block: var(--hairline) solid var(--rule-dark);
+  background: var(--ink-raised);
+  border-block-start: var(--hairline) solid var(--rule-dark);
   box-shadow: var(--shadow-overlay);
 }
 
@@ -134,7 +134,7 @@
 .panelInner {
   max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
   margin-inline: auto;
-  padding: var(--space-7) var(--studio-gutter) var(--space-7);
+  padding: var(--space-6) var(--gutter) var(--space-6);
 }
 
 .panelGrid {
@@ -144,8 +144,8 @@
 }
 
 .projects {
-  grid-template-columns: minmax(0, 6.2fr) repeat(3, minmax(0, 2fr));
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2.4fr));
+  gap: var(--space-7);
 }
 
 .groupTitle {
@@ -200,52 +200,40 @@
 
 .flagships {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-6);
-  padding-inline-end: var(--space-6);
-  border-inline-end: var(--hairline) solid var(--rule-dark);
+  gap: var(--space-2);
 }
 
 .flagships a {
   display: grid;
-  gap: var(--space-1);
-  color: var(--paper-100);
+  gap: 2px;
+  padding-block: var(--space-2) var(--space-4);
+  color: var(--ivory);
   text-decoration: none;
 }
 
-.flagships img {
-  inline-size: 100%;
-  block-size: 170px;
-  margin-block-end: var(--space-3);
-  object-fit: contain;
-}
-
 .flagships span {
-  font-size: var(--text-stage);
-  font-weight: var(--weight-heading);
-  letter-spacing: var(--tracking-row);
+  font-size: var(--size-h4);
+  font-weight: var(--weight-semibold);
 }
 
 .flagships a:hover span {
-  text-decoration: underline var(--hairline) var(--brass-400);
+  text-decoration: underline var(--hairline) var(--on-ink-2);
   text-underline-offset: 0.2em;
 }
 
 .flagships small {
-  color: var(--stone-400);
-  font-size: var(--text-sm);
+  max-inline-size: 44ch;
+  color: var(--on-ink-2);
+  font-size: var(--size-label);
   line-height: var(--leading-note);
 }
 
 /* ---------------------------------------------------------------------------
    Section tabs (SectionTabs): the parts of a page, or the pages of a room.
-   They stay under the header while the page scrolls. */
+   They scroll away with the page: one bar stays, not two (ADR-0050). */
 .tabs {
-  position: sticky;
-  inset-block-start: var(--header-height);
-  z-index: calc(var(--z-header) - 1);
-  background: var(--ink-950);
-  border-block: var(--hairline) solid var(--rule-dark);
+  background: var(--bg);
+  border-block: var(--hairline) solid var(--line);
 }
 
 .tabsInner {
@@ -255,35 +243,6 @@
   max-inline-size: calc(var(--studio-max) + 2 * var(--studio-gutter));
   margin-inline: auto;
   padding-inline: var(--studio-gutter);
-}
-
-/* Where you are, once the title has scrolled away. */
-.tabsHere {
-  display: none;
-  flex: none;
-  align-items: center;
-  max-inline-size: 24ch;
-  color: var(--stone-400);
-  font-size: var(--text-md);
-}
-
-.tabsHere a {
-  overflow: hidden;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tabsHere a:hover {
-  color: var(--paper-100);
-}
-
-@media (width >= 1000px) {
-  .tabsHere {
-    display: flex;
-    padding-inline-end: var(--space-6);
-    border-inline-end: var(--hairline) solid var(--rule-dark);
-  }
 }
 
 .tabList {
@@ -315,7 +274,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  min-block-size: 52px;
+  min-block-size: 44px;
   min-inline-size: var(--control-min);
   color: var(--stone-400);
   font-size: var(--text-md);

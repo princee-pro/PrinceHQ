@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | **Accepted.** Built in milestones F1 to F8 of the roadmap, beginning with wave 22 |
+| Status | **To be replaced by ADR-0050** when the owner approves its preview. He rejected this direction on 29 December 2026, after seeing wave 22 on his laptop |
 | Date | 2026-12-27 |
 | Decider | The owner asked for "a dedicated frontend phase" and gave the lead architect permission for "significant improvements" that keep "our existing colour direction". Lead architect for the direction |
 | Replaces | ADR-0017 (the reference `home.html` is no longer binding), and the parts of ADR-0015, 0019 and 0020 about how pages look |

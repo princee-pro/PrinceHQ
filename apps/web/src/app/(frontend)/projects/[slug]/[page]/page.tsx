@@ -1,12 +1,10 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { cache } from 'react'
 
-import { ExhibitBlocks } from '@/components/blocks/ExhibitBlocks'
+import { ExhibitBlocks, tocEntries } from '@/components/blocks/ExhibitBlocks'
 import { PartState } from '@/components/blocks/RoomBlocks'
-import { learningStyles, PageOpening, PreviousNext } from '@/components/learning'
-import { roomOpening } from '@/components/openings'
-import styles from '@/components/projects/projects.module.css'
-import { RoomTabs } from '@/components/projects/RoomTabs'
+import { ProjectShell, projectStyles as styles } from '@/components/projects/ProjectShell'
 import { WordsOnPage } from '@/components/words/WordsOnPage'
 import { wordsIn } from '@/content/words'
 import { blocksText, getAuthor, getProjectBySlug, listRooms, listRoomsInFull, listWords } from '@/server/public-data'
@@ -51,26 +49,37 @@ export default async function RoomPage({ params }: Props) {
     return other ? { title: other.title, href: `${home}/${other.slug}` } : null
   }
 
+  const [before, after] = [step(at - 1), step(at + 1)]
   return (
-    <article className={styles.room} data-identity={project.identity ?? undefined}>
-      <PageOpening trail={[{ label: 'Projects', href: '/projects' }, { label: project.title, href: home }]} title={room.title} lede={room.lede} art={roomOpening(room.drawing, project.figure)}>
-        {room.state ? (
-          <p className={styles.roomState}>
-            <PartState state={room.state} />
+    <ProjectShell
+      project={project}
+      rooms={pages}
+      current={room.slug}
+      trail={[{ label: 'Projects', href: '/projects' }, { label: project.title, href: home }]}
+      title={room.title}
+      lede={room.lede}
+      facts={room.state ? [{ label: 'How far this part is', value: <PartState state={room.state} /> }] : []}
+      parts={tocEntries(room.blocks)}
+    >
+      <div>
+        <ExhibitBlocks blocks={room.blocks} citeAs={citeAs} />
+        <WordsOnPage words={wordsIn(blocksText(room.blocks), words)} />
+      </div>
+      {citeAs && project.nature === 'research' && !room.blocks.some((block) => block.type === 'material') ? <CitePage author={citeAs.author} year={room.textYear} title={`${project.title}: ${room.title}`} path={citeAs.path} /> : null}
+      <nav className={styles.step} aria-label="The page before and the page after">
+        {before ? (
+          <p>
+            <span>Before this</span>
+            <Link href={before.href}>{before.title}</Link>
           </p>
         ) : null}
-      </PageOpening>
-      <RoomTabs project={project} rooms={pages} current={room.slug} />
-      <section className={`${learningStyles.band} ${learningStyles.raised}`} data-surface="dark" aria-label={room.title}>
-        <div className={learningStyles.wrap}>
-          <WordsOnPage words={wordsIn(blocksText(room.blocks), words)} />
-          <ExhibitBlocks blocks={room.blocks} citeAs={citeAs} />
-        </div>
-      </section>
-      {citeAs && project.nature === 'research' && !room.blocks.some((block) => block.type === 'material') ? (
-        <CitePage author={citeAs.author} year={room.textYear} title={`${project.title}: ${room.title}`} path={citeAs.path} />
-      ) : null}
-      <PreviousNext label={`Pages of ${project.title}`} previous={step(at - 1)} next={step(at + 1) ?? { title: 'All projects', href: '/projects' }} />
-    </article>
+        {after ? (
+          <p>
+            <span>Next</span>
+            <Link href={after.href}>{after.title}</Link>
+          </p>
+        ) : null}
+      </nav>
+    </ProjectShell>
   )
 }

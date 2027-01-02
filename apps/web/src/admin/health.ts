@@ -82,6 +82,7 @@ const INTRODUCTION: Partial<Record<Entry['collection'], { field: string; says: s
   rooms: { field: 'lede', says: 'has no opening sentence.' },
   pages: { field: 'lede', says: 'has no opening sentence.' },
   notes: { field: 'summary', says: 'has no summary.' },
+  publications: { field: 'abstract', says: 'has no abstract.' },
   education: { field: 'overview', says: 'has no overview.' },
   experience: { field: 'summary', says: 'has no summary.' },
   materials: { field: 'summary', says: 'has no summary.' },
@@ -156,10 +157,10 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
       }
     }
 
-    if ((entry.collection === 'rooms' || entry.collection === 'pages' || entry.collection === 'notes') && live.blocks !== undefined) {
+    if ((entry.collection === 'rooms' || entry.collection === 'pages' || entry.collection === 'notes' || entry.collection === 'publications') && live.blocks !== undefined) {
       const parts = Array.isArray(live.blocks) ? (live.blocks as Doc[]) : []
       const count = wordsOf({ blocks: live.blocks, body: live.body }).split(/\s+/).filter((word) => /\p{L}/u.test(word)).length
-      if (count < LITTLE && !parts.some(({ blockType }) => ['interfaceStudy', 'diagram', 'figure', 'material', 'table'].includes(String(blockType)))) add('thin', key, entry.title, count === 0 ? 'has nothing on it below its opening.' : `has ${plural(count, 'word')} below its opening, and nothing to look at.`, editOf(entry))
+      if (count < LITTLE && !parts.some(({ blockType }) => ['interfaceStudy', 'diagram', 'figure', 'material', 'table', 'chart', 'equation'].includes(String(blockType)))) add('thin', key, entry.title, count === 0 ? 'has nothing on it below its opening.' : `has ${plural(count, 'word')} below its opening, and nothing to look at.`, editOf(entry))
     }
   }
 
@@ -225,7 +226,7 @@ export function findProblems({ entries, globals, assets, references, onDisk, pag
   const explained = new Set(((glossary?.words ?? []) as Doc[]).flatMap((row) => [text(row.word), ...text(row.also).split(',')].map((term) => term.trim().toUpperCase())))
   const names = new Set(entries.flatMap(({ title }) => title.toUpperCase().split(/[^\p{L}\p{N}]+/u)))
   const seen = new Map<string, Set<string>>()
-  for (const entry of open.filter(({ collection }) => collection === 'projects' || collection === 'rooms' || collection === 'pages' || collection === 'notes')) {
+  for (const entry of open.filter(({ collection }) => collection === 'projects' || collection === 'rooms' || collection === 'pages' || collection === 'notes' || collection === 'publications')) {
     for (const [short] of wordsOf(entry.live).matchAll(/(?<![\p{L}\p{N}-])[A-Z]{2,5}(?![\p{L}\p{N}-])/gu)) seen.set(short, (seen.get(short) ?? new Set()).add(entry.title))
   }
   for (const [short, where] of [...seen].sort((a, b) => b[1].size - a[1].size)) {

@@ -2,7 +2,6 @@ import Link from 'next/link'
 
 import { Prose } from '@/components/blocks/Prose'
 import { Band, Folded, learningStyles, PageOpening, Paragraphs } from '@/components/learning'
-import { colophonOpening } from '@/components/openings'
 import { SectionTabs } from '@/components/studio'
 import { DECISION_STATUSES, labelFor } from '@/content/options'
 import { getProjectBySlug, getWings, listDecisionRecords, listRooms } from '@/server/public-data'
@@ -28,14 +27,14 @@ export default async function ColophonPage() {
   ]
   return (
     <>
-      <PageOpening trail={[]} title="How this site works" lede={first} art={wings.colophon.drawing ? colophonOpening(latest.length) : null}>
+      <PageOpening trail={[]} title="How this site works" lede={first}>
         {rest.length > 0 ? (
           <div className={styles.more}>
             <Paragraphs text={rest.join('\n\n')} />
           </div>
         ) : null}
       </PageOpening>
-      <SectionTabs label="On this page" here={{ title: 'How this site works', href: '#main' }} tabs={tabs} />
+      <SectionTabs label="On this page" tabs={tabs} />
 
       {wings.team.length > 0 ? (
         <Band id="team-title" title="Who does what" tone="raised">

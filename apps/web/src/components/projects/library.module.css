@@ -1,0 +1,173 @@
+/* The project library (ADR-0050): three groups of different weight. */
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices label {
+  position: relative;
+  cursor: pointer;
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.choices span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 40px;
+  padding-inline: 14px;
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+  background: var(--white);
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius);
+}
+
+.choices em {
+  color: var(--ink-3);
+  font-style: normal;
+  font-weight: var(--weight-regular);
+}
+
+.choices input:hover + span {
+  border-color: var(--ink);
+}
+
+.choices input:checked + span {
+  color: var(--ivory);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.choices input:checked + span em {
+  color: var(--on-ink-2);
+}
+
+.choices input:focus-visible + span {
+  outline: var(--focus-width) solid var(--ink);
+  outline-offset: var(--focus-offset);
+}
+
+/* The choice hides what is not of that field, and a group that has none of it. */
+.library:has(input[value='ai-ml']:checked) [data-field]:not([data-field='ai-ml']),
+.library:has(input[value='data-science']:checked) [data-field]:not([data-field='data-science']),
+.library:has(input[value='software-engineering']:checked) [data-field]:not([data-field='software-engineering']),
+.library:has(input[value='ai-ml']:checked) .group:not(:has([data-field='ai-ml'])),
+.library:has(input[value='data-science']:checked) .group:not(:has([data-field='data-science'])),
+.library:has(input[value='software-engineering']:checked) .group:not(:has([data-field='software-engineering'])) {
+  display: none;
+}
+
+.groupTitle {
+  margin-block-end: var(--space-5);
+}
+
+/* ---- Major: the system drawn beside its facts */
+.major {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+  padding-block: var(--space-6);
+  border-block-start: 1px solid var(--fg);
+}
+
+.major:last-child {
+  padding-block-end: 0;
+}
+
+.majorName {
+  margin-block-end: var(--space-2);
+  font-size: calc(1.625rem * var(--text-scale));
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.012em;
+  line-height: var(--leading-snug);
+}
+
+.majorSide {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.problem {
+  margin-block-start: var(--space-3);
+  font-size: var(--size-small);
+}
+
+.problem b {
+  font-weight: var(--weight-semibold);
+}
+
+.meta {
+  display: grid;
+  gap: 7px;
+  margin-block-start: var(--space-4);
+  font-size: var(--size-label);
+  line-height: 1.45;
+}
+
+.meta > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.meta dt {
+  color: var(--fg-quiet);
+}
+
+@media (width > 60rem) {
+  .major {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  }
+}
+
+/* ---- What else exists */
+.supporting {
+  display: grid;
+  gap: var(--space-6) var(--space-7);
+}
+
+.supporting article {
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line-strong);
+}
+
+.supporting h3 {
+  margin-block-end: 6px;
+}
+
+.supporting article > p {
+  font-size: var(--size-small);
+}
+
+@media (width > 48rem) {
+  .supporting {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (width > 60rem) {
+  .proposed th[scope='row'] {
+    inline-size: 17%;
+  }
+
+  .proposed td:last-child {
+    inline-size: 17%;
+  }
+}

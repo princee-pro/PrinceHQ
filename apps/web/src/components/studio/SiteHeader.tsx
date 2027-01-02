@@ -1,8 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { Drawing } from '@/components/drawing'
-import { objectName } from '@/drawing'
 import { CONTACT_HREF, markedEntry, type NavEntry, type NavSection, SEARCH_HREF } from '@/content/navigation'
 import type { MenuLink, PublicMenu } from '@/server/public-data'
 
@@ -52,17 +50,19 @@ function ProjectsPanel({ menu }: { menu: PublicMenu }) {
   return (
     <div className={`${nav.panelGrid} ${nav.projects}`}>
       {menu.flagships.length > 0 ? (
-        <ul className={nav.flagships} aria-label="Flagships">
+        <div className={nav.group}>
+          <p className={nav.groupTitle}>Major projects</p>
+          <ul className={nav.flagships} aria-label="Major projects">
           {menu.flagships.map((project) => (
             <li key={project.href}>
               <Link href={project.href}>
-                {project.figure === 'gate' ? <Drawing name="core" /> : project.figure ? <Drawing name={objectName(project.figure, project.standing, 'dark')} /> : null}
                 <span>{project.title}</span>
                 {project.detail ? <small>{project.detail}</small> : null}
               </Link>
             </li>
           ))}
-        </ul>
+          </ul>
+        </div>
       ) : null}
       {menu.shelves.map((shelf) => (
         <PanelList key={shelf.title} title={shelf.title} href={shelf.href} links={shelf.links.map((link) => ({ ...link, detail: null }))} />
@@ -204,12 +204,13 @@ export function MobileMenu({ section, menu, profiles }: { section: NavSection | 
  * panel under a resting pointer, marks the header as scrolled after 24 px
  * and draws the progress line.
  */
-export function SiteHeader({ section, menu, profiles }: { section: NavSection | null; menu: PublicMenu; profiles: ProfileLink[] }) {
+export function SiteHeader({ section, menu, profiles, owner }: { section: NavSection | null; menu: PublicMenu; profiles: ProfileLink[]; owner: string | null }) {
   return (
-    <header className={styles.header} data-header="">
+    <header className={styles.header} data-header="" data-surface="ink">
       <div className={styles.bar}>
         <Link className={styles.brand} href="/" aria-current={section === 'home' ? 'page' : undefined}>
           <span className={styles.brandName}>{SHORT_SITE_NAME}</span>
+          {owner ? <span className={styles.brandOwner}>{owner}</span> : null}
         </Link>
         <NavMenu section={section} menu={menu} />
         <div className={styles.tools}>

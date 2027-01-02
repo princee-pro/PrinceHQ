@@ -12,7 +12,7 @@ type RichTextProps = Parameters<typeof RichText>[0]
  * records). `linked` gives its headings an address each: for a page with one
  * long text, not for several texts that may use the same headings.
  */
-export function Prose({ data, dropCap = false, linked = false }: { data: RichTextData; dropCap?: boolean; linked?: boolean }) {
+export function Prose({ data, linked = false }: { data: RichTextData; linked?: boolean }) {
   const ids = linked ? headingIds(data) : null
   const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     ...defaultConverters,
@@ -22,7 +22,7 @@ export function Prose({ data, dropCap = false, linked = false }: { data: RichTex
     },
   })
   return (
-    <div className={dropCap ? `${styles.prose} ${styles.dropCap}` : styles.prose}>
+    <div className={styles.prose}>
       <RichText data={data as RichTextProps['data']} converters={converters} />
     </div>
   )

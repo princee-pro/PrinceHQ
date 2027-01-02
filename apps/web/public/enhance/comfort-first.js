@@ -7,7 +7,6 @@
 ;(function () {
   var root = document.documentElement
   root.dataset.ownMotion = root.dataset.motion || ''
-  root.dataset.ownEffects = root.dataset.effects || ''
   try {
     var kept = JSON.parse(window.localStorage.getItem('princehq-comfort') || 'null') || {}
     if (kept.text === 'large' || kept.text === 'largest') root.dataset.text = kept.text
@@ -16,7 +15,6 @@
     if (kept.motion === 'none') {
       root.dataset.still = ''
       root.dataset.motion = 'off'
-      root.dataset.effects = ''
     }
   } catch {
     // Storage is refused or unreadable: the page is as designed.

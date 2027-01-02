@@ -44,7 +44,7 @@ export async function ConfirmView(view: AdminViewServerProps) {
   const rows = skillRows(entries)
   const undated = rows.filter(({ met, unknown }) => met === null && !unknown).length
   // New texts, and changed ones: what a visitor would read in his name.
-  const TEXTS = new Set(['pages', 'notes', 'rooms', 'projects', 'experience', 'education', 'tours'])
+  const TEXTS = new Set(['pages', 'notes', 'publications', 'rooms', 'projects', 'experience', 'education', 'tours'])
   const texts = [
     // A page or an article he has not published is a private draft until he has read it.
     ...entries.filter((entry) => TEXTS.has(entry.collection) && (waits(entry) || (entry.state === 'draft' && (entry.collection === 'pages' || entry.collection === 'notes')))).map((entry) => ({ key: `${entry.collection}:${entry.id}`, title: entry.title, state: entry.state, type: nounOf(entry.collection), updatedAt: entry.updatedAt, edit: `/admin/collections/${entry.collection}/${entry.id}`, preview: `/api/preview?collection=${entry.collection}&id=${entry.id}` })),

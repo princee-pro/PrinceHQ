@@ -5,10 +5,10 @@ import { PreviewBar, ReadingComfort, SearchPalette, SiteFooter, SkipLink } from 
 import { TourBar } from '@/components/tours/TourBar'
 import { bandProject } from '@/content/home'
 import { siteUrl } from '@/content/site-url'
-import { getHome, getMenu, getPreviewSummary, getProfile, getSiteSettings, listHomeProjects } from '@/server/public-data'
+import { getHome, getMenu, getPreviewSummary, getProfile, getProfiles, getSiteSettings, listHomeProjects } from '@/server/public-data'
 
 import { FALLBACK_SITE_NAME } from './_components/frame'
-import { GeistMono, MonaSans, NewsreaderItalic, NewsreaderText } from './fonts'
+import { PlexMono, PlexSans, PlexSerif } from './fonts'
 import '@/styles/tokens.css'
 import '@/styles/steps.css'
 import './global.css'
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export const viewport: Viewport = { themeColor: '#0b0c0c' }
+export const viewport: Viewport = { themeColor: '#0c0c0c' }
 
 /**
  * The public frame's outer shell (S1). Every section renders its own header
@@ -35,7 +35,7 @@ export const viewport: Viewport = { themeColor: '#0b0c0c' }
  * enhancement layer; a reduced-motion request always wins over them.
  */
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [settings, profile, projects, home, preview, menu] = await Promise.all([getSiteSettings(), getProfile(), listHomeProjects(), getHome(), getPreviewSummary(), getMenu()])
+  const [settings, profile, profiles, projects, home, preview, menu] = await Promise.all([getSiteSettings(), getProfile(), getProfiles(), listHomeProjects(), getHome(), getPreviewSummary(), getMenu()])
   const siteName = settings?.siteName ?? FALLBACK_SITE_NAME
   const ownerName = settings?.ownerName ?? profile?.name ?? siteName
   // The footer's source link: the PrinceHQ project's repository (S2).
@@ -44,9 +44,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   return (
     <html
       lang="en"
-      className={`${MonaSans.variable} ${GeistMono.variable} ${NewsreaderItalic.variable} ${NewsreaderText.variable}`}
-      data-motion={home.motion.level}
-      data-effects={home.motion.effects.join(' ')}
+      className={`${PlexSans.variable} ${PlexMono.variable} ${PlexSerif.variable}`}
+      data-motion={home.motion}
     >
       <head>
         {/* Before the first paint, so a visitor's own text size does not jump (ADR-0028).
@@ -59,6 +58,10 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         {children}
         <SiteFooter
           ownerName={ownerName}
+          title={profile?.title ?? null}
+          header={menu.navigation.header}
+          more={menu.navigation.more}
+          profiles={profiles.filter((link) => link.placements.includes('contact') || link.placements.includes('header')).slice(0, 6)}
           location={profile?.location ?? null}
           source={source ? { url: source.url, label: source.label } : null}
           links={menu.foot}

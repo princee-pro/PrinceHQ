@@ -18,7 +18,7 @@
 }
 
 .panel::backdrop {
-  background: rgb(11 12 12 / 0.28);
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
 }
 
 .panel h2 {
@@ -52,7 +52,7 @@
 
 .panel fieldset > div {
   display: flex;
-  border: var(--hairline) solid var(--control-line-dark);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: var(--radius-1);
 }
 
@@ -63,7 +63,7 @@
 }
 
 .panel label + label {
-  border-inline-start: var(--hairline) solid var(--control-line-dark);
+  border-inline-start: var(--hairline) solid var(--line-strong);
 }
 
 .panel input {
@@ -111,13 +111,13 @@
   font: inherit;
   font-size: var(--text-md);
   background: none;
-  border: var(--hairline) solid var(--control-line-dark);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: var(--radius-1);
   cursor: pointer;
 }
 
 .actions button:hover {
-  border-color: var(--accent);
+  border-color: var(--fg);
 }
 
 @media (width >= 720px) {

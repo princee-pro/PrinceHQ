@@ -62,7 +62,7 @@ function keepOnly(published) {
 }
 
 /** Whether there is more to say about an entry than its line does. @param {Entry | null} entry */
-const tells = (entry) => Boolean(entry && (entry.figure || entry.facts?.length || entry.links?.length || entry.check))
+const tells = (entry) => Boolean(entry && (entry.facts?.length || entry.links?.length || entry.check))
 
 const text = (/** @type {unknown} */ value) => (typeof value === 'string' && value !== '' ? value : null)
 
@@ -97,7 +97,7 @@ function readIndex(data) {
     const [title, group, url] = [text(entry.title), text(entry.group), text(entry.url)]
     // Internal pages only: a path, or a place on this page; never another origin.
     if (!title || !group || !url || !/^(\/(?!\/)|#[a-z-]+$)/.test(url)) return []
-    return [{ title, group, url, note: text(entry.note), summary: text(entry.summary), terms: text(entry.terms), figure: text(entry.figure), facts: arrayOf(entry.facts), links: arrayOf(entry.links), check: readCheck(entry.check) }]
+    return [{ title, group, url, note: text(entry.note), summary: text(entry.summary), terms: text(entry.terms), facts: arrayOf(entry.facts), links: arrayOf(entry.links), check: readCheck(entry.check) }]
   })
   return { entries, groups: arrayOf(raw.groups), meanings: arrayOf(raw.meanings), suggestions: arrayOf(raw.suggestions).map(String) }
 }
@@ -112,31 +112,6 @@ function make(tag, data = {}, children = []) {
   for (const [key, value] of Object.entries(data)) element.dataset[key] = value
   element.append(...children)
   return element
-}
-
-/** One small drawing per kind of result, on a 16 by 16 sheet. */
-const GLYPHS = /** @type {Record<string, string>} */ ({
-  actions: 'M3 8h9M8.5 4.5L12 8l-3.5 3.5',
-  projects: 'M2.5 5.5L8 2.5l5.5 3v5L8 13.5l-5.5-3zM2.5 5.5L8 8.5l5.5-3M8 8.5v5',
-  research: 'M2.5 13.5h11M4 13C6.5 13 6.5 4 8 4s1.5 9 4 9',
-  experience: 'M2.5 5h6M5 8h8.5M2.5 11h7',
-  education: 'M2 6l6-2.5L14 6 8 8.5zM4.5 7.3V11c2 1.5 5 1.5 7 0V7.3',
-  skills: 'M4 4.5a1.5 1.5 0 100-.01M12 6a1.5 1.5 0 100-.01M6.5 12.5a1.5 1.5 0 100-.01M5.5 5l5 .8M5 6l1.5 5M8 12l3.5-4.7',
-  credentials: 'M4 2.5h8v7H4zM6 5h4M6 7h2.5M6.5 9.5V13.5L8 12.3l1.5 1.2V9.5',
-  writing: 'M3 4h10M3 7h10M3 10h6',
-  decisions: 'M8 2.5v3M8 5.5L4 9v4M8 5.5L12 9v4',
-  pages: 'M4 2.5h5l3 3v8H4zM9 2.5v3h3',
-})
-
-/** @param {string} group */
-function glyph(group) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.setAttribute('viewBox', '0 0 16 16')
-  svg.setAttribute('aria-hidden', 'true')
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  path.setAttribute('d', GLYPHS[group] ?? GLYPHS.pages)
-  svg.append(path)
-  return svg
 }
 
 /** @param {string} value @param {string[]} words */
@@ -215,21 +190,13 @@ export function palette() {
     return rows.length > 0 ? [make('p', { previewLabel: '' }, [label]), make('ul', {}, rows)] : []
   }
 
-  /** What the line does not say: a drawing, facts, and where to go on. @param {Entry | null} entry */
+  /** What the line does not say: facts, and where to go on. @param {Entry | null} entry */
   const show = (entry) => {
     // Before the index is here, or when none of the results has more to say, there is nothing to add to a line.
     preview.hidden = !entry || !index || input.value.trim() === '' || !options.some((option) => tells(option.entry))
     if (!entry || preview.hidden) return
     /** @type {Node[]} */
     const nodes = []
-    if (entry.figure && /^[a-z-]+$/.test(entry.figure)) {
-      const image = document.createElement('img')
-      image.src = `/figures/${entry.figure}.svg`
-      image.alt = ''
-      image.width = 320
-      image.height = 200
-      nodes.push(image)
-    }
     const rows = (entry.facts ?? []).flatMap(([name, value]) => (text(name) && text(value) ? [make('div', {}, [make('dt', {}, [name]), make('dd', {}, [value])])] : []))
     if (rows.length > 0) nodes.push(make('dl', {}, rows))
     for (const group of entry.links ?? []) nodes.push(...onward(group.label, arrayOf(group.items)))
@@ -282,7 +249,7 @@ export function palette() {
         link.dataset.option = ''
         const lines = make('span', { optionLines: '' }, [make('span', { optionTitle: '' }, marked(entry.title, words))])
         if (entry.summary) lines.append(make('span', { optionSummary: '' }, marked(entry.summary, words)))
-        link.append(glyph(entry.group), lines)
+        link.append(lines)
         const reason = words.length > 0 ? why(entry, words) : null
         if (reason) link.append(make('span', { optionNote: '' }, ['mentions ', make('mark', {}, [reason])]))
         else if (entry.note) link.append(make('span', { optionNote: '' }, [entry.note]))

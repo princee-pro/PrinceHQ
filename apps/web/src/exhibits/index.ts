@@ -3,21 +3,14 @@ import 'server-only'
 import type { ComponentType } from 'react'
 
 import type { ExhibitProps } from './heading'
-import { AxiisArchitecture } from './axiis-architecture/AxiisArchitecture'
-import { AxiisConsole } from './axiis-console/AxiisConsole'
 import { AxiisGenerations, AxiisModels, AxiisRequest } from './labs/axiis'
 import { DhsDecomposition, DhsGate, DhsTiming, DhsWeights } from './labs/dhs'
 import { FxilFills, FxilLedger, FxilOverfit } from './labs/fxil'
 import { PrincehqReader, PrincehqScale, RealmallLastOne, RenzDesk } from './labs/projects'
+import { ExploreGrid } from './labs/research'
 import { DoculensPlace, FlowdeskMessage, ImpactlabAnyway, LinguabridgeMixed, MarketpulseGap, RetailsignalClever, VeritylabSilence, VisioninspectLight } from './labs/studies'
-import { FxilPipeline } from './fxil-pipeline/FxilPipeline'
-import { PrincehqLedger } from './princehq-ledger/PrincehqLedger'
 
 const exhibits = new Map<string, ComponentType<ExhibitProps>>([
-  ['axiis-console', AxiisConsole],
-  ['axiis-architecture', AxiisArchitecture],
-  ['fxil-pipeline', FxilPipeline],
-  ['princehq-ledger', PrincehqLedger],
   // ADR-0021: exhibits a visitor can work.
   ['axiis-request', AxiisRequest],
   ['axiis-models', AxiisModels],
@@ -42,6 +35,8 @@ const exhibits = new Map<string, ComponentType<ExhibitProps>>([
   ['doculens-place', DoculensPlace],
   ['visioninspect-light', VisioninspectLight],
   ['linguabridge-mixed', LinguabridgeMixed],
+  // ADR-0051: inside a research publication.
+  ['explore-grid', ExploreGrid],
 ])
 
 export type { ExhibitProps, HeadingLevel } from './heading'
